@@ -10,7 +10,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: clamp(560px, calc(100svh - var(--header-h)), 960px);
+  min-height: clamp(600px, 100svh, 1000px);
   background: var(--navy);
   color: var(--cream);
   overflow: hidden;
@@ -35,20 +35,22 @@
   animation: hero-settle 2.8s var(--ease-out) both;
 }
 
-/* Lớp tối nhẹ phía trái để chữ luôn đọc được trên ảnh thật */
+/* Lớp tối nhẹ: bên trái cho chữ, phía trên cho header trong suốt */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(17, 18, 51, 0.78) 0%, rgba(17, 18, 51, 0.42) 38%, rgba(17, 18, 51, 0) 64%);
+  background:
+    linear-gradient(180deg, rgba(17, 18, 51, 0.5) 0, rgba(17, 18, 51, 0) 180px),
+    linear-gradient(90deg, rgba(17, 18, 51, 0.72) 0%, rgba(17, 18, 51, 0.36) 40%, rgba(17, 18, 51, 0) 66%);
   pointer-events: none;
 }
 
 .hero .ph-tag {
   left: auto;
   right: var(--gutter);
-  top: 16px;
+  top: calc(var(--header-h) + 16px);
   bottom: auto;
 }
 
@@ -57,7 +59,7 @@
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 var(--gutter) clamp(56px, 9vh, 112px);
+  padding: calc(var(--header-h) + 40px) var(--gutter) clamp(64px, 11vh, 128px);
 }
 
 .hero__title {
@@ -65,46 +67,43 @@
   font-size: var(--t-3xl);
   font-weight: 300;
   font-variation-settings: "wdth" 62.5;
-  line-height: 0.9;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.005em;
 }
 
 .hero__line {
   display: block;
+  padding-top: 0.08em; /* chừa chỗ cho dấu tiếng Việt khi hiệu ứng cắt chữ chạy */
   animation: hero-line 1.4s var(--ease-out) both;
 }
 
 .hero__line + .hero__line {
-  padding-left: 1.15em;
+  padding-left: 1.1em;
   animation-delay: 0.14s;
 }
 
 .hero__lead {
-  max-width: 38ch;
-  margin-top: clamp(24px, 3vw, 36px);
+  max-width: 34ch;
+  margin-top: clamp(22px, 2.6vw, 32px);
   font-size: var(--t-md);
   line-height: 1.6;
-  color: rgba(245, 242, 235, 0.86);
+  color: rgba(245, 242, 235, 0.88);
   animation: fade-in 1s 0.6s var(--ease) both;
 }
 
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+.hero .text-cta {
   margin-top: clamp(28px, 3.4vw, 44px);
+  color: var(--cream);
   animation: fade-in 1s 0.75s var(--ease) both;
 }
 
-
 @keyframes hero-line {
   from {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(-30% 0 100% 0);
     transform: translateY(0.3em);
   }
   to {
-    clip-path: inset(0 0 -10% 0);
+    clip-path: inset(-30% 0 -20% 0);
     transform: none;
   }
 }
@@ -199,8 +198,7 @@
 }
 
 .cat .media img,
-.look .media img,
-.masonry__open .media img {
+.look .media img {
   transition: transform 1.4s var(--ease-out);
 }
 
@@ -234,6 +232,7 @@
 
 .cat__note {
   max-width: 24ch;
+  text-wrap: balance;
   font-size: var(--t-sm);
   color: var(--muted);
   text-align: right;
@@ -302,6 +301,7 @@
 
 .cats__count {
   font-family: var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
   font-variation-settings: "wdth" 70;
   font-size: var(--t-md);
   color: var(--navy);
@@ -334,6 +334,12 @@
 
 /* ============================================================ 05 SEASONAL VOYAGE */
 
+/*
+  Cảnh tạm (khi chưa có video): con tàu giữ vị trí giữa khung, còn biển, bờ núi xa và
+  sóng trôi ngược lại liên tục, nên tàu "đi mãi không có điểm kết thúc".
+  Bầu trời đổi chậm qua ba sắc giao mùa. Tuyết: canvas [data-snow] trong home.js.
+*/
+
 .voyage {
   background: var(--midnight);
   color: var(--cream);
@@ -344,13 +350,16 @@
   position: relative;
   aspect-ratio: 21 / 9;
   min-height: 460px;
-  max-height: 86vh;
+  max-height: 90vh;
   width: 100%;
   overflow: hidden;
+  background: var(--midnight);
 }
 
 .voyage__video,
-.voyage__scene {
+.voyage__fallback,
+.voyage__scene,
+.voyage__snow {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -358,66 +367,73 @@
   object-fit: cover;
 }
 
+.voyage__snow {
+  z-index: 2;
+  pointer-events: none;
+}
+
 .voyage__frame::after {
-  /* đọc chữ dễ hơn ở góc trên trái */
   content: "";
   position: absolute;
+  z-index: 2;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(17, 18, 51, 0.55) 0%, rgba(17, 18, 51, 0.18) 38%, rgba(17, 18, 51, 0) 60%),
-    linear-gradient(180deg, rgba(17, 18, 51, 0.45) 0%, rgba(17, 18, 51, 0) 50%);
+    linear-gradient(90deg, rgba(17, 18, 51, 0.5) 0%, rgba(17, 18, 51, 0) 50%),
+    linear-gradient(180deg, rgba(17, 18, 51, 0.4) 0%, rgba(17, 18, 51, 0) 45%);
   pointer-events: none;
 }
 
 .sky {
   position: absolute;
   inset: 0;
-  animation: sky-cycle 48s linear infinite both;
+  animation: sky-cycle 60s linear infinite both;
 }
 
-.sky--spring {
-  background: linear-gradient(180deg, #8ea3aa 0%, #c7cfc6 40%, #ece3cf 62%);
+/* cuối thu → đông → đầu xuân */
+.sky--a {
+  background: linear-gradient(180deg, #2b2f5c 0%, #6c6476 40%, #b99878 64%);
 }
 
-.sky--summer {
-  background: linear-gradient(180deg, #5f7fa2 0%, #a9bccb 40%, #f2e2bf 62%);
-  animation-delay: -36s;
+.sky--b {
+  background: linear-gradient(180deg, #4d5870 0%, #9aa3b2 42%, #d6dadf 64%);
+  animation-delay: -40s;
 }
 
-.sky--autumn {
-  background: linear-gradient(180deg, #2e3260 0%, #7c6672 38%, #c99a70 62%);
-  animation-delay: -24s;
-}
-
-.sky--winter {
-  background: linear-gradient(180deg, #6d7789 0%, #aab2bd 40%, #dde0e2 62%);
-  animation-delay: -12s;
+.sky--c {
+  background: linear-gradient(180deg, #6f8590 0%, #b2bfbd 42%, #e6dfcf 64%);
+  animation-delay: -20s;
 }
 
 @keyframes sky-cycle {
-  0%, 21% { opacity: 1; }
-  27%, 94% { opacity: 0; }
+  0%, 28% { opacity: 1; }
+  36%, 92% { opacity: 0; }
   100% { opacity: 1; }
 }
 
-.voyage__sun {
+.voyage__glow {
   position: absolute;
-  left: 68%;
-  top: 30%;
-  width: clamp(48px, 5vw, 88px);
+  left: 64%;
+  top: 22%;
+  width: clamp(120px, 14vw, 240px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--ivory);
-  opacity: 0.55;
-  animation: sun-cycle 48s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(251, 249, 244, 0.65) 0%, rgba(251, 249, 244, 0.18) 38%, rgba(251, 249, 244, 0) 70%);
 }
 
-@keyframes sun-cycle {
-  0% { opacity: 0.45; transform: translateY(0); }
-  25% { opacity: 0.8; transform: translateY(-14%); }
-  50% { opacity: 0.6; transform: translateY(40%); }
-  75% { opacity: 0.22; transform: translateY(10%); }
-  100% { opacity: 0.45; transform: translateY(0); }
+/* bờ núi xa, lặp ngang liền mạch */
+.voyage__coast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 38%;
+  height: 16%;
+  background-repeat: repeat-x;
+  background-size: 1600px 100%;
+  animation: coast-drift 140s linear infinite;
+}
+
+@keyframes coast-drift {
+  to { background-position-x: -1600px; }
 }
 
 .voyage__sea {
@@ -426,39 +442,43 @@
   right: 0;
   top: 62%;
   bottom: 0;
-  background: linear-gradient(180deg, rgba(17, 18, 51, 0.45) 0%, rgba(17, 18, 51, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(17, 18, 51, 0.5) 0%, rgba(17, 18, 51, 0.94) 100%);
+  overflow: hidden;
 }
 
 .wave {
   position: absolute;
-  left: -10%;
-  right: -10%;
+  left: 0;
+  right: 0;
   height: 1px;
-  background: repeating-linear-gradient(90deg, rgba(245, 242, 235, 0.38) 0 38px, transparent 38px 96px);
-  animation: wave-drift 14s linear infinite;
+  background-image: repeating-linear-gradient(90deg, rgba(245, 242, 235, 0.42) 0 44px, transparent 44px 120px);
+  background-size: 120px 1px;
+  animation: wave-run 6s linear infinite;
 }
 
-.wave--1 { top: 14%; }
-.wave--2 { top: 38%; opacity: 0.7; animation-duration: 18s; animation-direction: reverse; }
-.wave--3 { top: 68%; opacity: 0.45; animation-duration: 24s; }
+.wave--1 { top: 10%; opacity: 0.85; animation-duration: 7s; }
+.wave--2 { top: 30%; opacity: 0.7; animation-duration: 5s; background-size: 160px 1px; }
+.wave--3 { top: 56%; opacity: 0.5; animation-duration: 3.6s; }
+.wave--4 { top: 82%; opacity: 0.35; animation-duration: 2.6s; background-size: 200px 1px; }
 
-@keyframes wave-drift {
-  to { transform: translateX(96px); }
+@keyframes wave-run {
+  to { background-position-x: -480px; }
 }
 
 .voyage__ship {
   position: absolute;
-  left: 0;
+  left: 44%;
   top: 62%;
-  width: clamp(110px, 13vw, 210px);
-  transform: translate(-120%, -84%);
-  animation: ship-sail 48s linear infinite;
+  width: clamp(120px, 14vw, 230px);
+  transform: translate(-50%, -84%);
+  animation: ship-drift 26s ease-in-out infinite alternate;
 }
 
 .voyage__ship svg {
+  position: relative;
   width: 100%;
   fill: var(--cream);
-  animation: ship-bob 6s ease-in-out infinite alternate;
+  animation: ship-bob 5.5s ease-in-out infinite alternate;
   transform-origin: 50% 90%;
 }
 
@@ -468,9 +488,23 @@
   stroke-width: 3;
 }
 
-@keyframes ship-sail {
-  from { left: 0; transform: translate(-120%, -84%); }
-  to { left: 100%; transform: translate(20%, -84%); }
+/* vệt sóng sau đuôi tàu */
+.voyage__wake {
+  position: absolute;
+  right: 88%;
+  bottom: 6%;
+  width: 120%;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(245, 242, 235, 0.55) 0 18px, transparent 18px 34px);
+  background-size: 34px 2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000);
+  mask-image: linear-gradient(90deg, transparent, #000);
+  animation: wave-run 1.6s linear infinite;
+}
+
+@keyframes ship-drift {
+  from { transform: translate(-56%, -84%); }
+  to { transform: translate(-44%, -84%); }
 }
 
 @keyframes ship-bob {
@@ -479,6 +513,7 @@
 }
 
 .ph-tag--film {
+  z-index: 3;
   left: auto;
   right: calc(var(--gutter) + 56px);
   top: 22px;
@@ -487,10 +522,10 @@
 
 .voyage__caption {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: clamp(32px, 5vw, 72px);
   left: var(--gutter);
-  max-width: 560px;
+  max-width: 480px;
   text-shadow: 0 1px 18px rgba(17, 18, 51, 0.35);
 }
 
@@ -502,8 +537,8 @@
 }
 
 .voyage__text {
-  margin-top: 16px;
-  max-width: 36ch;
+  margin-top: 14px;
+  max-width: 34ch;
   color: var(--cream);
 }
 
@@ -541,62 +576,8 @@
 }
 
 .voyage.is-paused .voyage__scene *,
-.voyage.is-paused .season-list li::before {
+.voyage.is-offscreen .voyage__scene * {
   animation-play-state: paused;
-}
-
-/* Danh sách mùa — đặt ở góc dưới phải, sáng lên theo mùa đang hiện */
-.season-list {
-  position: absolute;
-  z-index: 2;
-  right: var(--gutter);
-  bottom: clamp(128px, 12vw, 180px);
-  display: flex;
-  gap: clamp(16px, 2.4vw, 36px);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  font-size: var(--t-xs);
-  letter-spacing: 0.04em;
-}
-
-.season-list li {
-  position: relative;
-  padding-top: 12px;
-  min-width: 56px;
-  color: rgba(245, 242, 235, 0.92);
-}
-
-.season-list li::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--cream);
-  transform-origin: left;
-  animation: season-mark 48s linear infinite both;
-}
-
-.season-list li::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(245, 242, 235, 0.3);
-}
-
-.season-list li:nth-child(2)::before { animation-delay: -36s; }
-.season-list li:nth-child(3)::before { animation-delay: -24s; }
-.season-list li:nth-child(4)::before { animation-delay: -12s; }
-
-@keyframes season-mark {
-  0% { transform: scaleX(0); }
-  25% { transform: scaleX(1); opacity: 1; }
-  26%, 100% { transform: scaleX(1); opacity: 0; }
 }
 
 /* ============================================================ 06 THE COLLECTION */
@@ -764,7 +745,7 @@
 
 .service__text {
   max-width: 38ch;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .service .ph-tag {
@@ -943,105 +924,150 @@
   color: var(--muted);
 }
 
-/* ============================================================ 10 CUSTOMER FEEDBACK */
+/* ============================================================ 10 CUSTOMER FEEDBACK — "quả cầu" ảnh */
 
-.feedback {
+.voices {
+  position: relative;
   background: var(--cream);
-  padding: var(--section) var(--gutter);
+  padding: var(--section) 0 clamp(64px, 8vw, 112px);
+  overflow: hidden;
 }
 
-.feedback__head,
-.masonry {
-  max-width: calc(var(--max) - 2 * var(--gutter));
-  margin-left: auto;
-  margin-right: auto;
+.voices__stage {
+  position: relative;
+  height: clamp(560px, 92vh, 900px);
+  max-width: 1600px;
+  margin: 0 auto;
+  cursor: grab;
+  touch-action: pan-y; /* trên điện thoại: vuốt dọc vẫn cuộn trang, vuốt ngang để xoay */
+  user-select: none;
+  -webkit-user-select: none;
+  --focus: var(--navy);
 }
 
-.feedback__head {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: end;
-  gap: 20px clamp(32px, 5vw, 80px);
-  margin-bottom: clamp(48px, 6vw, 88px);
+.voices__stage.is-dragging {
+  cursor: grabbing;
 }
 
-.feedback__title {
-  grid-row: span 2;
-  font-size: var(--t-2xl);
-  font-variation-settings: "wdth" 72;
+.voices__stage:focus-visible {
+  outline-offset: -8px;
 }
 
-.feedback__intro {
-  max-width: 42ch;
-  color: var(--muted);
-}
-
-.feedback__notice {
-  max-width: 48ch;
-  padding-left: 14px;
-  border-left: 1px solid var(--navy);
-  font-size: var(--t-sm);
-  color: var(--navy);
-}
-
-.masonry {
-  columns: 3;
-  column-gap: clamp(16px, 2.2vw, 36px);
+.voices__sphere {
+  position: absolute;
+  inset: 0;
   list-style: none;
+  margin: 0;
   padding: 0;
 }
 
-.masonry__item {
-  break-inside: avoid;
-  margin-bottom: clamp(28px, 3.4vw, 52px);
+.voices__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w, 150px);
+  will-change: transform, opacity;
 }
 
-.masonry__item--tall .media { --ratio: 2 / 3; }
-.masonry__item--portrait .media { --ratio: 4 / 5; }
-.masonry__item--square .media { --ratio: 1 / 1; }
-.masonry__item--wide .media { --ratio: 4 / 3; }
+.voices__item--portrait { --w: clamp(88px, 9.6vw, 150px); --r: 4 / 5; }
+.voices__item--tall { --w: clamp(76px, 8.4vw, 130px); --r: 2 / 3; }
+.voices__item--square { --w: clamp(84px, 9vw, 138px); --r: 1 / 1; }
+.voices__item--wide { --w: clamp(110px, 12vw, 184px); --r: 4 / 3; }
 
-.masonry__open {
+.voices__tile {
   display: block;
   width: 100%;
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background: var(--chalk);
   cursor: zoom-in;
+  transition: box-shadow 0.4s var(--ease);
 }
 
-.masonry__open:hover .media img {
-  transform: scale(1.03);
+.voices__stage.is-dragging .voices__tile {
+  cursor: grabbing;
 }
 
-.masonry__caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 14px;
+.voices__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: transform 0.9s var(--ease-out);
 }
 
-.masonry__quote {
+.voices__tile:hover img {
+  transform: scale(1.05);
+}
+
+/* Dòng chữ là "trục" của quả cầu, luôn nằm giữa và đọc được */
+.voices__title {
+  position: absolute;
+  z-index: 500;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   margin: 0;
-  font-family: var(--serif);
-  font-variation-settings: "wdth" 86;
-  font-style: italic;
-  font-size: var(--t-md);
-  line-height: 1.4;
+  font-size: clamp(2.6rem, 1.4rem + 5.4vw, 6.5rem);
+  font-weight: 300;
+  font-variation-settings: "wdth" 62.5;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--navy);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 0 40px var(--cream), 0 0 18px var(--cream);
+}
+
+.voices__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 40px;
+  max-width: calc(var(--max) - 2 * var(--gutter));
+  margin: clamp(16px, 3vw, 40px) auto 0;
+  padding: 0 var(--gutter);
+  font-size: var(--t-sm);
+}
+
+.voices__hint {
+  color: var(--muted);
+}
+
+.voices__notice {
+  max-width: 52ch;
+  padding-left: 14px;
+  border-left: 1px solid var(--navy);
   color: var(--navy);
 }
 
-.masonry__quote--pending {
-  color: var(--muted);
+/* Không có JavaScript: lưới ảnh đơn giản */
+.no-js .voices__stage {
+  height: auto;
+  cursor: default;
+  padding: 0 var(--gutter);
 }
 
-.masonry__name {
-  flex: none;
-  font-size: var(--t-xs);
-  color: var(--muted);
+.no-js .voices__sphere {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
 }
 
-/* lightbox */
+.no-js .voices__item {
+  position: static;
+  width: auto;
+}
 
-.lightbox {
+.no-js .voices__title {
+  position: static;
+  transform: none;
+  margin-bottom: 32px;
+}
+
+/* Ảnh phóng to */
+.zoom {
   width: 100%;
   height: 100%;
   max-width: none;
@@ -1049,87 +1075,80 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(17, 18, 51, 0.97);
+  background: transparent;
   color: var(--cream);
+  overflow: hidden;
   --focus: var(--cream);
 }
 
-.lightbox::backdrop {
-  background: rgba(17, 18, 51, 0.6);
+.zoom::backdrop {
+  background: rgba(17, 18, 51, 0);
+  transition: background-color 0.45s var(--ease);
 }
 
-.lightbox[open] {
-  animation: fade-in 0.4s var(--ease) both;
+.zoom.is-shown::backdrop {
+  background: rgba(17, 18, 51, 0.9);
 }
 
-.lightbox__inner {
-  position: relative;
+.zoom__figure {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-rows: 1fr auto;
-  height: 100%;
-  padding: 64px var(--gutter) 24px;
-  gap: 20px;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  padding: 56px var(--gutter) 32px;
+  pointer-events: none;
 }
 
-.lightbox__figure {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  gap: 16px;
-  min-height: 0;
-}
-
-.lightbox__img {
-  height: 100%;
-  max-height: 72vh;
+.zoom__img {
+  max-width: min(92vw, 1000px);
+  max-height: 76vh;
   width: auto;
-  max-width: 100%;
+  height: auto;
   object-fit: contain;
+  pointer-events: auto;
+  cursor: default;
+  transform-origin: 0 0;
 }
 
-.lightbox__caption {
+.zoom__caption {
   display: grid;
   gap: 4px;
   text-align: center;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.zoom.is-shown .zoom__caption {
+  opacity: 1;
+  transition-delay: 0.35s;
+}
+
+.zoom__quote {
   font-family: var(--serif);
   font-style: italic;
   font-size: var(--t-md);
 }
 
-.lightbox__name {
-  font-family: var(--sans);
-  font-style: normal;
+.zoom__name,
+.zoom__ph {
   font-size: var(--t-xs);
   color: rgba(245, 242, 235, 0.7);
 }
 
-.lightbox__bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-}
-
-.lightbox .arrow-btn {
-  color: var(--cream);
-  border-color: var(--line-light);
-}
-
-.lightbox .arrow-btn:hover {
-  background: var(--cream);
-  color: var(--navy);
-}
-
-.lightbox__count {
-  min-width: 64px;
-  text-align: center;
-  font-size: var(--t-sm);
-}
-
-.lightbox__close {
+.zoom__close {
   position: absolute;
   top: 12px;
   right: var(--gutter);
+  color: var(--cream);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.zoom.is-shown .zoom__close {
+  opacity: 1;
 }
 
 /* ============================================================ RESPONSIVE */
@@ -1164,15 +1183,14 @@
 }
 
 @media (max-width: 860px) {
-
   .voyage__frame {
     aspect-ratio: 4 / 5;
     max-height: 760px;
   }
 
-  .season-list {
-    left: var(--gutter);
-    right: auto;
+  .voyage__ship {
+    left: 50%;
+    width: clamp(120px, 34vw, 200px);
   }
 
   .services {
@@ -1218,17 +1236,14 @@
     font-size: 3.5rem;
   }
 
-  .feedback__head {
-    grid-template-columns: 1fr;
+  .voices__stage {
+    height: clamp(480px, 110vw, 720px);
   }
 
-  .feedback__title {
-    grid-row: auto;
-  }
-
-  .masonry {
-    columns: 2;
-  }
+  .voices__item--portrait { --w: clamp(72px, 20vw, 140px); }
+  .voices__item--tall { --w: clamp(64px, 17vw, 120px); }
+  .voices__item--square { --w: clamp(72px, 19vw, 130px); }
+  .voices__item--wide { --w: clamp(92px, 25vw, 170px); }
 }
 
 @media (max-width: 720px) {
@@ -1242,6 +1257,8 @@
 
   .cats__center {
     flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
     padding-bottom: 0;
     padding-top: 8px;
     border-top: 1px solid var(--line);
@@ -1273,11 +1290,6 @@
     display: none;
   }
 
-  .cats__center {
-    justify-content: space-between;
-    gap: 12px;
-  }
-
   .cats__controls {
     flex-direction: row;
     gap: 10px;
@@ -1307,11 +1319,13 @@
 
 @media (max-width: 640px) {
   .hero {
-    min-height: calc(100svh - var(--header-h));
+    min-height: 100svh;
   }
 
   .hero::before {
-    background: linear-gradient(0deg, rgba(17, 18, 51, 0.88) 0%, rgba(17, 18, 51, 0.5) 45%, rgba(17, 18, 51, 0.1) 75%);
+    background:
+      linear-gradient(180deg, rgba(17, 18, 51, 0.5) 0, rgba(17, 18, 51, 0) 140px),
+      linear-gradient(0deg, rgba(17, 18, 51, 0.88) 0%, rgba(17, 18, 51, 0.5) 45%, rgba(17, 18, 51, 0.1) 75%);
   }
 
   .hero__media img {
@@ -1319,15 +1333,11 @@
   }
 
   .hero__title {
-    font-size: clamp(2.9rem, 14.5vw, 4.5rem);
+    font-size: clamp(3rem, 15vw, 4.5rem);
   }
 
   .hero__line + .hero__line {
     padding-left: 0;
-  }
-
-  .hero__actions .btn {
-    flex: 1 1 100%;
   }
 
   .voyage__frame {
@@ -1339,11 +1349,7 @@
     right: auto;
     left: var(--gutter);
     top: auto;
-    bottom: 84px;
-  }
-
-  .season-list {
-    bottom: 136px;
+    bottom: 96px;
   }
 
   .collection__head {
@@ -1380,30 +1386,26 @@
     margin-top: 0;
   }
 
-  .masonry__caption {
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .masonry__quote {
-    font-size: var(--t-base);
+  .voices__title {
+    font-size: clamp(2.4rem, 13vw, 3.4rem);
   }
 }
 
+/* Giảm chuyển động: tắt hiệu ứng tự chạy, giữ cảnh tĩnh và dễ đọc */
 @media (prefers-reduced-motion: reduce) {
   .hero__line,
   .hero__lead,
-  .hero__actions,
+  .hero .text-cta,
   .hero__media img {
     animation: none !important;
   }
 
   .voyage .sky,
-  .voyage__sun,
+  .voyage__coast,
   .wave,
+  .voyage__wake,
   .voyage__ship,
-  .voyage__ship svg,
-  .season-list li::before {
+  .voyage__ship svg {
     animation: none !important;
   }
 
@@ -1411,22 +1413,12 @@
     opacity: 0;
   }
 
-  .voyage .sky--autumn {
+  .voyage .sky--b {
     opacity: 1;
   }
 
   .voyage__ship {
-    left: 44%;
-    transform: translate(0, -84%);
-  }
-
-  .season-list li::before {
-    opacity: 0;
-  }
-
-  .season-list li:nth-child(3)::before {
-    opacity: 1;
-    transform: none;
+    transform: translate(-50%, -84%);
   }
 
   .voyage__toggle {

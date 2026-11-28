@@ -28,7 +28,7 @@ def slot(name, alt, placeholder, brief):
             return {"src": path, "alt": alt, "is_placeholder": False}
     return {
         "src": f"{PLACEHOLDER_DIR}/{placeholder}.svg",
-        "alt": f"Placeholder artwork. Final photograph: {brief}",
+        "alt": f"Ảnh minh họa tạm. Ảnh chính thức: {brief}",
         "is_placeholder": True,
         "brief": brief,
         "file": f"static/{PHOTO_DIR}/{name}.jpg",

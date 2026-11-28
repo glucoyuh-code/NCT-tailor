@@ -2,104 +2,108 @@
 Nội dung dùng chung: menu, footer, và các khối trên trang chủ.
 
 Sửa chữ hoặc thêm mục ở đây; template chỉ lặp qua dữ liệu.
-Mỗi link là (nhãn, tên url, anchor tùy chọn).
+Mỗi link là (nhãn, tên url).
 """
 
 from .media import slot, video
 
 # ---------------------------------------------------------------- navigation
 
-MENU_MAIN = [
-    ("Home", "home"),
-    ("About NCT Tailor", "atelier"),
-    ("Contact", "contact"),
-]
-
+# Menu hamburger: 5 nhóm A–E. Nhóm đầu mở sẵn, các nhóm khác bấm để mở rộng.
 MENU_GROUPS = [
     {
-        "title": "Products",
+        "title": "Trang chính",
+        "open": True,
         "links": [
-            ("Business Suits", "suits"),
-            ("Wedding Suits", "weddings"),
-            ("Shirts", "shirts"),
-            ("Vests", "vests"),
-            ("Trousers", "trousers"),
-            ("Accessories", "accessories"),
+            ("Trang chủ", "home"),
+            ("Về NCT Tailor", "atelier"),
+            ("Liên hệ", "contact"),
         ],
     },
     {
-        "title": "Services",
+        "title": "Sản phẩm",
         "links": [
-            ("Bespoke Tailoring", "bespoke"),
-            ("Suit & Outfit Rental", "rental"),
-            ("Alterations", "alterations"),
-            ("Personal Tailoring", "personal_tailoring"),
-            ("Group & Event Tailoring", "group_tailoring"),
+            ("Vest công sở", "suits"),
+            ("Vest cưới", "weddings"),
+            ("Áo sơ mi", "shirts"),
+            ("Áo gile", "vests"),
+            ("Quần âu", "trousers"),
+            ("Phụ kiện", "accessories"),
         ],
     },
     {
-        "title": "Digital experience",
+        "title": "Dịch vụ",
         "links": [
-            ("AI Virtual Try-On", "virtual_try_on"),
-            ("Book an Appointment", "appointment"),
-            ("Track Your Order", "track_order"),
-            ("Customer Support", "faqs"),
+            ("May đo theo yêu cầu", "bespoke"),
+            ("Thuê vest & trang phục", "rental"),
+            ("Sửa đồ", "alterations"),
+            ("May đo cá nhân", "personal_tailoring"),
+            ("May đồng phục & sự kiện", "group_tailoring"),
         ],
     },
     {
-        "title": "From the house",
+        "title": "Trải nghiệm số",
         "links": [
-            ("Collections", "collections"),
-            ("Tailoring Process", "process"),
-            ("Fabrics", "fabrics"),
-            ("News & Journal", "journal"),
+            ("Thử đồ ảo bằng AI", "virtual_try_on"),
+            ("Đặt lịch hẹn", "appointment"),
+            ("Theo dõi đơn hàng", "track_order"),
+            ("Hỗ trợ khách hàng", "faqs"),
+        ],
+    },
+    {
+        "title": "Nội dung thương hiệu",
+        "links": [
+            ("Bộ sưu tập", "collections"),
+            ("Quy trình may đo", "process"),
+            ("Chất liệu vải", "fabrics"),
+            ("Tin tức & Blog", "journal"),
         ],
     },
 ]
 
 FOOTER_COLUMNS = [
     {
-        "title": "Products",
+        "title": "Sản phẩm",
         "links": [
-            ("Business Suits", "suits"),
-            ("Wedding Suits", "weddings"),
-            ("Shirts", "shirts"),
-            ("Vests", "vests"),
-            ("Trousers", "trousers"),
-            ("Accessories", "accessories"),
+            ("Vest công sở", "suits"),
+            ("Vest cưới", "weddings"),
+            ("Áo sơ mi", "shirts"),
+            ("Áo gile", "vests"),
+            ("Quần âu", "trousers"),
+            ("Phụ kiện", "accessories"),
         ],
     },
     {
-        "title": "Services",
+        "title": "Dịch vụ",
         "links": [
-            ("Bespoke Tailoring", "bespoke"),
-            ("Suit Rental", "rental"),
-            ("Alterations", "alterations"),
-            ("Book an Appointment", "appointment"),
+            ("May đo theo yêu cầu", "bespoke"),
+            ("Thuê trang phục", "rental"),
+            ("Sửa đồ", "alterations"),
+            ("Đặt lịch hẹn", "appointment"),
         ],
     },
     {
-        "title": "Support",
+        "title": "Hỗ trợ",
         "links": [
-            ("Contact", "contact"),
-            ("Track Your Order", "track_order"),
-            ("Customer Support", "faqs"),
-            ("Policies and Guidelines", "policies"),
+            ("Liên hệ", "contact"),
+            ("Theo dõi đơn hàng", "track_order"),
+            ("Hỗ trợ khách hàng", "faqs"),
+            ("Chính sách & hướng dẫn", "policies"),
         ],
     },
     {
-        "title": "About NCT Tailor",
+        "title": "Thương hiệu",
         "links": [
-            ("About Us", "atelier"),
-            ("Collections", "collections"),
-            ("Tailoring Process", "process"),
-            ("Fabrics", "fabrics"),
-            ("Journal", "journal"),
+            ("Về chúng tôi", "atelier"),
+            ("Bộ sưu tập", "collections"),
+            ("Quy trình may đo", "process"),
+            ("Chất liệu vải", "fabrics"),
+            ("Blog", "journal"),
         ],
     },
 ]
 
-# Điền URL thật khi có. URL rỗng = biểu tượng hiển thị nhưng chưa bấm được.
+# Điền URL thật khi có. URL rỗng = biểu tượng hiển thị mờ, chưa bấm được.
 SOCIAL_LINKS = [
     {"name": "Instagram", "icon": "instagram", "url": ""},
     {"name": "Facebook", "icon": "facebook", "url": ""},
@@ -111,27 +115,34 @@ STORE = {
     "name": "NCT Tailor",
     "street": "334 Hải Phòng",
     "city": "Đà Nẵng, Việt Nam",
-    "visits": "Visits by appointment",
+    "visits": "Tiếp khách theo lịch hẹn",
 }
 
-# Lựa chọn trong hộp quốc gia / ngôn ngữ.
+# Lựa chọn trong popup quốc gia / ngôn ngữ. Mặc định: Việt Nam, Tiếng Việt.
 COUNTRIES = [
-    ("VN", "Vietnam"),
-    ("AU", "Australia"),
-    ("FR", "France"),
-    ("DE", "Germany"),
-    ("JP", "Japan"),
-    ("KR", "South Korea"),
+    ("VN", "Việt Nam"),
+    ("AU", "Úc"),
+    ("FR", "Pháp"),
+    ("DE", "Đức"),
+    ("JP", "Nhật Bản"),
+    ("KR", "Hàn Quốc"),
     ("SG", "Singapore"),
-    ("GB", "United Kingdom"),
-    ("US", "United States"),
-    ("OTHER", "Other country"),
+    ("GB", "Vương quốc Anh"),
+    ("US", "Hoa Kỳ"),
+    ("OTHER", "Quốc gia khác"),
 ]
 
 LANGUAGES = [
     ("vi", "Tiếng Việt"),
     ("en", "English"),
 ]
+
+# Video chuyển mùa: True = vẽ thêm lớp tuyết rơi (canvas) lên trên video/cảnh tạm.
+# Đặt False nếu video thật đã có sẵn tuyết.
+VOYAGE_SNOW_OVERLAY = True
+
+# Số ô ảnh trên "quả cầu" feedback. Ảnh thật: static/images/photography/feedback-1.jpg … feedback-16.jpg
+FEEDBACK_COUNT = 16
 
 # ---------------------------------------------------------------- homepage
 
@@ -141,116 +152,117 @@ def home_context():
     return {
         "hero": slot(
             "hero",
-            "A man in a navy bespoke suit standing in the NCT Tailor atelier",
+            "Quý ông mặc bộ vest navy may đo của NCT Tailor",
             "draft-hero",
-            "campaign portrait, model in a navy suit placed in the right third, dark negative space on the left, 16:9 or wider",
+            "ảnh chiến dịch, người mẫu mặc vest đặt ở 1/3 bên phải, nền tối bên trái, ngang 16:9",
         ),
         "categories": [
             {
-                "name": "Suits",
+                "name": "Suit",
                 "url_name": "suits",
-                "note": "Jackets and trousers drafted to your measure",
-                "media": slot("category-suits", "A navy two-piece suit on a model", "draft-suits", "editorial suit portrait, 4:5"),
+                "note": "Áo và quần dựng từ số đo của bạn",
+                "media": slot("category-suits", "Bộ suit navy hai mảnh", "draft-suits", "ảnh suit, dọc 4:5"),
             },
             {
-                "name": "Shirts",
+                "name": "Áo sơ mi",
                 "url_name": "shirts",
-                "note": "Collars and cuffs cut to your neck and wrist",
-                "media": slot("category-shirts", "A white made-to-measure shirt, collar detail", "draft-shirts", "shirt and collar detail, 4:5"),
+                "note": "Cổ và măng sét theo đúng cổ, cổ tay bạn",
+                "media": slot("category-shirts", "Áo sơ mi trắng may đo, cận cổ áo", "draft-shirts", "ảnh sơ mi, dọc 4:5"),
             },
             {
-                "name": "Vests",
+                "name": "Áo gile",
                 "url_name": "vests",
-                "note": "Waistcoats to wear with the suit or alone",
-                "media": slot("category-vests", "A tailored waistcoat worn over a white shirt", "draft-vests", "waistcoat on a model, 4:5"),
+                "note": "Mặc cùng bộ vest hoặc mặc riêng",
+                "media": slot("category-vests", "Áo gile may đo mặc ngoài sơ mi trắng", "draft-vests", "ảnh áo gile, dọc 4:5"),
             },
             {
-                "name": "Trousers",
+                "name": "Quần âu",
                 "url_name": "trousers",
-                "note": "A clean leg, finished to the shoe you wear",
-                "media": slot("category-trousers", "Tailored trousers with a pressed crease", "draft-trousers", "trouser leg and break, 4:5"),
+                "note": "Ống gọn, gấu quần theo đôi giày bạn đi",
+                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu, dọc 4:5"),
             },
             {
-                "name": "Accessories",
+                "name": "Phụ kiện",
                 "url_name": "accessories",
-                "note": "Ties, pocket squares, and the small finish",
-                "media": slot("category-accessories", "A silk tie, pocket square and cufflinks", "draft-accessories", "accessory still life, 4:5"),
+                "note": "Cà vạt, khăn cài túi và chi tiết hoàn thiện",
+                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện, dọc 4:5"),
             },
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),
+        "voyage_snow": VOYAGE_SNOW_OVERLAY,
+        # 4 sản phẩm mẫu cho giai đoạn demo. Sau này lấy từ hệ thống sản phẩm Django.
         "collection": [
             {
-                "title": "The City Navy",
-                "text": "A two-piece for the working week.",
+                "title": "City Navy",
+                "text": "Bộ vest hai mảnh cho tuần làm việc.",
                 "url_name": "suits",
-                "media": slot("collection-city-navy", "The City Navy two-piece suit", "draft-city-navy", "navy business suit, full length, 3:4"),
+                "media": slot("collection-city-navy", "Bộ vest City Navy hai mảnh", "draft-city-navy", "vest công sở navy, dọc 3:4"),
             },
             {
                 "title": "Open Collar",
-                "text": "A shirt with the neck left easy.",
+                "text": "Sơ mi để cổ thoáng, không cần cà vạt.",
                 "url_name": "shirts",
-                "media": slot("collection-open-collar", "An open-collar shirt worn without a tie", "draft-open-collar", "open-collar shirt, 3:4"),
+                "media": slot("collection-open-collar", "Áo sơ mi mở cổ", "draft-open-collar", "sơ mi mở cổ, dọc 3:4"),
             },
             {
                 "title": "Black Tie",
-                "text": "Evening black, with a bow at the collar.",
+                "text": "Vest đen dạ tiệc, nơ ở cổ áo.",
                 "url_name": "weddings",
-                "media": slot("collection-black-tie", "A black dinner suit with a bow tie", "draft-black-tie", "dinner suit with bow tie, 3:4"),
+                "media": slot("collection-black-tie", "Vest đen dạ tiệc với nơ cổ", "draft-black-tie", "vest dạ tiệc, dọc 3:4"),
             },
             {
                 "title": "Ceremony",
-                "text": "Ivory for a morning wedding.",
+                "text": "Vest màu ngà cho tiệc cưới buổi sáng.",
                 "url_name": "weddings",
-                "media": slot("collection-ceremony", "An ivory wedding jacket", "draft-ceremony", "ivory wedding jacket, 3:4"),
+                "media": slot("collection-ceremony", "Áo vest cưới màu ngà", "draft-ceremony", "vest cưới màu ngà, dọc 3:4"),
             },
         ],
-        "booking": slot("booking", "A tailor measuring a client in the fitting room", "draft-booking", "tailor measuring a client, 4:5"),
-        "rental": slot("rental", "Rental suits hanging in the atelier", "draft-rental", "rental wardrobe on hangers, 4:5"),
+        "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
+        "rental": slot("rental", "Những bộ vest cho thuê treo tại tiệm", "draft-rental", "tủ vest cho thuê, gần vuông"),
         "chapters": [
             {
-                "title": "The conversation",
-                "text": "We begin with where you will wear it: an office, a ceremony, a long evening. Bring a jacket you already reach for and we start from there.",
-                "media": slot("story-conversation", "A client and tailor talking in the fitting room", "draft-conversation", "client and tailor in conversation, 4:5"),
+                "title": "Cuộc trò chuyện",
+                "text": "Mọi bộ đồ bắt đầu từ câu hỏi bạn sẽ mặc nó ở đâu: văn phòng, lễ cưới hay một buổi tối dài. Hãy mang theo chiếc áo bạn hay mặc nhất, chúng tôi bắt đầu từ đó.",
+                "media": slot("story-conversation", "Khách hàng và thợ may trò chuyện trong phòng thử", "draft-conversation", "khách và thợ may trò chuyện, dọc 4:5"),
             },
             {
-                "title": "The measure",
-                "text": "Your posture is drafted into a paper pattern. It stays with the house, so the next commission starts further along.",
-                "media": slot("story-measure", "A tape measure across a jacket pattern", "draft-measure", "tape measure on a paper pattern, 4:5"),
+                "title": "Số đo",
+                "text": "Dáng đứng của bạn được dựng thành một bộ rập giấy riêng. Rập được lưu tại tiệm, để lần may sau bắt đầu xa hơn một bước.",
+                "media": slot("story-measure", "Thước dây đặt trên rập áo vest", "draft-measure", "thước dây trên rập giấy, dọc 4:5"),
             },
             {
-                "title": "The cloth",
-                "text": "Wool, linen, and shirting are compared in daylight and in your hands, never chosen from a thumbnail.",
-                "media": slot("story-cloth", "Bolts of suiting cloth on the cutting table", "cloth-herringbone", "suiting cloth close-up, 4:5"),
+                "title": "Chất liệu",
+                "text": "Len, linen và vải sơ mi được so sánh dưới ánh sáng tự nhiên, ngay trên tay bạn, không chọn qua một tấm ảnh nhỏ.",
+                "media": slot("story-cloth", "Những cây vải may vest trên bàn cắt", "cloth-herringbone", "cận chất liệu vải, dọc 4:5"),
             },
             {
-                "title": "The fitting",
-                "text": "Balance, collar, and length are chalked and corrected before the garment leaves 334 Hải Phòng.",
-                "media": slot("story-fitting", "Chalk marks on a basted jacket during a fitting", "draft-fitting", "basted jacket with chalk marks, 4:5"),
+                "title": "Thử đồ",
+                "text": "Độ cân, cổ áo và độ dài được đánh phấn, chỉnh sửa trước khi bộ đồ rời 334 Hải Phòng.",
+                "media": slot("story-fitting", "Vết phấn trên áo vest lược khi thử đồ", "draft-fitting", "áo vest lược có vết phấn, dọc 4:5"),
             },
         ],
-        # Phản hồi khách hàng: CHƯA có nội dung thật. Thay quote/name bằng
-        # phản hồi đã được khách đồng ý, và đặt ảnh vào static/images/photography/.
-        "feedback": [
-            _feedback(1, "cloth-houndstooth", "tall"),
-            _feedback(2, "cloth-pinstripe", "square"),
-            _feedback(3, "cloth-windowpane", "portrait"),
-            _feedback(4, "cloth-twill", "wide"),
-            _feedback(5, "cloth-birdseye", "tall"),
-            _feedback(6, "cloth-glen", "portrait"),
-            _feedback(7, "cloth-flannel", "square"),
-        ],
+        # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
+        # bằng phản hồi khách đã đồng ý, và đặt ảnh vào static/images/photography/.
+        "feedback": [_feedback(n) for n in range(1, FEEDBACK_COUNT + 1)],
     }
 
 
-def _feedback(n, placeholder, shape):
+_FEEDBACK_SHAPES = ["portrait", "wide", "tall", "square"]
+_FEEDBACK_PLACEHOLDERS = [
+    "cloth-houndstooth", "cloth-pinstripe", "cloth-windowpane", "cloth-twill",
+    "cloth-birdseye", "cloth-glen", "cloth-flannel", "cloth-herringbone",
+]
+
+
+def _feedback(n):
     return {
-        "shape": shape,
-        "quote": "",  # ví dụ: "The jacket finally sits on my shoulder."
-        "name": "",  # ví dụ: "Minh, groom, 2026"
+        "shape": _FEEDBACK_SHAPES[(n * 3) % len(_FEEDBACK_SHAPES)],
+        "quote": "",  # ví dụ: "Lần đầu chiếc áo vest nằm đúng trên vai tôi."
+        "name": "",  # ví dụ: "Anh Minh, chú rể, 2026"
         "media": slot(
             f"feedback-{n}",
-            "A client wearing an NCT Tailor suit",
-            placeholder,
-            "client photograph shared with consent",
+            "Khách hàng mặc trang phục NCT Tailor",
+            _FEEDBACK_PLACEHOLDERS[(n - 1) % len(_FEEDBACK_PLACEHOLDERS)],
+            "ảnh khách hàng, đã được khách đồng ý",
         ),
     }

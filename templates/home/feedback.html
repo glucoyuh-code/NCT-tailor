@@ -1,45 +1,41 @@
-{# SECTION 10 — Phản hồi khách hàng (masonry). Hiện là PLACEHOLDER: chưa có ảnh và lời khách thật. #}
-<section class="feedback" aria-labelledby="feedback-title">
-  <div class="feedback__head">
-    <h2 class="feedback__title" id="feedback-title">Worn by our clients</h2>
-    <p class="feedback__intro">Weddings, first suits, and fittings, in our clients’ own photographs and words.</p>
-    <p class="feedback__notice">This gallery is a placeholder. Client photographs and quotes will be added with each client’s consent.</p>
+{% comment %}
+  10 — Feedback khách hàng: ảnh lớn nhỏ khác nhau xếp thành "quả cầu" quanh dòng chữ "Lời vàng, nét quý".
+  - Kéo thả để xoay theo hướng kéo (chậm, có quán tính nhẹ). Khi không kéo, cầu tự xoay rất chậm.
+  - Nhấn vào ảnh: ảnh phóng to từ vị trí của nó. Nhấn ra ngoài ảnh: ảnh thu về đúng chỗ cũ.
+  - Logic: static/js/home.js (phần 4). Không có JS: ảnh hiển thị thành lưới.
+  HIỆN LÀ ẢNH TẠM: chưa có ảnh và lời khách thật. Xem pages/content.py → _feedback().
+{% endcomment %}
+<section class="voices" aria-labelledby="voices-title">
+  <div class="voices__stage" data-globe tabindex="0" aria-label="Ảnh khách hàng. Kéo hoặc dùng phím mũi tên để xoay.">
+    <ul class="voices__sphere" role="list" data-globe-sphere>
+      {% for item in feedback %}
+        <li class="voices__item voices__item--{{ item.shape }}" data-tile>
+          <button class="voices__tile" type="button" data-index="{{ forloop.counter0 }}" aria-haspopup="dialog"
+                  data-quote="{{ item.quote }}" data-name="{{ item.name }}"
+                  data-placeholder="{% if item.media.is_placeholder %}{{ item.media.file }}{% endif %}">
+            {% load static %}<img src="{% static item.media.src %}" alt="{{ item.media.alt }}" loading="lazy" decoding="async" draggable="false">
+            <span class="sr-only">Xem ảnh lớn</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+    <h2 class="voices__title" id="voices-title">Lời vàng, nét quý</h2>
   </div>
 
-  <ul class="masonry" role="list">
-    {% for item in feedback %}
-      <li class="masonry__item masonry__item--{{ item.shape }}">
-        <button class="masonry__open" type="button" data-lightbox-index="{{ forloop.counter0 }}" aria-haspopup="dialog">
-          {% include "partials/media.html" with m=item.media sizes="(min-width: 1000px) 30vw, 46vw" %}
-          <span class="sr-only">Open larger view</span>
-        </button>
-        <div class="masonry__caption">
-          {% if item.quote %}
-            <blockquote class="masonry__quote">{{ item.quote }}</blockquote>
-          {% else %}
-            <p class="masonry__quote masonry__quote--pending">Client words to come.</p>
-          {% endif %}
-          <p class="masonry__name">{% if item.name %}{{ item.name }}{% else %}Client name{% endif %}</p>
-        </div>
-      </li>
-    {% endfor %}
-  </ul>
+  <div class="voices__foot">
+    <p class="voices__hint">Kéo để xoay, nhấn vào một ảnh để xem chi tiết.</p>
+    <p class="voices__notice">Khu vực đang dùng ảnh tạm. Ảnh và lời nhận xét thật sẽ được thêm khi khách hàng đồng ý.</p>
+  </div>
 
-  <dialog class="lightbox" id="lightbox" aria-label="Client photograph">
-    <div class="lightbox__inner">
-      <figure class="lightbox__figure">
-        <img class="lightbox__img" src="" alt="" data-lightbox-img>
-        <figcaption class="lightbox__caption">
-          <span data-lightbox-quote></span>
-          <span class="lightbox__name" data-lightbox-name></span>
-        </figcaption>
-      </figure>
-      <div class="lightbox__bar">
-        <button class="arrow-btn" type="button" data-lightbox-prev aria-label="Previous photograph">{% include "partials/icon.html" with name="arrow-left" %}</button>
-        <p class="lightbox__count" data-lightbox-count aria-live="polite"></p>
-        <button class="arrow-btn" type="button" data-lightbox-next aria-label="Next photograph">{% include "partials/icon.html" with name="arrow-right" %}</button>
-      </div>
-      <button class="icon-btn lightbox__close" type="button" data-lightbox-close aria-label="Close">{% include "partials/icon.html" with name="close" %}</button>
-    </div>
+  <dialog class="zoom" id="zoom" aria-label="Ảnh khách hàng phóng to">
+    <figure class="zoom__figure">
+      <img class="zoom__img" src="" alt="" data-zoom-img>
+      <figcaption class="zoom__caption" data-zoom-caption>
+        <span class="zoom__quote" data-zoom-quote></span>
+        <span class="zoom__name" data-zoom-name></span>
+        <span class="zoom__ph" data-zoom-ph></span>
+      </figcaption>
+    </figure>
+    <button class="icon-btn zoom__close" type="button" data-zoom-close aria-label="Đóng ảnh">{% include "partials/icon.html" with name="close" %}</button>
   </dialog>
 </section>

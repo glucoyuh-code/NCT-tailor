@@ -1,7 +1,8 @@
 /*
   NCT Tailor — hành vi chung cho mọi trang (không dùng thư viện).
-  1. Header: viền khi cuộn.
-  2. Menu hamburger: mở/đóng, khoá cuộn, giữ focus trong menu, Esc để đóng.
+  1. Header: viền khi cuộn. Trang chủ: trong suốt trên hero, rê chuột vào → nền trắng,
+     rê chuột ra → trong suốt lại, cuộn qua hero → nền navy.
+  2. Menu hamburger: bảng trượt trái, nhóm bấm để mở rộng, khoá cuộn, giữ focus, Esc để đóng.
   3. Ô tìm kiếm thả xuống. Không có JS thì link Search mở trang /search/.
   4. Hộp chọn quốc gia / ngôn ngữ: tự hiện lần đầu, lưu localStorage, mở lại từ footer.
 */
@@ -29,12 +30,32 @@
 
   /* ---------------------------------------------------------- header */
   var header = document.getElementById("site-header");
+  var overlay = header && header.classList.contains("site-header--overlay");
+  var hero = document.querySelector(".hero");
+
   if (header) {
     var onScroll = function () {
       header.classList.toggle("is-scrolled", window.scrollY > 4);
+      if (overlay) {
+        var limit = hero ? hero.offsetHeight - header.offsetHeight : 0;
+        header.classList.toggle("is-solid", window.scrollY > limit);
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    if (overlay) {
+      // Chỉ thiết bị có chuột: trên điện thoại một cú chạm không nên giữ header ở nền trắng
+      var canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+      header.addEventListener("mouseenter", function () { if (canHover.matches) header.classList.add("is-hover"); });
+      header.addEventListener("mouseleave", function () { header.classList.remove("is-hover"); });
+      // Bàn phím: khi focus nằm trong header cũng chuyển nền trắng cho dễ nhìn
+      header.addEventListener("focusin", function () { header.classList.add("is-hover"); });
+      header.addEventListener("focusout", function (event) {
+        if (!header.contains(event.relatedTarget)) header.classList.remove("is-hover");
+      });
+    }
   }
 
   /* ---------------------------------------------------------- search */
@@ -46,6 +67,7 @@
     if (!searchToggle || !searchPanel) return;
     searchToggle.setAttribute("aria-expanded", open ? "true" : "false");
     searchPanel.hidden = !open;
+    if (header) header.classList.toggle("is-search", open);
     if (open && searchInput) {
       window.setTimeout(function () { searchInput.focus(); }, 20);
     }
@@ -71,11 +93,12 @@
     menu.hidden = false;
     document.body.classList.add("is-locked");
     menuToggle.setAttribute("aria-expanded", "true");
+    menuToggle.setAttribute("aria-label", "Đóng menu");
     // khung hình kế tiếp để transition chạy
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () { menu.classList.add("is-open"); });
     });
-    var firstLink = menu.querySelector(".menu__main a");
+    var firstLink = menu.querySelector(".menu__group-btn");
     window.setTimeout(function () { (firstLink || menuPanel).focus(); }, 60);
   }
 
@@ -83,6 +106,7 @@
     if (!menu || menu.hidden) return;
     menu.classList.remove("is-open");
     menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Mở menu");
     document.body.classList.remove("is-locked");
     menuCloseTimer = window.setTimeout(function () { menu.hidden = true; }, 450);
     if (returnFocus !== false) menuToggle.focus();
@@ -91,6 +115,15 @@
   if (menuToggle && menu) {
     menuToggle.addEventListener("click", function () {
       if (menu.hidden) openMenu(); else closeMenu();
+    });
+    // Nhóm menu: bấm tên nhóm để mở rộng / thu gọn
+    menu.querySelectorAll(".menu__group-btn").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var group = button.closest(".menu__group");
+        var open = !group.classList.contains("is-open");
+        group.classList.toggle("is-open", open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+      });
     });
     menu.addEventListener("click", function (event) {
       if (event.target.closest("[data-menu-close]")) closeMenu();

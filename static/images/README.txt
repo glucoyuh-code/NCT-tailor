@@ -10,7 +10,7 @@ CÁCH THAY BẰNG ẢNH THẬT (không cần sửa template):
   Danh sách slot và mô tả ảnh cần chụp: pages/content.py (hàm slot(...)) và pages/views.py (khóa "photo").
 
 TRANG CHỦ
-  hero.jpg                     Ảnh chiến dịch: người mẫu mặc suit navy, đứng ở 1/3 bên phải,
+  hero.jpg                     Banner chính (ảnh cố định, header trong suốt nằm đè lên phần trên). Ảnh chiến dịch: người mẫu mặc suit navy, đứng ở 1/3 bên phải,
                                nền tối bên trái để đặt chữ. Ngang 16:9 hoặc rộng hơn, ≥ 2400px.
   category-suits.jpg           4:5   category-shirts.jpg   4:5   category-vests.jpg   4:5
   category-trousers.jpg        4:5   category-accessories.jpg 4:5
@@ -19,7 +19,8 @@ TRANG CHỦ
   booking.jpg                  Thợ may đo cho khách, gần vuông
   rental.jpg                   Tủ suit cho thuê trên móc, gần vuông
   story-conversation.jpg  story-measure.jpg  story-cloth.jpg  story-fitting.jpg   4:5
-  feedback-1.jpg … feedback-7.jpg   Ảnh khách hàng — CHỈ dùng khi khách đã đồng ý.
+  feedback-1.jpg … feedback-16.jpg  Ảnh khách hàng trên "quả cầu" — CHỈ dùng khi khách đã đồng ý.
+                               Ảnh lớn nhỏ / dọc ngang khác nhau đều được. Đổi số ô: FEEDBACK_COUNT.
                                Lời nhận xét và tên khách: pages/content.py → _feedback(...).
 
 TRANG TRONG

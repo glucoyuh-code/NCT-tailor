@@ -1,4 +1,4 @@
 {% load static %}{# Một vị trí ảnh (slot) — xem pages/media.py. Tham số: m, eager, sizes, ratio #}<figure class="media{% if m.is_placeholder %} media--placeholder{% endif %}"{% if ratio %} style="--ratio: {{ ratio }}"{% endif %}>
   <img src="{% static m.src %}" alt="{{ m.alt }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}{% if sizes %} sizes="{{ sizes }}"{% endif %}>
-  {% if m.is_placeholder %}<span class="ph-tag" title="Final photograph: {{ m.brief }}">Placeholder <span class="ph-tag__file">{{ m.file }}</span></span>{% endif %}
+  {% if m.is_placeholder %}<span class="ph-tag" title="Ảnh chính thức: {{ m.brief }}">Ảnh tạm <span class="ph-tag__file">{{ m.file }}</span></span>{% endif %}
 </figure>

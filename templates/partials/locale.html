@@ -1,13 +1,17 @@
-{# Hộp chọn quốc gia / ngôn ngữ. Lưu vào localStorage key "nct.locale". Logic: static/js/main.js #}
+{% comment %}
+  Popup chọn quốc gia / ngôn ngữ. Tự hiện lần đầu truy cập; lưu localStorage key "nct.locale";
+  không tự bật lại sau khi đã xác nhận; mở lại từ footer. Logic: static/js/main.js.
+  Lưu ý: hiện chỉ lưu lựa chọn. Website chưa có hệ thống đa ngôn ngữ hoàn chỉnh.
+{% endcomment %}
 <div class="locale" id="locale" role="dialog" aria-modal="false" aria-labelledby="locale-title" aria-describedby="locale-desc" hidden>
-  <button class="icon-btn locale__close" type="button" data-locale-close aria-label="Close region and language selection">
+  <button class="icon-btn locale__close" type="button" data-locale-close aria-label="Đóng hộp chọn quốc gia và ngôn ngữ">
     {% include "partials/icon.html" with name="close" %}
   </button>
-  <h2 class="locale__title" id="locale-title">Region and language</h2>
-  <p class="locale__desc" id="locale-desc">Chọn quốc gia và ngôn ngữ. We will remember your choice on this device.</p>
+  <h2 class="locale__title" id="locale-title">Quốc gia và ngôn ngữ</h2>
+  <p class="locale__desc" id="locale-desc">Chọn nơi bạn đang ở và ngôn ngữ hiển thị. Lựa chọn được ghi nhớ trên thiết bị này.</p>
   <form class="locale__form" id="locale-form">
     <label class="select-field">
-      <span>Country or region</span>
+      <span>Quốc gia</span>
       <select name="country">
         {% for code, label in site.countries %}
           <option value="{{ code }}"{% if code == "VN" %} selected{% endif %}>{{ label }}</option>
@@ -15,13 +19,13 @@
       </select>
     </label>
     <label class="select-field">
-      <span>Language</span>
+      <span>Ngôn ngữ</span>
       <select name="language">
         {% for code, label in site.languages %}
           <option value="{{ code }}"{% if code == "vi" %} selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
     </label>
-    <button class="btn btn--solid" type="submit">Confirm</button>
+    <button class="btn btn--solid" type="submit">Xác nhận</button>
   </form>
 </div>

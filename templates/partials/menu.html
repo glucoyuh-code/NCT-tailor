@@ -1,38 +1,42 @@
 {% with current=request.resolver_match.url_name %}
+{% comment %}
+  Menu hamburger: bảng trượt từ trái. 5 nhóm A–E, bấm tên nhóm để mở rộng / thu gọn.
+  Dữ liệu: pages/content.py → MENU_GROUPS. Logic: static/js/main.js.
+{% endcomment %}
 <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
   <div class="menu__backdrop" data-menu-close></div>
   <div class="menu__panel">
     <div class="menu__top">
       <h2 class="menu__title" id="menu-title">Menu</h2>
-      <button class="icon-btn" type="button" data-menu-close aria-label="Close menu">
+      <button class="icon-btn" type="button" data-menu-close aria-label="Đóng menu">
         {% include "partials/icon.html" with name="close" %}
       </button>
     </div>
 
-    <nav class="menu__nav" aria-label="Site">
-      <ul class="menu__main">
-        {% for link in site.menu_main %}
-          <li><a href="{{ link.url }}"{% if current == link.name %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
-        {% endfor %}
-      </ul>
-
-      <div class="menu__groups">
-        {% for group in site.menu_groups %}
-          <section class="menu__group" aria-labelledby="menu-group-{{ forloop.counter }}">
-            <h3 id="menu-group-{{ forloop.counter }}">{{ group.title }}</h3>
-            <ul>
+    <nav class="menu__nav" aria-label="Điều hướng chính">
+      {% for group in site.menu_groups %}
+        <section class="menu__group{% if group.open %} is-open{% endif %}">
+          <h3 class="menu__group-head">
+            <button class="menu__group-btn" type="button" aria-expanded="{% if group.open %}true{% else %}false{% endif %}" aria-controls="menu-group-{{ forloop.counter }}">
+              <span class="menu__group-letter" aria-hidden="true">{% cycle 'A' 'B' 'C' 'D' 'E' %}</span>
+              <span class="menu__group-title">{{ group.title }}</span>
+              <span class="menu__group-sign" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="menu__group-body" id="menu-group-{{ forloop.counter }}">
+            <ul class="menu__group-list">
               {% for link in group.links %}
                 <li><a href="{{ link.url }}"{% if current == link.name %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
               {% endfor %}
             </ul>
-          </section>
-        {% endfor %}
-      </div>
+          </div>
+        </section>
+      {% endfor %}
     </nav>
 
     <div class="menu__foot">
+      <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
       <address>{{ site.store.name }}, {{ site.store.street }}, {{ site.store.city }}<br>{{ site.store.visits }}</address>
-      <a class="btn btn--solid" href="{% url 'appointment' %}">Book an appointment</a>
     </div>
   </div>
 </div>

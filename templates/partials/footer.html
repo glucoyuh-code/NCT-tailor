@@ -1,7 +1,7 @@
 {% load static %}
 <footer class="site-footer">
   <div class="footer__top">
-    <a class="wordmark wordmark--footer" href="{% url 'home' %}" aria-label="NCT Tailor, home">
+    <a class="wordmark wordmark--footer" href="{% url 'home' %}" aria-label="NCT Tailor, trang chủ">
       <span>NCT</span><span class="wordmark__dot" aria-hidden="true">.</span><span>TAILOR</span>
     </a>
     <address class="footer__store">
@@ -10,10 +10,10 @@
       {{ site.store.city }}<br>
       <span class="footer__muted">{{ site.store.visits }}</span>
     </address>
-    <a class="btn btn--line-light" href="{% url 'appointment' %}">Book an appointment</a>
+    <a class="btn btn--line-light" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
   </div>
 
-  <nav class="footer__cols" aria-label="Footer">
+  <nav class="footer__cols" aria-label="Liên kết cuối trang">
     {% for column in site.footer_columns %}
       <section class="footer__col" aria-labelledby="footer-col-{{ forloop.counter }}">
         <h2 id="footer-col-{{ forloop.counter }}">{{ column.title }}</h2>
@@ -27,14 +27,14 @@
   </nav>
 
   <div class="footer__base">
-    <ul class="social" aria-label="NCT Tailor on social media">
+    <ul class="social" aria-label="NCT Tailor trên mạng xã hội">
       {% for s in site.social %}
         <li>
           {% if s.url %}
             <a href="{{ s.url }}" rel="noopener" target="_blank" aria-label="{{ s.name }}">{% include "partials/icon.html" with name=s.icon %}</a>
           {% else %}
             {# Chưa có URL: điền trong pages/content.py → SOCIAL_LINKS #}
-            <span class="social__pending" title="{{ s.name }} link to be added">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (link coming soon)</span></span>
+            <span class="social__pending" title="Liên kết {{ s.name }} sẽ được cập nhật">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (sắp cập nhật)</span></span>
           {% endif %}
         </li>
       {% endfor %}
@@ -42,10 +42,10 @@
 
     <button class="locale-btn" type="button" data-locale-open aria-controls="locale">
       {% include "partials/icon.html" with name="globe" %}
-      <span data-locale-summary>Vietnam, Tiếng Việt</span>
-      <span class="locale-btn__hint">Change</span>
+      <span data-locale-summary>Việt Nam, Tiếng Việt</span>
+      <span class="locale-btn__hint">Thay đổi</span>
     </button>
 
-    <p class="footer__copy">© {% now "Y" %} NCT Tailor. All rights reserved.</p>
+    <p class="footer__copy">© {% now "Y" %} NCT Tailor. Bảo lưu mọi quyền.</p>
   </div>
 </footer>

@@ -12,9 +12,9 @@ def _links(items):
 def site(request):
     return {
         "site": {
-            "menu_main": _links(content.MENU_MAIN),
             "menu_groups": [
-                {"title": g["title"], "links": _links(g["links"])} for g in content.MENU_GROUPS
+                {"title": g["title"], "open": g.get("open", False), "links": _links(g["links"])}
+                for g in content.MENU_GROUPS
             ],
             "footer_columns": [
                 {"title": c["title"], "links": _links(c["links"])} for c in content.FOOTER_COLUMNS
