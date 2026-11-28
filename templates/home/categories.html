@@ -1,3 +1,4 @@
+{% load static %}
 {% comment %}
   04 — Carousel danh mục dạng "hai trụ xoay".
   - Hai trụ cùng hiển thị MỘT danh mục: trụ trái là ảnh chính diện, trụ phải là ảnh góc nghiêng
@@ -34,13 +35,11 @@
     </div>
 
     <div class="cats__center">
-      {% comment %} Trụ giữa: nhãn dệt NCT và bộ đếm {% endcomment %}
-      <div class="label-tag" aria-hidden="true">
-        <span class="label-tag__mark">NCT</span>
-        <span class="label-tag__rule"></span>
-        <span class="label-tag__text">Tailor</span>
-        <span class="label-tag__small">Đà Nẵng</span>
-      </div>
+      {% comment %} Trụ giữa: logo NCT Bespoke & Suit (static/images/brand/) và bộ đếm {% endcomment %}
+      <picture class="cats__logo">
+        <source srcset="{% static 'images/brand/nct-logo-360.webp' %}" type="image/webp">
+        <img src="{% static 'images/brand/nct-logo-360.png' %}" alt="NCT Bespoke &amp; Suit" width="360" height="431" loading="lazy" decoding="async">
+      </picture>
       <p class="cats__count" aria-live="polite"><span data-carousel-count>1</span><span class="cats__total"> / {{ categories|length }}</span></p>
     </div>
 
