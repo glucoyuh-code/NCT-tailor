@@ -1,66 +1,216 @@
 /*
-  Menu và ô tìm kiếm trên header.
-  Không dùng thư viện. Nếu JavaScript tắt, link Search vẫn mở trang /search/.
+  NCT Tailor — hành vi chung cho mọi trang (không dùng thư viện).
+  1. Header: viền khi cuộn.
+  2. Menu hamburger: mở/đóng, khoá cuộn, giữ focus trong menu, Esc để đóng.
+  3. Ô tìm kiếm thả xuống. Không có JS thì link Search mở trang /search/.
+  4. Hộp chọn quốc gia / ngôn ngữ: tự hiện lần đầu, lưu localStorage, mở lại từ footer.
 */
 (function () {
+  "use strict";
+
+  var FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+  function trapFocus(container, event) {
+    if (event.key !== "Tab") return;
+    var items = Array.prototype.filter.call(container.querySelectorAll(FOCUSABLE), function (el) {
+      return el.offsetParent !== null;
+    });
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  /* ---------------------------------------------------------- header */
   var header = document.getElementById("site-header");
-  var menuToggle = document.getElementById("menu-toggle");
-  var drawer = document.getElementById("nav-drawer");
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle("is-scrolled", window.scrollY > 4);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* ---------------------------------------------------------- search */
   var searchToggle = document.getElementById("search-toggle");
   var searchPanel = document.getElementById("search-panel");
   var searchInput = document.getElementById("site-search");
 
-  if (!header || !menuToggle || !drawer || !searchToggle || !searchPanel) {
-    return;
-  }
-
-  function setMenu(open) {
-    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    menuToggle.classList.toggle("is-open", open);
-    drawer.hidden = !open;
-    document.body.classList.toggle("nav-open", open);
-    if (open) {
-      setSearch(false);
-    }
-  }
-
   function setSearch(open) {
+    if (!searchToggle || !searchPanel) return;
     searchToggle.setAttribute("aria-expanded", open ? "true" : "false");
     searchPanel.hidden = !open;
-    if (open) {
-      setMenu(false);
-      window.setTimeout(function () {
-        searchInput.focus();
-      }, 30);
+    if (open && searchInput) {
+      window.setTimeout(function () { searchInput.focus(); }, 20);
     }
   }
 
-  menuToggle.addEventListener("click", function () {
-    var open = menuToggle.getAttribute("aria-expanded") === "true";
-    setMenu(!open);
-  });
+  if (searchToggle && searchPanel) {
+    searchToggle.addEventListener("click", function (event) {
+      event.preventDefault();
+      setSearch(searchToggle.getAttribute("aria-expanded") !== "true");
+    });
+  }
 
-  searchToggle.addEventListener("click", function (event) {
-    event.preventDefault();
-    var open = searchToggle.getAttribute("aria-expanded") === "true";
-    setSearch(!open);
-  });
+  /* ---------------------------------------------------------- menu */
+  var menuToggle = document.getElementById("menu-toggle");
+  var menu = document.getElementById("site-menu");
+  var menuPanel = menu && menu.querySelector(".menu__panel");
+  var menuCloseTimer = null;
 
+  function openMenu() {
+    if (!menu) return;
+    window.clearTimeout(menuCloseTimer);
+    setSearch(false);
+    menu.hidden = false;
+    document.body.classList.add("is-locked");
+    menuToggle.setAttribute("aria-expanded", "true");
+    // khung hình kế tiếp để transition chạy
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { menu.classList.add("is-open"); });
+    });
+    var firstLink = menu.querySelector(".menu__main a");
+    window.setTimeout(function () { (firstLink || menuPanel).focus(); }, 60);
+  }
+
+  function closeMenu(returnFocus) {
+    if (!menu || menu.hidden) return;
+    menu.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("is-locked");
+    menuCloseTimer = window.setTimeout(function () { menu.hidden = true; }, 450);
+    if (returnFocus !== false) menuToggle.focus();
+  }
+
+  if (menuToggle && menu) {
+    menuToggle.addEventListener("click", function () {
+      if (menu.hidden) openMenu(); else closeMenu();
+    });
+    menu.addEventListener("click", function (event) {
+      if (event.target.closest("[data-menu-close]")) closeMenu();
+      else if (event.target.closest("a")) closeMenu(false);
+    });
+    menu.addEventListener("keydown", function (event) { trapFocus(menuPanel, event); });
+  }
+
+  /* ---------------------------------------------------------- locale */
+  var STORE_KEY = "nct.locale";
+  var DISMISS_KEY = "nct.locale.dismissed";
+  var locale = document.getElementById("locale");
+  var localeForm = document.getElementById("locale-form");
+
+  function readStore(storage, key) {
+    try { return storage.getItem(key); } catch (e) { return null; }
+  }
+
+  function writeStore(storage, key, value) {
+    try { storage.setItem(key, value); } catch (e) { /* trình duyệt chặn lưu trữ */ }
+  }
+
+  function savedLocale() {
+    var raw = readStore(window.localStorage, STORE_KEY);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+
+  function optionLabel(select, value) {
+    var option = select && select.querySelector('option[value="' + value + '"]');
+    return option ? option.textContent : value;
+  }
+
+  function renderSummary() {
+    if (!localeForm) return;
+    var saved = savedLocale();
+    var country = localeForm.elements.country;
+    var language = localeForm.elements.language;
+    if (saved) {
+      country.value = saved.country;
+      language.value = saved.language;
+    }
+    var text = optionLabel(country, country.value) + ", " + optionLabel(language, language.value);
+    document.querySelectorAll("[data-locale-summary]").forEach(function (el) { el.textContent = text; });
+  }
+
+  var lastLocaleTrigger = null;
+
+  function openLocale(byUser) {
+    if (!locale) return;
+    locale.hidden = false;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { locale.classList.add("is-open"); });
+    });
+    // Tự hiện lần đầu: không cướp focus. Mở bằng nút: chuyển focus vào hộp.
+    if (byUser) {
+      window.setTimeout(function () { localeForm.elements.country.focus(); }, 60);
+    }
+  }
+
+  function closeLocale() {
+    if (!locale || locale.hidden) return;
+    locale.classList.remove("is-open");
+    window.setTimeout(function () { locale.hidden = true; }, 450);
+    if (lastLocaleTrigger) {
+      lastLocaleTrigger.focus();
+      lastLocaleTrigger = null;
+    }
+  }
+
+  if (locale && localeForm) {
+    renderSummary();
+
+    localeForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var choice = {
+        country: localeForm.elements.country.value,
+        language: localeForm.elements.language.value,
+        savedAt: new Date().toISOString()
+      };
+      writeStore(window.localStorage, STORE_KEY, JSON.stringify(choice));
+      renderSummary();
+      document.documentElement.setAttribute("data-locale", choice.country + "-" + choice.language);
+      closeLocale();
+    });
+
+    locale.addEventListener("click", function (event) {
+      if (event.target.closest("[data-locale-close]")) {
+        // Đóng mà chưa xác nhận: không hỏi lại trong phiên này, nhưng sẽ hỏi ở lần ghé sau.
+        writeStore(window.sessionStorage, DISMISS_KEY, "1");
+        closeLocale();
+      }
+    });
+
+    document.querySelectorAll("[data-locale-open]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        lastLocaleTrigger = button;
+        openLocale(true);
+      });
+    });
+
+    var saved = savedLocale();
+    if (saved) {
+      document.documentElement.setAttribute("data-locale", saved.country + "-" + saved.language);
+    } else if (!readStore(window.sessionStorage, DISMISS_KEY)) {
+      window.setTimeout(function () { openLocale(false); }, 1400);
+    }
+  }
+
+  /* ---------------------------------------------------------- Escape */
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      setMenu(false);
+    if (event.key !== "Escape") return;
+    if (menu && !menu.hidden) {
+      closeMenu();
+    } else if (searchPanel && !searchPanel.hidden) {
       setSearch(false);
+      searchToggle.focus();
+    } else if (locale && !locale.hidden) {
+      writeStore(window.sessionStorage, DISMISS_KEY, "1");
+      closeLocale();
     }
   });
-
-  drawer.addEventListener("click", function (event) {
-    if (event.target.closest("a")) {
-      setMenu(false);
-    }
-  });
-
-  window.addEventListener("scroll", function () {
-    header.classList.toggle("is-scrolled", window.scrollY > 8);
-  }, { passive: true });
 })();

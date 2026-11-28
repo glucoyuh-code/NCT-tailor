@@ -1,0 +1,22 @@
+<section class="collection" id="collection" aria-labelledby="collection-title">
+  <div class="collection__head">
+    <h2 class="collection__title" id="collection-title">The Collection</h2>
+    <p class="collection__intro">Four house silhouettes. Each one is a starting point: the cloth, the lapel, and the fit are decided with you.</p>
+  </div>
+
+  <ul class="collection__grid" role="list">
+    {% for look in collection %}
+      <li class="look">
+        <a class="look__link" href="{% url look.url_name %}">
+          {% include "partials/media.html" with m=look.media sizes="(min-width: 1000px) 24vw, (min-width: 640px) 45vw, 78vw" %}
+          <h3 class="look__title">{{ look.title }}</h3>
+          <p class="look__text">{{ look.text }}</p>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="collection__cta">
+    <a class="btn btn--solid" href="{% url 'collections' %}">View all collections</a>
+  </div>
+</section>

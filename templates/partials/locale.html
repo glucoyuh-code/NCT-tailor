@@ -1,0 +1,27 @@
+{# Hộp chọn quốc gia / ngôn ngữ. Lưu vào localStorage key "nct.locale". Logic: static/js/main.js #}
+<div class="locale" id="locale" role="dialog" aria-modal="false" aria-labelledby="locale-title" aria-describedby="locale-desc" hidden>
+  <button class="icon-btn locale__close" type="button" data-locale-close aria-label="Close region and language selection">
+    {% include "partials/icon.html" with name="close" %}
+  </button>
+  <h2 class="locale__title" id="locale-title">Region and language</h2>
+  <p class="locale__desc" id="locale-desc">Chọn quốc gia và ngôn ngữ. We will remember your choice on this device.</p>
+  <form class="locale__form" id="locale-form">
+    <label class="select-field">
+      <span>Country or region</span>
+      <select name="country">
+        {% for code, label in site.countries %}
+          <option value="{{ code }}"{% if code == "VN" %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="select-field">
+      <span>Language</span>
+      <select name="language">
+        {% for code, label in site.languages %}
+          <option value="{{ code }}"{% if code == "vi" %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn--solid" type="submit">Confirm</button>
+  </form>
+</div>

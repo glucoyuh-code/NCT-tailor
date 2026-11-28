@@ -1,0 +1,44 @@
+{% with current=request.resolver_match.url_name %}
+<header class="site-header" id="site-header">
+  <div class="bar">
+    <div class="bar__left">
+      <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+        <span class="menu-btn__lines" aria-hidden="true"></span>
+        <span class="menu-btn__label">Menu</span>
+      </button>
+      <nav class="quick" aria-label="Featured categories">
+        <a href="{% url 'suits' %}"{% if current == 'suits' %} aria-current="page"{% endif %}>Suits</a>
+        <a href="{% url 'shirts' %}"{% if current == 'shirts' %} aria-current="page"{% endif %}>Shirts</a>
+        <a href="{% url 'weddings' %}"{% if current == 'weddings' %} aria-current="page"{% endif %}>Weddings</a>
+      </nav>
+    </div>
+
+    <a class="wordmark" href="{% url 'home' %}" aria-label="NCT Tailor, home">
+      <span>NCT</span><span class="wordmark__dot" aria-hidden="true">.</span><span>TAILOR</span>
+    </a>
+
+    <div class="bar__right">
+      <a class="tool" id="search-toggle" href="{% url 'search' %}" aria-expanded="false" aria-controls="search-panel">
+        {% include "partials/icon.html" with name="search" %}<span class="tool__label">Search</span>
+      </a>
+      <a class="tool tool--account" href="{% url 'account' %}"{% if current == 'account' %} aria-current="page"{% endif %}>
+        {% include "partials/icon.html" with name="account" %}<span class="tool__label">Account</span>
+      </a>
+      <a class="tool tool--book" href="{% url 'appointment' %}"{% if current == 'appointment' %} aria-current="page"{% endif %}>
+        {% include "partials/icon.html" with name="calendar" %}<span class="tool__label">Book</span>
+      </a>
+      <a class="tool tool--track" href="{% url 'track_order' %}"{% if current == 'track_order' %} aria-current="page"{% endif %}>
+        {% include "partials/icon.html" with name="parcel" %}<span class="tool__label">Track order</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="search-panel" id="search-panel" hidden>
+    <form class="search-panel__form" action="{% url 'search' %}" method="get" role="search">
+      <label class="sr-only" for="site-search">Search NCT Tailor</label>
+      <input id="site-search" type="search" name="q" placeholder="Search suits, shirts, weddings" value="{{ request.GET.q }}" autocomplete="off">
+      <button class="btn btn--solid" type="submit">Search</button>
+    </form>
+  </div>
+</header>
+{% endwith %}

@@ -1,0 +1,20 @@
+{# SECTION 07 + 08 — Đặt lịch (trái) và Thuê suit (phải), cùng cấp độ thị giác #}
+<section class="services" aria-label="Appointments and rental">
+  <article class="service service--booking" aria-labelledby="booking-title">
+    {% include "partials/media.html" with m=booking sizes="(min-width: 900px) 50vw, 100vw" %}
+    <div class="service__body">
+      <h2 class="service__title" id="booking-title">Book an appointment</h2>
+      <p class="service__text">A first visit is a conversation, a measure, and cloth in your hands. Tell us the occasion and the date you need it.</p>
+      <a class="btn btn--light" href="{% url 'appointment' %}">Book now</a>
+    </div>
+  </article>
+
+  <article class="service service--rental" aria-labelledby="rental-title">
+    {% include "partials/media.html" with m=rental sizes="(min-width: 900px) 50vw, 100vw" %}
+    <div class="service__body">
+      <h2 class="service__title" id="rental-title">Suit rental</h2>
+      <p class="service__text">A tailored suit for a single occasion: a wedding, a gala, a ceremony. Chosen and tried on at the atelier.</p>
+      <a class="btn btn--solid" href="{% url 'rental' %}">Explore rental</a>
+    </div>
+  </article>
+</section>

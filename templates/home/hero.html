@@ -1,0 +1,16 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__media">
+    {% include "partials/media.html" with m=hero eager=True %}
+  </div>
+  <div class="hero__inner">
+    <h1 class="hero__title" id="hero-title">
+      <span class="hero__line">Tailored to</span>
+      <span class="hero__line">Perfection</span>
+    </h1>
+    <p class="hero__lead">Discover the art of bespoke tailoring. Crafted around you, designed to define you.</p>
+    <div class="hero__actions">
+      <a class="btn btn--light" href="#collection">Explore collection</a>
+      <a class="btn btn--line-light" href="{% url 'appointment' %}">Book an appointment</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+{# Carousel danh mục: luôn hiện 2 thẻ, mũi tên tiến/lùi 1 thẻ, không tự chạy. Logic: static/js/home.js #}
+<section class="cats" aria-labelledby="cats-title">
+  <div class="cats__head">
+    <h2 class="cats__title" id="cats-title">The wardrobe</h2>
+    <p class="cats__intro">Five garments, each drafted from your own measurements.</p>
+  </div>
+
+  <div class="cats__stage" data-carousel aria-roledescription="carousel" aria-label="Product categories">
+    <ul class="cats__list" role="list">
+      {% for cat in categories %}
+        <li class="cat" data-index="{{ forloop.counter0 }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ categories|length }}: {{ cat.name }}">
+          <a class="cat__link" href="{% url cat.url_name %}">
+            {% include "partials/media.html" with m=cat.media sizes="(min-width: 900px) 40vw, 45vw" %}
+            <span class="cat__caption">
+              <span class="cat__name">{{ cat.name }}</span>
+              <span class="cat__note">{{ cat.note }}</span>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="cats__center">
+      {# Nhãn dệt NCT — yếu tố nhận diện giữa hai thẻ #}
+      <div class="label-tag" aria-hidden="true">
+        <span class="label-tag__mark">NCT</span>
+        <span class="label-tag__rule"></span>
+        <span class="label-tag__text">Tailor</span>
+        <span class="label-tag__small">Đà Nẵng</span>
+      </div>
+      <div class="cats__controls">
+        <button class="arrow-btn" type="button" data-carousel-prev aria-label="Previous category">
+          {% include "partials/icon.html" with name="arrow-left" %}
+        </button>
+        <p class="cats__count" aria-live="polite"><span data-carousel-count>1–2</span><span class="cats__total"> / {{ categories|length }}</span></p>
+        <button class="arrow-btn" type="button" data-carousel-next aria-label="Next category">
+          {% include "partials/icon.html" with name="arrow-right" %}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

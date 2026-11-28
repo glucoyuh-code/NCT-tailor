@@ -1,0 +1,47 @@
+{% load static %}
+{% comment %}
+  SECTION 05 — Video chuyển mùa: con thuyền đi qua bốn mùa.
+  VIDEO CUỐI CÙNG: đặt file tại static/video/seasonal-voyage.mp4 (H.264, 1920×820 hoặc 21:9, không tiếng, ~20–40s, lặp mượt).
+  Khi file có mặt, thẻ <video> tự thay cho cảnh minh hoạ CSS bên dưới.
+{% endcomment %}
+<section class="voyage" aria-labelledby="voyage-title" data-voyage>
+  <div class="voyage__frame">
+    {% if voyage.src %}
+      <video class="voyage__video" autoplay muted loop playsinline preload="metadata" poster="{% static voyage.poster %}" aria-hidden="true">
+        <source src="{% static voyage.src %}" type="video/mp4">
+      </video>
+    {% else %}
+      <div class="voyage__scene" aria-hidden="true">
+        <div class="sky sky--spring"></div>
+        <div class="sky sky--summer"></div>
+        <div class="sky sky--autumn"></div>
+        <div class="sky sky--winter"></div>
+        <div class="voyage__sun"></div>
+        <div class="voyage__sea">
+          <span class="wave wave--1"></span><span class="wave wave--2"></span><span class="wave wave--3"></span>
+        </div>
+        <div class="voyage__ship">
+          <svg viewBox="0 0 330 190" focusable="false">
+            <path d="M30 150 L285 150 L262 176 Q160 184 52 176 Z M118 22 Q84 80 56 146 L118 146 Z M188 40 Q160 92 138 146 L188 146 Z M193 38 L300 146 L196 146 Z"/>
+            <path class="rig" d="M118 18V150M190 34V150M285 150L322 138"/>
+          </svg>
+        </div>
+      </div>
+      <span class="ph-tag ph-tag--film">Placeholder film <span class="ph-tag__file">static/video/seasonal-voyage.mp4</span></span>
+    {% endif %}
+
+    <div class="voyage__caption">
+      <h2 class="voyage__title" id="voyage-title">Through every season</h2>
+      <p class="voyage__text">Linen when the heat comes, wool when the rains turn. The cloth follows the season; the cut stays yours.</p>
+    </div>
+
+    <ol class="season-list" role="list" aria-label="Seasons in the film">
+      <li>Spring</li><li>Summer</li><li>Autumn</li><li>Winter</li>
+    </ol>
+
+    <button class="voyage__toggle" type="button" data-voyage-toggle aria-pressed="false">
+      <span class="voyage__toggle-pause">{% include "partials/icon.html" with name="pause" %}<span class="sr-only">Pause the film</span></span>
+      <span class="voyage__toggle-play">{% include "partials/icon.html" with name="play" %}<span class="sr-only">Play the film</span></span>
+    </button>
+  </div>
+</section>

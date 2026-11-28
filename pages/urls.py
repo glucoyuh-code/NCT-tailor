@@ -4,15 +4,36 @@ from django.urls import path
 
 from . import views
 
+# Trang nội dung dùng chung template page.html: (slug trong URL, tên url).
+CONTENT_PAGES = [
+    ("suits", "suits"),
+    ("shirts", "shirts"),
+    ("weddings", "weddings"),
+    ("vests", "vests"),
+    ("trousers", "trousers"),
+    ("accessories", "accessories"),
+    ("bespoke", "bespoke"),
+    ("rental", "rental"),
+    ("alterations", "alterations"),
+    ("personal-tailoring", "personal_tailoring"),
+    ("group-tailoring", "group_tailoring"),
+    ("virtual-try-on", "virtual_try_on"),
+    ("atelier", "atelier"),
+    ("contact", "contact"),
+    ("collections", "collections"),
+    ("process", "process"),
+    ("fabrics", "fabrics"),
+    ("journal", "journal"),
+    ("faqs", "faqs"),
+    ("policies", "policies"),
+]
+
 urlpatterns = [
     path("", views.home, name="home"),
-    path("suits/", views.page, {"slug": "suits"}, name="suits"),
-    path("shirts/", views.page, {"slug": "shirts"}, name="shirts"),
-    path("weddings/", views.page, {"slug": "weddings"}, name="weddings"),
-    path("bespoke/", views.page, {"slug": "bespoke"}, name="bespoke"),
-    path("atelier/", views.page, {"slug": "atelier"}, name="atelier"),
-    path("alterations/", views.page, {"slug": "alterations"}, name="alterations"),
-    path("faqs/", views.page, {"slug": "faqs"}, name="faqs"),
+    *[
+        path(f"{slug}/", views.page, {"slug": slug}, name=name)
+        for slug, name in CONTENT_PAGES
+    ],
     path("appointment/", views.appointment, name="appointment"),
     path("track-order/", views.track_order, name="track_order"),
     path("account/", views.account, name="account"),

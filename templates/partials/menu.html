@@ -1,0 +1,39 @@
+{% with current=request.resolver_match.url_name %}
+<div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+  <div class="menu__backdrop" data-menu-close></div>
+  <div class="menu__panel">
+    <div class="menu__top">
+      <h2 class="menu__title" id="menu-title">Menu</h2>
+      <button class="icon-btn" type="button" data-menu-close aria-label="Close menu">
+        {% include "partials/icon.html" with name="close" %}
+      </button>
+    </div>
+
+    <nav class="menu__nav" aria-label="Site">
+      <ul class="menu__main">
+        {% for link in site.menu_main %}
+          <li><a href="{{ link.url }}"{% if current == link.name %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
+        {% endfor %}
+      </ul>
+
+      <div class="menu__groups">
+        {% for group in site.menu_groups %}
+          <section class="menu__group" aria-labelledby="menu-group-{{ forloop.counter }}">
+            <h3 id="menu-group-{{ forloop.counter }}">{{ group.title }}</h3>
+            <ul>
+              {% for link in group.links %}
+                <li><a href="{{ link.url }}"{% if current == link.name %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    </nav>
+
+    <div class="menu__foot">
+      <address>{{ site.store.name }}, {{ site.store.street }}, {{ site.store.city }}<br>{{ site.store.visits }}</address>
+      <a class="btn btn--solid" href="{% url 'appointment' %}">Book an appointment</a>
+    </div>
+  </div>
+</div>
+{% endwith %}

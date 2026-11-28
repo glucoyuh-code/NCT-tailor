@@ -26,7 +26,7 @@
             {% if form.date %}<li>Preferred date: {{ form.date }}</li>{% endif %}
             {% if form.note %}<li>Note: {{ form.note }}</li>{% endif %}
           </ul>
-          <a class="btn btn-light" href="{% url 'home' %}">Back to the house</a>
+          <a class="btn btn--solid" href="{% url 'home' %}">Back to the house</a>
         </div>
       {% else %}
         <form class="booking-form" method="post" action="{% url 'appointment' %}">
@@ -58,7 +58,7 @@
             <span>Note</span>
             <textarea name="note" rows="4">{{ form.note }}</textarea>
           </label>
-          <button class="btn btn-primary" type="submit">Request a Fitting</button>
+          <button class="btn btn--solid" type="submit">Request a Fitting</button>
           <p class="fine-print">Sending this form does not store a booking. It only shows how the page will work later.</p>
         </form>
       {% endif %}

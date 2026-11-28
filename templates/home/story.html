@@ -1,0 +1,41 @@
+{% load static %}
+{# SECTION 09 — Câu chuyện thương hiệu. Vòng thước dây xoay theo cuộn trang (home.js). #}
+<section class="story" aria-labelledby="story-title" data-story>
+  <div class="story__grid">
+    <div class="story__main">
+      <header class="story__intro">
+        <h2 class="story__title" id="story-title">A small house for a precise shoulder.</h2>
+        <p class="story__lead">NCT Tailor cuts clothing for men who notice the line of a lapel. We measure in Đà Nẵng, choose the cloth with you, and finish each garment for one client, not for a size on a rail.</p>
+      </header>
+
+      <ol class="chapters" role="list">
+        {% for ch in chapters %}
+          <li class="chapter chapter--{% cycle 'a' 'b' %}" data-chapter="{{ forloop.counter }}" data-chapter-title="{{ ch.title }}">
+            <div class="chapter__media" data-parallax>
+              {% include "partials/media.html" with m=ch.media sizes="(min-width: 1000px) 34vw, 90vw" %}
+            </div>
+            <div class="chapter__body">
+              <span class="chapter__num" aria-hidden="true">0{{ forloop.counter }}</span>
+              <h3 class="chapter__title">{{ ch.title }}</h3>
+              <p class="chapter__text">{{ ch.text }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+
+      <div class="story__cta">
+        <a class="btn btn--solid" href="{% url 'atelier' %}">Discover our story</a>
+      </div>
+    </div>
+
+    <div class="story__aside" aria-hidden="true">
+      <div class="tape">
+        <img class="tape__ring" src="{% static 'images/placeholders/tape-ring.svg' %}" alt="" loading="lazy" data-tape>
+        <div class="tape__center">
+          <span class="tape__num" data-tape-num>01</span>
+          <span class="tape__label" data-tape-label>{{ chapters.0.title }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
