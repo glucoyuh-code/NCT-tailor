@@ -276,6 +276,13 @@ _FEEDBACK_PLACEHOLDERS = [
 ]
 
 
+# Mô tả ảnh (alt) riêng cho từng ô đã có ảnh thật. Ô chưa có: dùng mô tả chung.
+# Ô và tỉ lệ khung: 1,5,9,13 vuông · 2,6,10,14 dọc 2:3 · 3,7,11,15 ngang 4:3 · 4,8,12,16 dọc 4:5
+FEEDBACK_ALT = {
+    2: "Quý ông mặc tuxedo đen ve satin, sơ mi trắng và nơ đen, chỉnh cổ tay áo trước rèm nhung",
+}
+
+
 def _feedback(n):
     return {
         "shape": _FEEDBACK_SHAPES[(n * 3) % len(_FEEDBACK_SHAPES)],
@@ -283,7 +290,7 @@ def _feedback(n):
         "name": "",  # ví dụ: "Anh Minh, chú rể, 2026"
         "media": slot(
             f"feedback-{n}",
-            "Khách hàng mặc trang phục NCT Tailor",
+            FEEDBACK_ALT.get(n, "Khách hàng mặc trang phục NCT Tailor"),
             _FEEDBACK_PLACEHOLDERS[(n - 1) % len(_FEEDBACK_PLACEHOLDERS)],
             "ảnh khách hàng, đã được khách đồng ý",
         ),
