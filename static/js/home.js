@@ -1,0 +1,571 @@
+/*
+  NCT Tailor — trang chủ (không dùng thư viện).
+  1. Carousel danh mục: 2 thẻ, mũi tên tiến/lùi 1 thẻ, vòng tròn 5 mục, không tự chạy.
+  2. Video chuyển mùa: tuyết rơi (canvas), nút tạm dừng, ảnh thay thế khi video lỗi.
+  3. Câu chuyện: vòng thước dây xoay theo cuộn, số chương cập nhật, ảnh trôi nhẹ.
+     Thiết bị yếu hoặc bật giảm chuyển động: bỏ hiệu ứng cuộn, giữ bố cục tĩnh.
+  4. Feedback: ảnh xếp thành quả cầu quanh dòng chữ, kéo để xoay theo hướng kéo,
+     nhấn ảnh để phóng to, nhấn ra ngoài để ảnh thu về chỗ cũ.
+*/
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+    (navigator.connection && navigator.connection.saveData);
+
+  function onVisible(el, callback) {
+    if (!("IntersectionObserver" in window)) { callback(true); return; }
+    new IntersectionObserver(function (entries) {
+      callback(entries[0].isIntersecting);
+    }, { rootMargin: "100px 0px" }).observe(el);
+  }
+
+  /* ---------------------------------------------------------- 1. carousel */
+  var stage = document.querySelector("[data-carousel]");
+  if (stage) {
+    var cards = Array.prototype.slice.call(stage.querySelectorAll(".cat"));
+    var countEl = stage.querySelector("[data-carousel-count]");
+    var total = cards.length;
+    var start = 0;
+    var busy = false;
+
+    var render = function () {
+      var right = (start + 1) % total;
+      cards.forEach(function (card, i) {
+        var pos = i === start ? "left" : i === right ? "right" : "off";
+        card.setAttribute("data-pos", pos);
+        var hidden = pos === "off";
+        card.setAttribute("aria-hidden", hidden ? "true" : "false");
+        if ("inert" in card) card.inert = hidden;
+        card.querySelectorAll("a").forEach(function (a) {
+          if (hidden) a.setAttribute("tabindex", "-1"); else a.removeAttribute("tabindex");
+        });
+      });
+      if (countEl) countEl.textContent = String(start + 1);
+    };
+
+    var move = function (step) {
+      if (busy) return;
+      var next = (start + step + total) % total;
+      if (reduceMotion.matches) {
+        start = next;
+        render();
+        return;
+      }
+      busy = true;
+      var shift = step > 0 ? "-28px" : "28px";
+      var visible = cards.filter(function (c) { return c.getAttribute("data-pos") !== "off"; });
+      visible.forEach(function (c) {
+        c.style.setProperty("--shift", shift);
+        c.classList.add("is-out");
+      });
+      window.setTimeout(function () {
+        visible.forEach(function (c) { c.classList.remove("is-out"); });
+        start = next;
+        render();
+        var incoming = cards.filter(function (c) { return c.getAttribute("data-pos") !== "off"; });
+        incoming.forEach(function (c, i) {
+          c.style.setProperty("--shift", shift);
+          c.classList.add("is-enter");
+          c.style.transitionDelay = (i * 0.08) + "s";
+        });
+        void stage.offsetWidth; // reflow để transition chạy
+        incoming.forEach(function (c) { c.classList.remove("is-enter"); });
+        window.setTimeout(function () {
+          incoming.forEach(function (c) { c.style.transitionDelay = ""; });
+          busy = false;
+        }, 800);
+      }, 380);
+    };
+
+    stage.querySelector("[data-carousel-prev]").addEventListener("click", function () { move(-1); });
+    stage.querySelector("[data-carousel-next]").addEventListener("click", function () { move(1); });
+    stage.addEventListener("keydown", function (event) {
+      if (event.target.closest("a, button") && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+    render();
+  }
+
+  /* ---------------------------------------------------------- 2. voyage */
+  var voyage = document.querySelector("[data-voyage]");
+  if (voyage) {
+    var toggle = voyage.querySelector("[data-voyage-toggle]");
+    var video = voyage.querySelector("video");
+    var canvas = voyage.querySelector("[data-snow]");
+    var paused = false;
+    var visible = false;
+
+    // --- tuyết rơi
+    var snow = null;
+    if (canvas && canvas.getContext) {
+      var ctx = canvas.getContext("2d");
+      var flakes = [];
+      var running = false;
+      var last = 0;
+
+      var size = function () {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = canvas.clientWidth;
+        var h = canvas.clientHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var count = Math.min(lowPower ? 80 : 200, Math.round((w * h) / 7000));
+        flakes = [];
+        for (var i = 0; i < count; i++) {
+          var r = 0.6 + Math.random() * 2;
+          flakes.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: r,
+            vy: 0.25 + r * 0.32,
+            phase: Math.random() * Math.PI * 2,
+            sway: 0.2 + Math.random() * 0.5,
+            a: 0.45 + Math.random() * 0.5
+          });
+        }
+      };
+
+      var draw = function (dt) {
+        var w = canvas.clientWidth;
+        var h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          if (dt) {
+            f.phase += 0.012 * dt;
+            f.y += f.vy * dt;
+            f.x += (Math.sin(f.phase) * f.sway - 0.35) * dt; // gió nhẹ ngược hướng tàu
+            if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+            if (f.x < -4) f.x = w + 4;
+          }
+          ctx.globalAlpha = f.a;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+        }
+      };
+
+      var loop = function (t) {
+        if (!running) return;
+        var dt = last ? Math.min((t - last) / 16.67, 3) : 1;
+        last = t;
+        draw(dt);
+        window.requestAnimationFrame(loop);
+      };
+
+      snow = {
+        start: function () {
+          if (running || reduceMotion.matches) return;
+          running = true;
+          last = 0;
+          window.requestAnimationFrame(loop);
+        },
+        stop: function () { running = false; }
+      };
+
+      size();
+      draw(0); // khung tĩnh (dùng cho chế độ giảm chuyển động)
+      window.addEventListener("resize", function () { size(); draw(0); });
+    }
+
+    var sync = function () {
+      var play = visible && !paused;
+      voyage.classList.toggle("is-offscreen", !visible);
+      if (snow) { if (play) snow.start(); else snow.stop(); }
+      if (video) {
+        if (play) video.play().catch(function () {}); else video.pause();
+      }
+    };
+
+    toggle.addEventListener("click", function () {
+      paused = !paused;
+      voyage.classList.toggle("is-paused", paused);
+      toggle.setAttribute("aria-pressed", paused ? "true" : "false");
+      sync();
+    });
+
+    if (video) {
+      // Video lỗi: ẩn video, ảnh tĩnh thay thế (.voyage__fallback) hiện ra phía dưới.
+      var hideVideo = function () { video.hidden = true; };
+      video.addEventListener("error", hideVideo);
+      Array.prototype.forEach.call(video.querySelectorAll("source"), function (s) {
+        s.addEventListener("error", hideVideo);
+      });
+      if (reduceMotion.matches) {
+        video.removeAttribute("autoplay");
+        paused = true;
+      }
+    }
+
+    onVisible(voyage, function (isVisible) {
+      visible = isVisible;
+      sync();
+    });
+  }
+
+  /* ---------------------------------------------------------- 3. story */
+  var story = document.querySelector("[data-story]");
+  if (story) {
+    var chapters = Array.prototype.slice.call(story.querySelectorAll(".chapter"));
+    var tape = story.querySelector("[data-tape]");
+    var tapeNum = story.querySelector("[data-tape-num]");
+    var tapeLabel = story.querySelector("[data-tape-label]");
+    var media = Array.prototype.slice.call(story.querySelectorAll("[data-parallax]"));
+    var ticking = false;
+
+    var setChapter = function (chapter) {
+      var n = chapter.getAttribute("data-chapter");
+      if (tapeNum.textContent === "0" + n) return;
+      tapeNum.textContent = "0" + n;
+      tapeLabel.textContent = chapter.getAttribute("data-chapter-title");
+    };
+
+    if ("IntersectionObserver" in window) {
+      var revealer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealer.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -15% 0px" });
+
+      var active = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setChapter(entry.target);
+        });
+      }, { rootMargin: "-45% 0px -45% 0px" });
+
+      chapters.forEach(function (c) {
+        revealer.observe(c);
+        active.observe(c);
+      });
+    } else {
+      chapters.forEach(function (c) { c.classList.add("is-visible"); });
+    }
+
+    var update = function () {
+      ticking = false;
+      var rect = story.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var progress = Math.min(1, Math.max(0, (vh - rect.top) / (rect.height + vh)));
+      // Thước dây quay khoảng 1/3 vòng qua toàn section
+      tape.style.setProperty("--turn", (-130 * progress).toFixed(2) + "deg");
+      media.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var center = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
+        el.style.setProperty("--py", (center * -18).toFixed(1) + "px");
+      });
+    };
+
+    var onScroll = function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    if (!reduceMotion.matches && !lowPower) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      update();
+    }
+  }
+
+  /* ---------------------------------------------------------- 4. globe + zoom */
+  var globe = document.querySelector("[data-globe]");
+  if (globe) {
+    var items = Array.prototype.slice.call(globe.querySelectorAll("[data-tile]"));
+    var n = items.length;
+    var GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    var IDLE = reduceMotion.matches ? 0 : 0.0016;   // rad / khung hình (~5.5°/giây)
+    var DRAG = 0.0042;                              // rad / px kéo
+    var MAX_V = 0.045;
+
+    // Phân bố đều các ảnh trên mặt cầu (Fibonacci sphere)
+    var points = items.map(function (_, i) {
+      var y = 1 - 2 * (i + 0.5) / n;
+      var r = Math.sqrt(1 - y * y);
+      var t = GOLDEN * i;
+      return { x: Math.cos(t) * r, y: y, z: Math.sin(t) * r };
+    });
+
+    var rotX = -0.32;
+    var rotY = 0.4;
+    var velX = 0;
+    var velY = -IDLE;
+    var idleX = 0;
+    var idleY = -IDLE;      // hướng tự xoay; đổi theo hướng người dùng kéo gần nhất
+    var dragging = false;
+    var moved = 0;
+    var suppressClick = false;
+    var lastX = 0;
+    var lastY = 0;
+    var lastT = 0;
+    var hoverSlow = 1;
+    var frozen = false;     // dừng khi đang xem ảnh phóng to
+    var inView = false;
+    var rafId = 0;
+    var prevT = 0;
+
+    var layout = function () {
+      var w = globe.clientWidth;
+      var h = globe.clientHeight;
+      var rx = Math.min(w * 0.44, h * 0.78);
+      var ry = h * 0.39;
+      var persp = rx * 3.2;
+      var cx = Math.cos(rotX), sx = Math.sin(rotX);
+      var cy = Math.cos(rotY), sy = Math.sin(rotY);
+      for (var i = 0; i < n; i++) {
+        var p = points[i];
+        var x1 = p.x * cy - p.z * sy;
+        var z1 = p.x * sy + p.z * cy;
+        var y2 = p.y * cx - z1 * sx;
+        var z2 = p.y * sx + z1 * cx;
+        var depth = (z2 + 1) / 2;                       // 0 = phía sau, 1 = phía trước
+        var k = persp / (persp - z2 * rx);
+        var s = k * (0.5 + 0.5 * depth);
+        var el = items[i];
+        el.style.transform = "translate(-50%, -50%) translate3d(" + (x1 * rx * k).toFixed(1) + "px," +
+          (y2 * ry * k).toFixed(1) + "px,0) scale(" + s.toFixed(3) + ")";
+        // nửa trước rõ nét, nửa sau mờ dần để tạo chiều sâu
+        el.style.opacity = (depth >= 0.5 ? 1 : 0.18 + depth * 1.64).toFixed(3);
+        el.style.zIndex = String(Math.round(depth * 400));
+      }
+    };
+
+    var tick = function (t) {
+      rafId = 0;
+      var dt = prevT ? Math.min((t - prevT) / 16.67, 3) : 1;
+      prevT = t;
+      if (!dragging && !frozen) {
+        // quán tính sau khi thả, rồi trở về tốc độ tự xoay chậm theo hướng vừa kéo
+        var ease = reduceMotion.matches ? 1 : 0.025 * dt;
+        velX += (idleX * hoverSlow - velX) * ease;
+        velY += (idleY * hoverSlow - velY) * ease;
+        rotX += velX * dt;
+        rotY += velY * dt;
+      }
+      layout();
+      if (inView && (!reduceMotion.matches || dragging)) rafId = window.requestAnimationFrame(tick);
+    };
+
+    var kick = function () {
+      if (!rafId) { prevT = 0; rafId = window.requestAnimationFrame(tick); }
+    };
+
+    var setIdleFrom = function (vx, vy) {
+      var len = Math.sqrt(vx * vx + vy * vy);
+      if (len > 0.0004) {
+        idleX = (vx / len) * IDLE;
+        idleY = (vy / len) * IDLE;
+      }
+    };
+
+    globe.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      dragging = true;
+      moved = 0;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastT = performance.now();
+      velX = 0;
+      velY = 0;
+      kick();
+    });
+
+    globe.addEventListener("pointermove", function (event) {
+      if (!dragging) {
+        return;
+      }
+      var dx = event.clientX - lastX;
+      var dy = event.clientY - lastY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 6 && !globe.classList.contains("is-dragging")) {
+        globe.classList.add("is-dragging");
+        try { globe.setPointerCapture(event.pointerId); } catch (e) { /* bỏ qua */ }
+      }
+      var now = performance.now();
+      var frames = Math.max((now - lastT) / 16.67, 0.5);
+      rotY -= dx * DRAG;
+      rotX -= dy * DRAG;
+      velY = Math.max(-MAX_V, Math.min(MAX_V, (-dx * DRAG) / frames));
+      velX = Math.max(-MAX_V, Math.min(MAX_V, (-dy * DRAG) / frames));
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastT = now;
+      if (reduceMotion.matches) layout();
+    });
+
+    var endDrag = function () {
+      if (!dragging) return;
+      dragging = false;
+      if (moved > 6) {
+        suppressClick = true;
+        setIdleFrom(velX, velY);
+        window.setTimeout(function () { suppressClick = false; }, 0);
+      }
+      globe.classList.remove("is-dragging");
+      if (reduceMotion.matches) { velX = 0; velY = 0; }
+      kick();
+    };
+
+    globe.addEventListener("pointerup", endDrag);
+    globe.addEventListener("pointercancel", endDrag);
+    globe.addEventListener("lostpointercapture", endDrag);
+
+    // Chặn cú "click" sinh ra sau khi kéo
+    globe.addEventListener("click", function (event) {
+      if (suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }
+    }, true);
+
+    // Rê chuột lên một ảnh: cầu xoay chậm lại để dễ chọn
+    globe.addEventListener("pointerover", function (event) {
+      hoverSlow = event.target.closest("[data-tile]") ? 0.35 : 1;
+    });
+    globe.addEventListener("pointerleave", function () { hoverSlow = 1; });
+
+    // Bàn phím: mũi tên để xoay
+    globe.addEventListener("keydown", function (event) {
+      var map = { ArrowLeft: [0, 0.02], ArrowRight: [0, -0.02], ArrowUp: [0.02, 0], ArrowDown: [-0.02, 0] };
+      var v = map[event.key];
+      if (!v) return;
+      {
+        event.preventDefault();
+        if (reduceMotion.matches) {
+          rotX += v[0] * 6;
+          rotY += v[1] * 6;
+          layout();
+        } else {
+          velX += v[0];
+          velY += v[1];
+          setIdleFrom(v[0], v[1]);
+          kick();
+        }
+      }
+    });
+
+    globe.addEventListener("focusin", function () { hoverSlow = 0.35; });
+    globe.addEventListener("focusout", function () { hoverSlow = 1; });
+
+    window.addEventListener("resize", layout);
+    layout();
+    onVisible(globe, function (isVisible) {
+      inView = isVisible;
+      if (isVisible) kick();
+    });
+
+    // --- phóng to ảnh
+    var zoom = document.getElementById("zoom");
+    if (zoom && typeof zoom.showModal === "function") {
+      var zImg = zoom.querySelector("[data-zoom-img]");
+      var zQuote = zoom.querySelector("[data-zoom-quote]");
+      var zName = zoom.querySelector("[data-zoom-name]");
+      var zPh = zoom.querySelector("[data-zoom-ph]");
+      var current = null;
+      var animating = false;
+      var DURATION = reduceMotion.matches ? 0 : 560;
+
+      var fitSize = function (tileImg, tileRect) {
+        var ratio = (tileImg.naturalWidth && tileImg.naturalHeight)
+          ? tileImg.naturalWidth / tileImg.naturalHeight
+          : tileRect.width / tileRect.height;
+        var maxW = Math.min(window.innerWidth * 0.92, 1000);
+        var maxH = window.innerHeight * 0.72;
+        var w = maxW;
+        var h = w / ratio;
+        if (h > maxH) { h = maxH; w = h * ratio; }
+        return { w: w, h: h };
+      };
+
+      var fromTile = function (tileRect) {
+        var r = zImg.getBoundingClientRect();
+        return "translate(" + (tileRect.left - r.left) + "px," + (tileRect.top - r.top) + "px) scale(" +
+          (tileRect.width / r.width) + "," + (tileRect.height / r.height) + ")";
+      };
+
+      var open = function (button) {
+        if (animating) return;
+        current = button;
+        frozen = true;
+        var tileImg = button.querySelector("img");
+        var tileRect = button.getBoundingClientRect();
+        var size = fitSize(tileImg, tileRect);
+        zImg.src = tileImg.currentSrc || tileImg.src;
+        zImg.alt = tileImg.alt;
+        zImg.style.width = size.w + "px";
+        zImg.style.height = size.h + "px";
+        zQuote.textContent = button.getAttribute("data-quote") || "Lời nhận xét của khách hàng sẽ được cập nhật.";
+        zName.textContent = button.getAttribute("data-name") || "Tên khách hàng";
+        var ph = button.getAttribute("data-placeholder");
+        zPh.textContent = ph ? "Ảnh tạm. Ảnh chính thức: " + ph : "";
+        zoom.showModal();
+        document.body.classList.add("is-locked");
+        button.style.visibility = "hidden";
+        if (DURATION) {
+          animating = true;
+          zImg.animate([{ transform: fromTile(tileRect) }, { transform: "none" }], {
+            duration: DURATION, easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+          }).onfinish = function () { animating = false; };
+        }
+        window.requestAnimationFrame(function () { zoom.classList.add("is-shown"); });
+      };
+
+      var close = function () {
+        if (!current || animating) return;
+        var button = current;
+        zoom.classList.remove("is-shown");
+        var anim = null;
+        var finish = function () {
+          if (anim) anim.cancel(); // bỏ trạng thái "fill" để lần mở sau bắt đầu sạch
+          zoom.close();
+          button.style.visibility = "";
+          document.body.classList.remove("is-locked");
+          current = null;
+          animating = false;
+          frozen = false;
+          button.focus({ preventScroll: true });
+          kick();
+        };
+        if (DURATION) {
+          animating = true;
+          anim = zImg.animate([{ transform: "none" }, { transform: fromTile(button.getBoundingClientRect()) }], {
+            duration: DURATION * 0.85, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards"
+          });
+          anim.onfinish = finish;
+        } else {
+          finish();
+        }
+      };
+
+      items.forEach(function (item) {
+        var button = item.querySelector(".voices__tile");
+        button.addEventListener("click", function () { open(button); });
+      });
+
+      // Nhấn vùng ngoài ảnh (và ngoài chú thích) để thu ảnh về
+      zoom.addEventListener("click", function (event) {
+        if (event.target === zImg || event.target.closest("[data-zoom-caption]")) return;
+        close();
+      });
+      zoom.querySelector("[data-zoom-close]").addEventListener("click", function (event) {
+        event.stopPropagation();
+        close();
+      });
+      zoom.addEventListener("cancel", function (event) {
+        event.preventDefault(); // Esc: chạy hiệu ứng thu về thay vì đóng ngay
+        close();
+      });
+    }
+  }
+})();

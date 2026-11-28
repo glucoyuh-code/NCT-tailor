@@ -1,0 +1,48 @@
+{% load static %}
+{% comment %}
+  05 — Video chuyển mùa: con tàu đi liên tục không có điểm kết thúc, có tuyết rơi.
+  VIDEO CHÍNH THỨC: đặt file tại static/video/seasonal-voyage.mp4 (H.264, không tiếng, 21:9 hoặc 16:9, lặp mượt).
+  Khi file có mặt, thẻ video tự thay cho cảnh minh họa CSS; nếu video lỗi, ảnh tĩnh (poster) hiển thị thay thế.
+  Lớp tuyết: canvas vẽ bằng static/js/home.js; bật/tắt bằng VOYAGE_SNOW_OVERLAY trong pages/content.py.
+{% endcomment %}
+<section class="voyage" aria-labelledby="voyage-title" data-voyage>
+  <div class="voyage__frame">
+    {% if voyage.src %}
+      <img class="voyage__fallback" src="{% static voyage.poster %}" alt="" aria-hidden="true">
+      <video class="voyage__video" autoplay muted loop playsinline preload="metadata" poster="{% static voyage.poster %}" aria-hidden="true">
+        <source src="{% static voyage.src %}" type="video/mp4">
+      </video>
+    {% else %}
+      <div class="voyage__scene" aria-hidden="true">
+        <div class="sky sky--a"></div>
+        <div class="sky sky--b"></div>
+        <div class="sky sky--c"></div>
+        <div class="voyage__glow"></div>
+        <div class="voyage__coast" style="background-image: url('{% static 'images/placeholders/voyage-coast.svg' %}')"></div>
+        <div class="voyage__sea">
+          <span class="wave wave--1"></span><span class="wave wave--2"></span><span class="wave wave--3"></span><span class="wave wave--4"></span>
+        </div>
+        <div class="voyage__ship">
+          <span class="voyage__wake"></span>
+          <svg viewBox="0 0 330 190" focusable="false">
+            <path d="M30 150 L285 150 L262 176 Q160 184 52 176 Z M118 22 Q84 80 56 146 L118 146 Z M188 40 Q160 92 138 146 L188 146 Z M193 38 L300 146 L196 146 Z"/>
+            <path class="rig" d="M118 18V150M190 34V150M285 150L322 138"/>
+          </svg>
+        </div>
+      </div>
+      <span class="ph-tag ph-tag--film">Video tạm <span class="ph-tag__file">static/video/seasonal-voyage.mp4</span></span>
+    {% endif %}
+
+    {% if voyage_snow %}<canvas class="voyage__snow" data-snow aria-hidden="true"></canvas>{% endif %}
+
+    <div class="voyage__caption">
+      <h2 class="voyage__title" id="voyage-title">Giao mùa</h2>
+      <p class="voyage__text">Chất vải đổi theo mùa, phom dáng vẫn là của riêng bạn.</p>
+    </div>
+
+    <button class="voyage__toggle" type="button" data-voyage-toggle aria-pressed="false">
+      <span class="voyage__toggle-pause">{% include "partials/icon.html" with name="pause" %}<span class="sr-only">Tạm dừng video</span></span>
+      <span class="voyage__toggle-play">{% include "partials/icon.html" with name="play" %}<span class="sr-only">Phát video</span></span>
+    </button>
+  </div>
+</section>

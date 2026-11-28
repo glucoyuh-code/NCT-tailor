@@ -1,27 +1,31 @@
-Ảnh trên website hiện là hình vẽ SVG tự tạo (placeholder), không phải ảnh chụp có bản quyền.
+ẢNH CỦA WEBSITE NCT TAILOR
+==========================
 
-Khi có ảnh thật của NCT Tailor, hãy thay file và sửa đường dẫn trong template:
+Hiện chưa có ảnh chụp thật. Mỗi vị trí ảnh đang hiển thị một bản vẽ rập (pattern draft)
+hoặc mẫu vải trong static/images/placeholders/, kèm nhãn nhỏ "Placeholder".
 
-1. static/images/hero.jpg
-   Dùng trong templates/home.html (banner “Tailored to Perfection”).
+CÁCH THAY BẰNG ẢNH THẬT (không cần sửa template):
+  Đặt file vào static/images/photography/ với đúng tên dưới đây (.jpg, .webp hoặc .png).
+  Trang sẽ tự dùng ảnh thật và nhãn "Placeholder" tự biến mất.
+  Danh sách slot và mô tả ảnh cần chụp: pages/content.py (hàm slot(...)) và pages/views.py (khóa "photo").
 
-2. static/images/category-suits.jpg
-   Danh mục Suits trên trang chủ và trang /suits/.
+TRANG CHỦ
+  hero.jpg                     Banner chính (ảnh cố định, header trong suốt nằm đè lên phần trên). Ảnh chiến dịch: người mẫu mặc suit navy, đứng ở 1/3 bên phải,
+                               nền tối bên trái để đặt chữ. Ngang 16:9 hoặc rộng hơn, ≥ 2400px.
+  category-suits.jpg           4:5   category-shirts.jpg   4:5   category-vests.jpg   4:5
+  category-trousers.jpg        4:5   category-accessories.jpg 4:5
+  collection-city-navy.jpg     3:4   collection-open-collar.jpg 3:4
+  collection-black-tie.jpg     3:4   collection-ceremony.jpg 3:4
+  booking.jpg                  Thợ may đo cho khách, gần vuông
+  rental.jpg                   Tủ suit cho thuê trên móc, gần vuông
+  story-conversation.jpg  story-measure.jpg  story-cloth.jpg  story-fitting.jpg   4:5
+  feedback-1.jpg … feedback-16.jpg  Ảnh khách hàng trên "quả cầu" — CHỈ dùng khi khách đã đồng ý.
+                               Ảnh lớn nhỏ / dọc ngang khác nhau đều được. Đổi số ô: FEEDBACK_COUNT.
+                               Lời nhận xét và tên khách: pages/content.py → _feedback(...).
 
-3. static/images/category-shirts.jpg
-   Danh mục Shirts trên trang chủ và trang /shirts/.
+TRANG TRONG
+  page-weddings, page-bespoke, page-atelier, page-alterations, page-contact,
+  page-personal, page-group, page-try-on, page-collections, page-journal   (4:5)
 
-4. static/images/category-wedding.jpg
-   Danh mục Wedding Suits trên trang chủ và trang /weddings/.
-
-5. static/images/brand.jpg
-   Ảnh giới thiệu thương hiệu trên trang chủ.
-
-6. static/images/look-1.jpg đến look-4.jpg
-   Bốn ảnh lookbook trên trang chủ.
-
-Cách đổi: trong template, sửa src từ images/hero.svg thành images/hero.jpg
-(và tương tự với các ảnh khác), rồi xóa dòng <p class="media-note"> cạnh ảnh đó.
-
-Ảnh nên chụp dọc (tỉ lệ khoảng 3:4) cho danh mục và lookbook.
-Ảnh hero nên dọc, nền tối hoặc vest navy sẽ hợp banner.
+Khuyến nghị: JPG/WebP chất lượng 80, cạnh dài 1600–2400px, đã nén (< 400 KB mỗi ảnh).
+Các file .svg cũ (hero.svg, look-1.svg …) được giữ lại nhưng trang chủ không còn dùng.

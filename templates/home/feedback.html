@@ -1,0 +1,41 @@
+{% comment %}
+  10 — Feedback khách hàng: ảnh lớn nhỏ khác nhau xếp thành "quả cầu" quanh dòng chữ "Lời vàng, nét quý".
+  - Kéo thả để xoay theo hướng kéo (chậm, có quán tính nhẹ). Khi không kéo, cầu tự xoay rất chậm.
+  - Nhấn vào ảnh: ảnh phóng to từ vị trí của nó. Nhấn ra ngoài ảnh: ảnh thu về đúng chỗ cũ.
+  - Logic: static/js/home.js (phần 4). Không có JS: ảnh hiển thị thành lưới.
+  HIỆN LÀ ẢNH TẠM: chưa có ảnh và lời khách thật. Xem pages/content.py → _feedback().
+{% endcomment %}
+<section class="voices" aria-labelledby="voices-title">
+  <div class="voices__stage" data-globe tabindex="0" aria-label="Ảnh khách hàng. Kéo hoặc dùng phím mũi tên để xoay.">
+    <ul class="voices__sphere" role="list" data-globe-sphere>
+      {% for item in feedback %}
+        <li class="voices__item voices__item--{{ item.shape }}" data-tile>
+          <button class="voices__tile" type="button" data-index="{{ forloop.counter0 }}" aria-haspopup="dialog"
+                  data-quote="{{ item.quote }}" data-name="{{ item.name }}"
+                  data-placeholder="{% if item.media.is_placeholder %}{{ item.media.file }}{% endif %}">
+            {% load static %}<img src="{% static item.media.src %}" alt="{{ item.media.alt }}" loading="lazy" decoding="async" draggable="false">
+            <span class="sr-only">Xem ảnh lớn</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+    <h2 class="voices__title" id="voices-title">Lời vàng, nét quý</h2>
+  </div>
+
+  <div class="voices__foot">
+    <p class="voices__hint">Kéo để xoay, nhấn vào một ảnh để xem chi tiết.</p>
+    <p class="voices__notice">Khu vực đang dùng ảnh tạm. Ảnh và lời nhận xét thật sẽ được thêm khi khách hàng đồng ý.</p>
+  </div>
+
+  <dialog class="zoom" id="zoom" aria-label="Ảnh khách hàng phóng to">
+    <figure class="zoom__figure">
+      <img class="zoom__img" src="" alt="" data-zoom-img>
+      <figcaption class="zoom__caption" data-zoom-caption>
+        <span class="zoom__quote" data-zoom-quote></span>
+        <span class="zoom__name" data-zoom-name></span>
+        <span class="zoom__ph" data-zoom-ph></span>
+      </figcaption>
+    </figure>
+    <button class="icon-btn zoom__close" type="button" data-zoom-close aria-label="Đóng ảnh">{% include "partials/icon.html" with name="close" %}</button>
+  </dialog>
+</section>

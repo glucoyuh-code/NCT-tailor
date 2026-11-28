@@ -1,0 +1,14 @@
+{% comment %} 03 — Hero: một ảnh cố định, không slideshow. Header trong suốt nằm đè lên phần trên. {% endcomment %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__media">
+    {% include "partials/media.html" with m=hero eager=True %}
+  </div>
+  <div class="hero__inner">
+    <h1 class="hero__title" id="hero-title">
+      <span class="hero__line">Dấu ấn của</span>
+      <span class="hero__line">sự lịch lãm</span>
+    </h1>
+    <p class="hero__lead">Chỉn chu trong từng đường may, tinh tế trong từng lựa chọn.</p>
+    <a class="text-cta" href="#collection">Khám phá bộ sưu tập</a>
+  </div>
+</section>
