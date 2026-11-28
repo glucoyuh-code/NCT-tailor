@@ -205,8 +205,8 @@ def home_context():
                 "note": "Cà vạt, khăn cài túi và chi tiết hoàn thiện",
                 "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-accessories-detail", "Cận khuy măng sét và khăn cài túi", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
-                "detail_label": "Chi tiết khuy măng sét",
+                "detail": slot("category-accessories-detail", "Cặp khuy kim loại màu vàng, viền xoắn thừng, họa tiết hiệp sĩ cưỡi ngựa ở giữa", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
+                "detail_label": "Ảnh sản phẩm",
             },
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),
