@@ -130,12 +130,13 @@
   }
 }
 
-/* ============================================================ 04 CATEGORY CAROUSEL */
+/* ============================================================ 04 CATEGORY CAROUSEL — hai trụ xoay */
 
 .cats {
   max-width: var(--max);
   margin: 0 auto;
   padding: var(--section) var(--gutter);
+  overflow-x: clip; /* ảnh mờ ngoài cùng có thể vượt ra mép màn hình */
 }
 
 .cats__head {
@@ -159,106 +160,164 @@
 
 .cats__stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(116px, 12vw, 184px) minmax(0, 1fr);
-  grid-template-areas: "left center right";
-  column-gap: clamp(16px, 2.2vw, 36px);
+  grid-template-columns: minmax(0, 1fr) clamp(116px, 11vw, 176px) minmax(0, 1fr);
   align-items: start;
 }
 
-.cats__list {
-  display: contents;
+/* Một trụ. Các thẻ chồng lên nhau ở giữa trụ; vị trí do data-slot quyết định. */
+.drum {
+  --card-w: 60%;
+  --dir: 1;            /* trụ trái: ảnh "kế tiếp" nằm phía trong (bên phải) */
+  position: relative;
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
 }
 
-.cat {
-  grid-row: 1;
-  grid-area: left;
-  transition: opacity 0.45s var(--ease), transform 0.7s var(--ease-out);
+.drum--right {
+  --dir: -1;           /* trụ phải: lật gương, ảnh "kế tiếp" nằm phía trong (bên trái) */
 }
 
-.js .cat {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.js .cat[data-pos="left"],
-.js .cat[data-pos="right"] {
-  visibility: visible;
-  opacity: 1;
-}
-
-.js .cat[data-pos="right"] {
-  grid-area: right;
-}
-
-.js .cat.is-out {
-  opacity: 0;
-  transform: translateX(var(--shift, -24px));
-}
-
-.js .cat.is-enter {
-  opacity: 0;
-  transform: translateX(calc(var(--shift, -24px) * -1));
-  transition: none;
-}
-
-.cat__link {
+/* giữ chiều cao: ảnh 4:5 của thẻ giữa + phần chú thích */
+.drum::before {
+  content: "";
   display: block;
+  padding-top: calc(var(--card-w) * 1.25 + 84px);
+}
+
+.drum__card {
+  /* giá trị mặc định = vị trí ẩn */
+  --sx: 0%;
+  --ss: 0.5;
+  --sr: 0deg;
+  --sb: 8px;
+  --so: 0;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  display: block;
+  width: var(--card-w);
+  transform-origin: 50% 40%;
+  transform:
+    translateX(-50%)
+    translateX(calc(var(--sx) * var(--dir)))
+    scale(var(--ss))
+    rotateY(calc(var(--sr) * var(--dir)));
+  opacity: var(--so);
+  transition:
+    transform 0.9s var(--ease-out),
+    opacity 0.7s var(--ease),
+    filter 0.7s var(--ease);
+  will-change: transform;
   --focus: var(--navy);
 }
 
-.cat .media img,
-.look .media img {
-  transition: transform 1.4s var(--ease-out);
+.drum__card .media {
+  filter: blur(var(--sb)) saturate(calc(1 - var(--sb) / 12px));
+  transition: filter 0.7s var(--ease);
 }
 
-.cat__link:hover .media img {
+/* Vị trí trên vòng xoay: 0 = giữa; ±1 sát hai bên; ±2 xa hơn phía sau */
+.drum__card[data-slot="0"] {
+  --sx: 0%; --ss: 1; --sr: 0deg; --sb: 0px; --so: 1;
+  z-index: 5;
+}
+
+.drum__card[data-slot="1"] {
+  --sx: 44%; --ss: 0.78; --sr: -22deg; --sb: 2.5px; --so: 0.72;
+  z-index: 4;
+}
+
+.drum__card[data-slot="-1"] {
+  --sx: -44%; --ss: 0.78; --sr: 22deg; --sb: 2.5px; --so: 0.72;
+  z-index: 4;
+}
+
+.drum__card[data-slot="2"] {
+  --sx: 74%; --ss: 0.6; --sr: -34deg; --sb: 5px; --so: 0.34;
+  z-index: 3;
+}
+
+.drum__card[data-slot="-2"] {
+  --sx: -74%; --ss: 0.6; --sr: 34deg; --sb: 5px; --so: 0.34;
+  z-index: 3;
+}
+
+/* Thẻ đi vòng từ sau ra sau (±2 → ∓2): đổi chỗ ngay, không bay ngang qua giữa */
+.drum__card.is-wrapping {
+  transition: none;
+}
+
+.drum__card:not([data-slot="0"]) {
+  cursor: pointer;
+}
+
+.drum__card[data-slot="0"]:hover .media img {
   transform: scale(1.035);
 }
 
-.cat__caption {
+.drum__card .media img {
+  transition: transform 1.4s var(--ease-out);
+}
+
+.drum__caption {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 20px;
-  min-height: 72px;
+  padding-top: 18px;
+  transition: opacity 0.4s var(--ease);
 }
 
-.cat__name {
+.drum__card:not([data-slot="0"]) .drum__caption,
+.drum__card:not([data-slot="0"]) .ph-tag {
+  opacity: 0;
+}
+
+.drum__card .ph-tag {
+  transition: opacity 0.4s var(--ease);
+}
+
+.drum__card[data-slot="0"] .drum__caption {
+  transition-delay: 0.3s;
+}
+
+.drum__name {
   font-family: var(--serif);
   font-variation-settings: "wdth" 76;
   font-size: var(--t-xl);
   line-height: 1;
   color: var(--navy);
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   padding-bottom: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition: background-size 0.5s var(--ease);
 }
 
-.cat__link:hover .cat__name {
+.drum__card[data-slot="0"]:hover .drum__name {
   background-size: 100% 1px;
 }
 
-.cat__note {
-  max-width: 24ch;
-  text-wrap: balance;
-  font-size: var(--t-sm);
+.drum__note {
+  max-width: 20ch;
+  font-size: var(--t-xs);
   color: var(--muted);
   text-align: right;
+  text-wrap: balance;
 }
 
+/* Trụ giữa: nhãn dệt NCT + bộ đếm + mũi tên, luôn nằm trên các ảnh mờ */
 .cats__center {
-  grid-area: center;
+  position: relative;
+  z-index: 10;
   align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  padding-bottom: 92px; /* ngang với chân ảnh, chừa phần chú thích */
+  padding-bottom: 96px;
 }
 
-/* Nhãn dệt may vào lót áo — yếu tố nhận diện NCT giữa hai thẻ */
 .label-tag {
   display: flex;
   flex-direction: column;
@@ -270,6 +329,7 @@
   color: var(--cream);
   outline: 1px dashed rgba(245, 242, 235, 0.4);
   outline-offset: -7px;
+  box-shadow: 0 0 0 10px var(--white); /* tách nhãn khỏi ảnh mờ phía sau */
 }
 
 .label-tag__mark {
@@ -306,6 +366,8 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  padding: 10px;
+  background: var(--white);
 }
 
 .cats__count {
@@ -315,30 +377,47 @@
   font-size: var(--t-md);
   color: var(--navy);
   white-space: nowrap;
-  font-variant-numeric: lining-nums;
 }
 
 .cats__total {
   color: var(--stone);
 }
 
-/* Không có JavaScript: hiện cả năm thẻ thành một hàng cuộn ngang */
+/* Không có JavaScript: chỉ hiện trụ trái thành một hàng cuộn ngang */
 .no-js .cats__stage {
   display: block;
 }
 
-.no-js .cats__list {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(260px, 40%);
-  gap: 24px;
-  overflow-x: auto;
-  list-style: none;
-  padding: 0;
-}
-
+.no-js .drum--right,
 .no-js .cats__center {
   display: none;
+}
+
+.no-js .drum {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 32%);
+  gap: 24px;
+  overflow-x: auto;
+}
+
+.no-js .drum::before {
+  display: none;
+}
+
+.no-js .drum__card {
+  position: static;
+  width: auto;
+  transform: none;
+  opacity: 1;
+}
+
+.no-js .drum__card .media {
+  filter: none;
+}
+
+.no-js .drum__card .drum__caption {
+  opacity: 1;
 }
 
 /* ============================================================ 05 SEASONAL VOYAGE */
@@ -673,6 +752,10 @@
 
 .look .media {
   --ratio: 3 / 4;
+}
+
+.look .media img {
+  transition: transform 1.4s var(--ease-out);
 }
 
 .look__link:hover .media img {
@@ -1256,20 +1339,64 @@
 }
 
 @media (max-width: 720px) {
+  /* Điện thoại: hai trụ cạnh nhau, trụ giữa xuống dưới thành một hàng */
   .cats__stage {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "left right"
       "center center";
-    row-gap: 24px;
+    column-gap: 12px;
+    row-gap: 20px;
+  }
+
+  .drum--left { grid-area: left; }
+  .drum--right { grid-area: right; }
+
+  .drum {
+    --card-w: 78%;
+  }
+
+  .drum::before {
+    padding-top: calc(var(--card-w) * 1.25 + 64px);
+  }
+
+  .drum__card[data-slot="1"],
+  .drum__card[data-slot="-1"] {
+    --sx: 26%;
+    --ss: 0.84;
+    --so: 0.55;
+  }
+
+  .drum__card[data-slot="-1"] {
+    --sx: -26%;
+  }
+
+  .drum__card[data-slot="2"],
+  .drum__card[data-slot="-2"] {
+    --so: 0;
+  }
+
+  .drum__caption {
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+  }
+
+  .drum__name {
+    font-size: 1.375rem;
+  }
+
+  .drum__note {
+    text-align: left;
+    font-size: 11px;
   }
 
   .cats__center {
+    grid-area: center;
     flex-direction: row;
     justify-content: space-between;
     gap: 12px;
-    padding-bottom: 0;
-    padding-top: 8px;
+    padding: 12px 0 0;
     border-top: 1px solid var(--line);
   }
 
@@ -1278,6 +1405,7 @@
     width: auto;
     padding: 12px 18px;
     gap: 10px;
+    box-shadow: none;
   }
 
   .label-tag__mark {
@@ -1302,27 +1430,12 @@
   .cats__controls {
     flex-direction: row;
     gap: 10px;
+    padding: 0;
   }
 
   .cats__controls .arrow-btn {
     width: 44px;
     height: 44px;
-  }
-
-  .cat__caption {
-    flex-direction: column;
-    gap: 6px;
-    min-height: 0;
-    padding-top: 14px;
-  }
-
-  .cat__name {
-    font-size: 1.5rem;
-  }
-
-  .cat__note {
-    text-align: left;
-    font-size: var(--t-xs);
   }
 }
 
@@ -1408,6 +1521,11 @@
 
 /* Giảm chuyển động: tắt hiệu ứng tự chạy, giữ cảnh tĩnh và dễ đọc */
 @media (prefers-reduced-motion: reduce) {
+  .drum__card,
+  .drum__card .media {
+    transition: none !important;
+  }
+
   .hero__line,
   .hero__lead,
   .hero .text-cta,

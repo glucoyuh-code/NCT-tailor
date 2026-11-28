@@ -1312,7 +1312,7 @@ main:focus {
 @media (max-width: 860px) {
   .page-hero,
   .booking-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .page-copy {
@@ -1320,6 +1320,8 @@ main:focus {
   }
 
   .page-media .media {
+    width: 100%;
+    height: auto; /* để tỉ lệ 4:3 tính theo chiều rộng, không đẩy ảnh rộng hơn màn hình */
     aspect-ratio: 4 / 3;
     min-height: 0;
   }

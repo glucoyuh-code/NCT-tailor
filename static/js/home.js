@@ -1,6 +1,7 @@
 /*
   NCT Tailor — trang chủ (không dùng thư viện).
-  1. Carousel danh mục: 2 thẻ, mũi tên tiến/lùi 1 thẻ, vòng tròn 5 mục, không tự chạy.
+  1. Carousel danh mục "hai trụ xoay": mũi tên phải → hai trụ xoay ra ngoài, ảnh phía trong
+     nhô lên; mũi tên trái → xoay ngược lại. Không tự chạy.
   2. Video chuyển mùa: tuyết rơi (canvas), nút tạm dừng, ảnh thay thế khi video lỗi.
   3. Câu chuyện: vòng thước dây xoay theo cuộn, số chương cập nhật, ảnh trôi nhẹ.
      Thiết bị yếu hoặc bật giảm chuyển động: bỏ hiệu ứng cuộn, giữ bố cục tĩnh.
@@ -22,72 +23,67 @@
     }, { rootMargin: "100px 0px" }).observe(el);
   }
 
-  /* ---------------------------------------------------------- 1. carousel */
-  var stage = document.querySelector("[data-carousel]");
+  /* ---------------------------------------------------------- 1. carousel hai trụ */
+  var stage = document.querySelector("[data-drums]");
   if (stage) {
-    var cards = Array.prototype.slice.call(stage.querySelectorAll(".cat"));
+    var drums = Array.prototype.slice.call(stage.querySelectorAll("[data-drum]"));
     var countEl = stage.querySelector("[data-carousel-count]");
-    var total = cards.length;
-    var start = 0;
-    var busy = false;
+    var total = drums[0].querySelectorAll(".drum__card").length;
+    var start = 0; // ảnh giữa của trụ trái; trụ phải luôn là start + 1
+
+    // Khoảng cách vòng của ảnh i so với ảnh giữa: 0, ±1, ±2 …
+    var slotOf = function (i, front) {
+      var d = ((i - front) % total + total) % total;
+      return d > total / 2 ? d - total : d;
+    };
 
     var render = function () {
-      var right = (start + 1) % total;
-      cards.forEach(function (card, i) {
-        var pos = i === start ? "left" : i === right ? "right" : "off";
-        card.setAttribute("data-pos", pos);
-        var hidden = pos === "off";
-        card.setAttribute("aria-hidden", hidden ? "true" : "false");
-        if ("inert" in card) card.inert = hidden;
-        card.querySelectorAll("a").forEach(function (a) {
-          if (hidden) a.setAttribute("tabindex", "-1"); else a.removeAttribute("tabindex");
+      drums.forEach(function (drum, k) {
+        var front = (start + k) % total;
+        drum.querySelectorAll(".drum__card").forEach(function (card) {
+          var slot = slotOf(+card.getAttribute("data-i"), front);
+          var prev = card.getAttribute("data-slot");
+          // đi vòng từ phía sau bên này sang phía sau bên kia: đổi chỗ ngay, không bay qua giữa
+          if (prev !== null && Math.abs(slot - prev) > 2) card.classList.add("is-wrapping");
+          card.setAttribute("data-slot", String(slot));
+          var isFront = slot === 0;
+          card.setAttribute("aria-hidden", isFront ? "false" : "true");
+          card.tabIndex = isFront ? 0 : -1;
         });
+      });
+      void stage.offsetWidth; // áp vị trí mới cho thẻ đi vòng trước khi bật lại hiệu ứng
+      Array.prototype.forEach.call(stage.querySelectorAll(".is-wrapping"), function (c) {
+        c.classList.remove("is-wrapping");
       });
       if (countEl) countEl.textContent = String(start + 1);
     };
 
     var move = function (step) {
-      if (busy) return;
-      var next = (start + step + total) % total;
-      if (reduceMotion.matches) {
-        start = next;
-        render();
-        return;
-      }
-      busy = true;
-      var shift = step > 0 ? "-28px" : "28px";
-      var visible = cards.filter(function (c) { return c.getAttribute("data-pos") !== "off"; });
-      visible.forEach(function (c) {
-        c.style.setProperty("--shift", shift);
-        c.classList.add("is-out");
-      });
-      window.setTimeout(function () {
-        visible.forEach(function (c) { c.classList.remove("is-out"); });
-        start = next;
-        render();
-        var incoming = cards.filter(function (c) { return c.getAttribute("data-pos") !== "off"; });
-        incoming.forEach(function (c, i) {
-          c.style.setProperty("--shift", shift);
-          c.classList.add("is-enter");
-          c.style.transitionDelay = (i * 0.08) + "s";
-        });
-        void stage.offsetWidth; // reflow để transition chạy
-        incoming.forEach(function (c) { c.classList.remove("is-enter"); });
-        window.setTimeout(function () {
-          incoming.forEach(function (c) { c.style.transitionDelay = ""; });
-          busy = false;
-        }, 800);
-      }, 380);
+      start = ((start + step) % total + total) % total;
+      render();
     };
 
     stage.querySelector("[data-carousel-prev]").addEventListener("click", function () { move(-1); });
     stage.querySelector("[data-carousel-next]").addEventListener("click", function () { move(1); });
+
+    // Nhấn ảnh mờ phía sau: xoay tới ảnh đó thay vì chuyển trang
+    stage.addEventListener("click", function (event) {
+      var card = event.target.closest(".drum__card");
+      if (!card) return;
+      var slot = +card.getAttribute("data-slot");
+      if (slot !== 0) {
+        event.preventDefault();
+        move(slot);
+      }
+    });
+
     stage.addEventListener("keydown", function (event) {
-      if (event.target.closest("a, button") && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         move(event.key === "ArrowLeft" ? -1 : 1);
       }
     });
+
     render();
   }
 
