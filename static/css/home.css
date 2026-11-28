@@ -153,10 +153,6 @@
   font-variation-settings: "wdth" 72;
 }
 
-.cats__intro {
-  max-width: 30ch;
-  color: var(--muted);
-}
 
 .cats__stage {
   display: grid;

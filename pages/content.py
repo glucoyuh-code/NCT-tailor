@@ -169,8 +169,8 @@ def home_context():
                 "note": "Áo và quần dựng từ số đo của bạn",
                 "media": slot("category-suits", "Quý ông mặc bộ suit sọc nhuyễn màu đen, sơ mi trắng và cà vạt chấm bi, tựa lưng vào tường", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-suits-detail", "Cận ve áo và vai của bộ suit", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
-                "detail_label": "Chi tiết ve áo",
+                "detail": slot("category-suits-detail", "Áo vest đen hai khuy, ve chữ V, chụp trải phẳng trên nền trắng", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
+                "detail_label": "Ảnh sản phẩm",
             },
             {
                 "name": "Áo sơ mi",
