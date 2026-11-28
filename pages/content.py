@@ -176,7 +176,7 @@ def home_context():
                 "name": "Áo sơ mi",
                 "url_name": "shirts",
                 "note": "Cổ và măng sét theo đúng cổ, cổ tay bạn",
-                "media": slot("category-shirts", "Áo sơ mi trắng may đo, cận cổ áo", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
+                "media": slot("category-shirts", "Quý ông mặc sơ mi đen hai túi ngực, mở cổ, phối quần âu đen ống rộng, ảnh đen trắng", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
                 "detail": slot("category-shirts-detail", "Cận cổ áo và hàng khuy sơ mi", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
                 "detail_label": "Chi tiết cổ áo",
