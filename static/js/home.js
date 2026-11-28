@@ -17,7 +17,8 @@
   function onVisible(el, callback) {
     if (!("IntersectionObserver" in window)) { callback(true); return; }
     new IntersectionObserver(function (entries) {
-      callback(entries[0].isIntersecting);
+      // nhiều thay đổi có thể dồn vào một lần gọi: lấy trạng thái mới nhất
+      callback(entries[entries.length - 1].isIntersecting);
     }, { rootMargin: "100px 0px" }).observe(el);
   }
 

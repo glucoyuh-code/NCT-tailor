@@ -139,7 +139,10 @@ LANGUAGES = [
 
 # Video chuyển mùa: True = vẽ thêm lớp tuyết rơi (canvas) lên trên video/cảnh tạm.
 # Đặt False nếu video thật đã có sẵn tuyết.
-VOYAGE_SNOW_OVERLAY = True
+VOYAGE_SNOW_OVERLAY = False  # video hiện tại đã có tuyết
+
+# Tông màu của video: "light" (nền sáng → chữ navy) hoặc "dark" (nền tối → chữ kem).
+VOYAGE_TONE = "light"
 
 # Số ô ảnh trên "quả cầu" feedback. Ảnh thật: static/images/photography/feedback-1.jpg … feedback-16.jpg
 FEEDBACK_COUNT = 16
@@ -193,6 +196,7 @@ def home_context():
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),
         "voyage_snow": VOYAGE_SNOW_OVERLAY,
+        "voyage_tone": VOYAGE_TONE,
         # 4 sản phẩm mẫu cho giai đoạn demo. Sau này lấy từ hệ thống sản phẩm Django.
         "collection": [
             {

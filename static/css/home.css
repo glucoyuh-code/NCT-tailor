@@ -1449,3 +1449,80 @@
     transform: none;
   }
 }
+
+/* ============================================================ 05 — VIDEO THẬT */
+
+/* Khung theo tỉ lệ video (2:1) để không cắt mất bánh xe / nền tuyết */
+.voyage--video .voyage__frame {
+  aspect-ratio: 2 / 1;
+  max-height: 88vh;
+}
+
+.voyage--video .voyage__video,
+.voyage--video .voyage__fallback {
+  object-position: 50% 60%;
+}
+
+/* Video nền sáng: chữ navy, bỏ lớp tối, nền section màu kem */
+.voyage--light {
+  background: var(--cream);
+  color: var(--navy);
+  --focus: var(--navy);
+}
+
+.voyage--light .voyage__frame {
+  background: var(--cream);
+}
+
+.voyage--light .voyage__frame::after {
+  background: none;
+}
+
+.voyage--light .voyage__caption {
+  text-shadow: none;
+}
+
+.voyage--light .voyage__title {
+  color: var(--navy);
+}
+
+.voyage--light .voyage__text {
+  color: var(--charcoal);
+}
+
+.voyage--light .voyage__toggle {
+  border-color: rgba(26, 28, 78, 0.4);
+  color: var(--navy);
+}
+
+.voyage--light .voyage__toggle:hover {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+/* Khối tiêu đề "Bộ sưu tập nổi bật" chỉ chồng nhẹ lên chân video, không che bánh tàu */
+.voyage--light + .collection .collection__head {
+  margin-top: -40px;
+}
+
+@media (max-width: 860px) {
+  .voyage--video .voyage__frame {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+  }
+
+  .voyage--video .voyage__video,
+  .voyage--video .voyage__fallback {
+    object-position: 50% 62%;
+  }
+}
+
+@media (max-width: 640px) {
+  .voyage--video .voyage__frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  .voyage--light + .collection .collection__head {
+    margin-top: -24px;
+  }
+}

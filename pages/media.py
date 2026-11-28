@@ -36,10 +36,14 @@ def slot(name, alt, placeholder, brief):
 
 
 def video(name, poster_slot):
-    """Video slot. Trả về src nếu static/video/<name>.mp4 tồn tại."""
+    """
+    Video slot. Trả về src nếu static/video/<name>.mp4 tồn tại.
+    Ảnh tĩnh thay thế: static/video/<name>-poster.jpg nếu có, nếu không dùng poster_slot.
+    """
     path = f"video/{name}.mp4"
+    poster = f"video/{name}-poster.jpg"
     return {
         "src": path if finders.find(path) else "",
         "file": f"static/{path}",
-        "poster": poster_slot,
+        "poster": poster if finders.find(poster) else poster_slot,
     }
