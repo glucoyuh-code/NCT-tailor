@@ -152,10 +152,13 @@ def home_context():
     return {
         "hero": slot(
             "hero",
-            "Quý ông mặc bộ vest navy may đo của NCT Tailor",
+            "Hai quý ông trong studio rèm trắng: một người mặc suit trắng ngồi trên ghế dài, người kia mặc áo khoác đen ngồi quay lưng trước tấm gương",
             "draft-hero",
             "ảnh chiến dịch, người mẫu mặc vest đặt ở 1/3 bên phải, nền tối bên trái, ngang 16:9",
         ),
+        # "light": ảnh hero có nền sáng (rèm trắng) → header trong suốt dùng chữ navy.
+        # Đổi thành "dark" nếu thay bằng ảnh nền tối.
+        "hero_tone": "light",
         "categories": [
             {
                 "name": "Suit",

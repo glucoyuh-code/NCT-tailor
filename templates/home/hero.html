@@ -1,5 +1,5 @@
 {% comment %} 03 — Hero: một ảnh cố định, không slideshow. Header trong suốt nằm đè lên phần trên. {% endcomment %}
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero hero--{{ hero_tone|default:'dark' }}" aria-labelledby="hero-title">
   <div class="hero__media">
     {% include "partials/media.html" with m=hero eager=True %}
   </div>

@@ -388,6 +388,15 @@ main:focus {
   --hdr-bg: var(--navy);
 }
 
+/* Ảnh hero nền sáng: chữ navy khi header còn trong suốt */
+.site-header--on-light {
+  --hdr-fg: var(--navy);
+}
+
+.site-header--on-light.is-solid {
+  --hdr-fg: var(--cream);
+}
+
 .site-header--overlay.is-hover,
 .site-header--overlay.is-search {
   --hdr-bg: var(--white);

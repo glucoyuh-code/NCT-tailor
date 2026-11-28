@@ -31,7 +31,7 @@
 }
 
 .hero__media img {
-  object-position: 72% 40%;
+  object-position: 50% 35%;
   animation: hero-settle 2.8s var(--ease-out) both;
 }
 
@@ -45,6 +45,15 @@
     linear-gradient(180deg, rgba(17, 18, 51, 0.5) 0, rgba(17, 18, 51, 0) 180px),
     linear-gradient(90deg, rgba(17, 18, 51, 0.72) 0%, rgba(17, 18, 51, 0.36) 40%, rgba(17, 18, 51, 0) 66%);
   pointer-events: none;
+}
+
+/* Ảnh nền sáng (rèm trắng ở trên): bỏ lớp tối phía trên để header chữ navy nổi trên rèm,
+   chỉ giữ lớp tối nhẹ ở góc dưới trái, nơi đặt chữ (trên vùng áo khoác đen) */
+.hero--light::before {
+  background:
+    linear-gradient(180deg, rgba(245, 242, 235, 0.82) 0, rgba(245, 242, 235, 0.5) 72px, rgba(245, 242, 235, 0) 150px),
+    linear-gradient(0deg, rgba(17, 18, 51, 0.5) 0%, rgba(17, 18, 51, 0) 55%),
+    linear-gradient(90deg, rgba(17, 18, 51, 0.45) 0%, rgba(17, 18, 51, 0) 50%);
 }
 
 .hero .ph-tag {
@@ -1329,7 +1338,13 @@
   }
 
   .hero__media img {
-    object-position: 62% 30%;
+    object-position: 70% 30%;
+  }
+
+  .hero--light::before {
+    background:
+      linear-gradient(180deg, rgba(245, 242, 235, 0.82) 0, rgba(245, 242, 235, 0.5) 60px, rgba(245, 242, 235, 0) 130px),
+      linear-gradient(0deg, rgba(17, 18, 51, 0.9) 0%, rgba(17, 18, 51, 0.55) 40%, rgba(17, 18, 51, 0) 68%);
   }
 
   .hero__title {
