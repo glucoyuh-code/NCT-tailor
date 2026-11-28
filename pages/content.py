@@ -288,6 +288,11 @@ FEEDBACK_ALT = {
     12: "Áo tuxedo trắng, sơ mi và nơ đen treo trên tường, đôi giày da bóng đặt trên ghế gỗ",
     16: "Quý ông mặc tuxedo đen và nơ đen, cầm ly cocktail đứng trước rèm nhung vàng",
     1: "Chân dung chàng trai mặc vest sọc nhuyễn, áo len cổ tim xám, sơ mi trắng và cà vạt đen",
+    3: "Chàng trai mặc sơ mi trắng và cà vạt sọc, tựa tay bên cây đàn piano gỗ",
+    5: "Người mẫu mặc suit xám hai hàng khuy dáng rộng, sơ mi sọc, cà vạt và kính gọng đen, ảnh đen trắng",
+    7: "Hai chàng trai mặc vest kẻ ô và vest họa tiết màu nâu đứng ở hành lang",
+    9: "Chân dung chàng trai mặc sơ mi tím, một tay đưa lên che mắt",
+    13: "Nhóm năm chàng trai mặc sơ mi và vest nhiều màu, chụp trên nền trắng",
 }
 
 
