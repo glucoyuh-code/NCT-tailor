@@ -388,6 +388,15 @@ main:focus {
   --hdr-bg: var(--navy);
 }
 
+/* Ảnh hero nền sáng: chữ navy khi header còn trong suốt */
+.site-header--on-light {
+  --hdr-fg: var(--navy);
+}
+
+.site-header--on-light.is-solid {
+  --hdr-fg: var(--cream);
+}
+
 .site-header--overlay.is-hover,
 .site-header--overlay.is-search {
   --hdr-bg: var(--white);
@@ -866,10 +875,36 @@ main:focus {
 /* ------------------------------------------------------------- footer */
 
 .site-footer {
-  background: var(--navy);
+  --footer-sky: #161847; /* màu trời trong ảnh footer-landscape.webp */
+  position: relative;
+  background: var(--footer-sky);
   color: rgba(245, 242, 235, 0.78);
   --focus: var(--cream);
-  padding: clamp(72px, 9vw, 128px) var(--gutter) 32px;
+  padding: clamp(72px, 9vw, 128px) var(--gutter) 0;
+  overflow: hidden;
+}
+
+.footer__top,
+.footer__cols,
+.footer__base {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cảnh đồng cỏ và người cưỡi ngựa: bầu trời của ảnh nằm dưới phần nội dung,
+   chỉ phần đất màu kem lộ ra ở cuối trang */
+.footer__scene {
+  position: relative;
+  margin: calc(-1 * clamp(80px, 17vw, 300px)) calc(-1 * var(--gutter)) 0;
+  pointer-events: none;
+}
+
+.footer__scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
 }
 
 .footer__top,
@@ -1277,7 +1312,7 @@ main:focus {
 @media (max-width: 860px) {
   .page-hero,
   .booking-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .page-copy {
@@ -1285,6 +1320,8 @@ main:focus {
   }
 
   .page-media .media {
+    width: 100%;
+    height: auto; /* để tỉ lệ 4:3 tính theo chiều rộng, không đẩy ảnh rộng hơn màn hình */
     aspect-ratio: 4 / 3;
     min-height: 0;
   }
@@ -1325,6 +1362,17 @@ main:focus {
   .footer__base {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* Điện thoại: giữ cảnh đủ cao, căn theo người cưỡi ngựa */
+  .footer__scene {
+    margin-top: -40px;
+  }
+
+  .footer__scene img {
+    height: 240px;
+    object-fit: cover;
+    object-position: 47% 100%;
   }
 
   .form-row,

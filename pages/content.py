@@ -139,7 +139,10 @@ LANGUAGES = [
 
 # Video chuyển mùa: True = vẽ thêm lớp tuyết rơi (canvas) lên trên video/cảnh tạm.
 # Đặt False nếu video thật đã có sẵn tuyết.
-VOYAGE_SNOW_OVERLAY = True
+VOYAGE_SNOW_OVERLAY = False  # video hiện tại đã có tuyết
+
+# Tông màu của video: "light" (nền sáng → chữ navy) hoặc "dark" (nền tối → chữ kem).
+VOYAGE_TONE = "light"
 
 # Số ô ảnh trên "quả cầu" feedback. Ảnh thật: static/images/photography/feedback-1.jpg … feedback-16.jpg
 FEEDBACK_COUNT = 16
@@ -152,44 +155,63 @@ def home_context():
     return {
         "hero": slot(
             "hero",
-            "Quý ông mặc bộ vest navy may đo của NCT Tailor",
+            "Hai quý ông trong studio rèm trắng: một người mặc suit trắng ngồi trên ghế dài, người kia mặc áo khoác đen ngồi quay lưng trước tấm gương",
             "draft-hero",
             "ảnh chiến dịch, người mẫu mặc vest đặt ở 1/3 bên phải, nền tối bên trái, ngang 16:9",
         ),
+        # "light": ảnh hero có nền sáng (rèm trắng) → header trong suốt dùng chữ navy.
+        # Đổi thành "dark" nếu thay bằng ảnh nền tối.
+        "hero_tone": "light",
         "categories": [
             {
                 "name": "Suit",
                 "url_name": "suits",
                 "note": "Áo và quần dựng từ số đo của bạn",
-                "media": slot("category-suits", "Bộ suit navy hai mảnh", "draft-suits", "ảnh suit, dọc 4:5"),
+                "media": slot("category-suits", "Quý ông mặc bộ suit sọc nhuyễn màu đen, sơ mi trắng và cà vạt chấm bi, tựa lưng vào tường", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-suits-detail", "Áo vest đen hai khuy, ve chữ V, chụp trải phẳng trên nền trắng", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
+                "detail_label": "Ảnh sản phẩm",
             },
             {
                 "name": "Áo sơ mi",
                 "url_name": "shirts",
                 "note": "Cổ và măng sét theo đúng cổ, cổ tay bạn",
-                "media": slot("category-shirts", "Áo sơ mi trắng may đo, cận cổ áo", "draft-shirts", "ảnh sơ mi, dọc 4:5"),
+                "media": slot("category-shirts", "Quý ông mặc sơ mi đen hai túi ngực, mở cổ, phối quần âu đen ống rộng, ảnh đen trắng", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-shirts-detail", "Cận cổ áo và hàng khuy sơ mi", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
+                "detail_label": "Chi tiết cổ áo",
             },
             {
                 "name": "Áo gile",
                 "url_name": "vests",
                 "note": "Mặc cùng bộ vest hoặc mặc riêng",
-                "media": slot("category-vests", "Áo gile may đo mặc ngoài sơ mi trắng", "draft-vests", "ảnh áo gile, dọc 4:5"),
+                "media": slot("category-vests", "Quý ông mặc áo gile sọc xám, sơ mi trắng và cà vạt đen, đứng trên phố", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-vests-detail", "Áo gile đen năm khuy, cổ chữ V, chụp trải phẳng trên nền trắng", "draft-vests-detail", "góc nghiêng phải hoặc cận hàng khuy, dọc 4:5"),
+                "detail_label": "Ảnh sản phẩm",
             },
             {
                 "name": "Quần âu",
                 "url_name": "trousers",
                 "note": "Ống gọn, gấu quần theo đôi giày bạn đi",
-                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu, dọc 4:5"),
+                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-trousers-detail", "Cận ống quần và gấu quần âu", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
+                "detail_label": "Chi tiết ống quần",
             },
             {
                 "name": "Phụ kiện",
                 "url_name": "accessories",
                 "note": "Cà vạt, khăn cài túi và chi tiết hoàn thiện",
-                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện, dọc 4:5"),
+                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-accessories-detail", "Cặp khuy kim loại màu vàng, viền xoắn thừng, họa tiết hiệp sĩ cưỡi ngựa ở giữa", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
+                "detail_label": "Ảnh sản phẩm",
             },
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),
         "voyage_snow": VOYAGE_SNOW_OVERLAY,
+        "voyage_tone": VOYAGE_TONE,
         # 4 sản phẩm mẫu cho giai đoạn demo. Sau này lấy từ hệ thống sản phẩm Django.
         "collection": [
             {

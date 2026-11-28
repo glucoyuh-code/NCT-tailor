@@ -1,42 +1,64 @@
-{% comment %} 04 — Carousel danh mục: luôn hiện 2 thẻ, mũi tên tiến/lùi 1 thẻ, không tự chạy. Logic: static/js/home.js {% endcomment %}
+{% load static %}
+{% comment %}
+  04 — Carousel danh mục dạng "hai trụ xoay".
+  - Hai trụ cùng hiển thị MỘT danh mục: trụ trái là ảnh chính diện, trụ phải là ảnh góc nghiêng
+    phải hoặc cận chi tiết (ví dụ ống quần). Ảnh: pages/content.py → categories[].media / .detail.
+  - Mỗi trụ: ảnh giữa lớn và rõ, các ảnh phía sau nhỏ hơn, mờ, xếp vòng hai bên.
+  - Mũi tên phải: hai trụ cùng xoay ra phía ngoài, ảnh phía trong nhô lên thành ảnh giữa.
+    Mũi tên trái: xoay ngược lại. Không tự chạy. Mũi tên nằm ở mép ngoài hai bên.
+  - Nhấn ảnh giữa hoặc tên danh mục: sang trang sản phẩm. Nhấn ảnh mờ phía sau: xoay tới ảnh đó.
+  Logic: static/js/home.js (phần 1). CSS: static/css/home.css (04).
+{% endcomment %}
 <section class="cats" aria-labelledby="cats-title">
   <div class="cats__head">
     <h2 class="cats__title" id="cats-title">Danh mục sản phẩm</h2>
-    <p class="cats__intro">Năm loại trang phục, mỗi món được dựng từ số đo của riêng bạn.</p>
   </div>
 
-  <div class="cats__stage" data-carousel aria-roledescription="carousel" aria-label="Danh mục sản phẩm">
-    <ul class="cats__list" role="list">
+  <div class="cats__stage" data-drums aria-roledescription="carousel" aria-label="Danh mục sản phẩm">
+    <div class="cats__arrow cats__arrow--prev">
+      <button class="round-btn" type="button" data-carousel-prev aria-label="Danh mục trước">
+        {% include "partials/icon.html" with name="chevron-left" %}
+      </button>
+    </div>
+
+    <div class="drum drum--left" data-drum="0" role="group" aria-label="Ảnh chính diện">
       {% for cat in categories %}
-        <li class="cat" data-index="{{ forloop.counter0 }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} trên {{ categories|length }}: {{ cat.name }}">
-          <a class="cat__link" href="{% url cat.url_name %}">
-            {% include "partials/media.html" with m=cat.media sizes="(min-width: 900px) 40vw, 45vw" %}
-            <span class="cat__caption">
-              <span class="cat__name">{{ cat.name }}</span>
-              <span class="cat__note">{{ cat.note }}</span>
-            </span>
-          </a>
-        </li>
+        <a class="drum__card" href="{% url cat.url_name %}" data-i="{{ forloop.counter0 }}">
+          {% include "partials/media.html" with m=cat.media sizes="(min-width: 900px) 24vw, 34vw" %}
+          <span class="drum__caption">
+            <span class="drum__name">{{ cat.name }}</span>
+            <span class="drum__note">{{ cat.note }}</span>
+          </span>
+        </a>
       {% endfor %}
-    </ul>
+    </div>
 
     <div class="cats__center">
-      {% comment %} Nhãn dệt NCT: yếu tố nhận diện giữa hai thẻ {% endcomment %}
-      <div class="label-tag" aria-hidden="true">
-        <span class="label-tag__mark">NCT</span>
-        <span class="label-tag__rule"></span>
-        <span class="label-tag__text">Tailor</span>
-        <span class="label-tag__small">Đà Nẵng</span>
-      </div>
-      <div class="cats__controls">
-        <button class="arrow-btn" type="button" data-carousel-prev aria-label="Danh mục trước">
-          {% include "partials/icon.html" with name="arrow-left" %}
-        </button>
-        <p class="cats__count" aria-live="polite"><span data-carousel-count>1</span><span class="cats__total"> / {{ categories|length }}</span></p>
-        <button class="arrow-btn" type="button" data-carousel-next aria-label="Danh mục tiếp theo">
-          {% include "partials/icon.html" with name="arrow-right" %}
-        </button>
-      </div>
+      {% comment %} Trụ giữa: logo NCT Bespoke & Suit (static/images/brand/) và bộ đếm {% endcomment %}
+      <picture class="cats__logo">
+        <source srcset="{% static 'images/brand/nct-logo-360.webp' %}" type="image/webp">
+        <img src="{% static 'images/brand/nct-logo-360.png' %}" alt="NCT Bespoke &amp; Suit" width="360" height="431" loading="lazy" decoding="async">
+      </picture>
+      {% comment %} Không hiện số; dòng ẩn này báo danh mục hiện tại cho trình đọc màn hình {% endcomment %}
+      <p class="sr-only" aria-live="polite" data-carousel-status>{{ categories.0.name }}</p>
+    </div>
+
+    <div class="drum drum--right" data-drum="1" role="group" aria-label="Ảnh chi tiết">
+      {% for cat in categories %}
+        <a class="drum__card" href="{% url cat.url_name %}" data-i="{{ forloop.counter0 }}" aria-label="{{ cat.name }}, {{ cat.detail_label|lower }}">
+          {% include "partials/media.html" with m=cat.detail sizes="(min-width: 900px) 24vw, 34vw" %}
+          <span class="drum__caption drum__caption--detail">
+            <span class="drum__angle">{{ cat.detail_label }}</span>
+            <span class="drum__name drum__name--small">{{ cat.name }}</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="cats__arrow cats__arrow--next">
+      <button class="round-btn" type="button" data-carousel-next aria-label="Danh mục tiếp theo">
+        {% include "partials/icon.html" with name="chevron-right" %}
+      </button>
     </div>
   </div>
 </section>

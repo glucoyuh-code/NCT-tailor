@@ -5,7 +5,7 @@
   Khi file có mặt, thẻ video tự thay cho cảnh minh họa CSS; nếu video lỗi, ảnh tĩnh (poster) hiển thị thay thế.
   Lớp tuyết: canvas vẽ bằng static/js/home.js; bật/tắt bằng VOYAGE_SNOW_OVERLAY trong pages/content.py.
 {% endcomment %}
-<section class="voyage" aria-labelledby="voyage-title" data-voyage>
+<section class="voyage{% if voyage.src %} voyage--video voyage--{{ voyage_tone }}{% endif %}" aria-labelledby="voyage-title" data-voyage>
   <div class="voyage__frame">
     {% if voyage.src %}
       <img class="voyage__fallback" src="{% static voyage.poster %}" alt="" aria-hidden="true">
