@@ -167,31 +167,46 @@ def home_context():
                 "name": "Suit",
                 "url_name": "suits",
                 "note": "Áo và quần dựng từ số đo của bạn",
-                "media": slot("category-suits", "Bộ suit navy hai mảnh", "draft-suits", "ảnh suit, dọc 4:5"),
+                "media": slot("category-suits", "Bộ suit navy hai mảnh", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-suits-detail", "Cận ve áo và vai của bộ suit", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
+                "detail_label": "Chi tiết ve áo",
             },
             {
                 "name": "Áo sơ mi",
                 "url_name": "shirts",
                 "note": "Cổ và măng sét theo đúng cổ, cổ tay bạn",
-                "media": slot("category-shirts", "Áo sơ mi trắng may đo, cận cổ áo", "draft-shirts", "ảnh sơ mi, dọc 4:5"),
+                "media": slot("category-shirts", "Áo sơ mi trắng may đo, cận cổ áo", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-shirts-detail", "Cận cổ áo và hàng khuy sơ mi", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
+                "detail_label": "Chi tiết cổ áo",
             },
             {
                 "name": "Áo gile",
                 "url_name": "vests",
                 "note": "Mặc cùng bộ vest hoặc mặc riêng",
-                "media": slot("category-vests", "Áo gile may đo mặc ngoài sơ mi trắng", "draft-vests", "ảnh áo gile, dọc 4:5"),
+                "media": slot("category-vests", "Áo gile may đo mặc ngoài sơ mi trắng", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-vests-detail", "Cận hàng khuy và vạt áo gile", "draft-vests-detail", "góc nghiêng phải hoặc cận hàng khuy, dọc 4:5"),
+                "detail_label": "Chi tiết hàng khuy",
             },
             {
                 "name": "Quần âu",
                 "url_name": "trousers",
                 "note": "Ống gọn, gấu quần theo đôi giày bạn đi",
-                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu, dọc 4:5"),
+                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-trousers-detail", "Cận ống quần và gấu quần âu", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
+                "detail_label": "Chi tiết ống quần",
             },
             {
                 "name": "Phụ kiện",
                 "url_name": "accessories",
                 "note": "Cà vạt, khăn cài túi và chi tiết hoàn thiện",
-                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện, dọc 4:5"),
+                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
+                # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
+                "detail": slot("category-accessories-detail", "Cận khuy măng sét và khăn cài túi", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
+                "detail_label": "Chi tiết khuy măng sét",
             },
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),

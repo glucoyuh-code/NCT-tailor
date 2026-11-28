@@ -160,13 +160,59 @@
 
 .cats__stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(116px, 11vw, 176px) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) clamp(96px, 9vw, 150px) minmax(0, 1fr) auto;
+  grid-template-areas: "prev left center right next";
+  column-gap: clamp(8px, 1.6vw, 28px);
   align-items: start;
+}
+
+.drum--left { grid-area: left; }
+.drum--right { grid-area: right; }
+
+/* Mũi tên tròn ở mép ngoài, canh giữa theo chiều cao ảnh (chừa phần chú thích bên dưới) */
+.cats__arrow {
+  position: relative;
+  z-index: 10;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-bottom: 84px;
+}
+
+.cats__arrow--prev { grid-area: prev; }
+.cats__arrow--next { grid-area: next; }
+
+.round-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--navy);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.round-btn .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+
+.round-btn:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--cream);
+}
+
+.round-btn:active {
+  transform: scale(0.94);
 }
 
 /* Một trụ. Các thẻ chồng lên nhau ở giữa trụ; vị trí do data-slot quyết định. */
 .drum {
-  --card-w: 60%;
+  --card-w: 58%;
   --dir: 1;            /* trụ trái: ảnh "kế tiếp" nằm phía trong (bên phải) */
   position: relative;
   perspective: 1600px;
@@ -224,22 +270,22 @@
 }
 
 .drum__card[data-slot="1"] {
-  --sx: 44%; --ss: 0.78; --sr: -22deg; --sb: 2.5px; --so: 0.72;
+  --sx: 38%; --ss: 0.8; --sr: -22deg; --sb: 2.5px; --so: 0.72;
   z-index: 4;
 }
 
 .drum__card[data-slot="-1"] {
-  --sx: -44%; --ss: 0.78; --sr: 22deg; --sb: 2.5px; --so: 0.72;
+  --sx: -38%; --ss: 0.8; --sr: 22deg; --sb: 2.5px; --so: 0.72;
   z-index: 4;
 }
 
 .drum__card[data-slot="2"] {
-  --sx: 74%; --ss: 0.6; --sr: -34deg; --sb: 5px; --so: 0.34;
+  --sx: 60%; --ss: 0.62; --sr: -34deg; --sb: 5px; --so: 0.3;
   z-index: 3;
 }
 
 .drum__card[data-slot="-2"] {
-  --sx: -74%; --ss: 0.6; --sr: 34deg; --sb: 5px; --so: 0.34;
+  --sx: -60%; --ss: 0.62; --sr: 34deg; --sb: 5px; --so: 0.3;
   z-index: 3;
 }
 
@@ -262,9 +308,9 @@
 
 .drum__caption {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column; /* tên trên, mô tả dưới: tên dài không bị xuống dòng */
+  align-items: flex-start;
+  gap: 8px;
   padding-top: 18px;
   transition: opacity 0.4s var(--ease);
 }
@@ -297,25 +343,39 @@
   background-size: 100% 1px;
 }
 
-.drum__note {
-  max-width: 20ch;
+/* Chú thích trụ phải: tên góc chụp + tên danh mục nhỏ */
+.drum__caption--detail {
+  flex-direction: column-reverse; /* tên danh mục trên, tên góc chụp dưới */
+}
+
+.drum__angle {
   font-size: var(--t-xs);
   color: var(--muted);
-  text-align: right;
+}
+
+.drum__name--small {
+  font-size: var(--t-lg);
+}
+
+.drum__note {
+  max-width: 32ch;
+  font-size: var(--t-xs);
+  color: var(--muted);
   text-wrap: balance;
 }
 
-/* Trụ giữa: nhãn dệt NCT + bộ đếm + mũi tên, luôn nằm trên các ảnh mờ */
+/* Trụ giữa: nhãn dệt NCT + bộ đếm, luôn nằm trên các ảnh mờ, canh giữa theo ảnh */
 .cats__center {
+  grid-area: center;
   position: relative;
   z-index: 10;
   align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 96px;
+  justify-content: center;
+  gap: 20px;
+  padding-bottom: 84px;
 }
 
 .label-tag {
@@ -361,16 +421,10 @@
   opacity: 0.75;
 }
 
-.cats__controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 10px;
-  background: var(--white);
-}
 
 .cats__count {
+  padding: 4px 10px;
+  background: var(--white);
   font-family: var(--serif);
   font-variant-numeric: lining-nums tabular-nums;
   font-variation-settings: "wdth" 70;
@@ -1341,16 +1395,27 @@
 @media (max-width: 720px) {
   /* Điện thoại: hai trụ cạnh nhau, trụ giữa xuống dưới thành một hàng */
   .cats__stage {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 34px;
     grid-template-areas:
-      "left right"
-      "center center";
-    column-gap: 12px;
-    row-gap: 20px;
+      "prev left right next"
+      ". center center .";
+    column-gap: 6px;
+    row-gap: 16px;
   }
 
-  .drum--left { grid-area: left; }
-  .drum--right { grid-area: right; }
+  .cats__arrow {
+    padding-bottom: 64px;
+  }
+
+  .round-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .round-btn .icon {
+    width: 15px;
+    height: 15px;
+  }
 
   .drum {
     --card-w: 78%;
@@ -1387,17 +1452,19 @@
   }
 
   .drum__note {
-    text-align: left;
-    font-size: 11px;
+    display: none; /* màn hẹp: chỉ giữ tên danh mục */
   }
 
   .cats__center {
-    grid-area: center;
     flex-direction: row;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
+    gap: 16px;
     padding: 12px 0 0;
     border-top: 1px solid var(--line);
+  }
+
+  .drum__name--small {
+    font-size: 1.125rem;
   }
 
   .label-tag {
@@ -1427,16 +1494,7 @@
     display: none;
   }
 
-  .cats__controls {
-    flex-direction: row;
-    gap: 10px;
-    padding: 0;
-  }
 
-  .cats__controls .arrow-btn {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 @media (max-width: 640px) {

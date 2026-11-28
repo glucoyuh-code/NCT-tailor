@@ -29,7 +29,7 @@
     var drums = Array.prototype.slice.call(stage.querySelectorAll("[data-drum]"));
     var countEl = stage.querySelector("[data-carousel-count]");
     var total = drums[0].querySelectorAll(".drum__card").length;
-    var start = 0; // ảnh giữa của trụ trái; trụ phải luôn là start + 1
+    var start = 0; // danh mục đang ở giữa — cả hai trụ cùng hiển thị (trái: chính diện, phải: chi tiết)
 
     // Khoảng cách vòng của ảnh i so với ảnh giữa: 0, ±1, ±2 …
     var slotOf = function (i, front) {
@@ -38,8 +38,8 @@
     };
 
     var render = function () {
-      drums.forEach(function (drum, k) {
-        var front = (start + k) % total;
+      drums.forEach(function (drum) {
+        var front = start;
         drum.querySelectorAll(".drum__card").forEach(function (card) {
           var slot = slotOf(+card.getAttribute("data-i"), front);
           var prev = card.getAttribute("data-slot");
