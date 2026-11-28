@@ -185,10 +185,10 @@ def home_context():
                 "name": "Áo gile",
                 "url_name": "vests",
                 "note": "Mặc cùng bộ vest hoặc mặc riêng",
-                "media": slot("category-vests", "Áo gile may đo mặc ngoài sơ mi trắng", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
+                "media": slot("category-vests", "Quý ông mặc áo gile sọc xám, sơ mi trắng và cà vạt đen, đứng trên phố", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-vests-detail", "Cận hàng khuy và vạt áo gile", "draft-vests-detail", "góc nghiêng phải hoặc cận hàng khuy, dọc 4:5"),
-                "detail_label": "Chi tiết hàng khuy",
+                "detail": slot("category-vests-detail", "Áo gile đen năm khuy, cổ chữ V, chụp trải phẳng trên nền trắng", "draft-vests-detail", "góc nghiêng phải hoặc cận hàng khuy, dọc 4:5"),
+                "detail_label": "Ảnh sản phẩm",
             },
             {
                 "name": "Quần âu",
