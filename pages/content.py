@@ -280,6 +280,11 @@ _FEEDBACK_PLACEHOLDERS = [
 # Ô và tỉ lệ khung: 1,5,9,13 vuông · 2,6,10,14 dọc 2:3 · 3,7,11,15 ngang 4:3 · 4,8,12,16 dọc 4:5
 FEEDBACK_ALT = {
     2: "Quý ông mặc tuxedo đen ve satin, sơ mi trắng và nơ đen, chỉnh cổ tay áo trước rèm nhung",
+    4: "Chú rể và nhóm phù rể mặc vest đen cùng bước xuống cầu thang, ảnh đen trắng",
+    6: "Ba chàng trai mặc blazer navy, sơ mi trắng, cà vạt sọc và giày sneaker, chụp trên nền trắng",
+    8: "Ba quý ông mặc tuxedo đen trong buổi tiệc, một người cầm máy ảnh chụp lại",
+    10: "Ba quý ông mặc vest công sở, một người lớn tuổi ngồi ghế bành, hai người đứng phía sau",
+    14: "Nhóm phù rể giúp chú rể thắt nơ và mang giày trước lễ cưới",
 }
 
 
