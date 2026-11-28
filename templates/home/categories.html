@@ -40,7 +40,8 @@
         <source srcset="{% static 'images/brand/nct-logo-360.webp' %}" type="image/webp">
         <img src="{% static 'images/brand/nct-logo-360.png' %}" alt="NCT Bespoke &amp; Suit" width="360" height="431" loading="lazy" decoding="async">
       </picture>
-      <p class="cats__count" aria-live="polite"><span data-carousel-count>1</span><span class="cats__total"> / {{ categories|length }}</span></p>
+      {% comment %} Không hiện số; dòng ẩn này báo danh mục hiện tại cho trình đọc màn hình {% endcomment %}
+      <p class="sr-only" aria-live="polite" data-carousel-status>{{ categories.0.name }}</p>
     </div>
 
     <div class="drum drum--right" data-drum="1" role="group" aria-label="Ảnh chi tiết">

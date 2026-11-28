@@ -398,20 +398,7 @@
 
 
 
-.cats__count {
-  padding: 4px 10px;
-  background: var(--white);
-  font-family: var(--serif);
-  font-variant-numeric: lining-nums tabular-nums;
-  font-variation-settings: "wdth" 70;
-  font-size: var(--t-md);
-  color: var(--navy);
-  white-space: nowrap;
-}
 
-.cats__total {
-  color: var(--stone);
-}
 
 /* Không có JavaScript: chỉ hiện trụ trái thành một hàng cuộn ngang */
 .no-js .cats__stage {

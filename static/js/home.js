@@ -27,7 +27,7 @@
   var stage = document.querySelector("[data-drums]");
   if (stage) {
     var drums = Array.prototype.slice.call(stage.querySelectorAll("[data-drum]"));
-    var countEl = stage.querySelector("[data-carousel-count]");
+    var statusEl = stage.querySelector("[data-carousel-status]");
     var total = drums[0].querySelectorAll(".drum__card").length;
     var start = 0; // danh mục đang ở giữa — cả hai trụ cùng hiển thị (trái: chính diện, phải: chi tiết)
 
@@ -55,7 +55,10 @@
       Array.prototype.forEach.call(stage.querySelectorAll(".is-wrapping"), function (c) {
         c.classList.remove("is-wrapping");
       });
-      if (countEl) countEl.textContent = String(start + 1);
+      if (statusEl) {
+        var name = drums[0].querySelector('[data-slot="0"] .drum__name');
+        statusEl.textContent = name ? name.textContent : "";
+      }
     };
 
     var move = function (step) {
