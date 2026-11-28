@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}NCT Tailor · Tailored to Perfection{% endblock %}
+
+{#
+  Ảnh đang là hình vẽ SVG tự tạo, không phải ảnh chụp.
+  Khi có ảnh thật, đổi đường dẫn trong thẻ img và xóa dòng media-note.
+  Vị trí file ghi trong static/images/README.txt.
+#}
+
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">Da Nang · Bespoke Menswear</p>
+      <h1>Tailored to<br><em>Perfection</em></h1>
+      <p class="lead">Precision cuts, cloth you can compare in daylight, and a fitting shaped around the way you stand.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="#categories">Explore Collection</a>
+        <a class="btn btn-ghost" href="{% url 'appointment' %}">Book an Appointment</a>
+      </div>
+      <p class="hero-address">NCT Tailor · 334 Hải Phòng, Đà Nẵng</p>
+    </div>
+    <div class="hero-media">
+      <img src="{% static 'images/hero.svg' %}" alt="Placeholder illustration of a navy tailored suit">
+      <p class="media-note">Ảnh tạm — thay bằng static/images/hero.jpg</p>
+    </div>
+  </section>
+
+  <section class="section" id="categories">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Collection</p>
+        <h2>Cut for the way you dress.</h2>
+      </div>
+      <div class="cat-grid">
+        <a class="cat-card" href="{% url 'suits' %}">
+          <div class="frame">
+            <img src="{% static 'images/category-suits.svg' %}" alt="Placeholder illustration of a suit">
+            <p class="media-note">Ảnh tạm — thay bằng static/images/category-suits.jpg</p>
+          </div>
+          <div class="cat-body">
+            <h3>Suits</h3>
+            <p>Structured jackets and trousers, drafted from your measurements.</p>
+            <span class="text-link">View suits</span>
+          </div>
+        </a>
+        <a class="cat-card" href="{% url 'shirts' %}">
+          <div class="frame">
+            <img src="{% static 'images/category-shirts.svg' %}" alt="Placeholder illustration of a shirt">
+            <p class="media-note">Ảnh tạm — thay bằng static/images/category-shirts.jpg</p>
+          </div>
+          <div class="cat-body">
+            <h3>Shirts</h3>
+            <p>Crisp cotton with a collar and cuff that match your neck and wrist.</p>
+            <span class="text-link">View shirts</span>
+          </div>
+        </a>
+        <a class="cat-card" href="{% url 'weddings' %}">
+          <div class="frame">
+            <img src="{% static 'images/category-wedding.svg' %}" alt="Placeholder illustration of a wedding suit">
+            <p class="media-note">Ảnh tạm — thay bằng static/images/category-wedding.jpg</p>
+          </div>
+          <div class="cat-body">
+            <h3>Wedding Suits</h3>
+            <p>Ceremony and evening clothes, fitted before the day you need them.</p>
+            <span class="text-link">View weddings</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream" id="house">
+    <div class="wrap brand-grid">
+      <div class="frame frame-landscape">
+        <img src="{% static 'images/brand.svg' %}" alt="Placeholder illustration of a jacket in the atelier">
+        <p class="media-note">Ảnh tạm — thay bằng static/images/brand.jpg</p>
+      </div>
+      <div>
+        <p class="kicker">NCT Tailor</p>
+        <h2>A small house for a precise shoulder.</h2>
+        <p>NCT Tailor cuts clothing for men who notice the line of a lapel. We measure in Đà Nẵng, choose cloth with you, and finish each garment for one client — not for a size on a rail.</p>
+        <p>The atelier is at 334 Hải Phòng. Appointments keep the room quiet enough to decide properly.</p>
+        <a class="text-link" href="{% url 'atelier' %}">Visit the atelier</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bespoke">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Made to Measure</p>
+        <h2>Commissioned, not picked from a rack.</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <p class="step-no">01</p>
+          <h3>Your pattern</h3>
+          <p>We draft from your posture and the jacket you already reach for, then keep the pattern in the house.</p>
+        </article>
+        <article class="feature">
+          <p class="step-no">02</p>
+          <h3>Your cloth</h3>
+          <p>Wool, linen, and shirting are compared in the room. Weight and season are part of the choice.</p>
+        </article>
+        <article class="feature">
+          <p class="step-no">03</p>
+          <h3>Your fitting</h3>
+          <p>Balance, collar, and length are corrected before the garment leaves 334 Hải Phòng.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">How It Works</p>
+        <h2>Three steps, then the fitting decides the rest.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <p class="step-no">01</p>
+          <h3>Choose Your Style</h3>
+          <p>Suits, shirts, or a wedding suit. Bring a reference, or start from the house cuts in the lookbook.</p>
+        </li>
+        <li class="step">
+          <p class="step-no">02</p>
+          <h3>Book a Fitting</h3>
+          <p>Reserve a time at the atelier. The first visit is a conversation, a measure, and a cloth in your hands.</p>
+        </li>
+        <li class="step">
+          <p class="step-no">03</p>
+          <h3>Tailored for You</h3>
+          <p>We cut the garment to your pattern and refine it until the shoulder and the hem sit cleanly.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="lookbook">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Lookbook</p>
+        <h2>Silhouettes clients return to.</h2>
+      </div>
+      <div class="look-grid">
+        <article class="look-card">
+          <a href="{% url 'suits' %}">
+            <div class="frame">
+              <img src="{% static 'images/look-1.svg' %}" alt="Placeholder for The City Navy look">
+              <p class="media-note">Ảnh tạm — thay bằng static/images/look-1.jpg</p>
+            </div>
+            <h3>The City Navy</h3>
+            <p>A two-piece for the working week.</p>
+          </a>
+        </article>
+        <article class="look-card">
+          <a href="{% url 'shirts' %}">
+            <div class="frame">
+              <img src="{% static 'images/look-2.svg' %}" alt="Placeholder for the Open Collar look">
+              <p class="media-note">Ảnh tạm — thay bằng static/images/look-2.jpg</p>
+            </div>
+            <h3>Open Collar</h3>
+            <p>A shirt with the neck left easy.</p>
+          </a>
+        </article>
+        <article class="look-card">
+          <a href="{% url 'weddings' %}">
+            <div class="frame">
+              <img src="{% static 'images/look-3.svg' %}" alt="Placeholder for the Black Tie look">
+              <p class="media-note">Ảnh tạm — thay bằng static/images/look-3.jpg</p>
+            </div>
+            <h3>Black Tie</h3>
+            <p>Evening black, with a bow at the collar.</p>
+          </a>
+        </article>
+        <article class="look-card">
+          <a href="{% url 'weddings' %}">
+            <div class="frame">
+              <img src="{% static 'images/look-4.svg' %}" alt="Placeholder for the Ceremony look">
+              <p class="media-note">Ảnh tạm — thay bằng static/images/look-4.jpg</p>
+            </div>
+            <h3>Ceremony</h3>
+            <p>Ivory for a morning wedding.</p>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <p class="kicker kicker-light">Appointment</p>
+    <h2>Your next suit starts with a fitting.</h2>
+    <p>Thirty unhurried minutes at the atelier. Bring the date you need the clothes, or come simply to be measured.</p>
+    <a class="btn btn-light" href="{% url 'appointment' %}">Book an Appointment</a>
+    <p class="cta-address">NCT Tailor, 334 Hải Phòng, Đà Nẵng</p>
+  </section>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1A1C4E">
+  <meta name="description" content="{% block meta_description %}Bespoke menswear in Da Nang. Suits, shirts, and wedding tailoring by NCT Tailor, 334 Hải Phòng.{% endblock %}">
+  <title>{% block title %}NCT Tailor{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button
+          class="menu-toggle"
+          id="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+          aria-label="Open menu"
+        >
+          <span class="burger" aria-hidden="true"></span>
+        </button>
+        <nav class="header-cats" aria-label="Categories">
+          <a class="nav-link" href="{% url 'suits' %}" {% if request.resolver_match.url_name == 'suits' %}aria-current="page"{% endif %}>Suits</a>
+          <a class="nav-link" href="{% url 'shirts' %}" {% if request.resolver_match.url_name == 'shirts' %}aria-current="page"{% endif %}>Shirts</a>
+          <a class="nav-link" href="{% url 'weddings' %}" {% if request.resolver_match.url_name == 'weddings' %}aria-current="page"{% endif %}>Weddings</a>
+        </nav>
+      </div>
+
+      <a class="logo" href="{% url 'home' %}">NCT TAILOR</a>
+
+      <div class="header-right">
+        <a class="nav-link icon-link" id="search-toggle" href="{% url 'search' %}" aria-expanded="false" aria-controls="search-panel" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg>
+          <span class="link-text">Search</span>
+        </a>
+        <a class="nav-link icon-link" href="{% url 'account' %}" aria-label="Account" {% if request.resolver_match.url_name == 'account' %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"></path></svg>
+          <span class="link-text">Account</span>
+        </a>
+        <a class="nav-link icon-link" href="{% url 'track_order' %}" aria-label="Track Order" {% if request.resolver_match.url_name == 'track_order' %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11v9H3z"></path><path d="M14 11h4l3 3v3h-7z"></path><circle cx="7" cy="18.5" r="1.4"></circle><circle cx="17" cy="18.5" r="1.4"></circle></svg>
+          <span class="link-text">Track Order</span>
+        </a>
+        <a class="btn btn-small" href="{% url 'appointment' %}">
+          <span class="book-long">Book Appointment</span>
+          <span class="book-short">Book</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="search-panel" id="search-panel" hidden>
+      <form class="search-bar" action="{% url 'search' %}" method="get" role="search">
+        <label class="sr-only" for="site-search">Search</label>
+        <input id="site-search" type="search" name="q" placeholder="Search suits, shirts, weddings" value="{{ request.GET.q }}">
+        <button class="btn btn-small btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+
+    <div class="nav-drawer" id="nav-drawer" hidden>
+      <nav aria-label="Menu">
+        <p class="drawer-label">Shop</p>
+        <ul>
+          <li><a href="{% url 'suits' %}">Suits</a></li>
+          <li><a href="{% url 'shirts' %}">Shirts</a></li>
+          <li><a href="{% url 'weddings' %}">Weddings</a></li>
+          <li><a href="{% url 'home' %}#lookbook">Lookbook</a></li>
+        </ul>
+        <p class="drawer-label">Visit</p>
+        <ul>
+          <li><a href="{% url 'appointment' %}">Book Appointment</a></li>
+          <li><a href="{% url 'account' %}">Account</a></li>
+          <li><a href="{% url 'track_order' %}">Track Order</a></li>
+          <li><a href="{% url 'search' %}">Search</a></li>
+        </ul>
+        <p class="drawer-label">Atelier</p>
+        <ul>
+          <li><a href="{% url 'home' %}#house">Our Story</a></li>
+          <li><a href="{% url 'home' %}#how">How It Works</a></li>
+          <li><a href="{% url 'faqs' %}">FAQs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <noscript>
+    <nav class="noscript-nav" aria-label="Pages">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'suits' %}">Suits</a>
+      <a href="{% url 'shirts' %}">Shirts</a>
+      <a href="{% url 'weddings' %}">Weddings</a>
+      <a href="{% url 'appointment' %}">Book Appointment</a>
+      <a href="{% url 'search' %}">Search</a>
+      <a href="{% url 'account' %}">Account</a>
+      <a href="{% url 'track_order' %}">Track Order</a>
+    </nav>
+  </noscript>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <section>
+        <h2>How To</h2>
+        <ul>
+          <li><a href="{% url 'home' %}#categories">Choose Your Style</a></li>
+          <li><a href="{% url 'appointment' %}">Book a Fitting</a></li>
+          <li><a href="{% url 'home' %}#how">How It Works</a></li>
+          <li><a href="{% url 'track_order' %}">Track Order</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Products &amp; Services</h2>
+        <ul>
+          <li><a href="{% url 'suits' %}">Suits</a></li>
+          <li><a href="{% url 'shirts' %}">Shirts</a></li>
+          <li><a href="{% url 'weddings' %}">Wedding Suits</a></li>
+          <li><a href="{% url 'bespoke' %}">Bespoke Tailoring</a></li>
+          <li><a href="{% url 'appointment' %}">Book Appointment</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Support</h2>
+        <ul>
+          <li><a href="{% url 'appointment' %}">Contact</a></li>
+          <li><a href="{% url 'track_order' %}">Track Order</a></li>
+          <li><a href="{% url 'alterations' %}">Alterations</a></li>
+          <li><a href="{% url 'faqs' %}">FAQs</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>About NCT Tailor</h2>
+        <ul>
+          <li><a href="{% url 'home' %}#house">Our Story</a></li>
+          <li><a href="{% url 'atelier' %}">The Atelier</a></li>
+          <li><a href="{% url 'appointment' %}">Visit the Fitting Room</a></li>
+          <li>334 Hải Phòng, Đà Nẵng</li>
+        </ul>
+      </section>
+    </div>
+    <div class="footer-base">
+      <p>NCT Tailor, 334 Hải Phòng, Đà Nẵng</p>
+      <p>© {% now "Y" %} NCT Tailor</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

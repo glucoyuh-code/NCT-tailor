@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Illustrated navy suit">
+  <rect width="800" height="1000" fill="#1A1C4E"/>
+  <g opacity="0.16" stroke="#F5F2EB" stroke-width="1">
+    <path d="M80 0v1000M160 0v1000M240 0v1000M320 0v1000M400 0v1000M480 0v1000M560 0v1000M640 0v1000M720 0v1000"/>
+  </g>
+  <path fill="#F5F2EB" d="M248 230c22-28 92-58 152-58s130 30 152 58l62 96-38 30 28 430H458l-18-300-40 32-40-32-18 300H196l28-430-38-30z"/>
+  <path fill="#1A1C4E" d="M400 268l78 78-18 430-60 28-60-28-18-430z"/>
+  <path fill="#FFFFFF" d="M400 286l52 62-14 390-38 22-38-22-14-390z"/>
+  <path fill="#1A1C4E" d="M400 300l16 22-8 150-8 14-8-14-8-150z"/>
+  <path fill="#E7E0D4" d="M498 455h52v22h-52z"/>
+  <path fill="none" stroke="#1A1C4E" stroke-width="2" d="M470 490h120"/>
+</svg>

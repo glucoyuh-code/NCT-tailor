@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Account · NCT Tailor{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kicker">Account</p>
+      <h1>Sign in</h1>
+      <p class="lead">A client account will hold your measurements and orders. It is not connected yet, and you can book a fitting without one.</p>
+
+      {% if notice %}
+        <p class="form-error">{{ notice }}</p>
+      {% endif %}
+
+      <form class="stack-form" method="post" action="{% url 'account' %}">
+        {% csrf_token %}
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" value="{{ email }}" required autocomplete="username">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

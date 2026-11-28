@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Illustrated dress shirt">
+  <rect width="800" height="1000" fill="#1A1C4E"/>
+  <path fill="#FFFFFF" d="M230 250l70-40 100 70 100-70 70 40-20 90-70-20v520H320V320l-70 20z"/>
+  <path fill="#F5F2EB" d="M300 210l100 78 100-78-28-36-72 48-72-48z"/>
+  <path fill="#1A1C4E" d="M400 300l14 18-6 360h-16l-6-360z"/>
+  <circle cx="400" cy="360" r="5" fill="#1A1C4E"/>
+  <circle cx="400" cy="430" r="5" fill="#1A1C4E"/>
+  <circle cx="400" cy="500" r="5" fill="#1A1C4E"/>
+  <circle cx="400" cy="570" r="5" fill="#1A1C4E"/>
+  <path fill="none" stroke="#1A1C4E" stroke-width="3" d="M250 360h70M480 360h70"/>
+</svg>

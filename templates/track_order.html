@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order · NCT Tailor{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kicker">Support</p>
+      <h1>Track Order</h1>
+      <p class="lead">Enter the reference from the atelier. Order tracking is not linked to a database yet.</p>
+
+      <form class="stack-form" method="post" action="{% url 'track_order' %}">
+        {% csrf_token %}
+        <label class="field">
+          <span>Order reference</span>
+          <input type="text" name="code" value="{{ code }}" required>
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" value="{{ email }}" autocomplete="email">
+        </label>
+        <button class="btn btn-primary" type="submit">Check status</button>
+      </form>
+
+      {% if checked %}
+        {% if code %}
+          <p class="form-error">No stored order matches “{{ code }}”. When orders are connected, the status will appear here.</p>
+        {% else %}
+          <p class="form-error">Add an order reference to check.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

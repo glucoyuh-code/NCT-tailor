@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Black tie look">
+  <rect width="800" height="1000" fill="#121212"/>
+  <path fill="#1C1C1C" d="M240 230c24-30 96-56 160-56s136 26 160 56l66 100-42 32 26 440H462l-20-290-42 34-42-34-20 290H190l26-440-42-32z"/>
+  <path fill="#F5F2EB" d="M400 270l64 70-8 220H344l-8-220z"/>
+  <path fill="#121212" d="M346 336l54-18 54 18-24 16h-60z"/>
+  <path fill="#F5F2EB" d="M392 332h16v16h-16z"/>
+  <path fill="#F5F2EB" d="M520 470h36v16h-36z"/>
+</svg>

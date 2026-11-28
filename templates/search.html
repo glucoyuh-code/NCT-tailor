@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Search · NCT Tailor{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kicker">Search</p>
+      <h1>Search the house</h1>
+      <form class="stack-form" action="{% url 'search' %}" method="get" role="search">
+        <label class="field">
+          <span>Keyword</span>
+          <input type="search" name="q" value="{{ query }}" placeholder="Suits, shirts, wedding">
+        </label>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+
+      {% if query %}
+        <h2 class="results-title">Results for “{{ query }}”</h2>
+        {% if results %}
+          <ul class="result-list">
+            {% for item in results %}
+              <li>
+                <a href="{% url item.url_name %}">
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ item.blurb }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Nothing matches that word. Try suits, shirts, or wedding.</p>
+        {% endif %}
+      {% else %}
+        <p>Try “wedding”, “shirt”, or “fitting”.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

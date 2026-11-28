@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="City navy look">
+  <rect width="800" height="1000" fill="#1A1C4E"/>
+  <path fill="#F5F2EB" d="M250 240c20-26 90-52 150-52s130 26 150 52l58 90-36 28 24 400H455l-16-270-39 30-39-30-16 270H204l24-400-36-28z"/>
+  <path fill="#1A1C4E" d="M400 276l70 72-14 390-56 24-56-24-14-390z"/>
+  <path fill="#FFFFFF" d="M400 294l46 58-10 350-36 18-36-18-10-350z"/>
+  <path fill="#1A1C4E" d="M400 308l14 20-6 140-8 12-8-12-6-140z"/>
+</svg>

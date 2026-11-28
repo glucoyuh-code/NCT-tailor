@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" role="img" aria-label="Illustrated jacket">
+  <rect width="900" height="1000" fill="#F5F2EB"/>
+  <rect x="70" y="80" width="760" height="840" fill="none" stroke="#1A1C4E" stroke-opacity="0.25"/>
+  <path fill="#1A1C4E" d="M270 250c28-40 120-80 180-80s152 40 180 80l78 120-50 36 20 390H520l-24-250-46 40-46-40-24 250H222l20-390-50-36z"/>
+  <path fill="#F5F2EB" d="M450 300l86 90-18 360-68 28-68-28-18-360z"/>
+  <path fill="#FFFFFF" d="M450 322l54 70-14 320-40 18-40-18-14-320z"/>
+  <path fill="#E7E0D4" d="M560 500h70v24h-70z"/>
+</svg>

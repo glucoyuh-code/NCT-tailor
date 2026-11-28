@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Ceremony look">
+  <rect width="800" height="1000" fill="#F7F4EE"/>
+  <path fill="#E7E0D4" d="M246 220c24-32 96-60 154-60s130 28 154 60l64 100-40 30 26 450H460l-18-300-42 34-42-34-18 300H196l26-450-40-30z"/>
+  <path fill="#FFFFFF" d="M400 262l72 78-14 400-58 26-58-26-14-400z"/>
+  <path fill="#1A1C4E" d="M400 286l16 24-8 170-8 14-8-14-8-170z"/>
+  <circle cx="526" cy="430" r="9" fill="#1A1C4E"/>
+  <path stroke="#1A1C4E" stroke-width="3" d="M526 424c8-16 6-26 0-32"/>
+</svg>

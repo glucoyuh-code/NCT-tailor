@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Illustrated suit">
+  <rect width="800" height="1000" fill="#F5F2EB"/>
+  <path fill="#1A1C4E" d="M248 210c22-28 92-58 152-58s130 30 152 58l62 96-38 30 28 460H458l-18-320-40 34-40-34-18 320H196l28-460-38-30z"/>
+  <path fill="#F5F2EB" d="M400 250l78 82-16 450-62 30-62-30-16-450z"/>
+  <path fill="#FFFFFF" d="M400 270l50 64-12 400-38 22-38-22-12-400z"/>
+  <path fill="#1A1C4E" d="M400 286l18 24-8 160-10 16-10-16-8-160z"/>
+  <path fill="#F5F2EB" d="M500 470h48v18h-48z"/>
+</svg>
