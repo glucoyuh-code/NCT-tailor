@@ -1033,6 +1033,9 @@
 
 .voices {
   position: relative;
+  /* Vùng xếp lớp riêng: z-index của các ô ảnh (tới 500) chỉ có tác dụng bên trong
+     section, nên ảnh không bao giờ đè lên header (z-index 60) khi cuộn trang */
+  isolation: isolate;
   background: var(--cream);
   padding: var(--section) 0 clamp(64px, 8vw, 112px);
   overflow: hidden;
