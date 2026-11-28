@@ -287,14 +287,24 @@ FEEDBACK_ALT = {
     14: "Nhóm phù rể giúp chú rể thắt nơ và mang giày trước lễ cưới",
     12: "Áo tuxedo trắng, sơ mi và nơ đen treo trên tường, đôi giày da bóng đặt trên ghế gỗ",
     16: "Quý ông mặc tuxedo đen và nơ đen, cầm ly cocktail đứng trước rèm nhung vàng",
+    1: "Chân dung chàng trai mặc vest sọc nhuyễn, áo len cổ tim xám, sơ mi trắng và cà vạt đen",
+}
+
+
+# Lời nhận xét + tên khách theo số ô. Chỉ dùng lời và ảnh khách đã đồng ý.
+# Lời nhận xét giữ nguyên dấu ngoặc kép.
+FEEDBACK_TEXT = {
+    1: ("“Tôi sẽ quay lại khi cần may thêm một bộ mới”", "Trần Tiến Văn"),
+    10: ("“Từ lúc thử áo đến nhận thành phẩm đều khá hài lòng”", "Hoàng Tiến Đạt"),
 }
 
 
 def _feedback(n):
+    quote, name = FEEDBACK_TEXT.get(n, ("", ""))
     return {
         "shape": _FEEDBACK_SHAPES[(n * 3) % len(_FEEDBACK_SHAPES)],
-        "quote": "",  # ví dụ: "Lần đầu chiếc áo vest nằm đúng trên vai tôi."
-        "name": "",  # ví dụ: "Anh Minh, chú rể, 2026"
+        "quote": quote,
+        "name": name,
         "media": slot(
             f"feedback-{n}",
             FEEDBACK_ALT.get(n, "Khách hàng mặc trang phục NCT Tailor"),

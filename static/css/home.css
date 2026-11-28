@@ -1189,13 +1189,18 @@
   --focus: var(--cream);
 }
 
+/* Lớp nền tối đặt trên chính khung dialog (phủ toàn màn hình), không dùng ::backdrop:
+   hiệu ứng chuyển màu trên ::backdrop có lúc không được vẽ lại, làm chữ phía sau lộ ra */
 .zoom::backdrop {
-  background: rgba(17, 18, 51, 0);
+  background: transparent;
+}
+
+.zoom {
   transition: background-color 0.45s var(--ease);
 }
 
-.zoom.is-shown::backdrop {
-  background: rgba(17, 18, 51, 0.9);
+.zoom.is-shown {
+  background: var(--midnight); /* nền đặc: chữ phía sau không lẫn vào lời nhận xét */
 }
 
 .zoom__figure {
