@@ -26,7 +26,19 @@ macOS:
 
     python3 -m pip install -r requirements.txt
 
-## 5. Chạy website
+## 5. Tạo database (làm một lần, và mỗi khi tải bản code mới)
+
+Database lưu các lịch hẹn khách đặt.
+
+Windows:
+
+    py manage.py migrate
+
+macOS:
+
+    python3 manage.py migrate
+
+## 6. Chạy website
 
 Windows:
 
@@ -38,9 +50,15 @@ macOS:
 
 Mở trình duyệt, vào **http://127.0.0.1:8000/**
 
-- Dòng chữ đỏ "You have unapplied migration(s)" là bình thường, không ảnh hưởng.
+- Nếu thấy dòng chữ đỏ "You have unapplied migration(s)", hãy làm lại bước 5.
 - Muốn tắt website: quay lại cửa sổ lệnh, bấm **Ctrl + C**.
-- Lần sau chỉ cần làm lại bước 3 và 5.
+- Lần sau chỉ cần làm lại bước 3 và 6.
+
+## Xem lịch hẹn khách đã đặt
+
+Tạo tài khoản quản trị một lần: `py manage.py createsuperuser` (macOS: `python3 manage.py createsuperuser`),
+rồi vào http://127.0.0.1:8000/admin/ → **Lịch hẹn**.
+Khung giờ nhận khách sửa trong `pages/content.py` → `BOOKING_SLOTS`.
 
 ## Thay ảnh
 

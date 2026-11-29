@@ -216,27 +216,27 @@ def home_context():
         "collection": [
             {
                 "title": "City Navy",
-                "text": "Bộ vest hai mảnh cho tuần làm việc.",
+                "text": "Bộ vest navy kẻ ô chìm cho tuần làm việc.",
                 "url_name": "suits",
-                "media": slot("collection-city-navy", "Bộ vest City Navy hai mảnh", "draft-city-navy", "vest công sở navy, dọc 3:4"),
+                "media": slot("collection-city-navy", "Bộ suit navy kẻ ô chìm hai khuy", "draft-city-navy", "vest công sở navy, dọc 3:4"),
             },
             {
                 "title": "Open Collar",
-                "text": "Sơ mi để cổ thoáng, không cần cà vạt.",
+                "text": "Sơ mi navy đậm, cổ đứng gọn gàng.",
                 "url_name": "shirts",
-                "media": slot("collection-open-collar", "Áo sơ mi mở cổ", "draft-open-collar", "sơ mi mở cổ, dọc 3:4"),
+                "media": slot("collection-open-collar", "Áo sơ mi xanh navy đậm gấp gọn", "draft-open-collar", "sơ mi, dọc 3:4"),
             },
             {
-                "title": "Black Tie",
-                "text": "Vest đen dạ tiệc, nơ ở cổ áo.",
-                "url_name": "weddings",
-                "media": slot("collection-black-tie", "Vest đen dạ tiệc với nơ cổ", "draft-black-tie", "vest dạ tiệc, dọc 3:4"),
+                "title": "Heritage Brown",
+                "text": "Vest nâu sọc hai hàng khuy, ve nhọn.",
+                "url_name": "suits",
+                "media": slot("collection-heritage-brown", "Bộ suit nâu sọc hai hàng khuy, ve nhọn", "draft-black-tie", "vest nâu, dọc 3:4"),
             },
             {
-                "title": "Ceremony",
-                "text": "Vest màu ngà cho tiệc cưới buổi sáng.",
-                "url_name": "weddings",
-                "media": slot("collection-ceremony", "Áo vest cưới màu ngà", "draft-ceremony", "vest cưới màu ngà, dọc 3:4"),
+                "title": "Bordeaux",
+                "text": "Vest đỏ rượu dệt xương cá cho buổi tối.",
+                "url_name": "suits",
+                "media": slot("collection-bordeaux", "Bộ suit đỏ rượu dệt xương cá hai khuy", "draft-ceremony", "vest đỏ rượu, dọc 3:4"),
             },
         ],
         "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
@@ -333,3 +333,56 @@ def _feedback(n):
             "ảnh khách hàng, đã được khách đồng ý",
         ),
     }
+
+
+# ---------------------------------------------------------------- sản phẩm
+
+# Sản phẩm theo danh mục (trang danh sách). Mỗi sản phẩm có một hoặc nhiều màu;
+# mỗi màu có danh sách ảnh (ảnh đầu hiện sẵn, rê chuột thì lướt sang ảnh sau).
+# Ảnh: static/images/products/. Chưa có giá: tiệm sẽ cập nhật.
+PRODUCTS = {
+    "suits": [
+        {
+            "name": "Suit hai hàng khuy nâu sọc",
+            "colors": [
+                {"name": "Nâu sọc", "hex": "#6b5848", "images": [
+                    ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc hai hàng khuy, ve nhọn"),
+                    ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit đỏ rượu dệt xương cá",
+            "colors": [
+                {"name": "Đỏ rượu", "hex": "#4a2c33", "images": [
+                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit đỏ rượu dệt xương cá, hai khuy"),
+                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit đỏ rượu"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit navy kẻ ô chìm",
+            "colors": [
+                {"name": "Xanh navy", "hex": "#262a48", "images": [
+                    ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh navy kẻ ô chìm, hai khuy"),
+                    ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit navy kẻ ô chìm"),
+                ]},
+            ],
+        },
+    ],
+}
+
+# ---------------------------------------------------------------- đặt lịch
+
+# Khung giờ nhận khách (sửa theo giờ mở cửa thật của tiệm). Mỗi khung nhận 1 lượt đặt.
+BOOKING_SLOTS = ["09:00", "10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30"]
+BOOKING_SERVICES = [
+    ("bespoke", "May đo vest"),
+    ("shirt", "May sơ mi"),
+    ("wedding", "Vest cưới"),
+    ("rental", "Thuê trang phục"),
+    ("alteration", "Sửa đồ"),
+    ("consult", "Tư vấn chọn vải"),
+]
+BOOKING_MAX_PEOPLE = 10
+BOOKING_DAYS_AHEAD = 60

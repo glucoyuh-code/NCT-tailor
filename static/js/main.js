@@ -247,3 +247,155 @@
     }
   });
 })();
+
+/*
+  Đặt lịch 3 bước (templates/partials/booking_form.html).
+  B1 tìm khung giờ → B2 nhập thông tin → B3 đã đặt.
+  Khung đã có người đặt: hiện các khung trống gần nhất để khách chọn.
+*/
+(function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  document.querySelectorAll("[data-booking]").forEach(function (box) {
+    var csrf = box.querySelector("[name=csrfmiddlewaretoken]").value;
+    var search = box.querySelector('[data-step="search"]');
+    var details = box.querySelector('[data-step="details"]');
+    var done = box.querySelector('[data-step="done"]');
+    var chosen = null; // {date, time, label}
+
+    function post(url, data) {
+      var body = new URLSearchParams(data);
+      return fetch(url, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrf, "Content-Type": "application/x-www-form-urlencoded" },
+        body: body,
+        credentials: "same-origin"
+      }).then(function (r) { return r.json(); });
+    }
+
+    function clearErrors(form) {
+      form.querySelectorAll(".bk__error").forEach(function (e) { e.remove(); });
+      form.querySelectorAll("[aria-invalid]").forEach(function (f) { f.removeAttribute("aria-invalid"); });
+    }
+
+    function showErrors(form, errors) {
+      Object.keys(errors).forEach(function (name) {
+        var field = form.querySelector('[name="' + name + '"]');
+        if (!field) return;
+        field.setAttribute("aria-invalid", "true");
+        field.closest(".bk__field").appendChild(el("span", "bk__error", errors[name]));
+      });
+      var first = form.querySelector("[aria-invalid]");
+      if (first) first.focus();
+    }
+
+    function step(which) {
+      [search, details, done].forEach(function (s) { s.hidden = s !== which; });
+    }
+
+    function searchData() {
+      var f = new FormData(search);
+      return { date: f.get("date"), time: f.get("time"), service: f.get("service"), people: f.get("people") };
+    }
+
+    function goDetails(slot) {
+      chosen = slot;
+      var serviceSel = search.querySelector('[name="service"]');
+      var svc = serviceSel.options[serviceSel.selectedIndex].text;
+      var people = search.querySelector('[name="people"]').value;
+      details.querySelector("[data-chosen]").textContent = slot.label + " · " + svc + " · " + people + " người";
+      details.querySelector("[data-result]").textContent = "";
+      step(details);
+      details.querySelector('[name="name"]').focus();
+    }
+
+    function renderSuggestions(target, reason, suggestions) {
+      target.textContent = "";
+      target.appendChild(el("p", "bk__msg bk__msg--warn", reason));
+      if (!suggestions.length) {
+        target.appendChild(el("p", "bk__msg", "Không còn khung trống trong 7 ngày quanh ngày bạn chọn. Hãy thử một ngày khác."));
+        return;
+      }
+      target.appendChild(el("p", "bk__msg", "Khung giờ trống gần nhất:"));
+      var list = el("div", "bk__suggest");
+      suggestions.forEach(function (s) {
+        var b = el("button", "bk__chip", s.label);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          search.querySelector('[name="date"]').value = s.date;
+          search.querySelector('[name="time"]').value = s.time;
+          goDetails(s);
+        });
+        list.appendChild(b);
+      });
+      target.appendChild(list);
+      list.querySelector("button").focus();
+    }
+
+    search.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors(search);
+      var result = search.querySelector("[data-result]");
+      result.textContent = "";
+      var btn = search.querySelector("[type=submit]");
+      btn.disabled = true;
+      post(box.dataset.checkUrl, searchData()).then(function (res) {
+        if (!res.ok) { showErrors(search, res.errors); return; }
+        if (res.available) goDetails({ date: res.date, time: res.time, label: res.label });
+        else renderSuggestions(result, res.reason, res.suggestions);
+      }).catch(function () {
+        result.textContent = "";
+        result.appendChild(el("p", "bk__msg bk__msg--warn", "Không kết nối được với hệ thống. Kiểm tra mạng rồi thử lại."));
+      }).then(function () { btn.disabled = false; });
+    });
+
+    details.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors(details);
+      var result = details.querySelector("[data-result]");
+      result.textContent = "";
+      var data = searchData();
+      data.date = chosen.date;
+      data.time = chosen.time;
+      var f = new FormData(details);
+      ["name", "phone", "email", "note"].forEach(function (k) { data[k] = f.get(k) || ""; });
+      var btn = details.querySelector("[type=submit]");
+      btn.disabled = true;
+      post(box.dataset.createUrl, data).then(function (res) {
+        if (!res.ok) { showErrors(details, res.errors); return; }
+        if (res.booked) {
+          done.querySelector("[data-done]").textContent =
+            "Cảm ơn " + res.name + ". NCT Tailor đã ghi nhận lịch hẹn " + res.label + " (" + res.service + ", " +
+            res.people + " người). Tiệm sẽ liên hệ qua số điện thoại bạn để lại để xác nhận.";
+          step(done);
+          done.focus();
+        } else {
+          step(search);
+          renderSuggestions(search.querySelector("[data-result]"), res.reason, res.suggestions);
+        }
+      }).catch(function () {
+        result.appendChild(el("p", "bk__msg bk__msg--warn", "Không kết nối được với hệ thống. Kiểm tra mạng rồi thử lại."));
+      }).then(function () { btn.disabled = false; });
+    });
+
+    details.querySelector("[data-back]").addEventListener("click", function () {
+      step(search);
+      search.querySelector('[name="time"]').focus();
+    });
+
+    done.querySelector("[data-restart]").addEventListener("click", function () {
+      search.reset();
+      details.reset();
+      search.querySelector("[data-result]").textContent = "";
+      step(search);
+      search.querySelector('[name="date"]').focus();
+    });
+  });
+})();

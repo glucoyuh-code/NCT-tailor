@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} · NCT Tailor{% endblock %}
+{% block body_class %}page-products{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% endblock %}
+
+{% comment %}
+  Trang danh sách sản phẩm. Dữ liệu: pages/content.py → PRODUCTS.
+  - Rê chuột vào ảnh: ảnh lướt sang trái để hiện ảnh tiếp theo. Mũi tên < > để xem từng ảnh.
+  - Chấm màu (viền đen) dưới tên: bấm để xem sản phẩm ở màu đó, ngay tại trang này.
+  - Lọc theo màu, sắp xếp theo tên, đổi số cột. Logic: static/js/products.js.
+{% endcomment %}
+
+{% block content %}
+  <section class="plp" data-plp>
+    <header class="plp__head">
+      <h1 class="plp__title">{{ title }}</h1>
+      <p class="plp__count"><span data-count>{{ products|length }}</span> sản phẩm</p>
+    </header>
+
+    <div class="plp__bar">
+      <div class="plp__menu">
+        <button class="plp__toggle" type="button" aria-expanded="false" aria-controls="plp-colors">Màu sắc {% include "partials/icon.html" with name="chevron-down" %}</button>
+        <div class="plp__dropdown" id="plp-colors" hidden>
+          <button type="button" class="plp__option is-active" data-filter="">Tất cả màu</button>
+          {% for c in color_names %}<button type="button" class="plp__option" data-filter="{{ c }}">{{ c }}</button>{% endfor %}
+        </div>
+      </div>
+
+      <div class="plp__right">
+        <div class="plp__density" role="group" aria-label="Số cột">
+          <button type="button" class="plp__dens is-active" data-cols="4" aria-label="4 cột" aria-pressed="true"><span></span><span></span><span></span><span></span></button>
+          <button type="button" class="plp__dens" data-cols="3" aria-label="3 cột" aria-pressed="false"><span></span><span></span><span></span></button>
+        </div>
+        <div class="plp__menu">
+          <button class="plp__toggle" type="button" aria-expanded="false" aria-controls="plp-sort">Sắp xếp {% include "partials/icon.html" with name="chevron-down" %}</button>
+          <div class="plp__dropdown plp__dropdown--right" id="plp-sort" hidden>
+            <button type="button" class="plp__option is-active" data-sort="default">Mặc định</button>
+            <button type="button" class="plp__option" data-sort="az">Tên A–Z</button>
+            <button type="button" class="plp__option" data-sort="za">Tên Z–A</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="plp__grid" role="list" data-grid>
+      {% for p in products %}
+        <li class="pcard" data-name="{{ p.name }}" data-order="{{ forloop.counter0 }}" data-colors="{% for c in p.colors %}{{ c.name }}{% if not forloop.last %}|{% endif %}{% endfor %}">
+          {% for c in p.colors %}
+            <div class="pcard__gallery{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
+              <div class="pcard__track">
+                {% for img in c.images %}
+                  <img class="pcard__img" src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
+                {% endfor %}
+              </div>
+              {% if c.images|length > 1 %}
+                <button class="pcard__arrow pcard__arrow--prev" type="button" data-prev aria-label="Ảnh trước">{% include "partials/icon.html" with name="chevron-left" %}</button>
+                <button class="pcard__arrow pcard__arrow--next" type="button" data-next aria-label="Ảnh sau">{% include "partials/icon.html" with name="chevron-right" %}</button>
+              {% endif %}
+            </div>
+          {% endfor %}
+          <div class="pcard__info">
+            <h2 class="pcard__name">{{ p.name }}</h2>
+            <p class="pcard__colorname" data-colorname>{{ p.colors.0.name }}</p>
+            <div class="pcard__swatches" role="group" aria-label="Màu của {{ p.name }}">
+              {% for c in p.colors %}
+                <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+              {% endfor %}
+            </div>
+          </div>
+        </li>
+      {% empty %}
+        <li class="plp__empty">Sản phẩm đang được cập nhật.</li>
+      {% endfor %}
+    </ul>
+    <p class="plp__none" data-none hidden>Không có sản phẩm ở màu này.</p>
+  </section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/products.js' %}" defer></script>{% endblock %}

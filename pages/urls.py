@@ -6,7 +6,6 @@ from . import views
 
 # Trang nội dung dùng chung template page.html: (slug trong URL, tên url).
 CONTENT_PAGES = [
-    ("suits", "suits"),
     ("shirts", "shirts"),
     ("weddings", "weddings"),
     ("vests", "vests"),
@@ -34,7 +33,11 @@ urlpatterns = [
         path(f"{slug}/", views.page, {"slug": slug}, name=name)
         for slug, name in CONTENT_PAGES
     ],
+    path("suits/", views.product_list, {"category": "suits", "title": "Suit"}, name="suits"),
+    path("cart/", views.cart, name="cart"),
     path("appointment/", views.appointment, name="appointment"),
+    path("api/booking/check/", views.booking_check, name="booking_check"),
+    path("api/booking/create/", views.booking_create, name="booking_create"),
     path("track-order/", views.track_order, name="track_order"),
     path("account/", views.account, name="account"),
     path("search/", views.search, name="search"),

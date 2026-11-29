@@ -1,0 +1,78 @@
+{% comment %}
+  Form đặt lịch 3 bước (dùng ở trang chủ và /appointment/). Logic: static/js/main.js (phần đặt lịch).
+  B1: ngày + khung giờ + dịch vụ + số người → "Tìm khung giờ"
+  B2: khung trống → nhập thông tin cá nhân → "Đặt lịch".
+      Khung đã có người đặt → đề xuất các khung trống gần nhất để khách chọn.
+  B3: xác nhận đã đặt. Lịch hẹn lưu trong database (xem tại /admin/).
+  Tham số: booking (từ views.booking_options), tone ("dark" trên nền navy, mặc định sáng).
+{% endcomment %}
+<div class="bk{% if tone == 'dark' %} bk--dark{% endif %}" data-booking
+     data-check-url="{% url 'booking_check' %}" data-create-url="{% url 'booking_create' %}">
+  {% csrf_token %}
+
+  <form class="bk__step" data-step="search" novalidate>
+    <p class="bk__steplabel"><span>1</span> Chọn thời gian</p>
+    <div class="bk__grid">
+      <label class="bk__field">
+        <span>Ngày</span>
+        <input type="date" name="date" min="{{ booking.min_date }}" max="{{ booking.max_date }}" required>
+      </label>
+      <label class="bk__field">
+        <span>Khung giờ</span>
+        <select name="time" required>
+          <option value="">Chọn giờ</option>
+          {% for t in booking.slots %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="bk__field">
+        <span>Dịch vụ</span>
+        <select name="service" required>
+          <option value="">Chọn dịch vụ</option>
+          {% for code, label in booking.services %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="bk__field">
+        <span>Số người</span>
+        <select name="people">
+          {% for n in booking.max_people %}<option value="{{ n }}">{{ n }} người</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <button class="btn {% if tone == 'dark' %}btn--light{% else %}btn--solid{% endif %} bk__submit" type="submit">Tìm khung giờ</button>
+    <div class="bk__result" data-result aria-live="polite"></div>
+  </form>
+
+  <form class="bk__step" data-step="details" hidden novalidate>
+    <p class="bk__steplabel"><span>2</span> Thông tin của bạn</p>
+    <p class="bk__chosen" data-chosen></p>
+    <div class="bk__grid">
+      <label class="bk__field">
+        <span>Họ tên</span>
+        <input type="text" name="name" autocomplete="name" required>
+      </label>
+      <label class="bk__field">
+        <span>Số điện thoại</span>
+        <input type="tel" name="phone" autocomplete="tel" required>
+      </label>
+      <label class="bk__field bk__field--wide">
+        <span>Email (không bắt buộc)</span>
+        <input type="email" name="email" autocomplete="email">
+      </label>
+      <label class="bk__field bk__field--wide">
+        <span>Ghi chú (không bắt buộc)</span>
+        <textarea name="note" rows="2"></textarea>
+      </label>
+    </div>
+    <div class="bk__actions">
+      <button class="btn {% if tone == 'dark' %}btn--light{% else %}btn--solid{% endif %}" type="submit">Đặt lịch</button>
+      <button class="bk__back" type="button" data-back>Đổi khung giờ</button>
+    </div>
+    <div class="bk__result" data-result aria-live="polite"></div>
+  </form>
+
+  <div class="bk__step bk__done" data-step="done" hidden tabindex="-1">
+    <p class="bk__steplabel"><span>✓</span> Đã đặt lịch</p>
+    <p class="bk__donetext" data-done></p>
+    <button class="bk__back" type="button" data-restart>Đặt thêm lịch khác</button>
+  </div>
+</div>

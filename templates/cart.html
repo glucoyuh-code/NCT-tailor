@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Giỏ hàng · NCT Tailor{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow cart-empty">
+      <h1>Giỏ hàng</h1>
+      <p class="lead">Giỏ hàng của bạn đang trống. Chức năng mua hàng trực tuyến sẽ sớm được mở; hiện bạn có thể đặt lịch để may đo tại tiệm.</p>
+      <div class="btn-row">
+        <a class="btn btn--solid" href="{% url 'suits' %}">Xem sản phẩm</a>
+        <a class="btn btn--line" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

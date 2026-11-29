@@ -5,9 +5,15 @@ Trang chủ và các trang điều hướng dùng template tĩnh.
 Chưa có model, nên chưa ghi gì vào database.
 """
 
-from django.http import Http404
-from django.shortcuts import render
+import datetime as dt
 
+from django.http import Http404, JsonResponse
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from . import booking as booking_logic
+from . import content
 from .content import home_context
 from .media import slot
 
@@ -300,7 +306,7 @@ SEARCH_CATALOG = [
 
 def home(request):
     """Trang chủ tại địa chỉ /."""
-    return render(request, "home.html", home_context())
+    return render(request, "home.html", {**home_context(), "booking": booking_options()})
 
 
 def page(request, slug):
@@ -312,36 +318,55 @@ def page(request, slug):
     return render(request, "page.html", {"page": content, "media": media})
 
 
-def appointment(request):
-    """
-    Form đặt lịch.
-
-    Dữ liệu chỉ được đọc để hiển thị lại lời nhắn.
-    Không lưu vào database.
-    """
-    form = {
-        "name": "",
-        "phone": "",
-        "email": "",
-        "date": "",
-        "note": "",
+def booking_options():
+    """Dữ liệu cho form đặt lịch (dùng ở trang chủ và trang /appointment/)."""
+    today = timezone.localdate()
+    return {
+        "slots": content.BOOKING_SLOTS,
+        "services": content.BOOKING_SERVICES,
+        "max_people": range(1, content.BOOKING_MAX_PEOPLE + 1),
+        "min_date": today.isoformat(),
+        "max_date": (today + dt.timedelta(days=content.BOOKING_DAYS_AHEAD)).isoformat(),
     }
-    error = ""
-    submitted = False
 
-    if request.method == "POST":
-        for key in form:
-            form[key] = request.POST.get(key, "").strip()
-        if not form["name"] or not form["phone"]:
-            error = "Please add your name and phone so the atelier can reach you."
-        else:
-            submitted = True
 
-    return render(
-        request,
-        "appointment.html",
-        {"form": form, "error": error, "submitted": submitted},
-    )
+def appointment(request):
+    """Trang đặt lịch: cùng form với trang chủ (templates/partials/booking_form.html)."""
+    return render(request, "appointment.html", {"booking": booking_options()})
+
+
+@require_POST
+def booking_check(request):
+    """Bước 2: kiểm tra khung giờ. Trống → cho nhập thông tin; đã đặt → đề xuất khung gần nhất."""
+    return JsonResponse(booking_logic.check(request.POST))
+
+
+@require_POST
+def booking_create(request):
+    """Bước 3: lưu lịch hẹn (kiểm tra lại khung giờ trước khi lưu)."""
+    result = booking_logic.create(request.POST)
+    return JsonResponse(result, status=201 if result.get("booked") else 200)
+
+
+def product_list(request, category, title):
+    """Trang danh sách sản phẩm của một danh mục (hiện có: suits)."""
+    products = []
+    for p in content.PRODUCTS.get(category, []):
+        colors = [
+            {"name": c["name"], "hex": c["hex"],
+             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
+            for c in p["colors"]
+        ]
+        products.append({"name": p["name"], "colors": colors})
+    color_names = sorted({c["name"] for p in products for c in p["colors"]})
+    return render(request, "products.html", {
+        "title": title, "products": products, "color_names": color_names,
+    })
+
+
+def cart(request):
+    """Giỏ hàng. Chưa có chức năng mua hàng online, nên giỏ luôn trống."""
+    return render(request, "cart.html")
 
 
 def track_order(request):
