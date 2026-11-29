@@ -14,10 +14,9 @@
 
 {% block content %}
   <section class="plp" data-plp>
-    <header class="plp__head">
-      <h1 class="plp__title">{{ title }}</h1>
-      <p class="plp__count"><span data-count>{{ products|length }}</span> sản phẩm</p>
-    </header>
+    {% comment %} Không hiện tiêu đề và số lượng; tiêu đề chỉ dành cho trình đọc màn hình {% endcomment %}
+    <h1 class="sr-only">{{ title }}</h1>
+    <p class="sr-only" aria-live="polite"><span data-count>{{ products|length }}</span> sản phẩm</p>
 
     <div class="plp__bar">
       <button class="plp__toggle plp__toggle--filter" type="button" aria-expanded="false" aria-controls="plp-colors" data-filter-toggle>Màu sắc {% include "partials/icon.html" with name="chevron-down" %}<span class="plp__badge" data-filter-count hidden></span></button>

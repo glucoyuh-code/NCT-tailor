@@ -2,42 +2,37 @@
 {% load static %}
 
 {% block title %}{{ product.name }} · NCT Tailor{% endblock %}
+{% block body_class %}page-pdp{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% endblock %}
 
 {% comment %}
-  Trang chi tiết sản phẩm. Luồng thử đồ ảo: trang này → "Thử đồ ảo" → tải ảnh/cắt ảnh → kết quả.
+  Trang chi tiết sản phẩm.
+  Trái: tên, chấm màu + tên màu, nút đặt lịch / thử đồ ảo.
+  Phải: ảnh lớn (mũi tên < >) và dải ảnh nhỏ dọc bên phải: ảnh chính + 5 ảnh chi tiết.
+  Header trong suốt nằm trên trang (khác bản tham khảo dùng nền đen).
+  Luồng thử đồ ảo: trang này → "Thử đồ ảo" → tải ảnh/cắt ảnh → kết quả.
 {% endcomment %}
 
 {% block content %}
-  <nav class="pdp__crumbs" aria-label="Đường dẫn">
-    <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
-    <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
-    <span aria-current="page">{{ product.name }}</span>
-  </nav>
-
   <article class="pdp" data-pdp>
-    <div class="pdp__gallery">
-      {% for c in product.colors %}
-        <div class="pdp__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
-          {% for img in c.images %}
-            <img src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
-          {% endfor %}
-        </div>
-      {% endfor %}
-    </div>
-
     <div class="pdp__info">
-      <h1 class="pdp__name">{{ product.name }}</h1>
-      <p class="pdp__price">Giá: liên hệ tiệm (may đo theo số đo)</p>
+      <nav class="pdp__crumbs" aria-label="Đường dẫn">
+        <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="{% url 'suits' %}">Suit</a>
+      </nav>
 
-      <div class="pdp__block">
-        <p class="pdp__label">Màu: <span data-colorname>{{ product.colors.0.name }}</span></p>
+      <h1 class="pdp__name">{{ product.name }}</h1>
+
+      <div class="pdp__colorrow">
         <div class="pcard__swatches" role="group" aria-label="Chọn màu">
           {% for c in product.colors %}
-            <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+            <button type="button" class="swatch swatch--lg{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
           {% endfor %}
         </div>
+        <span class="pdp__colorname" data-colorname>{{ product.colors.0.name }}</span>
       </div>
+
+      <p class="pdp__line">May đo theo số đo · Giá và thời gian may: liên hệ tiệm</p>
 
       <div class="pdp__actions">
         <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch may đo</a>
@@ -48,25 +43,65 @@
       {% if product.tryon %}
         <p class="pdp__note">Thử đồ ảo là bản minh họa: bạn tải và cắt ảnh của mình, sau đó xem một cặp ảnh trước/sau chuẩn bị sẵn. Ảnh của bạn không được gửi đi đâu.</p>
       {% endif %}
+    </div>
 
-      <ul class="pdp__facts" role="list">
-        <li>May đo theo số đo của bạn tại 334 Hải Phòng, Đà Nẵng.</li>
-        <li>Chất vải, ve áo và độ dài được chọn cùng thợ may khi đến tiệm.</li>
-      </ul>
+    <div class="pdp__media">
+      {% for c in product.colors %}
+        <div class="pdp__gallery{% if not forloop.first %} is-hidden{% endif %}" data-gallery data-color="{{ c.name }}">
+          <div class="pdp__stage">
+            <div class="pdp__track" data-track>
+              {% for img in c.images %}
+                <img src="{% static img.src %}" alt="{{ img.alt }}" decoding="async"{% if not forloop.first %} loading="lazy"{% endif %}>
+              {% endfor %}
+            </div>
+            <button class="pdp__arrow pdp__arrow--prev" type="button" data-prev aria-label="Ảnh trước">{% include "partials/icon.html" with name="chevron-left" %}</button>
+            <button class="pdp__arrow pdp__arrow--next" type="button" data-next aria-label="Ảnh sau">{% include "partials/icon.html" with name="chevron-right" %}</button>
+            <p class="pdp__counter" aria-live="polite"><span data-current>1</span> / {{ c.images|length }}</p>
+          </div>
+          <ul class="pdp__thumbs" role="list" aria-label="Ảnh chi tiết">
+            {% for img in c.images %}
+              <li><button type="button" class="pdp__thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.counter0 }}" aria-label="Xem ảnh {{ forloop.counter }}: {{ img.alt }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{% static img.src %}" alt="" loading="lazy"></button></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
     </div>
   </article>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  // Đổi màu: chọn chấm màu để xem bộ ảnh tương ứng.
+  // Ảnh: mũi tên, ảnh nhỏ, phím ←/→. Màu: đổi bộ ảnh.
   (function () {
     var root = document.querySelector("[data-pdp]");
     if (!root) return;
+    root.querySelectorAll("[data-gallery]").forEach(function (g) {
+      var track = g.querySelector("[data-track]");
+      var thumbs = Array.prototype.slice.call(g.querySelectorAll("[data-thumb]"));
+      var n = thumbs.length, i = 0;
+      function show(k) {
+        i = ((k % n) + n) % n;
+        track.style.setProperty("--i", i);
+        g.querySelector("[data-current]").textContent = i + 1;
+        thumbs.forEach(function (t, j) {
+          t.classList.toggle("is-active", j === i);
+          if (j === i) { t.setAttribute("aria-current", "true"); t.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+          else t.removeAttribute("aria-current");
+        });
+      }
+      g.querySelector("[data-prev]").addEventListener("click", function () { show(i - 1); });
+      g.querySelector("[data-next]").addEventListener("click", function () { show(i + 1); });
+      thumbs.forEach(function (t, j) { t.addEventListener("click", function () { show(j); }); });
+      g.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { e.preventDefault(); show(i - 1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); show(i + 1); }
+      });
+      show(0);
+    });
     root.querySelectorAll("[data-swatch]").forEach(function (sw) {
       sw.addEventListener("click", function () {
         var color = sw.getAttribute("data-swatch");
-        root.querySelectorAll(".pdp__images").forEach(function (g) { g.classList.toggle("is-hidden", g.getAttribute("data-color") !== color); });
+        root.querySelectorAll("[data-gallery]").forEach(function (g) { g.classList.toggle("is-hidden", g.getAttribute("data-color") !== color); });
         root.querySelectorAll("[data-swatch]").forEach(function (b) { b.classList.toggle("is-active", b === sw); b.setAttribute("aria-pressed", b === sw ? "true" : "false"); });
         root.querySelector("[data-colorname]").textContent = color;
       });

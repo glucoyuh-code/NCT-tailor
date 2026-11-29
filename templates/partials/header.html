@@ -4,7 +4,7 @@
   trở lại trong suốt khi rê chuột ra; cuộn qua hero thì chuyển nền navy. Các trang khác: nền navy.
   Logic: static/js/main.js (class is-hover / is-solid), CSS: static/css/style.css (.site-header).
 {% endcomment %}
-<header class="site-header{% if current == 'home' %} site-header--overlay{% if hero_tone == 'light' %} site-header--on-light{% endif %}{% endif %}" id="site-header">
+<header class="site-header{% if current == 'home' %} site-header--overlay{% if hero_tone == 'light' %} site-header--on-light{% endif %}{% elif current == 'suit_detail' %} site-header--overlay site-header--on-light{% endif %}" id="site-header">
   <div class="bar">
     <div class="bar__left">
       <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Mở menu">

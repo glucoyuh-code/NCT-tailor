@@ -350,7 +350,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Tím đậm", "hex": "#4a2c33", "group": "Tím", "images": [
                     ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit tím đậm vân xương cá, hai khuy"),
-                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit tím đậm"),
+                    ("images/products/suit-do-ruou-xuong-ca-ct1.webp", "Cận ve áo của suit tím đậm"),
+                    ("images/products/suit-do-ruou-xuong-ca-ct2.webp", "Cận túi ngực của suit tím đậm"),
+                    ("images/products/suit-do-ruou-xuong-ca-ct3.webp", "Cận hàng khuy của suit tím đậm"),
+                    ("images/products/suit-do-ruou-xuong-ca-ct4.webp", "Cận túi hông của suit tím đậm"),
+                    ("images/products/suit-do-ruou-xuong-ca-ct5.webp", "Cận tay áo của suit tím đậm"),
                 ]},
             ],
         },
@@ -362,7 +366,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Nâu sọc", "hex": "#6b5848", "group": "Nâu", "images": [
                     ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc mảnh hai hàng khuy, ve nhọn"),
-                    ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
+                    ("images/products/suit-nau-hai-hang-khuy-ct1.webp", "Cận ve áo của suit nâu sọc"),
+                    ("images/products/suit-nau-hai-hang-khuy-ct2.webp", "Cận túi ngực của suit nâu sọc"),
+                    ("images/products/suit-nau-hai-hang-khuy-ct3.webp", "Cận hàng khuy của suit nâu sọc"),
+                    ("images/products/suit-nau-hai-hang-khuy-ct4.webp", "Cận túi hông của suit nâu sọc"),
+                    ("images/products/suit-nau-hai-hang-khuy-ct5.webp", "Cận tay áo của suit nâu sọc"),
                 ]},
             ],
         },
@@ -374,7 +382,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Xanh midnight", "hex": "#262a48", "group": "Xanh dương", "images": [
                     ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh midnight kẻ Glen Plaid, hai khuy"),
-                    ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit xanh midnight"),
+                    ("images/products/suit-navy-ke-o-chim-ct1.webp", "Cận ve áo của suit xanh midnight"),
+                    ("images/products/suit-navy-ke-o-chim-ct2.webp", "Cận túi ngực của suit xanh midnight"),
+                    ("images/products/suit-navy-ke-o-chim-ct3.webp", "Cận hàng khuy của suit xanh midnight"),
+                    ("images/products/suit-navy-ke-o-chim-ct4.webp", "Cận túi hông của suit xanh midnight"),
+                    ("images/products/suit-navy-ke-o-chim-ct5.webp", "Cận tay áo của suit xanh midnight"),
                 ]},
             ],
         },
@@ -384,7 +396,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Be", "hex": "#807158", "group": "Nâu", "images": [
                     ("images/products/suit-plume-be-hai-hang-khuy-1.webp", "Bộ suit màu be hai hàng khuy, ve nhọn, khuy sáng màu"),
-                    ("images/products/suit-plume-be-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit màu be"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-ct1.webp", "Cận ve áo của suit màu be"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-ct2.webp", "Cận túi ngực của suit màu be"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-ct3.webp", "Cận hàng khuy của suit màu be"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-ct4.webp", "Cận túi hông của suit màu be"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-ct5.webp", "Cận tay áo của suit màu be"),
                 ]},
             ],
         },
@@ -394,7 +410,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Nâu đậm", "hex": "#3c302d", "group": "Nâu", "images": [
                     ("images/products/suit-plume-nau-dam-len-lua-1.webp", "Bộ suit nâu đậm len pha lụa, hai khuy"),
-                    ("images/products/suit-plume-nau-dam-len-lua-2.webp", "Cận ve áo và túi ngực của suit nâu đậm"),
+                    ("images/products/suit-plume-nau-dam-len-lua-ct1.webp", "Cận ve áo của suit nâu đậm"),
+                    ("images/products/suit-plume-nau-dam-len-lua-ct2.webp", "Cận túi ngực của suit nâu đậm"),
+                    ("images/products/suit-plume-nau-dam-len-lua-ct3.webp", "Cận hàng khuy của suit nâu đậm"),
+                    ("images/products/suit-plume-nau-dam-len-lua-ct4.webp", "Cận túi hông của suit nâu đậm"),
+                    ("images/products/suit-plume-nau-dam-len-lua-ct5.webp", "Cận tay áo của suit nâu đậm"),
                 ]},
             ],
         },
@@ -404,7 +424,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Xám", "hex": "#5a595a", "group": "Xám", "images": [
                     ("images/products/suit-brunico-xam-sharkskin-1.webp", "Bộ suit xám vân sharkskin, hai khuy"),
-                    ("images/products/suit-brunico-xam-sharkskin-2.webp", "Cận ve áo và túi ngực của suit xám"),
+                    ("images/products/suit-brunico-xam-sharkskin-ct1.webp", "Cận ve áo của suit xám"),
+                    ("images/products/suit-brunico-xam-sharkskin-ct2.webp", "Cận túi ngực của suit xám"),
+                    ("images/products/suit-brunico-xam-sharkskin-ct3.webp", "Cận hàng khuy của suit xám"),
+                    ("images/products/suit-brunico-xam-sharkskin-ct4.webp", "Cận túi hông của suit xám"),
+                    ("images/products/suit-brunico-xam-sharkskin-ct5.webp", "Cận tay áo của suit xám"),
                 ]},
             ],
         },
@@ -414,7 +438,11 @@ PRODUCTS = {
             "colors": [
                 {"name": "Xám than", "hex": "#26282c", "group": "Đen", "images": [
                     ("images/products/suit-brunico-xam-than-xuong-ca-1.webp", "Bộ suit xám than vân xương cá, hai khuy"),
-                    ("images/products/suit-brunico-xam-than-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit xám than"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-ct1.webp", "Cận ve áo của suit xám than"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-ct2.webp", "Cận túi ngực của suit xám than"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-ct3.webp", "Cận hàng khuy của suit xám than"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-ct4.webp", "Cận túi hông của suit xám than"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-ct5.webp", "Cận tay áo của suit xám than"),
                 ]},
             ],
         },
