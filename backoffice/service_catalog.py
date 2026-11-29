@@ -375,9 +375,9 @@ SERVICES = {
         "hero": _photo("service-group-tweed", "Bốn người mặc vest tweed tông nâu đồng bộ quanh bàn bản đồ"),
         "hero_position": "40% center",
         "gallery": [
-            _photo("feedback-10", "Ba thế hệ trong gia đình mặc vest đồng bộ"),
-            _photo("feedback-5", "Khách hàng mặc vest navy trong cửa hàng NCT Tailor"),
-            _photo("feedback-15", "Khách hàng thử áo vest giữa các kệ trang phục"),
+            _photo("service-group-sand", "Ba người mặc suit tối màu và áo cổ lọ đứng trên nền cát trắng"),
+            _photo("service-group-plaid-bw", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen"),
+            _photo("service-group-sofa", "Hai người mặc suit xám than bên ghế sofa da đen"),
         ],
         "intro_title": "Đồng bộ mà vẫn vừa vặn từng người",
         "intro": [
