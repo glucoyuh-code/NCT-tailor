@@ -179,31 +179,6 @@
   </div>
 </section>
 
-{# ================================================================== 4. CTA #}
-<section class="nh-cta" aria-labelledby="nh-cta-title">
-  <div class="nh-marquee" aria-hidden="true">
-    <div class="nh-marquee__track">
-      {% for i in "12" %}
-        <span>NCT Tailor</span><span class="nh-marquee__dot">✦</span>
-        <span>Bespoke</span><span class="nh-marquee__dot">✦</span>
-        <span>Đà Nẵng</span><span class="nh-marquee__dot">✦</span>
-      {% endfor %}
-    </div>
-  </div>
-  <div class="nh-wrap nh-cta__grid">
-    <div class="nh-cta__copy">
-      <h2 class="nh-cta__title" id="nh-cta-title">Chọn phong cách của bạn</h2>
-      <div class="nh-cta__actions">
-        <a class="sv-btn sv-btn--light" href="#{{ form_anchor }}">Đặt dịch vụ</a>
-        <a class="sv-btn nh-btn-outline-light" href="{% url 'appointment' %}">Đặt lịch tại cửa hàng</a>
-      </div>
-    </div>
-    <figure class="nh-cta__media">
-      <img src="{% static 'images/photography/service-banner.webp' %}" width="1200" height="675" loading="lazy"
-           alt="Bảy người mặc suit và sơ mi trắng tông tối, đứng trên nền đỏ đen">
-    </figure>
-  </div>
-</section>
 {% endblock %}
 
 {% block extra_js %}

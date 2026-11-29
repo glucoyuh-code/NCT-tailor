@@ -632,98 +632,6 @@
   .nh-step:nth-child(6) { top: calc(5 * var(--nh-step)); }
 }
 
-/* ================================================================ 4. CTA */
-
-.nh-cta {
-  background: var(--sv-navy);
-  color: rgba(251, 249, 244, 0.8);
-  overflow: hidden;
-}
-
-.nh-marquee {
-  border-bottom: 1px solid rgba(251, 249, 244, 0.14);
-  overflow: hidden;
-}
-
-.nh-marquee__track {
-  display: flex;
-  gap: 28px;
-  width: max-content;
-  padding: 18px 0;
-  color: var(--sv-ivory);
-  font-size: var(--t-sm);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.nh-marquee__dot {
-  color: var(--sv-gold);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .nh-marquee__track {
-    animation: nh-marquee 40s linear infinite;
-  }
-}
-
-@keyframes nh-marquee {
-  to { transform: translateX(-50%); }
-}
-
-.nh-cta__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
-  padding: clamp(56px, 8vw, 120px) 0;
-}
-
-.nh-cta__title {
-  color: var(--white);
-  font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
-  font-variation-settings: "wdth" 62.5;
-  font-weight: 300;
-  line-height: 0.92;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.nh-cta__copy > p {
-  max-width: 38ch;
-  margin-top: 18px;
-  line-height: 1.75;
-}
-
-.nh-cta__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.nh-btn-outline-light {
-  border-color: rgba(251, 249, 244, 0.55);
-  color: var(--sv-ivory);
-}
-
-.nh-btn-outline-light:hover {
-  background: var(--sv-ivory);
-  color: var(--sv-navy);
-}
-
-.nh-cta__media {
-  margin: 0;
-  background: #000;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
-}
-
-.nh-cta__media img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
 /* ================================================================ responsive */
 
 @media (max-width: 1100px) {
@@ -934,10 +842,6 @@
     width: 16px;
     height: 16px;
   }
-
-  .nh-cta__grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 560px) {
@@ -958,10 +862,6 @@
     aspect-ratio: 4 / 3;
   }
 
-
-  .nh-cta__actions .sv-btn {
-    width: 100%;
-  }
 
   /* chọn dịch vụ / kênh liên hệ: 2 lựa chọn mỗi hàng cho gọn */
   .nh-form .sv-choice-list--radio .sv-choice {
