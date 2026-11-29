@@ -50,9 +50,9 @@ SERVICES = {
         "hero": _photo("service-bespoke-safari", "Áo safari xanh rêu thắt đai may đo, phối quần kem, trên ma-nơ-canh tại NCT Tailor"),
         "hero_position": "center 30%",
         "gallery": [
-            _photo("feedback-9", "Khách hàng mặc bộ vest ba mảnh màu đỏ rượu tại NCT Tailor"),
-            _photo("feedback-16", "Bộ vest đang dựng trên ma-nơ-canh tại xưởng"),
-            _photo("category-suits-detail", "Cận cảnh ve áo và khăn cài túi của áo vest navy"),
+            _photo("service-bespoke-plaid", "Khách hàng mặc áo blazer kẻ ô nâu xám may đo tại cửa hàng NCT Tailor"),
+            _photo("service-bespoke-fitting", "Nhân viên NCT chỉnh cổ áo vest trắng cho khách trong buổi thử đồ"),
+            _photo("service-bespoke-portrait", "Ảnh đen trắng hai người đàn ông mặc suit tối màu, một người chỉnh cà vạt"),
         ],
         "intro_title": "Một bộ đồ chỉ thuộc về bạn",
         "intro": [
