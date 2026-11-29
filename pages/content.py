@@ -167,10 +167,10 @@ def home_context():
                 "name": "Suit",
                 "url_name": "suits",
                 "note": "Áo và quần dựng từ số đo của bạn",
-                "media": slot("category-suits", "Quý ông mặc bộ suit sọc nhuyễn màu đen, sơ mi trắng và cà vạt chấm bi, tựa lưng vào tường", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
+                "media": slot("category-suits", "Bộ suit hai mảnh màu xanh navy dệt xương cá, hai khuy, chụp trên nền xám nhạt", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-suits-detail", "Áo vest đen hai khuy, ve chữ V, chụp trải phẳng trên nền trắng", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
-                "detail_label": "Ảnh sản phẩm",
+                "detail": slot("category-suits-detail", "Cận ve áo và túi ngực của bộ suit navy dệt xương cá, cài khăn cài túi họa tiết", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
+                "detail_label": "Chi tiết ve áo",
             },
             {
                 "name": "Áo sơ mi",
@@ -194,7 +194,7 @@ def home_context():
                 "name": "Quần âu",
                 "url_name": "trousers",
                 "note": "Ống gọn, gấu quần theo đôi giày bạn đi",
-                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
+                "media": slot("category-trousers", "Quần âu xanh navy dệt xương cá, ống suông, phối sơ mi trắng và giày lười đen", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
                 "detail": slot("category-trousers-detail", "Cận ống quần và gấu quần âu", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
                 "detail_label": "Chi tiết ống quần",
@@ -203,10 +203,10 @@ def home_context():
                 "name": "Phụ kiện",
                 "url_name": "accessories",
                 "note": "Cà vạt, khăn cài túi và chi tiết hoàn thiện",
-                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
+                "media": slot("category-accessories", "Cà vạt xanh xám vải dệt pha, bản nhỏ, chụp trên nền xám nhạt", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-accessories-detail", "Cặp khuy kim loại màu vàng, viền xoắn thừng, họa tiết hiệp sĩ cưỡi ngựa ở giữa", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
-                "detail_label": "Ảnh sản phẩm",
+                "detail": slot("category-accessories-detail", "Cận mặt vải dệt chéo của cà vạt xanh xám", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
+                "detail_label": "Chất liệu vải",
             },
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),
