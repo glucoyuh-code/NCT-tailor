@@ -210,7 +210,7 @@ SERVICES = {
         "hero": _photo("service-alterations-cuff", "Cận cảnh tay áo vest hai hàng khuy xám than và cổ tay sơ mi trắng"),
         "hero_position": "center 45%",
         "gallery": [
-            _photo("feedback-15", "Khách hàng thử áo vest giữa các kệ trang phục tại NCT Tailor"),
+            _photo("service-alterations-pinstripe", "Người đàn ông mặc suit hai hàng khuy sọc navy tựa cột đèn"),
             _photo("category-vests-detail", "Áo gile đen may đo"),
             _photo("category-shirts-detail", "Cận cảnh cổ áo sơ mi navy"),
         ],
