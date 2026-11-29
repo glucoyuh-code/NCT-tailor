@@ -132,7 +132,7 @@ SERVICES = {
         "gallery": [
             _photo("feedback-2", "Khách hàng mặc tuxedo đen thắt nơ trong buổi chụp hình"),
             _photo("feedback-12", "Áo dinner jacket trắng và giày da đặt cạnh ghế gỗ"),
-            _photo("feedback-8", "Nhóm bạn mặc tuxedo trong buổi tiệc"),
+            _photo("service-rental-couple", "Chú rể mặc suit hai hàng khuy màu cam đất đi cạnh cô dâu váy trắng"),
         ],
         "intro_title": "Lịch lãm cho một ngày quan trọng",
         "intro": [
