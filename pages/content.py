@@ -343,6 +343,21 @@ def _feedback(n):
 PRODUCTS = {
     "suits": [
         {
+            "name": "Suit đỏ rượu dệt xương cá",
+            "slug": "suit-do-ruou-xuong-ca",
+            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {
+                "before": "images/tryon/suit-do-ruou-xuong-ca-truoc.webp",
+                "after": "images/tryon/suit-do-ruou-xuong-ca-sau.webp",
+            },
+            "colors": [
+                {"name": "Đỏ rượu", "hex": "#4a2c33", "images": [
+                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit đỏ rượu dệt xương cá, hai khuy"),
+                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit đỏ rượu"),
+                ]},
+            ],
+        },
+        {
             "name": "Suit hai hàng khuy nâu sọc",
             "slug": "suit-nau-hai-hang-khuy",
             # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
@@ -354,21 +369,6 @@ PRODUCTS = {
                 {"name": "Nâu sọc", "hex": "#6b5848", "images": [
                     ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc hai hàng khuy, ve nhọn"),
                     ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
-                ]},
-            ],
-        },
-        {
-            "name": "Suit đỏ rượu dệt xương cá",
-            "slug": "suit-do-ruou-xuong-ca",
-            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {
-                "before": "images/tryon/suit-do-ruou-xuong-ca-truoc.svg",
-                "after": "images/tryon/suit-do-ruou-xuong-ca-sau.svg",
-            },
-            "colors": [
-                {"name": "Đỏ rượu", "hex": "#4a2c33", "images": [
-                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit đỏ rượu dệt xương cá, hai khuy"),
-                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit đỏ rượu"),
                 ]},
             ],
         },
