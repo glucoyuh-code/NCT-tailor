@@ -37,7 +37,7 @@
 /* ================================================================ 1. HERO */
 
 .nh-hero {
-  padding: clamp(28px, 4vw, 56px) 0 clamp(40px, 6vw, 96px);
+  padding: clamp(28px, 4vw, 56px) 0 0;
   overflow: hidden;
 }
 
@@ -203,89 +203,186 @@
   to { opacity: 1; transform: none; }
 }
 
-/* ================================================================ 2. ATELIER + FORM */
+/* ================================================================ 2. NGƯỜI THỢ CẢ */
 
+/*
+  Bảng ảnh theo đúng tỉ lệ khung 1672 × 941: vị trí từng ảnh tính bằng %,
+  chữ tính bằng cqi (theo chiều rộng bảng) nên bố cục co giãn mà không vỡ.
+  Câu chữ chạy ngang: màu navy trên nền sáng, đổi sang màu ngà khi đi qua ảnh tay thợ.
+*/
 .nh-atelier {
-  padding: clamp(16px, 3vw, 48px) 0 clamp(72px, 9vw, 140px);
+  position: relative;
+  z-index: 3;
+  /* kéo lên để phần mờ dần của ảnh ở section 1 chảy liền vào bảng ảnh */
+  margin-top: calc(-1 * clamp(40px, 7vw, 140px));
+  padding-bottom: clamp(48px, 7vw, 112px);
 }
 
-.nh-atelier__grid {
+.nh-board {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1672 / 941;
+}
+
+.nh-board figure {
+  position: absolute;
+  margin: 0;
+}
+
+.nh-board img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nh-board__face {
+  left: 6.94%;
+  top: 16.58%;
+  width: 22.01%;
+  height: 46.86%;
+}
+
+.nh-board__seated {
+  left: 21.59%;
+  top: 33.16%;
+  width: 22.79%;
+  height: 54.84%;
+  box-shadow: 0 24px 48px -28px rgba(26, 28, 78, 0.45);
+}
+
+.nh-board__hands {
+  left: 61.3%;
+  top: 6.59%;
+  width: 35.35%;
+  height: 86.82%;
+  box-shadow: var(--sv-shadow);
+}
+
+.nh-board__statement {
+  position: absolute;
+  left: -24.1cqi;            /* bắt đầu từ giữa ảnh người ngồi */
+  top: 51.2%;
+  z-index: 2;
+  margin: 0;
+  transform: translateY(-50%);
+  font-family: var(--serif);
+  font-size: 3.45cqi;
+  font-variation-settings: "wdth" 92;
+  font-weight: 400;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nh-board__line {
+  display: block;
+}
+
+.nh-board__line--ink {
+  color: var(--nh-ink);
+  clip-path: inset(-0.3em calc(100% - 24.1cqi) -0.3em 0);
+}
+
+.nh-board__line--light {
+  position: absolute;
+  inset: 0;
+  color: #f4f1ea;
+  clip-path: inset(-0.3em 0 -0.3em 24.1cqi);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.nh-board__caption {
+  position: absolute;
+  left: 3.77%;
+  top: 67%;
+  width: 17.2%;
+}
+
+.nh-board__rule {
+  display: block;
+  width: 3.9cqi;
+  height: 1px;
+  margin-bottom: 1.6cqi;
+  background: var(--nh-ink);
+}
+
+.nh-board__caption h2 {
+  font-size: max(0.875rem, 1.6cqi);
+  font-variation-settings: "wdth" 100;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.nh-board__caption p {
+  margin-top: 1cqi;
+  color: var(--nh-mute);
+  font-size: max(0.75rem, 1.02cqi);
+  line-height: 1.6;
+}
+
+/* ================================================================ 2b. FORM */
+
+.nh-book {
+  padding: clamp(56px, 8vw, 120px) 0 clamp(72px, 9vw, 140px);
+  border-top: 1px solid var(--nh-line);
+}
+
+.nh-book__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr);
   gap: clamp(32px, 6vw, 96px);
   align-items: start;
 }
 
-.nh-statement {
-  position: relative;
-  z-index: 2;
-  max-width: 16ch;
-  color: var(--nh-ink);
-  font-family: var(--serif);
-  font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem);
-  font-variation-settings: "wdth" 70;
+.nh-book__intro {
+  position: sticky;
+  top: calc(var(--header-h) + 40px);
+}
+
+.nh-book__title {
+  max-width: 14ch;
+  font-size: clamp(2rem, 1.3rem + 2.4vw, 3.5rem);
+  font-variation-settings: "wdth" 66;
   font-weight: 300;
-  line-height: 1.02;
+  line-height: 0.98;
   text-transform: uppercase;
   text-wrap: balance;
 }
 
-.nh-statement em {
-  font-style: italic;
-  color: var(--sv-gold-text);
-}
-
-.nh-collage {
-  position: relative;
-  margin-top: clamp(24px, 3vw, 40px);
-  padding-bottom: 18%;
-}
-
-.nh-collage img {
-  object-fit: cover;
-  box-shadow: var(--sv-shadow);
-}
-
-.nh-collage__a {
-  width: 62%;
-  aspect-ratio: 4 / 5;
-  filter: grayscale(1) contrast(1.05);
-}
-
-.nh-collage__b {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 52%;
-  aspect-ratio: 1 / 1;
-  border: 8px solid var(--nh-paper);
-  filter: grayscale(1);
-  transition: filter 0.5s var(--sv-ease);
-}
-
-.nh-collage:hover .nh-collage__b,
-.nh-collage:hover .nh-collage__a {
-  filter: none;
-}
-
-.nh-atelier__caption {
-  max-width: 34ch;
-  margin-top: 28px;
-}
-
-.nh-atelier__caption h2 {
-  font-family: var(--sans);
-  font-size: var(--t-sm);
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.nh-atelier__caption p {
-  margin-top: 10px;
+.nh-book__intro > p {
+  max-width: 40ch;
+  margin-top: 18px;
   color: var(--nh-mute);
   font-size: var(--t-sm);
   line-height: 1.75;
+}
+
+.nh-book__steps {
+  display: grid;
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--nh-line);
+}
+
+.nh-book__steps li {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--nh-line);
+  color: var(--nh-ink);
+  font-size: var(--t-sm);
+}
+
+.nh-book__steps span {
+  color: var(--sv-gold-text);
+  font-family: var(--serif);
+}
+
+.nh-book__intro > .nh-book__note {
+  font-size: 0.8125rem;
 }
 
 .nh-form {
@@ -295,20 +392,6 @@
 .nh-anchor {
   position: absolute;
   top: calc(-1 * var(--header-h) - 24px);
-}
-
-.nh-form__title {
-  max-width: 18ch;
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
-  font-variation-settings: "wdth" 78;
-  font-weight: 300;
-}
-
-.nh-form__intro {
-  margin: 12px 0 24px;
-  color: var(--nh-mute);
-  font-size: var(--t-sm);
-  line-height: 1.7;
 }
 
 .nh-form .sv-choice-list--radio .sv-choice {
@@ -701,6 +784,10 @@
 /* ================================================================ responsive */
 
 @media (max-width: 1100px) {
+  .nh-atelier {
+    margin-top: 24px;
+  }
+
   .nh-hero__grid {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1fr);
   }
@@ -735,8 +822,93 @@
     aspect-ratio: 4 / 4.4;
   }
 
-  .nh-atelier__grid {
+  .nh-book__grid {
     grid-template-columns: 1fr;
+  }
+
+  .nh-book__intro {
+    position: static;
+  }
+
+  /* Bảng ảnh: xếp lại cho màn hình hẹp — ảnh tay thợ + câu chữ trên cùng, cặp chân dung bên dưới */
+  .nh-atelier {
+    margin-top: 40px;
+  }
+
+  .nh-board {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    aspect-ratio: auto;
+    row-gap: 0;
+  }
+
+  .nh-board figure {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .nh-board__hands {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    aspect-ratio: 1180 / 1632;
+  }
+
+  .nh-board__statement {
+    left: 0;
+    right: 0;
+    top: 51.2%;
+    text-align: center;
+    font-size: 6.4cqi;
+    letter-spacing: 0.03em;
+  }
+
+  .nh-board__line--ink {
+    display: none;
+  }
+
+  .nh-board__line--light {
+    position: static;
+    clip-path: none;
+  }
+
+  .nh-board__face {
+    grid-column: 1 / 8;
+    grid-row: 2;
+    margin-top: 32px !important;
+    aspect-ratio: 734 / 880;
+  }
+
+  .nh-board__seated {
+    grid-column: 5 / 13;
+    grid-row: 2;
+    margin-top: 72px !important;
+    aspect-ratio: 760 / 1030;
+  }
+
+  .nh-board__caption {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+    margin-top: 32px;
+  }
+
+  .nh-board__rule {
+    width: 48px;
+    margin-bottom: 16px;
+  }
+
+  .nh-board__caption h2 {
+    font-size: 1rem;
+  }
+
+  .nh-board__caption p {
+    max-width: 52ch;
+    margin-top: 10px;
+    font-size: var(--t-sm);
   }
 
   /* Our Services: danh sách xếp dọc, mỗi dịch vụ có ảnh + nội dung riêng */
@@ -851,13 +1023,6 @@
     aspect-ratio: 4 / 3;
   }
 
-  .nh-collage__a {
-    width: 70%;
-  }
-
-  .nh-collage__b {
-    width: 56%;
-  }
 
   .nh-cta__actions .sv-btn {
     width: 100%;

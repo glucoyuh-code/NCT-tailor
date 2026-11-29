@@ -45,30 +45,54 @@
   </div>
 </section>
 
-{# ================================================================== 2. ATELIER + FORM #}
+{# ================================================================== 2. NGƯỜI THỢ CẢ #}
 <section class="nh-atelier" aria-labelledby="nh-atelier-title">
-  <div class="nh-wrap nh-atelier__grid">
-    <div class="nh-atelier__story">
-      <p class="nh-statement" id="nh-atelier-title">NCT Tailor là <em>sự vừa vặn</em> được may bằng tay</p>
-      <div class="nh-collage">
-        <img class="nh-collage__a" src="{% static 'images/photography/service-bespoke-fitting.webp' %}" width="826" height="1200" loading="lazy"
-             alt="Nhân viên NCT chỉnh cổ áo vest trắng cho khách trong buổi thử đồ">
-        <img class="nh-collage__b" src="{% static 'images/photography/service-alterations-cuff.webp' %}" width="1400" height="1330" loading="lazy"
-             alt="Cận cảnh tay áo vest hai hàng khuy xám than">
+  <div class="nh-wrap">
+    <div class="nh-board">
+      <figure class="nh-board__face">
+        <img src="{% static 'images/photography/service-atelier-face.webp' %}" width="734" height="880" loading="lazy"
+             alt="Cận cảnh gương mặt người thợ cả, người sáng lập NCT Tailor">
+      </figure>
+      <figure class="nh-board__seated">
+        <img src="{% static 'images/photography/service-atelier-seated.webp' %}" width="760" height="1030" loading="lazy"
+             alt="Người thợ cả NCT Tailor mặc suit ba mảnh tối màu, ngồi trên ghế gỗ">
+      </figure>
+      <figure class="nh-board__hands">
+        <img src="{% static 'images/photography/service-atelier-hands.webp' %}" width="1180" height="1632" loading="lazy"
+             alt="Đôi tay người thợ vạch phấn trên vải, bên cạnh là kéo cắt may">
+        <p class="nh-board__statement" id="nh-atelier-title">
+          <span class="nh-board__line nh-board__line--ink" aria-hidden="true">NCT Tailor · May bằng tay</span>
+          <span class="nh-board__line nh-board__line--light">NCT Tailor · May bằng tay</span>
+        </p>
+      </figure>
+      <div class="nh-board__caption">
+        <span class="nh-board__rule" aria-hidden="true"></span>
+        <h2>Người thợ cả</h2>
+        <p>Người sáng lập NCT Tailor cũng là người trực tiếp đo, dựng rập và cắt vải. Mỗi bộ trang phục rời xưởng đều qua tay người thợ cả kiểm tra, từ độ cân vai áo đến đường lai quần.</p>
       </div>
-      <div class="nh-atelier__caption">
-        <h2>Xưởng may</h2>
-        <p>Thợ cả đo, dựng rập giấy và thử đồ trực tiếp trên người bạn. Rập được lưu lại để lần may sau nhanh và chuẩn hơn.</p>
-      </div>
+    </div>
+  </div>
+</section>
+
+{# ================================================================== 2b. ĐẶT DỊCH VỤ ONLINE #}
+<section class="nh-book" aria-labelledby="nh-book-title">
+  <div class="nh-wrap nh-book__grid">
+    <div class="nh-book__intro">
+      <p class="sv-kicker">Đặt dịch vụ online</p>
+      <h2 class="nh-book__title" id="nh-book-title">Để lại yêu cầu, chúng tôi gọi lại</h2>
+      <p>Không cần đăng nhập. Chọn dịch vụ, để lại số điện thoại — nhân viên sẽ liên hệ tư vấn và xác nhận lịch.</p>
+      <ol class="nh-book__steps" role="list">
+        <li><span>01</span>Chọn dịch vụ và gửi yêu cầu</li>
+        <li><span>02</span>NCT gọi lại tư vấn, báo giá</li>
+        <li><span>03</span>Hẹn lịch đo, thử hoặc nhận đồ</li>
+      </ol>
+      <p class="nh-book__note">Cần gửi số đo hay chọn chi tiết? Dùng form ở trang của từng dịch vụ bên dưới.</p>
     </div>
 
     <form class="nh-form sv-form sv-card" method="post" action="{{ request.path }}#{{ form_anchor }}"
           id="service-form" novalidate data-service="hub">
       <div id="{{ form_anchor }}" class="nh-anchor"></div>
       {% csrf_token %}
-      <p class="sv-kicker">Đặt dịch vụ online</p>
-      <h2 class="nh-form__title">Để lại yêu cầu, chúng tôi gọi lại</h2>
-      <p class="nh-form__intro">Không cần đăng nhập. Cần gửi số đo hay chọn chi tiết? Dùng form ở trang của từng dịch vụ.</p>
 
       {% if form.errors %}
         <div class="sv-alert" role="alert" tabindex="-1" id="form-errors">
