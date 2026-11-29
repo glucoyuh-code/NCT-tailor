@@ -176,16 +176,16 @@ def home_context():
                 "name": "Áo sơ mi",
                 "url_name": "shirts",
                 "note": "Cổ và măng sét theo đúng cổ, cổ tay bạn",
-                "media": slot("category-shirts", "Quý ông mặc sơ mi đen hai túi ngực, mở cổ, phối quần âu đen ống rộng, ảnh đen trắng", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
+                "media": slot("category-shirts", "Áo sơ mi xanh navy đậm gấp gọn, cổ đứng và măng sét bo tròn", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-shirts-detail", "Cận cổ áo và hàng khuy sơ mi", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
+                "detail": slot("category-shirts-detail", "Cận cổ áo và nẹp khuy của sơ mi xanh navy đậm", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
                 "detail_label": "Chi tiết cổ áo",
             },
             {
                 "name": "Áo gile",
                 "url_name": "vests",
                 "note": "Mặc cùng bộ vest hoặc mặc riêng",
-                "media": slot("category-vests", "Quý ông mặc áo gile sọc xám, sơ mi trắng và cà vạt đen, đứng trên phố", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
+                "media": slot("category-vests", "Áo gile xanh navy bốn khuy, cổ chữ V, chụp trải phẳng trên nền trắng", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
                 "detail": slot("category-vests-detail", "Áo gile đen năm khuy, cổ chữ V, chụp trải phẳng trên nền trắng", "draft-vests-detail", "góc nghiêng phải hoặc cận hàng khuy, dọc 4:5"),
                 "detail_label": "Ảnh sản phẩm",
@@ -194,10 +194,10 @@ def home_context():
                 "name": "Quần âu",
                 "url_name": "trousers",
                 "note": "Ống gọn, gấu quần theo đôi giày bạn đi",
-                "media": slot("category-trousers", "Quần âu xanh navy dệt xương cá, ống suông, phối sơ mi trắng và giày lười đen", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
+                "media": slot("category-trousers", "Quần âu xanh navy ống đứng, ly ép thẳng, chụp trải phẳng trên nền xám nhạt", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-trousers-detail", "Cận ống quần và gấu quần âu", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
-                "detail_label": "Chi tiết ống quần",
+                "detail": slot("category-trousers-detail", "Cận cạp quần âu xanh navy với đỉa quần và nút cài", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
+                "detail_label": "Chi tiết cạp quần",
             },
             {
                 "name": "Phụ kiện",
