@@ -51,7 +51,7 @@
     <div class="sv-intro__text">
       <p class="sv-kicker">Giới thiệu</p>
       <h2 class="sv-h2" id="sv-intro-title">{{ service.intro_title }}</h2>
-      {% for p in service.intro %}<p class="sv-body">{{ p }}</p>{% endfor %}
+      <p class="sv-body">{{ service.intro.0 }}</p>
     </div>
     <div class="sv-gallery">
       {% for photo in service.gallery %}
@@ -63,37 +63,42 @@
   </div>
 </section>
 
-{# ------------------------------------------------------------------ BENEFITS #}
+{# ------------------------------------------------------------------ BENEFITS (thẻ ảnh) #}
 <section class="sv-section sv-section--tint" aria-labelledby="sv-benefit-title">
   <div class="sv-wrap">
     <header class="sv-head">
       <p class="sv-kicker">Lợi ích</p>
-      <h2 class="sv-h2" id="sv-benefit-title">Vì sao chọn {{ service.short }} tại NCT</h2>
+      <h2 class="sv-h2" id="sv-benefit-title">Vì sao chọn NCT</h2>
     </header>
-    <ul class="sv-benefits" role="list">
-      {% for icon, title, text in service.benefits %}
-        <li class="sv-card sv-benefit">
-          <span class="sv-benefit__icon">{% include "services/_icon.html" with name=icon %}</span>
-          <h3 class="sv-h3">{{ title }}</h3>
-          <p>{{ text }}</p>
+    <ul class="sv-bcards" role="list">
+      {% for card in service.benefit_cards %}
+        <li class="sv-bcard">
+          <img src="{% static card.photo.src %}" alt="" loading="lazy" decoding="async">
+          <div class="sv-bcard__body">
+            <span class="sv-bcard__icon">{% include "services/_icon.html" with name=card.icon %}</span>
+            <h3 class="sv-bcard__title">{{ card.title }}</h3>
+            <p>{{ card.text }}</p>
+          </div>
         </li>
       {% endfor %}
     </ul>
   </div>
 </section>
 
-{# ------------------------------------------------------------------ PROCESS #}
-<section class="sv-section" aria-labelledby="sv-process-title">
-  <div class="sv-wrap">
+{# ------------------------------------------------------------------ PROCESS (trên ảnh lớn) #}
+<section class="sv-process" aria-labelledby="sv-process-title">
+  <img class="sv-process__bg" src="{% static service.process_photo.src %}" alt="" loading="lazy" decoding="async"
+       style="object-position: {{ service.process_position }}">
+  <div class="sv-wrap sv-process__inner">
     <header class="sv-head">
-      <p class="sv-kicker">Quy trình</p>
-      <h2 class="sv-h2" id="sv-process-title">Từ yêu cầu online đến bộ trang phục hoàn chỉnh</h2>
+      <p class="sv-kicker sv-kicker--light">Quy trình</p>
+      <h2 class="sv-h2 sv-h2--light" id="sv-process-title">{{ service.steps|length }} bước, rõ ràng từ đầu</h2>
     </header>
-    <ol class="sv-steps" role="list" style="--steps: {{ service.steps|length }}">
+    <ol class="sv-psteps" role="list" style="--steps: {{ service.steps|length }}">
       {% for title, text in service.steps %}
-        <li class="sv-step">
-          <span class="sv-step__no">{{ forloop.counter|stringformat:"02d" }}</span>
-          <h3 class="sv-h3">{{ title }}</h3>
+        <li class="sv-pstep">
+          <span class="sv-pstep__no">{{ forloop.counter|stringformat:"02d" }}</span>
+          <h3 class="sv-pstep__title">{{ title }}</h3>
           <p>{{ text }}</p>
         </li>
       {% endfor %}

@@ -390,7 +390,7 @@
   aspect-ratio: 4 / 5;
 }
 
-/* ------------------------------------------------------------- cards / benefits */
+/* ------------------------------------------------------------- cards */
 
 .sv-card {
   background: var(--sv-paper);
@@ -399,87 +399,223 @@
   box-shadow: var(--sv-shadow-sm);
 }
 
-.sv-benefits {
+/* ------------------------------------------------------------- benefits: thẻ ảnh */
+
+.sv-bcards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
 }
 
-.sv-benefit {
-  padding: 32px 28px;
-  transition: box-shadow 0.25s var(--sv-ease), transform 0.25s var(--sv-ease);
+.sv-bcard {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4.2;
+  border-radius: var(--sv-radius);
+  background: var(--sv-navy);
+  box-shadow: var(--sv-shadow-sm);
+  isolation: isolate;
 }
 
-.sv-benefit:hover {
-  box-shadow: var(--sv-shadow);
-  transform: translateY(-2px);
+.sv-bcard img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--sv-ease);
 }
 
-.sv-benefit__icon {
+.sv-bcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(18, 20, 58, 0.92) 0%, rgba(18, 20, 58, 0.55) 38%, rgba(18, 20, 58, 0) 68%);
+}
+
+.sv-bcard:hover img {
+  transform: scale(1.05);
+}
+
+.sv-bcard__body {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: clamp(18px, 2vw, 26px);
+  color: rgba(251, 249, 244, 0.82);
+}
+
+.sv-bcard__icon {
   display: inline-grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 24px;
-  border: 1px solid rgba(180, 154, 104, 0.5);
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(180, 154, 104, 0.7);
   border-radius: 50%;
-  color: var(--sv-navy);
+  color: var(--sv-gold);
+  backdrop-filter: blur(4px);
 }
 
-.sv-benefit p {
-  margin-top: 10px;
-  color: var(--sv-muted);
-  font-size: var(--t-sm);
-  line-height: 1.7;
+.sv-bcard__icon .sv-icon {
+  width: 20px;
+  height: 20px;
 }
 
-/* ------------------------------------------------------------- process */
+.sv-bcard__title {
+  color: var(--white);
+  font-size: clamp(1.125rem, 0.95rem + 0.5vw, 1.375rem);
+  font-variation-settings: "wdth" 84;
+  font-weight: 400;
+  line-height: 1.2;
+}
 
-.sv-steps {
+.sv-bcard__body p {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------- process: trên ảnh lớn */
+
+.sv-process {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(72px, 10vw, 140px) 0;
+  background: var(--sv-navy-deep);
+  color: rgba(251, 249, 244, 0.8);
+  isolation: isolate;
+}
+
+.sv-process__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sv-process::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(18, 20, 58, 0.55) 0%, rgba(18, 20, 58, 0.7) 45%, rgba(18, 20, 58, 0.9) 100%);
+}
+
+.sv-psteps {
   display: grid;
   grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
   gap: 0;
-  counter-reset: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(251, 249, 244, 0.22);
 }
 
-.sv-step {
-  position: relative;
-  padding: 0 24px 0 0;
+.sv-pstep {
+  padding: 28px 24px 0 0;
 }
 
-.sv-step::before {
-  content: "";
-  position: absolute;
-  top: 22px;
-  left: 56px;
-  right: 8px;
-  height: 1px;
-  background: linear-gradient(to right, var(--sv-line-strong) 50%, transparent 0) 0 0 / 8px 1px repeat-x;
+.sv-pstep + .sv-pstep {
+  padding-left: 24px;
+  border-left: 1px solid rgba(251, 249, 244, 0.14);
 }
 
-.sv-step:last-child::before {
-  display: none;
-}
-
-.sv-step__no {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 24px;
-  border-radius: 50%;
-  background: var(--sv-navy);
-  color: var(--sv-ivory);
+.sv-pstep__no {
+  display: block;
+  color: var(--sv-gold);
   font-family: var(--serif);
-  font-size: var(--t-sm);
-  box-shadow: 0 0 0 6px var(--sv-ivory), 0 0 0 7px rgba(180, 154, 104, 0.45);
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
+  font-variation-settings: "wdth" 70;
+  font-weight: 300;
+  line-height: 1;
 }
 
-.sv-step p {
-  margin-top: 10px;
-  color: var(--sv-muted);
-  font-size: var(--t-sm);
-  line-height: 1.7;
+.sv-pstep__title {
+  margin-top: 18px;
+  color: var(--white);
+  font-size: var(--t-md);
+  font-variation-settings: "wdth" 86;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.sv-process .sv-h2,
+.sv-pstep__title,
+.sv-pstep p {
+  text-shadow: 0 1px 14px rgba(10, 12, 40, 0.55);
+}
+
+.sv-pstep p {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 1100px) {
+  .sv-bcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sv-bcard {
+    aspect-ratio: 4 / 3.6;
+  }
+
+  .sv-psteps {
+    grid-template-columns: 1fr;
+    border-top: 0;
+  }
+
+  .sv-pstep,
+  .sv-pstep + .sv-pstep {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 20px 0;
+    border-left: 0;
+    border-top: 1px solid rgba(251, 249, 244, 0.16);
+  }
+
+  .sv-pstep__no {
+    grid-row: span 2;
+    font-size: 2.25rem;
+  }
+
+  .sv-pstep__title {
+    margin-top: 2px;
+  }
+}
+
+/* điện thoại: thẻ lợi ích vuốt ngang */
+@media (max-width: 640px) {
+  .sv-bcards {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .sv-bcards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sv-bcard {
+    flex: 0 0 78%;
+    aspect-ratio: 3 / 4;
+    scroll-snap-align: start;
+  }
+
+  .sv-process {
+    padding: 64px 0;
+  }
 }
 
 /* ------------------------------------------------------------- booking */
@@ -1260,43 +1396,6 @@
 
 /* ------------------------------------------------------------- responsive */
 
-@media (max-width: 1100px) {
-  .sv-benefits {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sv-steps {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .sv-step {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    column-gap: 20px;
-    padding: 0 0 28px;
-  }
-
-  .sv-step__no {
-    grid-row: span 2;
-    margin-bottom: 0;
-  }
-
-  .sv-step::before {
-    top: 52px;
-    bottom: 4px;
-    left: 22px;
-    right: auto;
-    width: 1px;
-    height: auto;
-    background: linear-gradient(to bottom, var(--sv-line-strong) 50%, transparent 0) 0 0 / 1px 8px repeat-y;
-  }
-
-  .sv-step p {
-    margin-top: 6px;
-  }
-}
-
 @media (max-width: 900px) {
   .sv-hero {
     grid-template-columns: 1fr;
@@ -1377,29 +1476,6 @@
 
   .sv-fact dd {
     margin: 0;
-  }
-
-  .sv-benefits {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .sv-benefit {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
-    column-gap: 16px;
-    padding: 22px 20px;
-  }
-
-  .sv-benefit__icon {
-    grid-row: span 2;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 0;
-  }
-
-  .sv-benefit p {
-    margin-top: 4px;
   }
 
   .sv-gallery {

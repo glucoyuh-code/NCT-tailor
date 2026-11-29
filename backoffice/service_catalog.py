@@ -211,7 +211,7 @@ SERVICES = {
         "hero_position": "center 45%",
         "gallery": [
             _photo("feedback-15", "Khách hàng thử áo vest giữa các kệ trang phục tại NCT Tailor"),
-            _photo("category-trousers-detail", "Cận cảnh túi và khuy quần âu"),
+            _photo("category-vests-detail", "Áo gile đen may đo"),
             _photo("category-shirts-detail", "Cận cảnh cổ áo sơ mi navy"),
         ],
         "intro_title": "Vừa vặn là một chi tiết, không phải may mắn",
@@ -295,7 +295,7 @@ SERVICES = {
         "hero_position": "center 30%",
         "gallery": [
             _photo("feedback-11", "Khách hàng mặc vest ba mảnh navy trong cửa hàng NCT Tailor"),
-            _photo("feedback-6", "Khách hàng ngồi trên sofa da trong phòng tư vấn"),
+            _photo("feedback-13", "Khách hàng mặc suit tối màu trong cửa hàng NCT Tailor"),
             _photo("feedback-3", "Khách hàng mặc vest xám ngồi tại sảnh"),
         ],
         "intro_title": "Tủ đồ được may cho nhịp sống của bạn",
@@ -375,9 +375,9 @@ SERVICES = {
         "hero": _photo("service-group-tweed", "Bốn người mặc vest tweed tông nâu đồng bộ quanh bàn bản đồ"),
         "hero_position": "40% center",
         "gallery": [
-            _photo("feedback-4", "Nhóm phù rể mặc vest đen bước xuống cầu thang"),
-            _photo("feedback-14", "Nhóm phù rể áo sơ mi trắng trong ngày cưới"),
             _photo("feedback-10", "Ba thế hệ trong gia đình mặc vest đồng bộ"),
+            _photo("feedback-5", "Khách hàng mặc vest navy trong cửa hàng NCT Tailor"),
+            _photo("feedback-15", "Khách hàng thử áo vest giữa các kệ trang phục"),
         ],
         "intro_title": "Đồng bộ mà vẫn vừa vặn từng người",
         "intro": [
@@ -463,3 +463,39 @@ def service_nav():
         }
         for s in SERVICE_ORDER
     ]
+
+
+# ---------------------------------------------------------------- ảnh cho Lợi ích & Quy trình
+# Mỗi lợi ích là một thẻ ảnh (chữ đè lên ảnh); quy trình nằm trên một ảnh lớn.
+BENEFIT_PHOTOS = {
+    "bespoke": ["feedback-16", "category-suits-detail", "feedback-9", "collection-heritage-brown"],
+    "rental": ["feedback-13", "feedback-7", "service-alterations-cuff", "category-shirts-detail"],
+    "alterations": ["feedback-16", "service-bespoke-fitting", "category-accessories-detail", "feedback-5"],
+    "personal-tailoring": ["service-atelier-seated", "service-atelier-hands", "service-bespoke-plaid", "feedback-7"],
+    "group-tailoring": ["feedback-14", "category-suits-detail", "feedback-3", "feedback-1"],
+}
+
+PROCESS_PHOTOS = {
+    "bespoke": ("service-atelier-hands", "center 40%"),
+    "rental": ("feedback-8", "center 30%"),
+    "alterations": ("category-trousers-detail", "center"),
+    "personal-tailoring": ("feedback-6", "center 40%"),
+    "group-tailoring": ("feedback-4", "center 35%"),
+}
+
+
+def _decorative(name):
+    """Ảnh nền trang trí: chữ trên ảnh đã nói đủ nội dung nên alt để trống."""
+    photo = slot(name, "", "draft-fitting", name)
+    photo["alt"] = ""
+    return photo
+
+
+for _slug, _service in SERVICES.items():
+    _service["benefit_cards"] = [
+        {"icon": icon, "title": title, "text": text, "photo": _decorative(name)}
+        for (icon, title, text), name in zip(_service["benefits"], BENEFIT_PHOTOS[_slug])
+    ]
+    _name, _pos = PROCESS_PHOTOS[_slug]
+    _service["process_photo"] = _decorative(_name)
+    _service["process_position"] = _pos
