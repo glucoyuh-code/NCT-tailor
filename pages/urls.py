@@ -34,6 +34,8 @@ urlpatterns = [
         for slug, name in CONTENT_PAGES
     ],
     path("suits/", views.product_list, {"category": "suits", "title": "Suit"}, name="suits"),
+    path("suits/<slug:slug>/", views.product_detail, {"category": "suits"}, name="suit_detail"),
+    path("suits/<slug:slug>/thu-do-ao/", views.tryon, {"category": "suits"}, name="suit_tryon"),
     path("cart/", views.cart, name="cart"),
     path("appointment/", views.appointment, name="appointment"),
     path("api/booking/check/", views.booking_check, name="booking_check"),

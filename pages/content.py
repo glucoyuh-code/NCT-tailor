@@ -344,6 +344,12 @@ PRODUCTS = {
     "suits": [
         {
             "name": "Suit hai hàng khuy nâu sọc",
+            "slug": "suit-nau-hai-hang-khuy",
+            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {
+                "before": "images/tryon/suit-nau-hai-hang-khuy-truoc.svg",
+                "after": "images/tryon/suit-nau-hai-hang-khuy-sau.svg",
+            },
             "colors": [
                 {"name": "Nâu sọc", "hex": "#6b5848", "images": [
                     ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc hai hàng khuy, ve nhọn"),
@@ -353,6 +359,12 @@ PRODUCTS = {
         },
         {
             "name": "Suit đỏ rượu dệt xương cá",
+            "slug": "suit-do-ruou-xuong-ca",
+            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {
+                "before": "images/tryon/suit-do-ruou-xuong-ca-truoc.svg",
+                "after": "images/tryon/suit-do-ruou-xuong-ca-sau.svg",
+            },
             "colors": [
                 {"name": "Đỏ rượu", "hex": "#4a2c33", "images": [
                     ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit đỏ rượu dệt xương cá, hai khuy"),
@@ -362,6 +374,12 @@ PRODUCTS = {
         },
         {
             "name": "Suit navy kẻ ô chìm",
+            "slug": "suit-navy-ke-o-chim",
+            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {
+                "before": "images/tryon/suit-navy-ke-o-chim-truoc.svg",
+                "after": "images/tryon/suit-navy-ke-o-chim-sau.svg",
+            },
             "colors": [
                 {"name": "Xanh navy", "hex": "#262a48", "images": [
                     ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh navy kẻ ô chìm, hai khuy"),
@@ -386,3 +404,11 @@ BOOKING_SERVICES = [
 ]
 BOOKING_MAX_PEOPLE = 10
 BOOKING_DAYS_AHEAD = 60
+
+
+def get_product(category, slug):
+    """Tìm sản phẩm theo danh mục + slug. Không có thì trả None."""
+    for p in PRODUCTS.get(category, []):
+        if p["slug"] == slug:
+            return p
+    return None
