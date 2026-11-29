@@ -1033,6 +1033,9 @@
 
 .voices {
   position: relative;
+  /* Vùng xếp lớp riêng: z-index của các ô ảnh (tới 500) chỉ có tác dụng bên trong
+     section, nên ảnh không bao giờ đè lên header (z-index 60) khi cuộn trang */
+  isolation: isolate;
   background: var(--cream);
   padding: var(--section) 0 clamp(64px, 8vw, 112px);
   overflow: hidden;
@@ -1186,13 +1189,18 @@
   --focus: var(--cream);
 }
 
+/* Lớp nền tối đặt trên chính khung dialog (phủ toàn màn hình), không dùng ::backdrop:
+   hiệu ứng chuyển màu trên ::backdrop có lúc không được vẽ lại, làm chữ phía sau lộ ra */
 .zoom::backdrop {
-  background: rgba(17, 18, 51, 0);
+  background: transparent;
+}
+
+.zoom {
   transition: background-color 0.45s var(--ease);
 }
 
-.zoom.is-shown::backdrop {
-  background: rgba(17, 18, 51, 0.9);
+.zoom.is-shown {
+  background: var(--midnight); /* nền đặc: chữ phía sau không lẫn vào lời nhận xét */
 }
 
 .zoom__figure {

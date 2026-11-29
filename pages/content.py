@@ -276,14 +276,50 @@ _FEEDBACK_PLACEHOLDERS = [
 ]
 
 
+# Mô tả ảnh (alt) riêng cho từng ô đã có ảnh thật. Ô chưa có: dùng mô tả chung.
+# Ô và tỉ lệ khung: 1,5,9,13 vuông · 2,6,10,14 dọc 2:3 · 3,7,11,15 ngang 4:3 · 4,8,12,16 dọc 4:5
+FEEDBACK_ALT = {
+    2: "Quý ông mặc tuxedo đen ve satin, sơ mi trắng và nơ đen, chỉnh cổ tay áo trước rèm nhung",
+    4: "Chú rể và nhóm phù rể mặc vest đen cùng bước xuống cầu thang, ảnh đen trắng",
+    6: "Ba chàng trai mặc blazer navy, sơ mi trắng, cà vạt sọc và giày sneaker, chụp trên nền trắng",
+    8: "Ba quý ông mặc tuxedo đen trong buổi tiệc, một người cầm máy ảnh chụp lại",
+    10: "Ba quý ông mặc vest công sở, một người lớn tuổi ngồi ghế bành, hai người đứng phía sau",
+    14: "Nhóm phù rể giúp chú rể thắt nơ và mang giày trước lễ cưới",
+    12: "Áo tuxedo trắng, sơ mi và nơ đen treo trên tường, đôi giày da bóng đặt trên ghế gỗ",
+    16: "Quý ông mặc tuxedo đen và nơ đen, cầm ly cocktail đứng trước rèm nhung vàng",
+    1: "Khách hàng đeo kính mặc suit ba mảnh màu xám và cà vạt đỏ đô, ngồi trên ghế trước tủ kính của tiệm",
+    3: "Khách hàng mặc suit xám và cà vạt sọc, ngồi cười trên ghế trước cửa tiệm",
+    5: "Khách hàng thử suit ba mảnh màu xám than trước gương trong phòng thử của tiệm",
+    7: "Khách hàng mặc suit hai hàng khuy màu xám và cà vạt đỏ đô, đứng giữa các giá áo của tiệm",
+    9: "Khách hàng đeo kính mặc suit ba mảnh màu nâu đỏ, đứng dưới biển hiệu NCT Tailor",
+}
+
+# Ô có ảnh khách chụp dọc: dùng khung dọc 4:5 thay cho khung mặc định của ô.
+FEEDBACK_SHAPE_OVERRIDE = {1: "portrait", 3: "portrait", 5: "portrait", 7: "portrait", 9: "portrait"}
+
+
+# Lời nhận xét + tên khách theo số ô. Chỉ dùng lời và ảnh khách đã đồng ý.
+# Lời nhận xét giữ nguyên dấu ngoặc kép.
+FEEDBACK_TEXT = {
+    1: ("“I didn’t expect a tailored suit to feel this comfortable”", "John"),
+    3: ("“The staff were very helpful, making it easy to choose the right fabric.”", "Johny"),
+    5: ("“Các bạn chú ý khá kỹ đến những chi tiết nhỏ”", "Trần Văn Anh"),
+    7: ("“Đo khá kỹ, áo nhận về vừa đúng vóc dáng”", "Cao Văn Lầu"),
+    9: ("“Lần đầu may vest, nhưng mọi thứ đều khá dễ dàng”", "Tài Lộc"),
+    10: ("“Từ lúc thử áo đến nhận thành phẩm đều khá hài lòng”", "Hoàng Tiến Đạt"),
+    13: ("“Tôi sẽ quay lại khi cần may thêm một bộ mới”", "Trần Tiến Văn"),  # chờ ảnh thật
+}
+
+
 def _feedback(n):
+    quote, name = FEEDBACK_TEXT.get(n, ("", ""))
     return {
-        "shape": _FEEDBACK_SHAPES[(n * 3) % len(_FEEDBACK_SHAPES)],
-        "quote": "",  # ví dụ: "Lần đầu chiếc áo vest nằm đúng trên vai tôi."
-        "name": "",  # ví dụ: "Anh Minh, chú rể, 2026"
+        "shape": FEEDBACK_SHAPE_OVERRIDE.get(n, _FEEDBACK_SHAPES[(n * 3) % len(_FEEDBACK_SHAPES)]),
+        "quote": quote,
+        "name": name,
         "media": slot(
             f"feedback-{n}",
-            "Khách hàng mặc trang phục NCT Tailor",
+            FEEDBACK_ALT.get(n, "Khách hàng mặc trang phục NCT Tailor"),
             _FEEDBACK_PLACEHOLDERS[(n - 1) % len(_FEEDBACK_PLACEHOLDERS)],
             "ảnh khách hàng, đã được khách đồng ý",
         ),

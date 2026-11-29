@@ -1,0 +1,48 @@
+# Hướng dẫn chạy website NCT Tailor trên máy tính
+
+## 1. Cài Python (chỉ làm một lần)
+
+- Tải Python **3.12 trở lên** tại https://www.python.org/downloads/
+- **Windows:** khi cài, nhớ tick ô **"Add python.exe to PATH"** ở màn hình đầu tiên.
+
+## 2. Tải code về
+
+- Mở https://github.com/glucoyuh-code/NCT-tailor
+- Bấm nút chọn nhánh (góc trên bên trái, đang ghi `main`) → chọn **`claude/tender-bardeen-5hflh6`**
+- Bấm nút xanh **Code** → **Download ZIP** → giải nén ra một thư mục (ví dụ trên Desktop)
+
+## 3. Mở cửa sổ lệnh tại thư mục code
+
+- **Windows:** mở thư mục vừa giải nén (thư mục có file `manage.py`), bấm vào thanh địa chỉ phía trên, gõ `cmd` rồi Enter.
+- **macOS:** chuột phải vào thư mục → **Services / Dịch vụ** → **New Terminal at Folder**.
+
+## 4. Cài thư viện (chỉ làm một lần)
+
+Windows:
+
+    py -m pip install -r requirements.txt
+
+macOS:
+
+    python3 -m pip install -r requirements.txt
+
+## 5. Chạy website
+
+Windows:
+
+    py manage.py runserver
+
+macOS:
+
+    python3 manage.py runserver
+
+Mở trình duyệt, vào **http://127.0.0.1:8000/**
+
+- Dòng chữ đỏ "You have unapplied migration(s)" là bình thường, không ảnh hưởng.
+- Muốn tắt website: quay lại cửa sổ lệnh, bấm **Ctrl + C**.
+- Lần sau chỉ cần làm lại bước 3 và 5.
+
+## Thay ảnh
+
+Đặt ảnh vào `static/images/photography/` với đúng tên file (xem `static/images/README.txt`),
+rồi tải lại trang. Lời nhận xét khách hàng: `pages/content.py` → `FEEDBACK_TEXT`.
