@@ -292,10 +292,15 @@ FEEDBACK_ALT = {
     5: "Khách hàng thử suit ba mảnh màu xám than trước gương trong phòng thử của tiệm",
     7: "Khách hàng mặc suit hai hàng khuy màu xám và cà vạt đỏ đô, đứng giữa các giá áo của tiệm",
     9: "Khách hàng đeo kính mặc suit ba mảnh màu nâu đỏ, đứng dưới biển hiệu NCT Tailor",
+    11: "Khách hàng đeo kính mặc suit ba mảnh màu đen và cà vạt chấm bi, đứng trong phòng khách của tiệm",
+    13: "Khách hàng mặc vest đen chụp ảnh qua gương trong cửa hàng NCT Tailor",
+    15: "Khách hàng mặc suit hai hàng khuy màu nâu đứng dưới biển hiệu NCT Tailor",
+    6: "Khách hàng mặc áo vest navy và quần trắng ngồi trên ghế sofa da của tiệm",
+    16: "Bộ suit ba mảnh màu xanh rêu trên ma-nơ-canh cạnh máy may cổ trong tủ kính của tiệm",
 }
 
 # Ô có ảnh khách chụp dọc: dùng khung dọc 4:5 thay cho khung mặc định của ô.
-FEEDBACK_SHAPE_OVERRIDE = {1: "portrait", 3: "portrait", 5: "portrait", 7: "portrait", 9: "portrait"}
+FEEDBACK_SHAPE_OVERRIDE = {n: "portrait" for n in (1, 3, 5, 6, 7, 9, 11, 13, 15)}
 
 
 # Lời nhận xét + tên khách theo số ô. Chỉ dùng lời và ảnh khách đã đồng ý.
@@ -307,7 +312,11 @@ FEEDBACK_TEXT = {
     7: ("“Đo khá kỹ, áo nhận về vừa đúng vóc dáng”", "Cao Văn Lầu"),
     9: ("“Lần đầu may vest, nhưng mọi thứ đều khá dễ dàng”", "Tài Lộc"),
     10: ("“Từ lúc thử áo đến nhận thành phẩm đều khá hài lòng”", "Hoàng Tiến Đạt"),
-    13: ("“Tôi sẽ quay lại khi cần may thêm một bộ mới”", "Trần Tiến Văn"),  # chờ ảnh thật
+    11: ("“Vải mềm, mặc cả ngày vẫn dễ chịu”", "Võ Văn Hiếu"),
+    13: ("“Áo không chỉ đẹp mà còn dễ mặc, dễ vận động”", "Võ Quang Trí"),
+    15: ("“Chúc quán được điểm A CAP2”", "Sáu Hai"),
+    6: ("“Every fitting was handled with care and attention”", "Michael"),
+    16: ("“Áo được chỉnh đúng những chỗ tôi mong muốn”", "Lê Nhật Trường"),
 }
 
 
