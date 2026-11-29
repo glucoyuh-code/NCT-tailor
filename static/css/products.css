@@ -409,16 +409,18 @@
   color: var(--navy);
 }
 
+/* Ảnh bắt đầu dưới header (không nằm dưới header trong suốt) để khỏi chật */
 .pdp__media {
   position: relative;
+  margin-top: var(--header-h);
   background: #e6e7ec;
 }
 
 .pdp__gallery {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  min-height: 560px;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  min-height: 520px;
 }
 
 .pdp__gallery.is-hidden {
@@ -480,7 +482,7 @@
 /* dải ảnh nhỏ dọc bên phải */
 .pdp__thumbs {
   position: absolute;
-  top: calc(var(--header-h) + 12px);
+  top: 12px;
   right: 12px;
   bottom: 12px;
   display: flex;
@@ -540,6 +542,7 @@
 
   .pdp__gallery {
     position: relative;
+    top: 0;
     height: auto;
     min-height: 0;
   }
@@ -674,14 +677,4 @@
 .plp__badge {
   font-weight: 400;
   letter-spacing: 0;
-}
-
-/* Lớp sáng mỏng phía trên ảnh để logo và biểu tượng của header trong suốt vẫn đọc được */
-.pdp__stage::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--header-h) + 70px);
-  background: linear-gradient(180deg, rgba(245, 242, 235, 0.88) 0%, rgba(245, 242, 235, 0.55) 55%, rgba(245, 242, 235, 0) 100%);
-  pointer-events: none;
 }
