@@ -1,0 +1,631 @@
+
+{% extends "backoffice/base.html" %}
+
+{% block title %}
+{{ customer.full_name }} | NCT Admin
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        display: inline-block;
+        margin-bottom: 22px;
+        color: #777F9C;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .breadcrumb:hover {
+        color: var(--navy);
+    }
+
+    .profile-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 30px 32px;
+        margin-bottom: 24px;
+        background: linear-gradient(
+            120deg, #1A1C4E, #343762
+        );
+        color: white;
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(26,28,78,.15);
+    }
+
+    .profile-identity {
+        display: flex;
+        align-items: center;
+        gap: 19px;
+        min-width: 0;
+    }
+
+    .profile-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255,255,255,.20);
+        border-radius: 18px;
+        background: rgba(255,255,255,.14);
+        font-size: 29px;
+        font-weight: bold;
+    }
+
+    .profile-banner h1 {
+        margin: 0 0 8px;
+        color: white;
+        font-size: 25px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-code {
+        margin: 0;
+        color: #D5D8EC;
+        font-size: 13px;
+    }
+
+    .edit-button {
+        display: inline-block;
+        padding: 12px 19px;
+        background: white;
+        color: #1A1C4E;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 5px 15px rgba(0,0,0,.10);
+    }
+
+    .edit-button:hover {
+        background: #F0F1F9;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .section-subtitle {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .section-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: #EFF1FA;
+        color: var(--navy);
+        font-size: 19px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #EEF0F5;
+    }
+
+    .info-row:last-child {
+        border-bottom: 0;
+    }
+
+    .info-label {
+        color: #798099;
+        font-size: 13px;
+    }
+
+    .info-value {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    .code-badge {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 7px;
+        background: #EBEDF8;
+        color: var(--navy);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .measurement-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .measurement-card {
+        padding: 20px;
+        background: #F5F6FB;
+        border: 1px solid #EEF0F7;
+        border-radius: 12px;
+    }
+
+    .measurement-label {
+        margin-bottom: 10px;
+        color: #757D99;
+        font-size: 12px;
+    }
+
+    .measurement-value {
+        color: var(--navy);
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .unit {
+        color: #9299B0;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .full-panel {
+        margin-bottom: 22px;
+    }
+
+    /* YÊU CẦU DỊCH VỤ */
+    .request-list {
+        display: grid;
+        gap: 14px;
+    }
+
+    .request-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        padding: 20px;
+        background: #FAFBFE;
+        border: 1px solid #E8EBF3;
+        border-radius: 12px;
+        transition: .2s;
+    }
+
+    .request-card:hover {
+        background: white;
+        border-color: #CCD2E8;
+        box-shadow: 0 7px 20px rgba(26,28,78,.07);
+    }
+
+    .request-code {
+        margin: 0 0 7px;
+        color: var(--navy);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .request-type {
+        margin: 0 0 8px;
+        color: #404865;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .request-meta {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .request-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: #EDF0F7;
+        color: #56617E;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-badge.pending {
+        background: #FFF4DD;
+        color: #976600;
+    }
+
+    .status-badge.confirmed {
+        background: #E5F1FF;
+        color: #205D99;
+    }
+
+    .status-badge.processing {
+        background: #EBE9FF;
+        color: #5043A5;
+    }
+
+    .status-badge.completed {
+        background: #E4F5E9;
+        color: #237347;
+    }
+
+    .status-badge.cancelled {
+        background: #FBE8EA;
+        color: #A33441;
+    }
+
+    .request-link {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #E9ECF8;
+        color: var(--navy);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .request-link:hover {
+        background: #DCE2F4;
+    }
+
+    .empty-service {
+        padding: 35px 20px;
+        background: #F7F8FC;
+        border: 1px dashed #D9DEEC;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .empty-service strong {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--navy);
+        font-size: 14px;
+    }
+
+    .empty-service p {
+        max-width: 480px;
+        margin: auto;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .notes {
+        padding: 20px;
+        background: #F7F8FC;
+        border-radius: 10px;
+        color: #515975;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 1100px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .profile-banner {
+            padding: 22px;
+        }
+
+        .profile-avatar {
+            width: 52px;
+            height: 52px;
+        }
+
+        .profile-banner h1 {
+            font-size: 20px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+
+        .measurement-card {
+            padding: 15px;
+        }
+
+        .request-actions {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<a class="breadcrumb"
+   href="{% url 'backoffice:customer_list' %}">
+    ← Quay lại danh sách khách hàng
+</a>
+
+<!-- BANNER KHÁCH HÀNG -->
+<div class="profile-banner">
+
+    <div class="profile-identity">
+        <div class="profile-avatar">
+            {{ customer.full_name|slice:":1"|upper }}
+        </div>
+
+        <div>
+            <h1>{{ customer.full_name }}</h1>
+
+            <p class="profile-code">
+                Hồ sơ khách hàng ·
+                {{ customer.customer_code }}
+            </p>
+        </div>
+    </div>
+
+    <a class="edit-button"
+       href="{% url 'backoffice:customer_edit' customer.pk %}">
+        ✎ Chỉnh sửa hồ sơ
+    </a>
+
+</div>
+
+<div class="profile-grid">
+
+    <!-- THÔNG TIN KHÁCH HÀNG -->
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Thông tin khách hàng</h2>
+                <div class="section-subtitle">
+                    Thông tin liên hệ và nhận diện
+                </div>
+            </div>
+            <span class="section-icon">♙</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Mã khách hàng</span>
+            <span class="info-value">
+                <span class="code-badge">
+                    {{ customer.customer_code }}
+                </span>
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Họ và tên</span>
+            <span class="info-value">
+                {{ customer.full_name }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Số điện thoại</span>
+            <span class="info-value">
+                {{ customer.phone }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value">
+                {{ customer.email|default:"Chưa cung cấp" }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Địa chỉ</span>
+            <span class="info-value">
+                {{ customer.address|default:"Chưa cung cấp" }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Ngày tạo hồ sơ</span>
+            <span class="info-value">
+                {{ customer.created_at|date:"d/m/Y H:i" }}
+            </span>
+        </div>
+    </section>
+
+    <!-- SỐ ĐO -->
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Hồ sơ số đo</h2>
+                <div class="section-subtitle">
+                    Thông số hiện tại · Đơn vị cm
+                </div>
+            </div>
+            <span class="section-icon">▥</span>
+        </div>
+
+        <div class="measurement-grid">
+
+            <div class="measurement-card">
+                <div class="measurement-label">Rộng vai</div>
+                <div class="measurement-value">
+                    {{ customer.shoulder|default_if_none:"—" }}
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+
+            <div class="measurement-card">
+                <div class="measurement-label">Vòng ngực</div>
+                <div class="measurement-value">
+                    {{ customer.chest|default_if_none:"—" }}
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+
+            <div class="measurement-card">
+                <div class="measurement-label">Vòng eo</div>
+                <div class="measurement-value">
+                    {{ customer.waist|default_if_none:"—" }}
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+
+            <div class="measurement-card">
+                <div class="measurement-label">Dài tay</div>
+                <div class="measurement-value">
+                    {{ customer.sleeve_length|default_if_none:"—" }}
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+
+            <div class="measurement-card">
+                <div class="measurement-label">Dài áo</div>
+                <div class="measurement-value">
+                    {{ customer.shirt_length|default_if_none:"—" }}
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="muted" style="margin:20px 0 0;">
+            Cần xác minh số đo trước khi cắt may.
+        </p>
+    </section>
+
+</div>
+
+<!-- DANH SÁCH YÊU CẦU DỊCH VỤ -->
+<section class="panel full-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Yêu cầu dịch vụ</h2>
+            <div class="section-subtitle">
+                Lịch sử yêu cầu của khách hàng
+                · {{ service_requests|length }} yêu cầu
+            </div>
+        </div>
+
+        <a class="btn"
+           href="{% url 'backoffice:service_request_create' %}?customer={{ customer.pk }}">
+            + Tạo yêu cầu
+        </a>
+    </div>
+
+    {% if service_requests %}
+
+        <div class="request-list">
+
+            {% for item in service_requests %}
+            <div class="request-card">
+
+                <div>
+                    <div class="request-code">
+                        {{ item.request_code }}
+                    </div>
+
+                    <p class="request-type">
+                        {{ item.get_service_type_display }}
+                    </p>
+
+                    <div class="request-meta">
+                        {% if item.product_name %}
+                            Sản phẩm: {{ item.product_name }}
+                            <br>
+                        {% endif %}
+
+                        Ngày gửi:
+                        {{ item.created_at|date:"d/m/Y H:i" }}
+
+                        {% if item.preferred_date %}
+                            <br>
+                            Ngày mong muốn:
+                            {{ item.preferred_date|date:"d/m/Y" }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="request-actions">
+                    <span class="status-badge {{ item.status }}">
+                        {{ item.get_status_display }}
+                    </span>
+
+                    <a class="request-link"
+                       href="{% url 'backoffice:service_request_detail' item.pk %}">
+                        Xem yêu cầu &rsaquo;
+                    </a>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-service">
+            <strong>Khách hàng chưa có yêu cầu dịch vụ</strong>
+
+            <p>
+                Khi nhân viên tạo yêu cầu hoặc khi khách gửi
+                từ website, dữ liệu sẽ được hiển thị tại đây.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<!-- GHI CHÚ -->
+<section class="panel full-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Ghi chú khách hàng</h2>
+            <div class="section-subtitle">
+                Thông tin bổ sung phục vụ tư vấn
+            </div>
+        </div>
+        <span class="section-icon">✎</span>
+    </div>
+
+    <div class="notes">
+        {{ customer.notes|default:"Chưa có ghi chú."|linebreaksbr }}
+    </div>
+
+</section>
+
+{% endblock %}

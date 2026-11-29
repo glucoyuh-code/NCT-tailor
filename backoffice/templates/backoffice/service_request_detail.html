@@ -1,0 +1,642 @@
+
+{% extends "backoffice/base.html" %}
+
+{% block title %}
+{{ service_request.request_code }} | NCT Admin
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .back-link {
+        display: inline-block;
+        margin-bottom: 22px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .back-link:hover {
+        color: var(--navy);
+    }
+
+    .request-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 30px 32px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #1A1C4E, #343762);
+        color: white;
+        box-shadow: 0 12px 28px rgba(26, 28, 78, .15);
+    }
+
+    .request-banner h1 {
+        margin: 6px 0;
+        color: white;
+        font-size: 30px;
+    }
+
+    .banner-label {
+        margin: 0;
+        color: #CDD1E9;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .banner-subtitle {
+        margin: 0;
+        color: #E0E2F1;
+        font-size: 13px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 25px;
+        background: rgba(255,255,255,.16);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+
+    .detail-panel {
+        margin-bottom: 22px;
+    }
+
+    .panel h2 {
+        margin: 0 0 20px;
+        font-size: 18px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #EEF0F6;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .info-value {
+        text-align: right;
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .info-value a {
+        color: var(--navy);
+    }
+
+    .text-box {
+        padding: 20px;
+        background: #F6F7FB;
+        border: 1px solid #EDF0F7;
+        border-radius: 12px;
+        color: #515975;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    /* THIẾT KẾ SỐ ĐO MỚI */
+
+    .measurement-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+
+    .measurement-heading h2 {
+        margin: 0 0 6px;
+    }
+
+    .measurement-subtitle {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .verify-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border-radius: 25px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .verify-badge.pending {
+        background: #FFF4DD;
+        color: #976600;
+    }
+
+    .verify-badge.verified {
+        background: #E4F5E9;
+        color: #237347;
+    }
+
+    .measurement-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .measurement-card {
+        position: relative;
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid #E9ECF5;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #FAFBFF, #F0F2FA);
+        box-shadow: 0 5px 16px rgba(26, 28, 78, .035);
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .measurement-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 24px rgba(26, 28, 78, .09);
+    }
+
+    .measurement-label {
+        margin-bottom: 14px;
+        color: #727A97;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .measurement-value {
+        color: var(--navy);
+        font-size: 31px;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .measurement-unit {
+        margin-left: 5px;
+        color: #8C93AD;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .measurement-line {
+        width: 34px;
+        height: 3px;
+        margin-top: 17px;
+        border-radius: 3px;
+        background: #C7B88A;
+    }
+
+    .measurement-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 17px 19px;
+        border: 1px solid #E4E8F2;
+        border-radius: 11px;
+        background: #F7F8FC;
+        color: #68718F;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .notice-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        background: #E8ECF6;
+        color: var(--navy);
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    /* FORM CẬP NHẬT */
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .field.full {
+        grid-column: 1 / -1;
+    }
+
+    .field label {
+        display: block;
+        margin-bottom: 9px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .field select,
+    .field textarea {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #DFE3EF;
+        border-radius: 9px;
+        background: #F9FAFD;
+        color: var(--text);
+        font: inherit;
+    }
+
+    .field textarea {
+        resize: vertical;
+    }
+
+    .checkbox-field {
+        margin-top: 21px;
+        font-size: 13px;
+    }
+
+    .checkbox-field label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .errorlist {
+        color: #B42318;
+        font-size: 12px;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 25px;
+    }
+
+    @media (max-width: 1000px) {
+        .measurement-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 850px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .request-banner {
+            padding: 22px;
+        }
+
+        .measurement-grid,
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .field.full {
+            grid-column: auto;
+        }
+
+        .measurement-card {
+            padding: 20px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{% url 'backoffice:service_request_list' %}">
+    ← Quay lại danh sách yêu cầu
+</a>
+
+<!-- BANNER -->
+<div class="request-banner">
+    <div>
+        <p class="banner-label">Hồ sơ yêu cầu dịch vụ</p>
+
+        <h1>{{ service_request.request_code }}</h1>
+
+        <p class="banner-subtitle">
+            {{ service_request.get_service_type_display }}
+            · {{ service_request.created_at|date:"d/m/Y H:i" }}
+        </p>
+    </div>
+
+    <span class="status-badge">
+        {{ service_request.get_status_display }}
+    </span>
+</div>
+
+<!-- THÔNG TIN KHÁCH VÀ DỊCH VỤ -->
+<div class="detail-grid">
+
+    <section class="panel">
+        <h2>Thông tin khách hàng</h2>
+
+        <div class="info-row">
+            <span class="info-label">Mã khách hàng</span>
+            <span class="info-value">
+                <a href="{% url 'backoffice:customer_detail' service_request.customer.pk %}">
+                    {{ service_request.customer.customer_code }}
+                </a>
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Họ và tên</span>
+            <span class="info-value">
+                {{ service_request.customer.full_name }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Số điện thoại</span>
+            <span class="info-value">
+                {{ service_request.customer.phone }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value">
+                {{ service_request.customer.email|default:"—" }}
+            </span>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Thông tin dịch vụ</h2>
+
+        <div class="info-row">
+            <span class="info-label">Dịch vụ</span>
+            <span class="info-value">
+                {{ service_request.get_service_type_display }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Sản phẩm quan tâm</span>
+            <span class="info-value">
+                {{ service_request.product_name|default:"—" }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Ngày mong muốn</span>
+            <span class="info-value">
+                {{ service_request.preferred_date|date:"d/m/Y"|default:"—" }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Giờ mong muốn</span>
+            <span class="info-value">
+                {{ service_request.preferred_time|time:"H:i"|default:"—" }}
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Nguồn yêu cầu</span>
+            <span class="info-value">
+                {{ service_request.get_source_display }}
+            </span>
+        </div>
+    </section>
+
+</div>
+
+<!-- MÔ TẢ -->
+<section class="panel detail-panel">
+    <h2>Mô tả yêu cầu</h2>
+
+    <div class="text-box">
+        {{ service_request.description|default:"Chưa có mô tả."|linebreaksbr }}
+    </div>
+</section>
+
+<!-- THÔNG SỐ KHÁCH CUNG CẤP -->
+<section class="panel detail-panel">
+
+    <div class="measurement-heading">
+        <div>
+            <h2>Số đo khách cung cấp</h2>
+            <div class="measurement-subtitle">
+                Thông số tham khảo được gửi cùng yêu cầu
+            </div>
+        </div>
+
+        {% if service_request.measurements_verified %}
+        <span class="verify-badge verified">
+            ✓ Đã xác minh
+        </span>
+        {% else %}
+        <span class="verify-badge pending">
+            ◷ Chưa xác minh
+        </span>
+        {% endif %}
+    </div>
+
+    {% with m=service_request.submitted_measurements %}
+
+    {% if m %}
+    <div class="measurement-grid">
+
+        {% if m.height %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Chiều cao
+            </div>
+            <div class="measurement-value">
+                {{ m.height }}
+                <span class="measurement-unit">cm</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+        {% if m.weight %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Cân nặng
+            </div>
+            <div class="measurement-value">
+                {{ m.weight }}
+                <span class="measurement-unit">kg</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+        {% if m.shoulder %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Rộng vai
+            </div>
+            <div class="measurement-value">
+                {{ m.shoulder }}
+                <span class="measurement-unit">cm</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+        {% if m.chest %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Vòng ngực
+            </div>
+            <div class="measurement-value">
+                {{ m.chest }}
+                <span class="measurement-unit">cm</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+        {% if m.waist %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Vòng eo
+            </div>
+            <div class="measurement-value">
+                {{ m.waist }}
+                <span class="measurement-unit">cm</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+        {% if m.sleeve_length %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Dài tay
+            </div>
+            <div class="measurement-value">
+                {{ m.sleeve_length }}
+                <span class="measurement-unit">cm</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+        {% if m.shirt_length %}
+        <div class="measurement-card">
+            <div class="measurement-label">
+                Dài áo
+            </div>
+            <div class="measurement-value">
+                {{ m.shirt_length }}
+                <span class="measurement-unit">cm</span>
+            </div>
+            <div class="measurement-line"></div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="measurement-notice">
+        <span class="notice-icon">i</span>
+
+        <span>
+            {% if service_request.measurements_verified %}
+                Nhân viên đã đánh dấu xác minh các thông số.
+                Vẫn cần kiểm tra lại nếu khách thay đổi số đo.
+            {% else %}
+                Đây là số đo khách tự cung cấp.
+                Nhân viên hoặc thợ may cần kiểm tra trước
+                khi sử dụng để cắt may hoặc chọn size chính thức.
+            {% endif %}
+        </span>
+    </div>
+
+    {% else %}
+    <div class="text-box">
+        Khách hàng chưa cung cấp số đo riêng cho yêu cầu này.
+        Có thể xem hồ sơ khách hàng hoặc đo trực tiếp khi cần.
+    </div>
+    {% endif %}
+
+    {% endwith %}
+</section>
+
+<!-- CẬP NHẬT XỬ LÝ -->
+<section class="panel detail-panel">
+    <h2>Cập nhật xử lý</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="{{ form.status.id_for_label }}">
+                    Trạng thái yêu cầu
+                </label>
+
+                {{ form.status }}
+                {{ form.status.errors }}
+            </div>
+
+            <div class="field full">
+                <label for="{{ form.staff_notes.id_for_label }}">
+                    Ghi chú nội bộ
+                </label>
+
+                {{ form.staff_notes }}
+                {{ form.staff_notes.errors }}
+            </div>
+        </div>
+
+        <div class="checkbox-field">
+            <label for="{{ form.measurements_verified.id_for_label }}">
+                {{ form.measurements_verified }}
+                Đã kiểm tra và xác minh số đo
+            </label>
+
+            {{ form.measurements_verified.errors }}
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn">
+                Lưu cập nhật
+            </button>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

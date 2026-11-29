@@ -1,0 +1,302 @@
+
+{% extends "backoffice/base.html" %}
+
+{% block title %}Yêu cầu dịch vụ | NCT Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .page-heading p:last-child { margin: 0; }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .stat {
+        padding: 24px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .stat-value {
+        margin-top: 9px;
+        color: var(--navy);
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .toolbar h2 {
+        margin: 0;
+        font-size: 19px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .filters input,
+    .filters select {
+        padding: 11px 12px;
+        border: 1px solid #DFE3EF;
+        border-radius: 9px;
+        background: #FAFBFE;
+        font-size: 13px;
+    }
+
+    .filters input { width: 240px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 14px;
+        background: #F4F5FA;
+        color: #6E7591;
+        text-align: left;
+        font-size: 11px;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 16px 14px;
+        border-bottom: 1px solid #EEF0F6;
+        font-size: 13px;
+    }
+
+    tbody tr:hover { background: #FAFBFF; }
+
+    .code {
+        color: var(--navy);
+        font-weight: 700;
+    }
+
+    .secondary {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        background: #EDF0F7;
+        color: #56617E;
+    }
+
+    .status.pending {
+        background: #FFF4DD;
+        color: #976600;
+    }
+
+    .status.confirmed {
+        background: #E5F1FF;
+        color: #205D99;
+    }
+
+    .status.processing {
+        background: #EBE9FF;
+        color: #5043A5;
+    }
+
+    .status.completed {
+        background: #E4F5E9;
+        color: #237347;
+    }
+
+    .status.cancelled {
+        background: #FBE8EA;
+        color: #A33441;
+    }
+
+    .view-link {
+        display: inline-block;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: #EDF0FA;
+        color: var(--navy);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .view-link:hover { background: #DDE2F4; }
+
+    .empty {
+        padding: 45px 12px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+        .stats { grid-template-columns: 1fr; }
+        .filters input { width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Service Management</p>
+        <h1>Yêu cầu dịch vụ</h1>
+        <p class="muted">
+            Tiếp nhận, theo dõi và xác nhận yêu cầu khách hàng
+        </p>
+    </div>
+
+    <a class="btn"
+       href="{% url 'backoffice:service_request_create' %}">
+        + Tạo yêu cầu
+    </a>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <div class="stat-label">Tổng yêu cầu</div>
+        <div class="stat-value">{{ total_requests }}</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">Chờ xác nhận</div>
+        <div class="stat-value">{{ pending_count }}</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">Đang xử lý</div>
+        <div class="stat-value">{{ processing_count }}</div>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="toolbar">
+        <h2>Danh sách yêu cầu</h2>
+
+        <form method="get" class="filters">
+            <input type="search"
+                   name="q"
+                   value="{{ keyword }}"
+                   placeholder="Mã YC, tên, SĐT..."
+                   aria-label="Tìm yêu cầu">
+
+            <select name="status" aria-label="Lọc trạng thái">
+                <option value="">Tất cả trạng thái</option>
+
+                {% for value, label in status_choices %}
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn">Lọc</button>
+
+            {% if keyword or selected_status %}
+            <a class="btn btn-secondary"
+               href="{% url 'backoffice:service_request_list' %}">
+                Xóa lọc
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã YC</th>
+                    <th>Khách hàng</th>
+                    <th>Dịch vụ</th>
+                    <th>Ngày gửi</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in requests %}
+                <tr>
+                    <td class="code">{{ item.request_code }}</td>
+
+                    <td>
+                        <strong>{{ item.customer.full_name }}</strong>
+                        <span class="secondary">
+                            {{ item.customer.customer_code }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.get_service_type_display }}</td>
+
+                    <td>
+                        {{ item.created_at|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+                        <span class="status {{ item.status }}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="view-link"
+                           href="{% url 'backoffice:service_request_detail' item.pk %}">
+                            Xem chi tiết &rsaquo;
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        Chưa có yêu cầu dịch vụ phù hợp.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

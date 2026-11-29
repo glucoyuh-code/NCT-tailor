@@ -1,10 +1,12 @@
+
 """Đường dẫn của các trang NCT Tailor. Trang chủ là path rỗng, tức là /."""
 
 from django.urls import path
 
 from . import views
+from backoffice import public_views
 
-# Trang nội dung dùng chung template page.html: (slug trong URL, tên url).
+# Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
     ("shirts", "shirts"),
     ("weddings", "weddings"),
@@ -28,19 +30,101 @@ CONTENT_PAGES = [
 ]
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    # Homepage
+    path(
+        "",
+        views.home,
+        name="home",
+    ),
+
+    # Các trang nội dung
     *[
-        path(f"{slug}/", views.page, {"slug": slug}, name=name)
+        path(
+            f"{slug}/",
+            views.page,
+            {"slug": slug},
+            name=name,
+        )
         for slug, name in CONTENT_PAGES
     ],
-    path("suits/", views.product_list, {"category": "suits", "title": "Suit"}, name="suits"),
-    path("suits/<slug:slug>/", views.product_detail, {"category": "suits"}, name="suit_detail"),
-    path("suits/<slug:slug>/thu-do-ao/", views.tryon, {"category": "suits"}, name="suit_tryon"),
-    path("cart/", views.cart, name="cart"),
-    path("appointment/", views.appointment, name="appointment"),
-    path("api/booking/check/", views.booking_check, name="booking_check"),
-    path("api/booking/create/", views.booking_create, name="booking_create"),
-    path("track-order/", views.track_order, name="track_order"),
-    path("account/", views.account, name="account"),
-    path("search/", views.search, name="search"),
+
+    # Sản phẩm và Virtual Try-On
+    path(
+        "suits/",
+        views.product_list,
+        {"category": "suits", "title": "Suit"},
+        name="suits",
+    ),
+
+    path(
+        "suits/<slug:slug>/",
+        views.product_detail,
+        {"category": "suits"},
+        name="suit_detail",
+    ),
+
+    path(
+        "suits/<slug:slug>/thu-do-ao/",
+        views.tryon,
+        {"category": "suits"},
+        name="suit_tryon",
+    ),
+
+    # Giỏ hàng
+    path(
+        "cart/",
+        views.cart,
+        name="cart",
+    ),
+
+    # Đặt lịch tư vấn tại cửa hàng - GIỮ NGUYÊN
+    path(
+        "appointment/",
+        views.appointment,
+        name="appointment",
+    ),
+
+    path(
+        "api/booking/check/",
+        views.booking_check,
+        name="booking_check",
+    ),
+
+    path(
+        "api/booking/create/",
+        views.booking_create,
+        name="booking_create",
+    ),
+
+    # ĐẶT DỊCH VỤ ONLINE - CHỨC NĂNG MỚI
+    path(
+        "service-request/",
+        public_views.public_service_request,
+        name="public_service_request",
+    ),
+
+    path(
+        "service-request/success/",
+        public_views.public_service_success,
+        name="public_service_success",
+    ),
+
+    # Những chức năng còn lại
+    path(
+        "track-order/",
+        views.track_order,
+        name="track_order",
+    ),
+
+    path(
+        "account/",
+        views.account,
+        name="account",
+    ),
+
+    path(
+        "search/",
+        views.search,
+        name="search",
+    ),
 ]

@@ -1,0 +1,109 @@
+
+{% extends "backoffice/base.html" %}
+
+{% block title %}Dashboard | NCT Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+
+    .stat-title {
+        color: #777a90;
+        font-size: 14px;
+    }
+
+    .number {
+        margin: 16px 0 8px;
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .sections {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .empty {
+        padding: 45px 12px;
+        text-align: center;
+        background: #f8f9fc;
+        color: #777a90;
+        border-radius: 8px;
+    }
+
+    @media (max-width: 1050px) {
+        .cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .sections {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="muted">Tổng quan hoạt động cửa hàng</p>
+    </div>
+
+    <span>Xin chào, {{ request.user.username }}</span>
+</div>
+
+<div class="cards">
+
+    <div class="panel">
+        <div class="stat-title">Đơn may đang xử lý</div>
+        <div class="number">—</div>
+        <div class="muted">Chưa kết nối dữ liệu</div>
+    </div>
+
+    <div class="panel">
+        <div class="stat-title">Lịch hẹn hôm nay</div>
+        <div class="number">—</div>
+        <div class="muted">Chưa kết nối dữ liệu</div>
+    </div>
+
+    <div class="panel">
+        <div class="stat-title">Tổng khách hàng</div>
+        <div class="number">{{ total_customers|default:0 }}</div>
+        <div class="muted">Hồ sơ đã lưu</div>
+    </div>
+
+    <div class="panel">
+        <div class="stat-title">Vải sắp hết</div>
+        <div class="number">—</div>
+        <div class="muted">Cảnh báo dưới 3 m</div>
+    </div>
+
+</div>
+
+<div class="sections">
+
+    <div class="panel">
+        <h2>Hoạt động gần đây</h2>
+        <div class="empty">
+            Dữ liệu đơn may và lịch hẹn sẽ xuất hiện tại đây.
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Thông báo hệ thống</h2>
+        <div class="empty">
+            Chưa có thông báo.
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

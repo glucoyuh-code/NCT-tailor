@@ -1,0 +1,343 @@
+
+{% extends "backoffice/base.html" %}
+
+{% block title %}
+{% if is_edit %}Chỉnh sửa hồ sơ{% else %}Thêm khách hàng{% endif %}
+| NCT Admin
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 1050px;
+        margin: auto;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #737B98;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: var(--navy);
+    }
+
+    .page-heading {
+        margin-bottom: 27px;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 24px 28px;
+        border-bottom: 1px solid var(--border);
+        background: #FBFCFF;
+    }
+
+    .card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: #EBEDF8;
+        color: var(--navy);
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    .card-heading h2 {
+        margin: 0 0 3px;
+        font-size: 18px;
+    }
+
+    .card-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .card-body {
+        padding: 28px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .field {
+        min-width: 0;
+    }
+
+    .field label {
+        display: block;
+        color: #424967;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+        display: block;
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #DFE3EF;
+        border-radius: 9px;
+        background: #F9FAFD;
+        color: var(--text);
+        font-size: 14px;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+        background: white;
+        border-color: #9BA2CE;
+    }
+
+    .hint {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .errorlist {
+        padding-left: 17px;
+        color: #BC2935;
+        font-size: 12px;
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 12px;
+        margin: 26px 0 50px;
+    }
+
+    @media (max-width: 700px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .card-heading,
+        .card-body {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+
+    {% if is_edit %}
+    <a class="back-link"
+       href="{% url 'backoffice:customer_detail' customer.pk %}">
+        ← Quay lại hồ sơ khách hàng
+    </a>
+    {% else %}
+    <a class="back-link"
+       href="{% url 'backoffice:customer_list' %}">
+        ← Quay lại danh sách khách hàng
+    </a>
+    {% endif %}
+
+    <div class="page-heading">
+        <p class="eyebrow">Customer Management</p>
+
+        {% if is_edit %}
+            <h1>Chỉnh sửa hồ sơ khách hàng</h1>
+
+            <p class="muted">
+                {{ customer.customer_code }} ·
+                {{ customer.full_name }}
+            </p>
+        {% else %}
+            <h1>Thêm khách hàng mới</h1>
+
+            <p class="muted">
+                Tạo hồ sơ khách hàng trong hệ thống NCT Tailor
+            </p>
+        {% endif %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <section class="form-card">
+            <div class="card-heading">
+                <div class="card-icon">♙</div>
+
+                <div>
+                    <h2>Thông tin cá nhân</h2>
+                    <p>Thông tin liên hệ của khách hàng</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="{{ form.full_name.id_for_label }}">
+                            Họ và tên *
+                        </label>
+                        {{ form.full_name }}
+                        {{ form.full_name.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.phone.id_for_label }}">
+                            Số điện thoại *
+                        </label>
+                        {{ form.phone }}
+                        {{ form.phone.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.email.id_for_label }}">
+                            Email
+                        </label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.address.id_for_label }}">
+                            Địa chỉ
+                        </label>
+                        {{ form.address }}
+                        {{ form.address.errors }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <div class="card-heading">
+                <div class="card-icon">▥</div>
+
+                <div>
+                    <h2>Thông số may đo</h2>
+                    <p>
+                        Đơn vị cm · Có thể để trống nếu chưa đo
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="{{ form.shoulder.id_for_label }}">
+                            Rộng vai
+                        </label>
+                        {{ form.shoulder }}
+                        {{ form.shoulder.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.chest.id_for_label }}">
+                            Vòng ngực
+                        </label>
+                        {{ form.chest }}
+                        {{ form.chest.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.waist.id_for_label }}">
+                            Vòng eo
+                        </label>
+                        {{ form.waist }}
+                        {{ form.waist.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.sleeve_length.id_for_label }}">
+                            Dài tay
+                        </label>
+                        {{ form.sleeve_length }}
+                        {{ form.sleeve_length.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.shirt_length.id_for_label }}">
+                            Dài áo
+                        </label>
+                        {{ form.shirt_length }}
+                        {{ form.shirt_length.errors }}
+                    </div>
+
+                </div>
+
+                <span class="hint">
+                    Nên xác minh số đo tại cửa hàng trước khi cắt may.
+                </span>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <div class="card-heading">
+                <div class="card-icon">✎</div>
+
+                <div>
+                    <h2>Ghi chú khách hàng</h2>
+                    <p>Sở thích, yêu cầu riêng và thông tin bổ sung</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="field">
+                    <label for="{{ form.notes.id_for_label }}">
+                        Nội dung ghi chú
+                    </label>
+
+                    {{ form.notes }}
+                    {{ form.notes.errors }}
+                </div>
+            </div>
+        </section>
+
+        <div class="actions">
+            {% if is_edit %}
+            <a class="btn btn-secondary"
+               href="{% url 'backoffice:customer_detail' customer.pk %}">
+                Hủy thay đổi
+            </a>
+            {% else %}
+            <a class="btn btn-secondary"
+               href="{% url 'backoffice:customer_list' %}">
+                Hủy
+            </a>
+            {% endif %}
+
+            <button type="submit" class="btn">
+                {% if is_edit %}
+                    Lưu thay đổi
+                {% else %}
+                    Lưu hồ sơ khách hàng
+                {% endif %}
+            </button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+
+{% extends "backoffice/base.html" %}
+
+{% block title %}Tạo yêu cầu dịch vụ | NCT Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-page {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .back {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .form-heading { margin-bottom: 26px; }
+
+    .form-card {
+        padding: 30px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+    }
+
+    .form-card h2 {
+        margin: 0 0 6px;
+        font-size: 19px;
+    }
+
+    .form-description {
+        margin: 0 0 26px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .field { min-width: 0; }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+        display: block;
+        margin-bottom: 8px;
+        color: #424967;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #DFE3EF;
+        border-radius: 9px;
+        background: #F9FAFD;
+        font-size: 14px;
+    }
+
+    .field textarea { resize: vertical; }
+
+    .errorlist {
+        color: #B42318;
+        font-size: 12px;
+    }
+
+    .hint {
+        padding: 16px;
+        margin: 25px 0;
+        border-radius: 10px;
+        background: #F0F2FA;
+        color: #606986;
+        font-size: 13px;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+    }
+
+    @media (max-width: 700px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .field.full { grid-column: auto; }
+        .form-card { padding: 20px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+    <a class="back"
+       href="{% url 'backoffice:service_request_list' %}">
+        ← Quay lại danh sách yêu cầu
+    </a>
+
+    <div class="form-heading">
+        <p class="eyebrow">Service Management</p>
+        <h1>Tạo yêu cầu dịch vụ</h1>
+        <p class="muted">
+            Ghi nhận nhu cầu may đo, thuê hoặc chỉnh sửa trang phục
+        </p>
+    </div>
+
+    <form method="post" class="form-card">
+        {% csrf_token %}
+
+        <h2>Thông tin yêu cầu</h2>
+        <p class="form-description">
+            Chọn khách hàng có sẵn và nhập dịch vụ cần thực hiện.
+        </p>
+
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="{{ form.customer.id_for_label }}">
+                    Khách hàng *
+                </label>
+                {{ form.customer }}
+                {{ form.customer.errors }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.service_type.id_for_label }}">
+                    Loại dịch vụ *
+                </label>
+                {{ form.service_type }}
+                {{ form.service_type.errors }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.product_name.id_for_label }}">
+                    Sản phẩm quan tâm
+                </label>
+                {{ form.product_name }}
+                {{ form.product_name.errors }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.preferred_date.id_for_label }}">
+                    Ngày hẹn mong muốn
+                </label>
+                {{ form.preferred_date }}
+                {{ form.preferred_date.errors }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.preferred_time.id_for_label }}">
+                    Giờ hẹn mong muốn
+                </label>
+                {{ form.preferred_time }}
+                {{ form.preferred_time.errors }}
+            </div>
+
+            <div class="field full">
+                <label for="{{ form.description.id_for_label }}">
+                    Mô tả yêu cầu
+                </label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+        </div>
+
+        <div class="hint">
+            Ngày giờ ở đây mới là mong muốn của khách,
+            chưa phải lịch hẹn được xác nhận. Yêu cầu mới
+            sẽ có trạng thái "Chờ xác nhận".
+        </div>
+
+        <div class="actions">
+            <a class="btn btn-secondary"
+               href="{% url 'backoffice:service_request_list' %}">
+                Hủy
+            </a>
+
+            <button type="submit" class="btn">
+                Lưu yêu cầu dịch vụ
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
