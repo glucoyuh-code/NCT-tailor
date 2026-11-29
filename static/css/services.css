@@ -1152,8 +1152,23 @@
 
 /* ------------------------------------------------------------- hub */
 
+/* Banner đầu trang tổng: ảnh ngang 16:9, nền đen để ảnh liền mạch trên màn hình rộng */
+.sv-banner {
+  margin: 0;
+  background: #000;
+}
+
+.sv-banner img {
+  width: 100%;
+  max-width: min(1600px, calc(min(80vh, 780px) * 16 / 9));
+  height: auto;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain; /* hiện đủ ảnh; nền đen hai bên liền với ảnh */
+}
+
 .sv-hub-hero {
-  padding: clamp(64px, 9vw, 128px) 0 clamp(48px, 6vw, 80px);
+  padding: clamp(48px, 7vw, 96px) 0 clamp(40px, 5vw, 72px);
 }
 
 .sv-hub {
