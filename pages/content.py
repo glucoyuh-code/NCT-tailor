@@ -46,6 +46,7 @@ MENU_GROUPS = [
         "links": [
             ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
+            ("Đặt dịch vụ online", "public_service_request"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "faqs"),
         ],

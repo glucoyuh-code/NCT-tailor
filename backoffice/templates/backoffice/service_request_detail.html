@@ -448,6 +448,19 @@
     </div>
 </section>
 
+<!-- CHI TIẾT THEO DỊCH VỤ (form online) -->
+{% if service_request.service_details %}
+<section class="panel detail-panel">
+    <h2>Chi tiết theo dịch vụ</h2>
+    {% for item in service_request.service_details %}
+    <div class="info-row">
+        <span class="info-label">{{ item.label }}</span>
+        <span class="info-value">{{ item.value }}</span>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
 <!-- THÔNG SỐ KHÁCH CUNG CẤP -->
 <section class="panel detail-panel">
 
@@ -470,102 +483,22 @@
         {% endif %}
     </div>
 
-    {% with m=service_request.submitted_measurements %}
+    {% with items=service_request.measurement_items %}
 
-    {% if m %}
+    {% if items %}
     <div class="measurement-grid">
-
-        {% if m.height %}
+        {% for item in items %}
         <div class="measurement-card">
             <div class="measurement-label">
-                Chiều cao
+                {{ item.label }}
             </div>
             <div class="measurement-value">
-                {{ m.height }}
-                <span class="measurement-unit">cm</span>
+                {{ item.value }}
+                <span class="measurement-unit">{{ item.unit }}</span>
             </div>
             <div class="measurement-line"></div>
         </div>
-        {% endif %}
-
-        {% if m.weight %}
-        <div class="measurement-card">
-            <div class="measurement-label">
-                Cân nặng
-            </div>
-            <div class="measurement-value">
-                {{ m.weight }}
-                <span class="measurement-unit">kg</span>
-            </div>
-            <div class="measurement-line"></div>
-        </div>
-        {% endif %}
-
-        {% if m.shoulder %}
-        <div class="measurement-card">
-            <div class="measurement-label">
-                Rộng vai
-            </div>
-            <div class="measurement-value">
-                {{ m.shoulder }}
-                <span class="measurement-unit">cm</span>
-            </div>
-            <div class="measurement-line"></div>
-        </div>
-        {% endif %}
-
-        {% if m.chest %}
-        <div class="measurement-card">
-            <div class="measurement-label">
-                Vòng ngực
-            </div>
-            <div class="measurement-value">
-                {{ m.chest }}
-                <span class="measurement-unit">cm</span>
-            </div>
-            <div class="measurement-line"></div>
-        </div>
-        {% endif %}
-
-        {% if m.waist %}
-        <div class="measurement-card">
-            <div class="measurement-label">
-                Vòng eo
-            </div>
-            <div class="measurement-value">
-                {{ m.waist }}
-                <span class="measurement-unit">cm</span>
-            </div>
-            <div class="measurement-line"></div>
-        </div>
-        {% endif %}
-
-        {% if m.sleeve_length %}
-        <div class="measurement-card">
-            <div class="measurement-label">
-                Dài tay
-            </div>
-            <div class="measurement-value">
-                {{ m.sleeve_length }}
-                <span class="measurement-unit">cm</span>
-            </div>
-            <div class="measurement-line"></div>
-        </div>
-        {% endif %}
-
-        {% if m.shirt_length %}
-        <div class="measurement-card">
-            <div class="measurement-label">
-                Dài áo
-            </div>
-            <div class="measurement-value">
-                {{ m.shirt_length }}
-                <span class="measurement-unit">cm</span>
-            </div>
-            <div class="measurement-line"></div>
-        </div>
-        {% endif %}
-
+        {% endfor %}
     </div>
 
     <div class="measurement-notice">

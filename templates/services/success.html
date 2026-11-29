@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Đã nhận yêu cầu · NCT Tailor{% endblock %}
+{% block body_class %}page-service{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/services.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sv-section sv-success-wrap">
+  <div class="sv-wrap">
+    <div class="sv-card sv-success" role="status">
+      <span class="sv-success__icon">{% include "services/_icon.html" with name="check" %}</span>
+      <p class="sv-kicker">{{ service_title|default:"Đặt dịch vụ Online" }}</p>
+      <h1 class="sv-h2">Yêu cầu đã được tiếp nhận</h1>
+      <p class="sv-body">Cảm ơn bạn đã tin tưởng NCT Tailor. Nhân viên sẽ xem yêu cầu và liên hệ để tư vấn, xác nhận chi tiết.</p>
+
+      <div class="sv-code">
+        <span>Mã yêu cầu của bạn</span>
+        <strong>{{ request_code }}</strong>
+      </div>
+
+      <ol class="sv-next" role="list">
+        <li><span>01</span>NCT Tailor kiểm tra thông tin bạn gửi.</li>
+        <li><span>02</span>Nhân viên liên hệ qua kênh bạn đã chọn để tư vấn và báo giá.</li>
+        <li><span>03</span>Lịch đo, thử hoặc nhận đồ được xác nhận cùng bạn.</li>
+      </ol>
+
+      <p class="sv-fine">Vui lòng ghi lại mã để tiện trao đổi. Gửi thành công chưa có nghĩa là đơn hàng đã được xác nhận.</p>
+
+      <div class="sv-success__actions">
+        {% if service %}<a class="sv-btn sv-btn--ghost" href="{% url service.url_name %}">Về trang {{ service.short }}</a>{% endif %}
+        <a class="sv-btn sv-btn--solid" href="{% url 'home' %}">Trở về trang chủ</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

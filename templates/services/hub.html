@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Đặt dịch vụ Online · NCT Tailor{% endblock %}
+{% block meta_description %}Đặt dịch vụ may đo, thuê suit, sửa đồ, tư vấn cá nhân và may đồng phục nhóm tại NCT Tailor — không cần đăng nhập.{% endblock %}
+{% block body_class %}page-service{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/services.css' %}">{% endblock %}
+
+{% block content %}
+<section class="sv-hub-hero" aria-labelledby="hub-title">
+  <div class="sv-wrap">
+    <p class="sv-eyebrow"><span>NCT Tailor</span><span aria-hidden="true" class="sv-eyebrow__rule"></span><span>Online Services</span></p>
+    <h1 class="sv-hero__title" id="hub-title">Đặt dịch vụ Online</h1>
+    <p class="sv-hero__lead">Chọn dịch vụ bạn quan tâm. Mỗi dịch vụ có biểu mẫu riêng, chỉ hỏi những gì cần thiết — không cần đăng nhập.</p>
+  </div>
+</section>
+
+<section class="sv-section sv-section--flush" aria-label="Danh sách dịch vụ">
+  <div class="sv-wrap">
+    <ul class="sv-hub" role="list">
+      {% for item in services %}
+        <li class="sv-card sv-hub__card">
+          <a href="{% url item.url_name %}" class="sv-hub__link">
+            <div class="sv-hub__media">{% include "partials/media.html" with m=item.hero sizes="(min-width: 900px) 33vw, 100vw" %}</div>
+            <div class="sv-hub__body">
+              <p class="sv-hub__meta"><span>{{ item.number }}</span>{{ item.kicker }}</p>
+              <h2 class="sv-h3 sv-hub__title">{{ item.short }}</h2>
+              <p>{{ item.card_text }}</p>
+              <span class="sv-hub__cta">Xem & đặt dịch vụ {% include "services/_icon.html" with name="arrow-right" %}</span>
+            </div>
+          </a>
+        </li>
+      {% endfor %}
+      <li class="sv-card sv-hub__card sv-hub__card--store">
+        <div class="sv-hub__body">
+          <p class="sv-hub__meta">{% include "services/_icon.html" with name="store" %}Tại cửa hàng</p>
+          <h2 class="sv-h3 sv-hub__title">Đặt lịch tư vấn tại cửa hàng</h2>
+          <p>Muốn được đo và xem vải trực tiếp? Chọn ngày, khung giờ và ghé 334 Hải Phòng, Đà Nẵng.</p>
+          <a class="sv-btn sv-btn--light" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
