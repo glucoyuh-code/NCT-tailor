@@ -25,7 +25,6 @@
       <figure class="nh-hero__side">
         <img src="{% static 'images/photography/service-bespoke-plaid.webp' %}" width="800" height="1200"
              alt="Khách hàng mặc áo blazer kẻ ô may đo tại cửa hàng NCT Tailor" fetchpriority="high">
-        <figcaption>Blazer kẻ ô · may đo tại xưởng</figcaption>
       </figure>
 
       <figure class="nh-hero__center">
@@ -34,11 +33,10 @@
       </figure>
 
       <div class="nh-hero__copy">
-        <h2 class="nh-hero__sub">Vừa vặn không phải một size có sẵn</h2>
-        <p>Từ một bộ vest may đo riêng, một bộ suit thuê cho ngày cưới, đến đồng phục cho cả đội — mọi dịch vụ bắt đầu từ số đo và dáng đứng của bạn.</p>
+        <h2 class="nh-hero__sub">May cho riêng bạn</h2>
         <ul class="nh-hero__links" role="list">
-          <li><a href="#{{ form_anchor }}">Đặt dịch vụ online {% include "services/_icon.html" with name="arrow-down" %}</a></li>
-          <li><a href="#dich-vu">Xem 5 dịch vụ {% include "services/_icon.html" with name="arrow-down" %}</a></li>
+          <li><a href="#{{ form_anchor }}">Đặt dịch vụ {% include "services/_icon.html" with name="arrow-down" %}</a></li>
+          <li><a href="#dich-vu">Dịch vụ {% include "services/_icon.html" with name="arrow-down" %}</a></li>
         </ul>
       </div>
     </div>
@@ -68,7 +66,7 @@
       <div class="nh-board__caption">
         <span class="nh-board__rule" aria-hidden="true"></span>
         <h2>Người thợ cả</h2>
-        <p>Người sáng lập NCT Tailor cũng là người trực tiếp đo, dựng rập và cắt vải. Mỗi bộ trang phục rời xưởng đều qua tay người thợ cả kiểm tra, từ độ cân vai áo đến đường lai quần.</p>
+        <p>Người sáng lập NCT Tailor — tự tay đo, dựng rập và cắt từng bộ.</p>
       </div>
     </div>
   </div>
@@ -78,15 +76,8 @@
 <section class="nh-book" aria-labelledby="nh-book-title">
   <div class="nh-wrap nh-book__grid">
     <div class="nh-book__intro">
-      <p class="sv-kicker">Đặt dịch vụ online</p>
-      <h2 class="nh-book__title" id="nh-book-title">Để lại yêu cầu, chúng tôi gọi lại</h2>
-      <p>Không cần đăng nhập. Chọn dịch vụ, để lại số điện thoại — nhân viên sẽ liên hệ tư vấn và xác nhận lịch.</p>
-      <ol class="nh-book__steps" role="list">
-        <li><span>01</span>Chọn dịch vụ và gửi yêu cầu</li>
-        <li><span>02</span>NCT gọi lại tư vấn, báo giá</li>
-        <li><span>03</span>Hẹn lịch đo, thử hoặc nhận đồ</li>
-      </ol>
-      <p class="nh-book__note">Cần gửi số đo hay chọn chi tiết? Dùng form ở trang của từng dịch vụ bên dưới.</p>
+      <h2 class="nh-book__title" id="nh-book-title">Đặt dịch vụ</h2>
+      <p>Để lại số điện thoại, chúng tôi gọi lại.</p>
     </div>
 
     <form class="nh-form sv-form sv-card" method="post" action="{{ request.path }}#{{ form_anchor }}"
@@ -112,9 +103,6 @@
         {% include "services/_field.html" with field=form.service_slug %}
         {% include "services/_field.html" with field=form.full_name %}
         {% include "services/_field.html" with field=form.phone %}
-        {% include "services/_field.html" with field=form.email %}
-        {% include "services/_field.html" with field=form.preferred_date %}
-        {% include "services/_field.html" with field=form.contact_channel %}
         {% include "services/_field.html" with field=form.description %}
         {% include "services/_field.html" with field=form.consent %}
       </div>
@@ -125,7 +113,7 @@
           <span class="sv-btn__label">Gửi yêu cầu</span>
           <span class="sv-spinner" aria-hidden="true"></span>
         </button>
-        <p class="sv-fine">Muốn đến thẳng cửa hàng? <a class="nh-inline-link" href="{% url 'appointment' %}">Đặt lịch tư vấn tại cửa hàng</a></p>
+        <p class="sv-fine"><a class="nh-inline-link" href="{% url 'appointment' %}">Hoặc đặt lịch tại cửa hàng</a></p>
       </div>
     </form>
   </div>
@@ -152,10 +140,9 @@
                 <figure class="nh-item__media">
                   <img src="{% static item.hero.src %}" alt="{{ item.hero.alt }}" loading="lazy" decoding="async" style="object-position: {{ item.hero_position }}">
                 </figure>
-                <p class="nh-item__vn">{{ item.title }}</p>
-                <p class="nh-item__text">{{ item.lead }}</p>
+                <p class="nh-item__text">{{ item.card_text }}</p>
                 <a class="nh-item__cta" href="{% url item.url_name %}">
-                  Khám phá dịch vụ {% include "services/_icon.html" with name="arrow-right" %}
+                  Khám phá {% include "services/_icon.html" with name="arrow-right" %}
                 </a>
               </div>
             </li>
@@ -173,14 +160,10 @@
         <div class="nh-panel" aria-live="polite">
           {% for item in services %}
             <div class="nh-panel__item{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}">
-              <p class="sv-kicker">{{ item.kicker }}</p>
               <p class="nh-panel__vn">{{ item.title }}</p>
-              <p class="nh-panel__text">{{ item.lead }}</p>
-              <dl class="nh-panel__facts">
-                {% for label, value in item.facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
-              </dl>
+              <p class="nh-panel__text">{{ item.card_text }}</p>
               <a class="sv-btn sv-btn--solid" href="{% url item.url_name %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
-                Khám phá dịch vụ {% include "services/_icon.html" with name="arrow-right" %}
+                Khám phá {% include "services/_icon.html" with name="arrow-right" %}
               </a>
             </div>
           {% endfor %}
@@ -201,19 +184,17 @@
   <div class="nh-marquee" aria-hidden="true">
     <div class="nh-marquee__track">
       {% for i in "12" %}
-        <span>Từ rập giấy đến bộ vest</span><span class="nh-marquee__dot">✦</span>
-        <span>Bespoke · Rental · Alterations</span><span class="nh-marquee__dot">✦</span>
-        <span>334 Hải Phòng, Đà Nẵng</span><span class="nh-marquee__dot">✦</span>
-        <span>Personal · Group Tailoring</span><span class="nh-marquee__dot">✦</span>
+        <span>NCT Tailor</span><span class="nh-marquee__dot">✦</span>
+        <span>Bespoke</span><span class="nh-marquee__dot">✦</span>
+        <span>Đà Nẵng</span><span class="nh-marquee__dot">✦</span>
       {% endfor %}
     </div>
   </div>
   <div class="nh-wrap nh-cta__grid">
     <div class="nh-cta__copy">
       <h2 class="nh-cta__title" id="nh-cta-title">Chọn phong cách của bạn</h2>
-      <p>Gửi yêu cầu online, hoặc ghé xưởng để được đo và xem vải trực tiếp.</p>
       <div class="nh-cta__actions">
-        <a class="sv-btn sv-btn--light" href="#{{ form_anchor }}">Đặt dịch vụ online</a>
+        <a class="sv-btn sv-btn--light" href="#{{ form_anchor }}">Đặt dịch vụ</a>
         <a class="sv-btn nh-btn-outline-light" href="{% url 'appointment' %}">Đặt lịch tại cửa hàng</a>
       </div>
     </div>

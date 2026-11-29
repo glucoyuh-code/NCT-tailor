@@ -563,15 +563,13 @@ class ServiceBookingForm(forms.Form):
 # ---------------------------------------------------------------- form nhanh (trang tổng Dịch vụ)
 
 QUICK_FORM_CONFIG = {
-    "sections": [
-        {"title": "Thời gian", "fields": ["preferred_date"]},
-    ],
+    "sections": [],
     "measurements": "none",
     "date_label": "Ngày mong muốn",
     "date_help": "Không bắt buộc — nhân viên sẽ gọi xác nhận.",
     "date_required": False,
-    "description_label": "Bạn cần gì?",
-    "description_placeholder": "Ví dụ: may một bộ vest cưới cho tháng 12, hoặc thuê 5 bộ cho đội phù rể…",
+    "description_label": "Ghi chú",
+    "description_placeholder": "Không bắt buộc",
 }
 
 
@@ -591,7 +589,11 @@ class QuickServiceForm(ServiceBookingForm):
             widget=forms.RadioSelect,
             error_messages={"required": "Vui lòng chọn một dịch vụ."},
         )
-        # Đặt ô chọn dịch vụ lên đầu.
+        # Form ngắn: bỏ các ô không cần cho lần liên hệ đầu.
+        for name in ("email", "contact_channel"):
+            del self.fields[name]
+        self.fields["service_slug"].label = "Dịch vụ"
+        self.fields["consent"].label = "Đồng ý để NCT Tailor liên hệ với tôi."
         self.order_fields(["service_slug"])
 
     @property
