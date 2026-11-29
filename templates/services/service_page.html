@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ service.title }} · Đặt dịch vụ Online · NCT Tailor{% endblock %}
+{% block meta_description %}{{ service.lead }}{% endblock %}
+{% block body_class %}page-service{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/services.css' %}">{% endblock %}
+
+{% block content %}
+{# ------------------------------------------------------------------ HERO #}
+<section class="sv-hero" aria-labelledby="sv-title">
+  <div class="sv-hero__copy">
+    <p class="sv-eyebrow"><span>Dịch vụ {{ service.number }}</span><span aria-hidden="true" class="sv-eyebrow__rule"></span><span>{{ service.kicker }}</span></p>
+    <h1 class="sv-hero__title" id="sv-title">{{ service.title }}</h1>
+    <p class="sv-hero__lead">{{ service.lead }}</p>
+    <div class="sv-hero__actions">
+      <a class="sv-btn sv-btn--solid" href="#{{ form_anchor }}">
+        Đặt dịch vụ online
+        {% include "services/_icon.html" with name="arrow-down" %}
+      </a>
+      <a class="sv-btn sv-btn--ghost" href="{% url 'appointment' %}">Đặt lịch tư vấn tại cửa hàng</a>
+    </div>
+    <dl class="sv-facts">
+      {% for label, value in service.facts %}
+        <div class="sv-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+  <div class="sv-hero__media" style="--hero-pos: {{ service.hero_position|default:'center 30%' }}">
+    {% include "partials/media.html" with m=service.hero eager=True sizes="(min-width: 900px) 46vw, 100vw" %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ SERVICE SWITCHER #}
+<nav class="sv-switch" aria-label="Các dịch vụ của NCT Tailor">
+  <ul class="sv-switch__list" role="list">
+    {% for item in services %}
+      <li>
+        <a href="{% url item.url_name %}#{{ form_anchor }}" class="sv-switch__link"{% if item.slug == service.slug %} aria-current="page"{% endif %}>
+          <span class="sv-switch__no">{{ item.number }}</span>{{ item.short }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+
+{# ------------------------------------------------------------------ INTRO #}
+<section class="sv-section sv-intro" aria-labelledby="sv-intro-title">
+  <div class="sv-wrap sv-intro__grid">
+    <div class="sv-intro__text">
+      <p class="sv-kicker">Giới thiệu</p>
+      <h2 class="sv-h2" id="sv-intro-title">{{ service.intro_title }}</h2>
+      <p class="sv-body">{{ service.intro.0 }}</p>
+    </div>
+    <div class="sv-gallery">
+      {% for photo in service.gallery %}
+        <div class="sv-gallery__item sv-gallery__item--{{ forloop.counter }}">
+          {% include "partials/media.html" with m=photo sizes="(min-width: 900px) 25vw, 50vw" %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ BENEFITS (thẻ ảnh) #}
+<section class="sv-section sv-section--tint" aria-labelledby="sv-benefit-title">
+  <div class="sv-wrap">
+    <header class="sv-head">
+      <p class="sv-kicker">Lợi ích</p>
+      <h2 class="sv-h2" id="sv-benefit-title">Vì sao chọn NCT</h2>
+    </header>
+    <ul class="sv-bcards" role="list">
+      {% for card in service.benefit_cards %}
+        <li class="sv-bcard">
+          <img src="{% static card.photo.src %}" alt="" loading="lazy" decoding="async">
+          <div class="sv-bcard__body">
+            <span class="sv-bcard__icon">{% include "services/_icon.html" with name=card.icon %}</span>
+            <h3 class="sv-bcard__title">{{ card.title }}</h3>
+            <p>{{ card.text }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ PROCESS (trên ảnh lớn) #}
+<section class="sv-process" aria-labelledby="sv-process-title">
+  <img class="sv-process__bg" src="{% static service.process_photo.src %}" alt="" loading="lazy" decoding="async"
+       style="object-position: {{ service.process_position }}">
+  <div class="sv-wrap sv-process__inner">
+    <header class="sv-head">
+      <p class="sv-kicker sv-kicker--light">Quy trình</p>
+      <h2 class="sv-h2 sv-h2--light" id="sv-process-title">{{ service.steps|length }} bước, rõ ràng từ đầu</h2>
+    </header>
+    <ol class="sv-psteps" role="list" style="--steps: {{ service.steps|length }}">
+      {% for title, text in service.steps %}
+        <li class="sv-pstep">
+          <span class="sv-pstep__no">{{ forloop.counter|stringformat:"02d" }}</span>
+          <h3 class="sv-pstep__title">{{ title }}</h3>
+          <p>{{ text }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ BOOKING FORM #}
+<section class="sv-section sv-booking" id="{{ form_anchor }}" aria-labelledby="sv-form-title">
+  <div class="sv-wrap sv-booking__grid">
+    <aside class="sv-booking__aside">
+      <p class="sv-kicker sv-kicker--light">Đặt dịch vụ online</p>
+      <h2 class="sv-h2 sv-h2--light" id="sv-form-title">{{ service.form.title }}</h2>
+      <p class="sv-aside__intro">{{ service.form.intro }}</p>
+
+      <ul class="sv-assure" role="list">
+        <li>{% include "services/_icon.html" with name="shield" %}<span><strong>Không cần đăng nhập</strong>Chỉ cần tên và số điện thoại.</span></li>
+        <li>{% include "services/_icon.html" with name="phone" %}<span><strong>Nhân viên liên hệ xác nhận</strong>Báo giá và lịch hẹn được xác nhận khi trao đổi.</span></li>
+        <li>{% include "services/_icon.html" with name="check" %}<span><strong>Chưa phát sinh chi phí</strong>Gửi yêu cầu không phải đơn hàng hay đặt cọc.</span></li>
+      </ul>
+
+      <div class="sv-aside__store">
+        <p>Muốn đến thẳng cửa hàng để được đo và tư vấn trực tiếp?</p>
+        <a class="sv-link-light" href="{% url 'appointment' %}">Đặt lịch tư vấn tại cửa hàng {% include "services/_icon.html" with name="arrow-right" %}</a>
+        <address>NCT Tailor · 334 Hải Phòng, Đà Nẵng</address>
+      </div>
+    </aside>
+
+    <form class="sv-form sv-card" method="post" action="{{ request.path }}#{{ form_anchor }}" id="service-form" novalidate data-service="{{ service.slug }}">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="sv-alert" role="alert" tabindex="-1" id="form-errors">
+          {% include "services/_icon.html" with name="alert" %}
+          <div>
+            <p class="sv-alert__title">Vui lòng kiểm tra lại {{ form.errors|length }} mục bên dưới</p>
+            <ul role="list">
+              {% for field in form %}{% if field.errors %}
+                <li><a href="#wrap-{{ field.html_name }}">{{ field.label }}</a>: {{ field.errors.0 }}</li>
+              {% endif %}{% endfor %}
+              {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+
+      <p class="sv-form__legend"><span class="sv-req">*</span> Thông tin bắt buộc</p>
+
+      {# ===== 01. Thông tin liên hệ (giống nhau ở cả 5 dịch vụ) ===== #}
+      <fieldset class="sv-step-block">
+        <legend class="sv-block-head">
+          <span class="sv-block-head__no">01</span>
+          <span class="sv-block-head__title">Thông tin liên hệ</span>
+        </legend>
+        <div class="sv-grid">
+          {% for field in form.contact_fields %}{% include "services/_field.html" %}{% endfor %}
+        </div>
+      </fieldset>
+
+      {# ===== 02. Thông tin dịch vụ: dịch vụ lấy theo trang, chỉ hiện trường cần thiết ===== #}
+      <fieldset class="sv-step-block">
+        <legend class="sv-block-head">
+          <span class="sv-block-head__no">02</span>
+          <span class="sv-block-head__title">Thông tin dịch vụ</span>
+        </legend>
+
+        <p class="sv-service-chip">
+          {% include "services/_icon.html" with name="check" %}
+          <span>Dịch vụ: <strong>{{ service.title }}</strong></span>
+          <a href="{% url 'public_service_request' %}#dich-vu">Đổi</a>
+        </p>
+
+        <div class="sv-grid">
+          {% for field in form.main_fields %}{% include "services/_field.html" %}{% endfor %}
+        </div>
+
+        {% if form.measurement_mode == "optional" %}
+          <div class="sv-grid sv-grid--toggle">
+            {% include "services/_field.html" with field=form.has_measurements %}
+          </div>
+          <div class="sv-measure" data-depends="has_measurements:yes" id="measure-panel">
+            <div class="sv-measure__guide">
+              {% include "services/_measure_figure.html" %}
+              <div class="sv-measure__tips">
+                <p class="sv-measure__tips-title">Cách tự đo</p>
+                <ol role="list">
+                  <li>Thước dây mềm, đơn vị cm.</li>
+                  <li>Mặc áo mỏng, đứng thẳng, thả lỏng.</li>
+                  <li>Ôm sát nhưng không siết. Chưa chắc ô nào thì để trống.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="sv-grid sv-grid--measure">
+              {% for field in form.measurement_fields %}{% include "services/_field.html" %}{% endfor %}
+            </div>
+          </div>
+        {% elif form.measurement_mode == "rental" %}
+          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="ruler" %}<span>Chỉ cần chiều cao và cân nặng — chúng tôi chuẩn bị sẵn size để bạn thử.</span></p>
+        {% elif service.service_type == "corporate" %}
+          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="pin" %}<span>Không cần số đo từng người — thợ sẽ đo trực tiếp từng thành viên.</span></p>
+        {% else %}
+          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="pin" %}<span>Không cần số đo — thợ ghim trực tiếp khi bạn mặc thử.</span></p>
+        {% endif %}
+
+        {% if form.extra_fields %}
+          <details class="sv-more"{% if form.extra_has_errors %} open{% endif %}>
+            <summary>
+              <span>Thêm chi tiết</span>
+              <span class="sv-more__hint">không bắt buộc</span>
+              <span class="sv-more__mark" aria-hidden="true"></span>
+            </summary>
+            <div class="sv-grid">
+              {% for field in form.extra_fields %}{% include "services/_field.html" %}{% endfor %}
+            </div>
+          </details>
+        {% endif %}
+      </fieldset>
+
+      {# ===== 03. Ghi chú & xác nhận ===== #}
+      <fieldset class="sv-step-block sv-step-block--last">
+        <legend class="sv-block-head">
+          <span class="sv-block-head__no">03</span>
+          <span class="sv-block-head__title">Ghi chú & xác nhận</span>
+        </legend>
+        <div class="sv-grid">
+          {% include "services/_field.html" with field=form.description %}
+          {% include "services/_field.html" with field=form.consent %}
+        </div>
+        <div class="sv-hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Website</label>{{ form.website }}</div>
+      </fieldset>
+
+      <div class="sv-submit">
+        <button type="submit" class="sv-btn sv-btn--solid sv-btn--block" id="submit-btn">
+          <span class="sv-btn__label">Gửi yêu cầu {{ service.short }}</span>
+          <span class="sv-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="sv-fine">Đây là yêu cầu tư vấn, chưa phải xác nhận đơn hàng hay báo giá cuối cùng.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ FAQ #}
+<section class="sv-section" aria-labelledby="sv-faq-title">
+  <div class="sv-wrap sv-faq">
+    <header class="sv-head">
+      <p class="sv-kicker">Câu hỏi thường gặp</p>
+      <h2 class="sv-h2" id="sv-faq-title">Trước khi bạn gửi yêu cầu</h2>
+    </header>
+    <div class="sv-faq__list">
+      {% for q, a in service.faqs %}
+        <details class="sv-faq__item">
+          <summary>{{ q }}<span class="sv-faq__mark" aria-hidden="true"></span></summary>
+          <p>{{ a }}</p>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# Nút nổi trên điện thoại: hiện khi form chưa nằm trong màn hình #}
+<div class="sv-sticky" id="sv-sticky" hidden>
+  <a class="sv-btn sv-btn--solid sv-btn--block" href="#{{ form_anchor }}">Đặt {{ service.short }} online</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/services.js' %}" defer></script>{% endblock %}

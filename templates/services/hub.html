@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dịch vụ · NCT Tailor{% endblock %}
+{% block meta_description %}Dịch vụ của NCT Tailor: may đo Bespoke, thuê suit, sửa đồ, Personal Tailoring và may đồng phục nhóm. Đặt dịch vụ online không cần đăng nhập.{% endblock %}
+{% block body_class %}page-service page-hub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/services.css' %}">
+<link rel="stylesheet" href="{% static 'css/services-hub.css' %}">
+{% endblock %}
+
+{% block content %}
+{# ================================================================== 1. HERO #}
+<section class="nh-hero" aria-labelledby="nh-title">
+  <div class="nh-wrap">
+    <p class="nh-hero__meta">
+      <span>NCT Tailor</span>
+      <span aria-hidden="true" class="nh-rule"></span>
+      <span>334 Hải Phòng, Đà Nẵng</span>
+    </p>
+    <h1 class="nh-hero__title" id="nh-title"><span class="nh-hero__word">Dịch vụ</span> <span class="nh-hero__word nh-hero__word--accent">NCT</span></h1>
+
+    <div class="nh-hero__grid">
+      <figure class="nh-hero__side">
+        <img src="{% static 'images/photography/service-bespoke-plaid.webp' %}" width="800" height="1200"
+             alt="Khách hàng mặc áo blazer kẻ ô may đo tại cửa hàng NCT Tailor" fetchpriority="high">
+      </figure>
+
+      <figure class="nh-hero__center">
+        <img src="{% static 'images/photography/service-bespoke-portrait.webp' %}" width="801" height="1200"
+             alt="Ảnh đen trắng hai người đàn ông mặc suit tối màu, một người chỉnh cà vạt" fetchpriority="high">
+      </figure>
+
+      <div class="nh-hero__copy">
+        <h2 class="nh-hero__sub">May cho riêng bạn</h2>
+        <ul class="nh-hero__links" role="list">
+          <li><a href="#{{ form_anchor }}">Đặt dịch vụ {% include "services/_icon.html" with name="arrow-down" %}</a></li>
+          <li><a href="#dich-vu">Dịch vụ {% include "services/_icon.html" with name="arrow-down" %}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================================================================== 2. NGƯỜI THỢ CẢ #}
+<section class="nh-atelier" aria-labelledby="nh-atelier-title">
+  <div class="nh-wrap">
+    <div class="nh-board">
+      <figure class="nh-board__face">
+        <img src="{% static 'images/photography/service-atelier-face.webp' %}" width="734" height="880" loading="lazy"
+             alt="Cận cảnh gương mặt người thợ cả, người sáng lập NCT Tailor">
+      </figure>
+      <figure class="nh-board__seated">
+        <img src="{% static 'images/photography/service-atelier-seated.webp' %}" width="760" height="1030" loading="lazy"
+             alt="Người thợ cả NCT Tailor mặc suit ba mảnh tối màu, ngồi trên ghế gỗ">
+      </figure>
+      <figure class="nh-board__hands">
+        <img src="{% static 'images/photography/service-atelier-hands.webp' %}" width="1180" height="1632" loading="lazy"
+             alt="Đôi tay người thợ vạch phấn trên vải, bên cạnh là kéo cắt may">
+        <p class="nh-board__statement" id="nh-atelier-title">
+          <span class="nh-board__line nh-board__line--ink" aria-hidden="true">NCT Tailor · May bằng tay</span>
+          <span class="nh-board__line nh-board__line--light">NCT Tailor · May bằng tay</span>
+        </p>
+      </figure>
+      <div class="nh-board__caption">
+        <span class="nh-board__rule" aria-hidden="true"></span>
+        <h2>Người thợ cả</h2>
+        <p>Người sáng lập NCT Tailor — tự tay đo, dựng rập và cắt từng bộ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================================================================== 2b. ĐẶT DỊCH VỤ ONLINE #}
+<section class="nh-book" aria-labelledby="nh-book-title">
+  <div class="nh-wrap nh-book__grid">
+    <div class="nh-book__intro">
+      <h2 class="nh-book__title" id="nh-book-title">Đặt dịch vụ</h2>
+      <p>Để lại số điện thoại, chúng tôi gọi lại.</p>
+    </div>
+
+    <form class="nh-form sv-form sv-card" method="post" action="{{ request.path }}#{{ form_anchor }}"
+          id="service-form" novalidate data-service="hub">
+      <div id="{{ form_anchor }}" class="nh-anchor"></div>
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="sv-alert" role="alert" tabindex="-1" id="form-errors">
+          {% include "services/_icon.html" with name="alert" %}
+          <div>
+            <p class="sv-alert__title">Vui lòng kiểm tra lại {{ form.errors|length }} mục bên dưới</p>
+            <ul role="list">
+              {% for field in form %}{% if field.errors %}
+                <li><a href="#wrap-{{ field.html_name }}">{{ field.label }}</a>: {{ field.errors.0 }}</li>
+              {% endif %}{% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="sv-grid">
+        {% include "services/_field.html" with field=form.service_slug %}
+        {% include "services/_field.html" with field=form.full_name %}
+        {% include "services/_field.html" with field=form.phone %}
+        {% include "services/_field.html" with field=form.description %}
+        {% include "services/_field.html" with field=form.consent %}
+      </div>
+      <div class="sv-hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Website</label>{{ form.website }}</div>
+
+      <div class="sv-submit">
+        <button type="submit" class="sv-btn sv-btn--solid sv-btn--block" id="submit-btn">
+          <span class="sv-btn__label">Gửi yêu cầu</span>
+          <span class="sv-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="sv-fine"><a class="nh-inline-link" href="{% url 'appointment' %}">Hoặc đặt lịch tại cửa hàng</a></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+{# ================================================================== 3. OUR SERVICES (sticky + scroll) #}
+<section class="nh-services" id="dich-vu" aria-labelledby="nh-services-title" style="--count: {{ services|length }}" data-services>
+  <div class="nh-services__pin">
+    <div class="nh-wrap nh-services__frame">
+      <header class="nh-services__head">
+        <h2 class="nh-services__title" id="nh-services-title">Our Services</h2>
+        <p class="nh-services__count" aria-hidden="true"><span data-current>01</span> / {{ services|length|stringformat:"02d" }}</p>
+      </header>
+
+      <div class="nh-services__body">
+        <ol class="nh-list" role="list">
+          {% for item in services %}
+            <li class="nh-item{% if forloop.first %} is-active{% endif %}" id="svc-{{ item.slug }}" data-index="{{ forloop.counter0 }}">
+              <a class="nh-item__name" href="#svc-{{ item.slug }}" data-step="{{ forloop.counter0 }}">
+                <span class="nh-item__no">{{ item.number }}</span>
+                <span class="nh-item__label">{{ item.name_en }}</span>
+              </a>
+              <div class="nh-item__detail">
+                <figure class="nh-item__media">
+                  <img src="{% static item.hero.src %}" alt="{{ item.hero.alt }}" loading="lazy" decoding="async" style="object-position: {{ item.hero_position }}">
+                </figure>
+                <p class="nh-item__text">{{ item.card_text }}</p>
+                <a class="nh-item__cta" href="{% url item.url_name %}">
+                  Khám phá {% include "services/_icon.html" with name="arrow-right" %}
+                </a>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+
+        <div class="nh-stage" aria-hidden="true">
+          {% for item in services %}
+            <figure class="nh-stage__img{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}">
+              <img src="{% static item.hero.src %}" alt="" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async" style="object-position: {{ item.hero_position }}">
+            </figure>
+          {% endfor %}
+        </div>
+
+        <div class="nh-panel" aria-live="polite">
+          {% for item in services %}
+            <div class="nh-panel__item{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}">
+              <p class="nh-panel__vn">{{ item.title }}</p>
+              <p class="nh-panel__text">{{ item.card_text }}</p>
+              <a class="sv-btn sv-btn--solid" href="{% url item.url_name %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+                Khám phá {% include "services/_icon.html" with name="arrow-right" %}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="nh-progress" aria-hidden="true"><span data-progress></span></div>
+    </div>
+  </div>
+  {# Mốc cuộn: mỗi dịch vụ chiếm một đoạn cuộn; JS đổi dịch vụ đang chọn khi mốc đi qua giữa màn hình. #}
+  <div class="nh-steps" aria-hidden="true">
+    {% for item in services %}<div class="nh-step" id="step-{{ item.slug }}" data-index="{{ forloop.counter0 }}"></div>{% endfor %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/services.js' %}" defer></script>
+<script src="{% static 'js/services-hub.js' %}" defer></script>
+{% endblock %}

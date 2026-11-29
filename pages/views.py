@@ -63,20 +63,6 @@ PAGES = {
             {"title": "Party", "text": "Coordinated cloth for groomsmen, each cut to his own measure."},
         ],
     },
-    "bespoke": {
-        "kicker": "Services",
-        "title": "Bespoke Tailoring",
-        "lead": "Each garment begins with a conversation, a tape measure, and a cloth you can hold.",
-        "photo": ("page-bespoke", "A basted jacket during a bespoke fitting", "draft-fitting", "basted jacket at a fitting, 4:5"),
-        "paragraphs": [
-            "NCT Tailor does not ask a ready-made size to stand in for your shoulder. We draft the pattern from your posture, baste the garment, and adjust it at a fitting.",
-        ],
-        "points": [
-            {"title": "Your pattern", "text": "Kept in the atelier so the next jacket starts further along."},
-            {"title": "Your cloth", "text": "Compared in daylight, not chosen from a thumbnail."},
-            {"title": "Your fitting", "text": "Balance, length, and collar are corrected before you wear it out."},
-        ],
-    },
     "atelier": {
         "kicker": "About",
         "title": "The Atelier",
@@ -90,16 +76,6 @@ PAGES = {
             {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
             {"title": "Visit", "text": "Book a fitting so a tailor is ready when you arrive."},
         ],
-    },
-    "alterations": {
-        "kicker": "Support",
-        "title": "Alterations",
-        "lead": "A new garment includes time to correct the balance. Later changes are arranged at the atelier.",
-        "photo": ("page-alterations", "A tailor adjusting a sleeve", "draft-measure", "a sleeve being adjusted, 4:5"),
-        "paragraphs": [
-            "Length, sleeve, and waist are checked at the fitting. If a finished jacket needs a further adjustment, bring it back to 334 Hải Phòng and we will schedule the work.",
-        ],
-        "points": [],
     },
     "faqs": {
         "kicker": "Support",
@@ -179,38 +155,6 @@ PAGES = {
         "photo": ("category-accessories", "A silk tie, pocket square and cufflinks", "draft-accessories", "accessory still life, 4:5"),
         "paragraphs": [
             "Ask about accessories at your fitting, so the tie and the pocket square are chosen against the cloth of the suit.",
-        ],
-        "points": [],
-    },
-    "rental": {
-        "kicker": "Services",
-        "title": "Suit Rental",
-        "lead": "Wear a tailored suit for a single occasion: a wedding, a gala, a ceremony.",
-        "photo": ("rental", "Rental suits hanging in the atelier", "draft-rental", "rental wardrobe on hangers, 4:5"),
-        "paragraphs": [
-            "Rental pieces are chosen and tried at the atelier. Terms, sizes, and the current wardrobe will be listed here once the service details are confirmed.",
-        ],
-        "points": [
-            {"title": "How to start", "text": "Book an appointment and mention the date of your event."},
-        ],
-    },
-    "personal-tailoring": {
-        "kicker": "Services",
-        "title": "Personal Tailoring",
-        "lead": "One tailor who knows your measurements, your preferences, and your calendar.",
-        "photo": ("page-personal", "A tailor and client reviewing cloth together", "draft-conversation", "tailor and client with cloth, 4:5"),
-        "paragraphs": [
-            "Your pattern and notes stay at the house. Each new commission begins from what we already know about the way you stand and the clothes you wear most.",
-        ],
-        "points": [],
-    },
-    "group-tailoring": {
-        "kicker": "Services",
-        "title": "Group & Event Tailoring",
-        "lead": "Coordinated tailoring for a wedding party, a team, or an event.",
-        "photo": ("page-group", "A wedding party in coordinated suits", "draft-city-navy", "a group in coordinated suits, 4:5"),
-        "paragraphs": [
-            "Each person is measured individually, and the cloth and details are kept consistent across the group. Tell us the number of people and the date when you book.",
         ],
         "points": [],
     },

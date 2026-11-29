@@ -13,11 +13,6 @@ CONTENT_PAGES = [
     ("vests", "vests"),
     ("trousers", "trousers"),
     ("accessories", "accessories"),
-    ("bespoke", "bespoke"),
-    ("rental", "rental"),
-    ("alterations", "alterations"),
-    ("personal-tailoring", "personal_tailoring"),
-    ("group-tailoring", "group_tailoring"),
     ("virtual-try-on", "virtual_try_on"),
     ("atelier", "atelier"),
     ("contact", "contact"),
@@ -27,6 +22,15 @@ CONTENT_PAGES = [
     ("journal", "journal"),
     ("faqs", "faqs"),
     ("policies", "policies"),
+]
+
+# Trang dịch vụ có form đặt dịch vụ online riêng (backoffice/service_catalog.py)
+SERVICE_PAGES = [
+    ("bespoke", "bespoke"),
+    ("rental", "rental"),
+    ("alterations", "alterations"),
+    ("personal-tailoring", "personal_tailoring"),
+    ("group-tailoring", "group_tailoring"),
 ]
 
 urlpatterns = [
@@ -46,6 +50,17 @@ urlpatterns = [
             name=name,
         )
         for slug, name in CONTENT_PAGES
+    ],
+
+    # Trang dịch vụ: giới thiệu + form Đặt dịch vụ Online ngay trên trang
+    *[
+        path(
+            f"{slug}/",
+            public_views.service_page,
+            {"slug": slug},
+            name=name,
+        )
+        for slug, name in SERVICE_PAGES
     ],
 
     # Sản phẩm và Virtual Try-On

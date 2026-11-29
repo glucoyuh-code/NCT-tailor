@@ -1,0 +1,39 @@
+{% comment %}
+  Một trường của form Đặt dịch vụ. Tham số: field, form, wide (chiếm cả hàng).
+  Chọn cách hiển thị theo loại widget: chip (chọn nhiều), thẻ lựa chọn (radio),
+  công tắc (checkbox đơn) hoặc ô nhập thường.
+{% endcomment %}
+{% with wt=field.widget_type %}
+<div class="sv-field{% if wide or wt == 'checkboxselectmultiple' or wt == 'radioselect' or wt == 'textarea' or wt == 'checkbox' %} sv-field--wide{% endif %}{% if field.errors %} has-error{% endif %}"
+     {% if field.name == "address" %}data-depends="{% if 'consult_format' in form.fields %}consult_format:home{% else %}onsite_measure:on{% endif %}"{% endif %}
+     id="wrap-{{ field.html_name }}">
+  {% if wt == "checkboxselectmultiple" or wt == "radioselect" %}
+    <fieldset class="sv-choices" {% if field.errors %}aria-describedby="err-{{ field.html_name }}"{% endif %}>
+      <legend class="sv-label">{{ field.label }}{% if field.field.required %} <span class="sv-req" aria-hidden="true">*</span>{% endif %}</legend>
+      <div class="sv-choice-list{% if wt == 'radioselect' %} sv-choice-list--radio{% endif %}">
+        {% for opt in field %}
+          <label class="sv-choice" for="{{ opt.id_for_label }}">
+            {{ opt.tag }}
+            <span class="sv-choice__box" aria-hidden="true"></span>
+            <span class="sv-choice__text">{{ opt.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% elif wt == "checkbox" %}
+    <label class="sv-toggle" for="{{ field.id_for_label }}">
+      {{ field }}
+      <span class="sv-toggle__box" aria-hidden="true"></span>
+      <span>{{ field.label }}</span>
+    </label>
+  {% else %}
+    <label class="sv-label" for="{{ field.id_for_label }}">
+      {% if field.field.guide_no %}<span class="sv-guide-no" aria-hidden="true">{{ field.field.guide_no }}</span>{% endif %}
+      {{ field.label }}{% if field.field.required %} <span class="sv-req" aria-hidden="true">*</span>{% endif %}
+    </label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="sv-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="sv-error" id="err-{{ field.html_name }}" role="alert">{{ error }}</p>{% endfor %}
+</div>
+{% endwith %}

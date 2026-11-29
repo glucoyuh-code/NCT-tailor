@@ -137,6 +137,13 @@ class ServiceRequest(models.Model):
         blank=True,
     )
 
+    service_details = models.JSONField(
+        "Chi tiết theo dịch vụ",
+        default=list,
+        blank=True,
+        help_text="Các lựa chọn riêng của từng dịch vụ, dạng [{label, value}].",
+    )
+
     measurements_verified = models.BooleanField(
         "Đã xác minh số đo",
         default=False,
@@ -170,6 +177,30 @@ class ServiceRequest(models.Model):
         "Cập nhật lần cuối",
         auto_now=True,
     )
+
+    # Nhãn và đơn vị của các số đo khách có thể gửi (theo thứ tự hiển thị).
+    MEASUREMENT_FIELDS = [
+        ("height", "Chiều cao", "cm"),
+        ("weight", "Cân nặng", "kg"),
+        ("neck", "Vòng cổ", "cm"),
+        ("shoulder", "Rộng vai", "cm"),
+        ("chest", "Vòng ngực", "cm"),
+        ("waist", "Vòng eo", "cm"),
+        ("hip", "Vòng mông", "cm"),
+        ("sleeve_length", "Dài tay", "cm"),
+        ("shirt_length", "Dài áo", "cm"),
+        ("trouser_length", "Dài quần", "cm"),
+    ]
+
+    @property
+    def measurement_items(self):
+        """Danh sách (nhãn, giá trị, đơn vị) của số đo khách gửi, bỏ ô trống."""
+        data = self.submitted_measurements or {}
+        return [
+            {"key": key, "label": label, "value": data[key], "unit": unit}
+            for key, label, unit in self.MEASUREMENT_FIELDS
+            if data.get(key) not in (None, "")
+        ]
 
     @property
     def request_code(self):
