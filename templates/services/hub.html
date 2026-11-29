@@ -27,7 +27,7 @@
       {% for item in services %}
         <li class="sv-card sv-hub__card">
           <a href="{% url item.url_name %}" class="sv-hub__link">
-            <div class="sv-hub__media">{% include "partials/media.html" with m=item.hero sizes="(min-width: 900px) 33vw, 100vw" %}</div>
+            <div class="sv-hub__media" style="--hero-pos: {{ item.hero_position }}">{% include "partials/media.html" with m=item.hero sizes="(min-width: 900px) 33vw, 100vw" %}</div>
             <div class="sv-hub__body">
               <p class="sv-hub__meta"><span>{{ item.number }}</span>{{ item.kicker }}</p>
               <h2 class="sv-h3 sv-hub__title">{{ item.short }}</h2>

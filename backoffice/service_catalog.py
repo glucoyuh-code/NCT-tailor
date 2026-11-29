@@ -47,11 +47,12 @@ SERVICES = {
             ("Vải", "Chọn trực tiếp dưới ánh sáng tự nhiên"),
             ("Thử đồ", "Chỉnh dáng trước khi hoàn thiện"),
         ],
-        "hero": _photo("feedback-9", "Khách hàng mặc bộ vest ba mảnh màu đỏ rượu tại NCT Tailor"),
+        "hero": _photo("service-bespoke-safari", "Áo safari xanh rêu thắt đai may đo, phối quần kem, trên ma-nơ-canh tại NCT Tailor"),
+        "hero_position": "center 30%",
         "gallery": [
+            _photo("feedback-9", "Khách hàng mặc bộ vest ba mảnh màu đỏ rượu tại NCT Tailor"),
             _photo("feedback-16", "Bộ vest đang dựng trên ma-nơ-canh tại xưởng"),
             _photo("category-suits-detail", "Cận cảnh ve áo và khăn cài túi của áo vest navy"),
-            _photo("collection-heritage-brown", "Bộ vest hai hàng khuy màu nâu Heritage"),
         ],
         "intro_title": "Một bộ đồ chỉ thuộc về bạn",
         "intro": [
@@ -126,11 +127,12 @@ SERVICES = {
             ("Chọn size", "Theo chiều cao & cân nặng"),
             ("Chỉnh vừa", "Thử và chỉnh nhẹ tại cửa hàng"),
         ],
-        "hero": _photo("feedback-2", "Khách hàng mặc tuxedo đen thắt nơ trong buổi chụp hình"),
+        "hero": _photo("service-rental-shawl-tuxedo", "Áo dinner jacket ve sam xanh xám, sơ mi xếp ly và nơ đen tại cửa hàng"),
+        "hero_position": "center 35%",
         "gallery": [
+            _photo("feedback-2", "Khách hàng mặc tuxedo đen thắt nơ trong buổi chụp hình"),
             _photo("feedback-12", "Áo dinner jacket trắng và giày da đặt cạnh ghế gỗ"),
             _photo("feedback-8", "Nhóm bạn mặc tuxedo trong buổi tiệc"),
-            _photo("collection-bordeaux", "Bộ vest màu đỏ rượu Bordeaux"),
         ],
         "intro_title": "Lịch lãm cho một ngày quan trọng",
         "intro": [
@@ -202,11 +204,12 @@ SERVICES = {
             ("Cách làm", "Mặc thử & ghim trực tiếp"),
             ("Không cần", "Tự đo số đo trước"),
         ],
-        "hero": _photo("feedback-15", "Khách hàng thử áo vest giữa các kệ trang phục tại NCT Tailor"),
+        "hero": _photo("service-alterations-cuff", "Cận cảnh tay áo vest hai hàng khuy xám than và cổ tay sơ mi trắng"),
+        "hero_position": "center 45%",
         "gallery": [
+            _photo("feedback-15", "Khách hàng thử áo vest giữa các kệ trang phục tại NCT Tailor"),
             _photo("category-trousers-detail", "Cận cảnh túi và khuy quần âu"),
             _photo("category-shirts-detail", "Cận cảnh cổ áo sơ mi navy"),
-            _photo("category-vests-detail", "Áo gile đen may đo"),
         ],
         "intro_title": "Vừa vặn là một chi tiết, không phải may mắn",
         "intro": [
@@ -284,11 +287,12 @@ SERVICES = {
             ("Đồng hành", "Một thợ phụ trách xuyên suốt"),
             ("Hồ sơ", "Số đo & sở thích lưu tại xưởng"),
         ],
-        "hero": _photo("feedback-11", "Khách hàng mặc vest ba mảnh navy trong cửa hàng NCT Tailor"),
+        "hero": _photo("service-personal-fabric", "Khách hàng mặc vest xám chọn vải sọc cùng thợ tư vấn tại NCT Tailor"),
+        "hero_position": "center 30%",
         "gallery": [
+            _photo("feedback-11", "Khách hàng mặc vest ba mảnh navy trong cửa hàng NCT Tailor"),
             _photo("feedback-6", "Khách hàng ngồi trên sofa da trong phòng tư vấn"),
             _photo("feedback-3", "Khách hàng mặc vest xám ngồi tại sảnh"),
-            _photo("collection-open-collar", "Áo sơ mi navy may đo"),
         ],
         "intro_title": "Tủ đồ được may cho nhịp sống của bạn",
         "intro": [
@@ -363,11 +367,12 @@ SERVICES = {
             ("Đồng bộ", "Cùng vải, cùng chi tiết"),
             ("Đo đạc", "Tại cửa hàng hoặc tại đơn vị"),
         ],
-        "hero": _photo("feedback-4", "Nhóm phù rể mặc vest đen bước xuống cầu thang"),
+        "hero": _photo("service-group-tweed", "Bốn người mặc vest tweed tông nâu đồng bộ quanh bàn bản đồ"),
+        "hero_position": "40% center",
         "gallery": [
+            _photo("feedback-4", "Nhóm phù rể mặc vest đen bước xuống cầu thang"),
             _photo("feedback-14", "Nhóm phù rể áo sơ mi trắng trong ngày cưới"),
             _photo("feedback-10", "Ba thế hệ trong gia đình mặc vest đồng bộ"),
-            _photo("collection-city-navy", "Bộ vest navy City cho công sở"),
         ],
         "intro_title": "Đồng bộ mà vẫn vừa vặn từng người",
         "intro": [
@@ -445,6 +450,7 @@ def service_nav():
             "card_text": SERVICES[s]["card_text"],
             "kicker": SERVICES[s]["kicker"],
             "hero": SERVICES[s]["hero"],
+            "hero_position": SERVICES[s].get("hero_position", "center 25%"),
         }
         for s in SERVICE_ORDER
     ]

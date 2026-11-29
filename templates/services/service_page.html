@@ -27,7 +27,7 @@
       {% endfor %}
     </dl>
   </div>
-  <div class="sv-hero__media">
+  <div class="sv-hero__media" style="--hero-pos: {{ service.hero_position|default:'center 30%' }}">
     {% include "partials/media.html" with m=service.hero eager=True sizes="(min-width: 900px) 46vw, 100vw" %}
   </div>
 </section>

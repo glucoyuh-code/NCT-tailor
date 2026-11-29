@@ -286,7 +286,7 @@
 }
 
 .sv-hero__media .media img {
-  object-position: center 30%;
+  object-position: var(--hero-pos, center 30%);
 }
 
 /* ------------------------------------------------------------- switcher */
@@ -1198,7 +1198,7 @@
 }
 
 .sv-hub__media img {
-  object-position: center 25%;
+  object-position: var(--hero-pos, center 25%);
   transition: transform 0.6s var(--sv-ease);
 }
 
