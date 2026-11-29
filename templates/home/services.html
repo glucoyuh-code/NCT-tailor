@@ -1,11 +1,10 @@
-{% comment %} 07 + 08 — Đặt lịch (trái) và Thuê đồ (phải), hai thẻ cạnh nhau, xếp dọc trên mobile. {% endcomment %}
-<section class="services" aria-label="Đặt lịch và thuê trang phục">
+{% comment %} 07 + 08 — Đặt lịch (trái, có form đặt lịch) và Thuê đồ (phải). Xếp dọc trên mobile. {% endcomment %}
+<section class="services" id="dat-lich" aria-label="Đặt lịch và thuê trang phục">
   <article class="service service--booking" aria-labelledby="booking-title">
-    {% include "partials/media.html" with m=booking sizes="(min-width: 900px) 50vw, 100vw" %}
-    <div class="service__body">
+    <div class="service__panel">
       <h2 class="service__title" id="booking-title">Đặt lịch may đo</h2>
       <p class="service__text">Đặt lịch tư vấn và đo may trực tiếp tại cửa hàng.</p>
-      <a class="text-cta text-cta--light" href="{% url 'appointment' %}">Đặt lịch ngay →</a>
+      {% include "partials/booking_form.html" with tone="dark" %}
     </div>
   </article>
 

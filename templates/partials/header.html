@@ -31,8 +31,8 @@
       <a class="tool tool--book" href="{% url 'appointment' %}" aria-label="Đặt lịch hẹn" data-tip="Đặt lịch"{% if current == 'appointment' %} aria-current="page"{% endif %}>
         {% include "partials/icon.html" with name="calendar" %}
       </a>
-      <a class="tool tool--track" href="{% url 'track_order' %}" aria-label="Theo dõi đơn hàng" data-tip="Theo dõi đơn"{% if current == 'track_order' %} aria-current="page"{% endif %}>
-        {% include "partials/icon.html" with name="parcel" %}
+      <a class="tool tool--cart" href="{% url 'cart' %}" aria-label="Giỏ hàng" data-tip="Giỏ hàng"{% if current == 'cart' %} aria-current="page"{% endif %}>
+        {% include "partials/icon.html" with name="bag" %}
       </a>
     </div>
   </div>

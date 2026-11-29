@@ -1333,7 +1333,7 @@ main:focus {
   }
 
   .tool--account,
-  .tool--track {
+  .tool--cart {
     display: none;
   }
 
@@ -1395,4 +1395,17 @@ main:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Giỏ hàng (templates/cart.html) */
+.cart-empty {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }

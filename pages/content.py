@@ -167,25 +167,25 @@ def home_context():
                 "name": "Suit",
                 "url_name": "suits",
                 "note": "Áo và quần dựng từ số đo của bạn",
-                "media": slot("category-suits", "Quý ông mặc bộ suit sọc nhuyễn màu đen, sơ mi trắng và cà vạt chấm bi, tựa lưng vào tường", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
+                "media": slot("category-suits", "Bộ suit hai mảnh màu xanh navy dệt xương cá, hai khuy, chụp trên nền xám nhạt", "draft-suits", "ảnh suit chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-suits-detail", "Áo vest đen hai khuy, ve chữ V, chụp trải phẳng trên nền trắng", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
-                "detail_label": "Ảnh sản phẩm",
+                "detail": slot("category-suits-detail", "Cận ve áo và túi ngực của bộ suit navy dệt xương cá, cài khăn cài túi họa tiết", "draft-suits-detail", "góc nghiêng phải hoặc cận ve áo, dọc 4:5"),
+                "detail_label": "Chi tiết ve áo",
             },
             {
                 "name": "Áo sơ mi",
                 "url_name": "shirts",
                 "note": "Cổ và măng sét theo đúng cổ, cổ tay bạn",
-                "media": slot("category-shirts", "Quý ông mặc sơ mi đen hai túi ngực, mở cổ, phối quần âu đen ống rộng, ảnh đen trắng", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
+                "media": slot("category-shirts", "Áo sơ mi xanh navy đậm gấp gọn, cổ đứng và măng sét bo tròn", "draft-shirts", "ảnh sơ mi chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-shirts-detail", "Cận cổ áo và hàng khuy sơ mi", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
+                "detail": slot("category-shirts-detail", "Cận cổ áo và nẹp khuy của sơ mi xanh navy đậm", "draft-shirts-detail", "góc nghiêng phải hoặc cận cổ áo, dọc 4:5"),
                 "detail_label": "Chi tiết cổ áo",
             },
             {
                 "name": "Áo gile",
                 "url_name": "vests",
                 "note": "Mặc cùng bộ vest hoặc mặc riêng",
-                "media": slot("category-vests", "Quý ông mặc áo gile sọc xám, sơ mi trắng và cà vạt đen, đứng trên phố", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
+                "media": slot("category-vests", "Áo gile xanh navy bốn khuy, cổ chữ V, chụp trải phẳng trên nền trắng", "draft-vests", "ảnh áo gile chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
                 "detail": slot("category-vests-detail", "Áo gile đen năm khuy, cổ chữ V, chụp trải phẳng trên nền trắng", "draft-vests-detail", "góc nghiêng phải hoặc cận hàng khuy, dọc 4:5"),
                 "detail_label": "Ảnh sản phẩm",
@@ -194,19 +194,19 @@ def home_context():
                 "name": "Quần âu",
                 "url_name": "trousers",
                 "note": "Ống gọn, gấu quần theo đôi giày bạn đi",
-                "media": slot("category-trousers", "Quần âu với nếp ly thẳng", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
+                "media": slot("category-trousers", "Quần âu xanh navy ống đứng, ly ép thẳng, chụp trải phẳng trên nền xám nhạt", "draft-trousers", "ảnh quần âu chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-trousers-detail", "Cận ống quần và gấu quần âu", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
-                "detail_label": "Chi tiết ống quần",
+                "detail": slot("category-trousers-detail", "Cận cạp quần âu xanh navy với đỉa quần và nút cài", "draft-trousers-detail", "góc nghiêng phải hoặc cận ống quần, dọc 4:5"),
+                "detail_label": "Chi tiết cạp quần",
             },
             {
                 "name": "Phụ kiện",
                 "url_name": "accessories",
                 "note": "Cà vạt, khăn cài túi và chi tiết hoàn thiện",
-                "media": slot("category-accessories", "Cà vạt lụa, khăn cài túi và khuy măng sét", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
+                "media": slot("category-accessories", "Cà vạt xanh xám vải dệt pha, bản nhỏ, chụp trên nền xám nhạt", "draft-accessories", "ảnh phụ kiện chính diện, dọc 4:5"),
                 # ảnh bên phải: góc nghiêng phải hoặc cận chi tiết
-                "detail": slot("category-accessories-detail", "Cặp khuy kim loại màu vàng, viền xoắn thừng, họa tiết hiệp sĩ cưỡi ngựa ở giữa", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
-                "detail_label": "Ảnh sản phẩm",
+                "detail": slot("category-accessories-detail", "Cận mặt vải dệt chéo của cà vạt xanh xám", "draft-accessories-detail", "góc nghiêng phải hoặc cận chi tiết, dọc 4:5"),
+                "detail_label": "Chất liệu vải",
             },
         ],
         "voyage": video("seasonal-voyage", "images/placeholders/voyage-poster.svg"),
@@ -216,27 +216,27 @@ def home_context():
         "collection": [
             {
                 "title": "City Navy",
-                "text": "Bộ vest hai mảnh cho tuần làm việc.",
+                "text": "Bộ vest navy kẻ ô chìm cho tuần làm việc.",
                 "url_name": "suits",
-                "media": slot("collection-city-navy", "Bộ vest City Navy hai mảnh", "draft-city-navy", "vest công sở navy, dọc 3:4"),
+                "media": slot("collection-city-navy", "Bộ suit navy kẻ ô chìm hai khuy", "draft-city-navy", "vest công sở navy, dọc 3:4"),
             },
             {
                 "title": "Open Collar",
-                "text": "Sơ mi để cổ thoáng, không cần cà vạt.",
+                "text": "Sơ mi navy đậm, cổ đứng gọn gàng.",
                 "url_name": "shirts",
-                "media": slot("collection-open-collar", "Áo sơ mi mở cổ", "draft-open-collar", "sơ mi mở cổ, dọc 3:4"),
+                "media": slot("collection-open-collar", "Áo sơ mi xanh navy đậm gấp gọn", "draft-open-collar", "sơ mi, dọc 3:4"),
             },
             {
-                "title": "Black Tie",
-                "text": "Vest đen dạ tiệc, nơ ở cổ áo.",
-                "url_name": "weddings",
-                "media": slot("collection-black-tie", "Vest đen dạ tiệc với nơ cổ", "draft-black-tie", "vest dạ tiệc, dọc 3:4"),
+                "title": "Heritage Brown",
+                "text": "Vest nâu sọc hai hàng khuy, ve nhọn.",
+                "url_name": "suits",
+                "media": slot("collection-heritage-brown", "Bộ suit nâu sọc hai hàng khuy, ve nhọn", "draft-black-tie", "vest nâu, dọc 3:4"),
             },
             {
-                "title": "Ceremony",
-                "text": "Vest màu ngà cho tiệc cưới buổi sáng.",
-                "url_name": "weddings",
-                "media": slot("collection-ceremony", "Áo vest cưới màu ngà", "draft-ceremony", "vest cưới màu ngà, dọc 3:4"),
+                "title": "Bordeaux",
+                "text": "Vest đỏ rượu dệt xương cá cho buổi tối.",
+                "url_name": "suits",
+                "media": slot("collection-bordeaux", "Bộ suit đỏ rượu dệt xương cá hai khuy", "draft-ceremony", "vest đỏ rượu, dọc 3:4"),
             },
         ],
         "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
@@ -292,10 +292,15 @@ FEEDBACK_ALT = {
     5: "Khách hàng thử suit ba mảnh màu xám than trước gương trong phòng thử của tiệm",
     7: "Khách hàng mặc suit hai hàng khuy màu xám và cà vạt đỏ đô, đứng giữa các giá áo của tiệm",
     9: "Khách hàng đeo kính mặc suit ba mảnh màu nâu đỏ, đứng dưới biển hiệu NCT Tailor",
+    11: "Khách hàng đeo kính mặc suit ba mảnh màu đen và cà vạt chấm bi, đứng trong phòng khách của tiệm",
+    13: "Khách hàng mặc vest đen chụp ảnh qua gương trong cửa hàng NCT Tailor",
+    15: "Khách hàng mặc suit hai hàng khuy màu nâu đứng dưới biển hiệu NCT Tailor",
+    6: "Khách hàng mặc áo vest navy và quần trắng ngồi trên ghế sofa da của tiệm",
+    16: "Bộ suit ba mảnh màu xanh rêu trên ma-nơ-canh cạnh máy may cổ trong tủ kính của tiệm",
 }
 
 # Ô có ảnh khách chụp dọc: dùng khung dọc 4:5 thay cho khung mặc định của ô.
-FEEDBACK_SHAPE_OVERRIDE = {1: "portrait", 3: "portrait", 5: "portrait", 7: "portrait", 9: "portrait"}
+FEEDBACK_SHAPE_OVERRIDE = {n: "portrait" for n in (1, 3, 5, 6, 7, 9, 11, 13, 15)}
 
 
 # Lời nhận xét + tên khách theo số ô. Chỉ dùng lời và ảnh khách đã đồng ý.
@@ -307,7 +312,11 @@ FEEDBACK_TEXT = {
     7: ("“Đo khá kỹ, áo nhận về vừa đúng vóc dáng”", "Cao Văn Lầu"),
     9: ("“Lần đầu may vest, nhưng mọi thứ đều khá dễ dàng”", "Tài Lộc"),
     10: ("“Từ lúc thử áo đến nhận thành phẩm đều khá hài lòng”", "Hoàng Tiến Đạt"),
-    13: ("“Tôi sẽ quay lại khi cần may thêm một bộ mới”", "Trần Tiến Văn"),  # chờ ảnh thật
+    11: ("“Vải mềm, mặc cả ngày vẫn dễ chịu”", "Võ Văn Hiếu"),
+    13: ("“Áo không chỉ đẹp mà còn dễ mặc, dễ vận động”", "Võ Quang Trí"),
+    15: ("“Chúc quán được điểm A CAP2”", "Sáu Hai"),
+    6: ("“Every fitting was handled with care and attention”", "Michael"),
+    16: ("“Áo được chỉnh đúng những chỗ tôi mong muốn”", "Lê Nhật Trường"),
 }
 
 
@@ -324,3 +333,116 @@ def _feedback(n):
             "ảnh khách hàng, đã được khách đồng ý",
         ),
     }
+
+
+# ---------------------------------------------------------------- sản phẩm
+
+# Sản phẩm theo danh mục (trang danh sách). Mỗi sản phẩm có một hoặc nhiều màu;
+# mỗi màu có danh sách ảnh (ảnh đầu hiện sẵn, rê chuột thì lướt sang ảnh sau).
+# Ảnh: static/images/products/. Chưa có giá: tiệm sẽ cập nhật.
+PRODUCTS = {
+    "suits": [
+        {
+            "name": "Suit Plume tím đậm vân xương cá Super 160's",
+            "slug": "suit-do-ruou-xuong-ca",
+            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {"before": "images/tryon/suit-do-ruou-xuong-ca-truoc.webp", "after": "images/tryon/suit-do-ruou-xuong-ca-sau.webp"},
+            "colors": [
+                {"name": "Tím đậm", "hex": "#4a2c33", "group": "Tím", "images": [
+                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit tím đậm vân xương cá, hai khuy"),
+                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit tím đậm"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Plume nâu sọc mảnh Super 150's",
+            "slug": "suit-nau-hai-hang-khuy",
+            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {"before": "images/tryon/suit-nau-hai-hang-khuy-truoc.svg", "after": "images/tryon/suit-nau-hai-hang-khuy-sau.svg"},
+            "colors": [
+                {"name": "Nâu sọc", "hex": "#6b5848", "group": "Nâu", "images": [
+                    ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc mảnh hai hàng khuy, ve nhọn"),
+                    ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico xanh midnight kẻ Glen Plaid Super 160's",
+            "slug": "suit-navy-ke-o-chim",
+            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {"before": "images/tryon/suit-navy-ke-o-chim-truoc.svg", "after": "images/tryon/suit-navy-ke-o-chim-sau.svg"},
+            "colors": [
+                {"name": "Xanh midnight", "hex": "#262a48", "group": "Xanh dương", "images": [
+                    ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh midnight kẻ Glen Plaid, hai khuy"),
+                    ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit xanh midnight"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Plume hai hàng khuy màu be, len Iride",
+            "slug": "suit-plume-be-hai-hang-khuy",
+            "colors": [
+                {"name": "Be", "hex": "#807158", "group": "Nâu", "images": [
+                    ("images/products/suit-plume-be-hai-hang-khuy-1.webp", "Bộ suit màu be hai hàng khuy, ve nhọn, khuy sáng màu"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit màu be"),
+                ]},
+            ],
+        },
+        {
+            "name": "Iride dark brown wool and silk Plume suit",
+            "slug": "suit-plume-nau-dam-len-lua",
+            "colors": [
+                {"name": "Nâu đậm", "hex": "#3c302d", "group": "Nâu", "images": [
+                    ("images/products/suit-plume-nau-dam-len-lua-1.webp", "Bộ suit nâu đậm len pha lụa, hai khuy"),
+                    ("images/products/suit-plume-nau-dam-len-lua-2.webp", "Cận ve áo và túi ngực của suit nâu đậm"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico xám vân sharkskin len Escorial",
+            "slug": "suit-brunico-xam-sharkskin",
+            "colors": [
+                {"name": "Xám", "hex": "#5a595a", "group": "Xám", "images": [
+                    ("images/products/suit-brunico-xam-sharkskin-1.webp", "Bộ suit xám vân sharkskin, hai khuy"),
+                    ("images/products/suit-brunico-xam-sharkskin-2.webp", "Cận ve áo và túi ngực của suit xám"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico xám than vân xương cá Super 150's wool",
+            "slug": "suit-brunico-xam-than-xuong-ca",
+            "colors": [
+                {"name": "Xám than", "hex": "#26282c", "group": "Đen", "images": [
+                    ("images/products/suit-brunico-xam-than-xuong-ca-1.webp", "Bộ suit xám than vân xương cá, hai khuy"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit xám than"),
+                ]},
+            ],
+        },
+    ],
+}
+
+# Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
+COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
+
+# ---------------------------------------------------------------- đặt lịch
+
+# Khung giờ nhận khách (sửa theo giờ mở cửa thật của tiệm). Mỗi khung nhận 1 lượt đặt.
+BOOKING_SLOTS = ["09:00", "10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30"]
+BOOKING_SERVICES = [
+    ("bespoke", "May đo vest"),
+    ("shirt", "May sơ mi"),
+    ("wedding", "Vest cưới"),
+    ("rental", "Thuê trang phục"),
+    ("alteration", "Sửa đồ"),
+    ("consult", "Tư vấn chọn vải"),
+]
+BOOKING_MAX_PEOPLE = 10
+BOOKING_DAYS_AHEAD = 60
+
+
+def get_product(category, slug):
+    """Tìm sản phẩm theo danh mục + slug. Không có thì trả None."""
+    for p in PRODUCTS.get(category, []):
+        if p["slug"] == slug:
+            return p
+    return None

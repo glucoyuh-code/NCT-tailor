@@ -5,9 +5,15 @@ Trang chủ và các trang điều hướng dùng template tĩnh.
 Chưa có model, nên chưa ghi gì vào database.
 """
 
-from django.http import Http404
-from django.shortcuts import render
+import datetime as dt
 
+from django.http import Http404, JsonResponse
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from . import booking as booking_logic
+from . import content
 from .content import home_context
 from .media import slot
 
@@ -210,11 +216,12 @@ PAGES = {
     },
     "virtual-try-on": {
         "kicker": "Digital",
-        "title": "AI Virtual Try-On",
-        "lead": "See a cloth and a cut on your own photograph before the first fitting.",
+        "title": "Thử đồ ảo",
+        "lead": "Bản demo: tải và cắt ảnh của bạn, rồi xem cặp ảnh minh họa trước/sau chuẩn bị sẵn cho 3 mẫu suit.",
         "photo": ("page-try-on", "A suit shown on a phone screen", "draft-measure", "virtual try-on interface, 4:5"),
         "paragraphs": [
-            "The virtual try-on is in development and is not available yet. Until it opens, the atelier can show you cloth and cuts in person.",
+            "Thử đồ bằng AI đang được phát triển. Bản demo hiện có cho 3 mẫu suit: Suit hai hàng khuy nâu sọc, Suit đỏ rượu dệt xương cá và Suit navy kẻ ô chìm. Vào trang sản phẩm và chọn \"Thử đồ ảo (demo)\".",
+            "Kết quả trong bản demo là ảnh minh họa chuẩn bị sẵn, không được tạo từ ảnh của bạn. Ảnh bạn tải lên chỉ nằm trên trình duyệt.",
         ],
         "points": [],
     },
@@ -300,7 +307,7 @@ SEARCH_CATALOG = [
 
 def home(request):
     """Trang chủ tại địa chỉ /."""
-    return render(request, "home.html", home_context())
+    return render(request, "home.html", {**home_context(), "booking": booking_options()})
 
 
 def page(request, slug):
@@ -312,36 +319,88 @@ def page(request, slug):
     return render(request, "page.html", {"page": content, "media": media})
 
 
-def appointment(request):
-    """
-    Form đặt lịch.
-
-    Dữ liệu chỉ được đọc để hiển thị lại lời nhắn.
-    Không lưu vào database.
-    """
-    form = {
-        "name": "",
-        "phone": "",
-        "email": "",
-        "date": "",
-        "note": "",
+def booking_options():
+    """Dữ liệu cho form đặt lịch (dùng ở trang chủ và trang /appointment/)."""
+    today = timezone.localdate()
+    return {
+        "slots": content.BOOKING_SLOTS,
+        "services": content.BOOKING_SERVICES,
+        "max_people": range(1, content.BOOKING_MAX_PEOPLE + 1),
+        "min_date": today.isoformat(),
+        "max_date": (today + dt.timedelta(days=content.BOOKING_DAYS_AHEAD)).isoformat(),
     }
-    error = ""
-    submitted = False
 
-    if request.method == "POST":
-        for key in form:
-            form[key] = request.POST.get(key, "").strip()
-        if not form["name"] or not form["phone"]:
-            error = "Please add your name and phone so the atelier can reach you."
-        else:
-            submitted = True
 
-    return render(
-        request,
-        "appointment.html",
-        {"form": form, "error": error, "submitted": submitted},
-    )
+def appointment(request):
+    """Trang đặt lịch: cùng form với trang chủ (templates/partials/booking_form.html)."""
+    return render(request, "appointment.html", {"booking": booking_options()})
+
+
+@require_POST
+def booking_check(request):
+    """Bước 2: kiểm tra khung giờ. Trống → cho nhập thông tin; đã đặt → đề xuất khung gần nhất."""
+    return JsonResponse(booking_logic.check(request.POST))
+
+
+@require_POST
+def booking_create(request):
+    """Bước 3: lưu lịch hẹn (kiểm tra lại khung giờ trước khi lưu)."""
+    result = booking_logic.create(request.POST)
+    return JsonResponse(result, status=201 if result.get("booked") else 200)
+
+
+def product_list(request, category, title):
+    """Trang danh sách sản phẩm của một danh mục (hiện có: suits)."""
+    products = []
+    for p in content.PRODUCTS.get(category, []):
+        colors = [
+            {"name": c["name"], "hex": c["hex"], "group": c["group"],
+             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
+            for c in p["colors"]
+        ]
+        products.append({"name": p["name"], "slug": p["slug"], "colors": colors})
+    color_names = content.COLOR_GROUPS
+    return render(request, "products.html", {
+        "title": title, "products": products, "color_names": color_names,
+    })
+
+
+def _product_view_data(product):
+    return {
+        "name": product["name"],
+        "slug": product["slug"],
+        "colors": [
+            {"name": c["name"], "hex": c["hex"],
+             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
+            for c in product["colors"]
+        ],
+        "tryon": product.get("tryon"),
+    }
+
+
+def product_detail(request, category, slug):
+    """Trang chi tiết sản phẩm: ảnh, màu, nút đặt lịch và nút thử đồ ảo."""
+    product = content.get_product(category, slug)
+    if product is None:
+        raise Http404("Không tìm thấy sản phẩm")
+    return render(request, "product_detail.html", {"product": _product_view_data(product)})
+
+
+def tryon(request, category, slug):
+    """
+    Thử đồ ảo (bản demo): tải ảnh → cắt ảnh → xem kết quả.
+    Ảnh của khách chỉ xử lý trong trình duyệt, không gửi lên máy chủ.
+    Kết quả là cặp ảnh minh họa chuẩn bị sẵn, không phải AI xử lý ảnh khách.
+    """
+    product = content.get_product(category, slug)
+    if product is None or not product.get("tryon"):
+        raise Http404("Sản phẩm này chưa có thử đồ ảo")
+    return render(request, "tryon.html", {"product": _product_view_data(product)})
+
+
+def cart(request):
+    """Giỏ hàng. Chưa có chức năng mua hàng online, nên giỏ luôn trống."""
+    return render(request, "cart.html")
 
 
 def track_order(request):

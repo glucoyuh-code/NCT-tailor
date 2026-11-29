@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} · NCT Tailor{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% endblock %}
+
+{% comment %}
+  Trang chi tiết sản phẩm. Luồng thử đồ ảo: trang này → "Thử đồ ảo" → tải ảnh/cắt ảnh → kết quả.
+{% endcomment %}
+
+{% block content %}
+  <nav class="pdp__crumbs" aria-label="Đường dẫn">
+    <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
+    <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
+    <span aria-current="page">{{ product.name }}</span>
+  </nav>
+
+  <article class="pdp" data-pdp>
+    <div class="pdp__gallery">
+      {% for c in product.colors %}
+        <div class="pdp__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
+          {% for img in c.images %}
+            <img src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="pdp__info">
+      <h1 class="pdp__name">{{ product.name }}</h1>
+      <p class="pdp__price">Giá: liên hệ tiệm (may đo theo số đo)</p>
+
+      <div class="pdp__block">
+        <p class="pdp__label">Màu: <span data-colorname>{{ product.colors.0.name }}</span></p>
+        <div class="pcard__swatches" role="group" aria-label="Chọn màu">
+          {% for c in product.colors %}
+            <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="pdp__actions">
+        <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+        {% if product.tryon %}
+          <a class="btn btn--line" href="{% url 'suit_tryon' product.slug %}">Thử đồ ảo (demo)</a>
+        {% endif %}
+      </div>
+      {% if product.tryon %}
+        <p class="pdp__note">Thử đồ ảo là bản minh họa: bạn tải và cắt ảnh của mình, sau đó xem một cặp ảnh trước/sau chuẩn bị sẵn. Ảnh của bạn không được gửi đi đâu.</p>
+      {% endif %}
+
+      <ul class="pdp__facts" role="list">
+        <li>May đo theo số đo của bạn tại 334 Hải Phòng, Đà Nẵng.</li>
+        <li>Chất vải, ve áo và độ dài được chọn cùng thợ may khi đến tiệm.</li>
+      </ul>
+    </div>
+  </article>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Đổi màu: chọn chấm màu để xem bộ ảnh tương ứng.
+  (function () {
+    var root = document.querySelector("[data-pdp]");
+    if (!root) return;
+    root.querySelectorAll("[data-swatch]").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        var color = sw.getAttribute("data-swatch");
+        root.querySelectorAll(".pdp__images").forEach(function (g) { g.classList.toggle("is-hidden", g.getAttribute("data-color") !== color); });
+        root.querySelectorAll("[data-swatch]").forEach(function (b) { b.classList.toggle("is-active", b === sw); b.setAttribute("aria-pressed", b === sw ? "true" : "false"); });
+        root.querySelector("[data-colorname]").textContent = color;
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,67 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}Book an Appointment · NCT Tailor{% endblock %}
-{% block meta_description %}Book a fitting at NCT Tailor, 334 Hải Phòng, Đà Nẵng.{% endblock %}
+{% block title %}Đặt lịch hẹn · NCT Tailor{% endblock %}
+{% block meta_description %}Đặt lịch may đo tại NCT Tailor, 334 Hải Phòng, Đà Nẵng.{% endblock %}
 
 {% block content %}
   <section class="section">
     <div class="wrap booking-layout">
       <div>
-        <p class="kicker">Visit</p>
-        <h1>Book an Appointment</h1>
-        <p class="lead">The first fitting is a measure and a conversation about cloth, occasion, and the date you need the clothes.</p>
+        <h1>Đặt lịch hẹn</h1>
+        <p class="lead">Chọn ngày, khung giờ và dịch vụ. Nếu khung giờ đã có khách, hệ thống sẽ gợi ý khung trống gần nhất.</p>
         <p class="address-block">
           NCT Tailor<br>
           334 Hải Phòng, Đà Nẵng
         </p>
       </div>
-
-      {% if submitted %}
-        <div class="notice">
-          <h2>Request noted, {{ form.name }}.</h2>
-          <p>This form is a preview. It does not save the booking yet. Please contact the atelier at 334 Hải Phòng, Đà Nẵng to confirm a time.</p>
-          <ul class="summary">
-            <li>Phone: {{ form.phone }}</li>
-            {% if form.email %}<li>Email: {{ form.email }}</li>{% endif %}
-            {% if form.date %}<li>Preferred date: {{ form.date }}</li>{% endif %}
-            {% if form.note %}<li>Note: {{ form.note }}</li>{% endif %}
-          </ul>
-          <a class="btn btn--solid" href="{% url 'home' %}">Back to the house</a>
-        </div>
-      {% else %}
-        <form class="booking-form" method="post" action="{% url 'appointment' %}">
-          {% csrf_token %}
-          {% if error %}
-            <p class="form-error">{{ error }}</p>
-          {% endif %}
-          <div class="form-row">
-            <label class="field">
-              <span>Name</span>
-              <input type="text" name="name" value="{{ form.name }}" required autocomplete="name">
-            </label>
-            <label class="field">
-              <span>Phone</span>
-              <input type="tel" name="phone" value="{{ form.phone }}" required autocomplete="tel">
-            </label>
-          </div>
-          <div class="form-row">
-            <label class="field">
-              <span>Email</span>
-              <input type="email" name="email" value="{{ form.email }}" autocomplete="email">
-            </label>
-            <label class="field">
-              <span>Preferred date</span>
-              <input type="date" name="date" value="{{ form.date }}">
-            </label>
-          </div>
-          <label class="field">
-            <span>Note</span>
-            <textarea name="note" rows="4">{{ form.note }}</textarea>
-          </label>
-          <button class="btn btn--solid" type="submit">Request a Fitting</button>
-          <p class="fine-print">Sending this form does not store a booking. It only shows how the page will work later.</p>
-        </form>
-      {% endif %}
+      {% include "partials/booking_form.html" %}
     </div>
   </section>
 {% endblock %}
