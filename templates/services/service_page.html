@@ -147,51 +147,47 @@
 
       <p class="sv-form__legend"><span class="sv-req">*</span> Thông tin bắt buộc</p>
 
-      {# --- 1. Liên hệ --- #}
+      {# ===== 01. Thông tin liên hệ (giống nhau ở cả 5 dịch vụ) ===== #}
       <fieldset class="sv-step-block">
         <legend class="sv-block-head">
           <span class="sv-block-head__no">01</span>
-          <span><span class="sv-block-head__title">Thông tin liên hệ</span><span class="sv-block-head__hint">Để NCT Tailor gọi lại tư vấn cho bạn</span></span>
+          <span class="sv-block-head__title">Thông tin liên hệ</span>
         </legend>
         <div class="sv-grid">
           {% for field in form.contact_fields %}{% include "services/_field.html" %}{% endfor %}
         </div>
       </fieldset>
 
-      {# --- 2..n. Trường riêng của dịch vụ --- #}
-      {% for section in form.sections %}
-        <fieldset class="sv-step-block">
-          <legend class="sv-block-head">
-            <span class="sv-block-head__no">{{ forloop.counter|add:1|stringformat:"02d" }}</span>
-            <span><span class="sv-block-head__title">{{ section.title }}</span>{% if section.hint %}<span class="sv-block-head__hint">{{ section.hint }}</span>{% endif %}</span>
-          </legend>
-          <div class="sv-grid">
-            {% for field in section.fields %}{% include "services/_field.html" %}{% endfor %}
-          </div>
-        </fieldset>
-      {% endfor %}
+      {# ===== 02. Thông tin dịch vụ: dịch vụ lấy theo trang, chỉ hiện trường cần thiết ===== #}
+      <fieldset class="sv-step-block">
+        <legend class="sv-block-head">
+          <span class="sv-block-head__no">02</span>
+          <span class="sv-block-head__title">Thông tin dịch vụ</span>
+        </legend>
 
-      {# --- Số đo: chỉ khi dịch vụ cần --- #}
-      {% if form.measurement_mode == "optional" %}
-        <fieldset class="sv-step-block">
-          <legend class="sv-block-head">
-            <span class="sv-block-head__no">{{ form.sections|length|add:2|stringformat:"02d" }}</span>
-            <span><span class="sv-block-head__title">Số đo cơ thể</span><span class="sv-block-head__hint">Không bắt buộc — thợ sẽ đo lại khi bạn đến</span></span>
-          </legend>
-          <div class="sv-grid">
+        <p class="sv-service-chip">
+          {% include "services/_icon.html" with name="check" %}
+          <span>Dịch vụ: <strong>{{ service.title }}</strong></span>
+          <a href="{% url 'public_service_request' %}#dich-vu">Đổi</a>
+        </p>
+
+        <div class="sv-grid">
+          {% for field in form.main_fields %}{% include "services/_field.html" %}{% endfor %}
+        </div>
+
+        {% if form.measurement_mode == "optional" %}
+          <div class="sv-grid sv-grid--toggle">
             {% include "services/_field.html" with field=form.has_measurements %}
           </div>
-
           <div class="sv-measure" data-depends="has_measurements:yes" id="measure-panel">
             <div class="sv-measure__guide">
               {% include "services/_measure_figure.html" %}
               <div class="sv-measure__tips">
-                <p class="sv-measure__tips-title">Cách tự đo chính xác</p>
+                <p class="sv-measure__tips-title">Cách tự đo</p>
                 <ol role="list">
-                  <li>Dùng thước dây mềm, đơn vị cm.</li>
-                  <li>Mặc áo mỏng, đứng thẳng, thả lỏng tự nhiên.</li>
-                  <li>Thước ôm sát người nhưng không siết chặt.</li>
-                  <li>Nên nhờ người khác đo giúp. Ô nào chưa chắc, bạn cứ để trống.</li>
+                  <li>Thước dây mềm, đơn vị cm.</li>
+                  <li>Mặc áo mỏng, đứng thẳng, thả lỏng.</li>
+                  <li>Ôm sát nhưng không siết. Chưa chắc ô nào thì để trống.</li>
                 </ol>
               </div>
             </div>
@@ -199,27 +195,33 @@
               {% for field in form.measurement_fields %}{% include "services/_field.html" %}{% endfor %}
             </div>
           </div>
-        </fieldset>
-      {% elif form.measurement_mode == "rental" %}
-        <fieldset class="sv-step-block">
-          <legend class="sv-block-head">
-            <span class="sv-block-head__no">{{ form.sections|length|add:2|stringformat:"02d" }}</span>
-            <span><span class="sv-block-head__title">Thông số chọn size</span><span class="sv-block-head__hint">Chỉ cần chiều cao và cân nặng</span></span>
-          </legend>
-          <p class="sv-note">{% include "services/_icon.html" with name="ruler" %}<span>Chúng tôi dùng chiều cao và cân nặng để chuẩn bị sẵn 2–3 size gần nhất cho bạn thử. Không cần đo vòng ngực hay vòng eo.</span></p>
-          <div class="sv-grid">
-            {% for field in form.measurement_fields %}{% include "services/_field.html" %}{% endfor %}
-          </div>
-        </fieldset>
-      {% else %}
-        <p class="sv-note">{% include "services/_icon.html" with name="pin" %}<span>{% if service.service_type == "corporate" %}Không cần gửi số đo từng người — mỗi thành viên sẽ được thợ đo trực tiếp.{% else %}Không cần nhập số đo — thợ sẽ cho bạn mặc thử và ghim trực tiếp tại cửa hàng.{% endif %}</span></p>
-      {% endif %}
+        {% elif form.measurement_mode == "rental" %}
+          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="ruler" %}<span>Chỉ cần chiều cao và cân nặng — chúng tôi chuẩn bị sẵn size để bạn thử.</span></p>
+        {% elif service.service_type == "corporate" %}
+          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="pin" %}<span>Không cần số đo từng người — thợ sẽ đo trực tiếp từng thành viên.</span></p>
+        {% else %}
+          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="pin" %}<span>Không cần số đo — thợ ghim trực tiếp khi bạn mặc thử.</span></p>
+        {% endif %}
 
-      {# --- Ghi chú + đồng ý --- #}
+        {% if form.extra_fields %}
+          <details class="sv-more"{% if form.extra_has_errors %} open{% endif %}>
+            <summary>
+              <span>Thêm chi tiết</span>
+              <span class="sv-more__hint">không bắt buộc</span>
+              <span class="sv-more__mark" aria-hidden="true"></span>
+            </summary>
+            <div class="sv-grid">
+              {% for field in form.extra_fields %}{% include "services/_field.html" %}{% endfor %}
+            </div>
+          </details>
+        {% endif %}
+      </fieldset>
+
+      {# ===== 03. Ghi chú & xác nhận ===== #}
       <fieldset class="sv-step-block sv-step-block--last">
         <legend class="sv-block-head">
-          <span class="sv-block-head__no">{% if form.measurement_mode == "none" %}{{ form.sections|length|add:2|stringformat:"02d" }}{% else %}{{ form.sections|length|add:3|stringformat:"02d" }}{% endif %}</span>
-          <span><span class="sv-block-head__title">Ghi chú & xác nhận</span></span>
+          <span class="sv-block-head__no">03</span>
+          <span class="sv-block-head__title">Ghi chú & xác nhận</span>
         </legend>
         <div class="sv-grid">
           {% include "services/_field.html" with field=form.description %}

@@ -250,7 +250,7 @@ def _build_field(name, config):
             widget=forms.TextInput(attrs={"placeholder": config.get("product_placeholder", "")}),
         )
     if name == "rental_event":
-        return forms.ChoiceField(label="Dịp sử dụng", choices=RENTAL_EVENT_CHOICES)
+        return forms.ChoiceField(label="Dịp sử dụng", choices=RENTAL_EVENT_CHOICES, required=False)
     if name == "quantity":
         return forms.IntegerField(
             label="Số bộ cần thuê", min_value=1, max_value=30, initial=1,
@@ -314,7 +314,7 @@ def _build_field(name, config):
             widget=forms.TextInput(attrs={"placeholder": "Ví dụ: Đám cưới Minh & An, Công ty ABC"}),
         )
     if name == "group_type":
-        return forms.ChoiceField(label="Loại nhóm", choices=GROUP_TYPE_CHOICES)
+        return forms.ChoiceField(label="Loại nhóm", choices=GROUP_TYPE_CHOICES, required=False)
     if name == "headcount":
         return forms.IntegerField(
             label="Số người", min_value=2, max_value=500,
@@ -410,33 +410,26 @@ class ServiceBookingForm(forms.Form):
         self.measurement_mode = self.config.get("measurements", "none")
         self.measurement_data = {}
 
-        # Trường riêng của dịch vụ, theo thứ tự các nhóm.
-        self.section_names = []
-        for section in self.config["sections"]:
-            names = []
-            for name in section["fields"]:
-                self.fields[name] = _build_field(name, self.config)
-                names.append(name)
-            self.section_names.append((section, names))
+        # Trường riêng của dịch vụ: nhóm chính (hiện sẵn) và nhóm mở rộng
+        # (gói trong "Thêm chi tiết", không bắt buộc).
+        self.main_names = list(self.config.get("fields", []))
+        self.extra_names = list(self.config.get("extra", []))
+        for name in self.main_names + self.extra_names:
+            self.fields[name] = self._make_field(name)
 
-        # Số đo: chỉ thêm khi dịch vụ cần.
+        # Số đo đầy đủ: chỉ với dịch vụ may đo, và chỉ khi khách chọn "đã có số đo".
         if self.measurement_mode == "optional":
             self.fields["has_measurements"] = forms.ChoiceField(
-                label="Bạn đã có số đo chưa?",
+                label="Số đo",
                 choices=MEASUREMENT_MODE_CHOICES,
                 widget=forms.RadioSelect(attrs={"data-reveal": "yes"}),
                 initial="no",
+                required=False,  # không chọn = "chưa có số đo"
             )
             for key in TAILOR_MEASUREMENTS:
                 self.fields[key] = _measure_field(key)
-        elif self.measurement_mode == "rental":
-            for key in RENTAL_MEASUREMENTS:
-                field = _measure_field(key, required=True)
-                field.error_messages["required"] = "Cần thông tin này để chọn size."
-                self.fields[key] = field
-            self.fields["usual_size"] = _build_field("usual_size", self.config)
 
-        self.fields["description"].label = self.config.get("description_label", "Ghi chú")
+        self.fields["description"].label = "Ghi chú"
         self.fields["description"].widget.attrs["placeholder"] = self.config.get("description_placeholder", "")
 
         # Giữ ngày tối thiểu là hôm nay trên lịch chọn ngày.
@@ -445,13 +438,23 @@ class ServiceBookingForm(forms.Form):
             if name in self.fields:
                 self.fields[name].widget.attrs["min"] = today
 
+    def _make_field(self, name):
+        if name in RENTAL_MEASUREMENTS and self.measurement_mode == "rental":
+            field = _measure_field(name, required=True)
+            field.error_messages["required"] = "Cần thông tin này để chọn size."
+            return field
+        return _build_field(name, self.config)
+
     # ------------------------------------------------------------ cho template
 
-    def sections(self):
-        return [
-            {"title": s["title"], "hint": s.get("hint", ""), "fields": [self[n] for n in names]}
-            for s, names in self.section_names
-        ]
+    def main_fields(self):
+        return [self[n] for n in self.main_names]
+
+    def extra_fields(self):
+        return [self[n] for n in self.extra_names]
+
+    def extra_has_errors(self):
+        return any(n in self.errors for n in self.extra_names)
 
     def contact_fields(self):
         return [self["full_name"], self["phone"], self["email"], self["contact_channel"]]
@@ -459,8 +462,6 @@ class ServiceBookingForm(forms.Form):
     def measurement_fields(self):
         if self.measurement_mode == "optional":
             return [self[k] for k in TAILOR_MEASUREMENTS]
-        if self.measurement_mode == "rental":
-            return [self[k] for k in RENTAL_MEASUREMENTS] + [self["usual_size"]]
         return []
 
     # ------------------------------------------------------------ kiểm tra
@@ -563,12 +564,12 @@ class ServiceBookingForm(forms.Form):
 # ---------------------------------------------------------------- form nhanh (trang tổng Dịch vụ)
 
 QUICK_FORM_CONFIG = {
-    "sections": [],
+    "fields": [],
+    "extra": [],
     "measurements": "none",
     "date_label": "Ngày mong muốn",
     "date_help": "Không bắt buộc — nhân viên sẽ gọi xác nhận.",
     "date_required": False,
-    "description_label": "Ghi chú",
     "description_placeholder": "Không bắt buộc",
 }
 

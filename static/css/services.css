@@ -895,6 +895,115 @@
   font-weight: 400;
 }
 
+/* dịch vụ đang đặt (lấy theo trang, khách không cần chọn lại) */
+.sv-service-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 0 22px;
+  padding: 12px 16px;
+  border: 1px solid rgba(180, 154, 104, 0.45);
+  border-radius: var(--sv-radius-sm);
+  background: var(--sv-ivory);
+  color: var(--sv-ink);
+  font-size: var(--t-sm);
+}
+
+.sv-service-chip .sv-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--sv-gold-text);
+}
+
+.sv-service-chip strong {
+  color: var(--sv-navy);
+  font-weight: 500;
+}
+
+.sv-service-chip a {
+  margin-left: auto;
+  padding: 6px 0 6px 12px;
+  color: var(--sv-muted);
+  font-size: var(--t-xs);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sv-grid--toggle {
+  margin-top: 22px;
+}
+
+.sv-note--compact {
+  margin: 22px 0 0;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+}
+
+/* mục mở rộng: thông tin phụ, không bắt buộc */
+.sv-more {
+  margin-top: 22px;
+  border-top: 1px solid var(--sv-line);
+  border-bottom: 1px solid var(--sv-line);
+}
+
+.sv-more summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  color: var(--sv-navy);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sv-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.sv-more summary:focus-visible {
+  outline: 2px solid var(--sv-gold);
+  outline-offset: 2px;
+}
+
+.sv-more__hint {
+  color: var(--sv-muted);
+  font-size: var(--t-xs);
+  font-weight: 400;
+}
+
+.sv-more__mark {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+}
+
+.sv-more__mark::before,
+.sv-more__mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 12px;
+  height: 1px;
+  background: var(--sv-navy);
+  transition: transform 0.25s var(--sv-ease);
+}
+
+.sv-more__mark::after {
+  transform: rotate(90deg);
+}
+
+.sv-more[open] .sv-more__mark::after {
+  transform: rotate(0deg);
+}
+
+.sv-more > .sv-grid {
+  padding: 6px 0 24px;
+}
+
 /* chọn nhiều / chọn một: thẻ lựa chọn */
 
 .sv-choices {
@@ -1518,7 +1627,7 @@
   }
 
   .sv-choice-list--radio .sv-choice {
-    flex-basis: 100%;
+    flex: 1 1 auto; /* lựa chọn ngắn nằm chung hàng, lựa chọn dài tự xuống dòng */
   }
 
   .sv-sticky:not([hidden]) {

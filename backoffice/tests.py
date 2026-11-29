@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
 from .models import Customer, ServiceRequest
 
@@ -24,7 +25,7 @@ CONTACT = {
 class ServicePagesRenderTests(TestCase):
     def test_all_service_pages_render_with_their_own_form(self):
         expectations = {
-            "bespoke": ['name="garments"', 'name="has_measurements"', 'name="shoulder"', "Cách tự đo chính xác"],
+            "bespoke": ['name="garments"', 'name="has_measurements"', 'name="shoulder"', "Cách tự đo"],
             "rental": ['name="rental_event"', 'name="height"', 'name="weight"', 'name="return_date"'],
             "alterations": ['name="alteration_items"', 'name="alteration_works"', 'name="bought_at_nct"'],
             "personal_tailoring": ['name="consult_focus"', 'name="consult_format"', 'name="has_measurements"'],
@@ -221,6 +222,72 @@ class ServiceSubmitTests(TestCase):
             "item_count": "1", "bought_at_nct": "yes", "website": "spam.example",
         })
         self.assertFalse(ServiceRequest.objects.exists())
+
+
+class UnifiedFormTests(TestCase):
+    """5 form dùng chung một template: 3 phần, dịch vụ tự nhận theo trang."""
+
+    PAGES = {
+        "bespoke": "May đo Bespoke",
+        "rental": "Thuê Suit & Trang phục",
+        "alterations": "Sửa & chỉnh trang phục",
+        "personal_tailoring": "Personal Tailoring",
+        "group_tailoring": "Group Tailoring",
+    }
+
+    def test_three_parts_and_service_from_page(self):
+        for url_name, title in self.PAGES.items():
+            with self.subTest(url_name):
+                html = self.client.get(reverse(url_name)).content.decode()
+                start = html.index('id="service-form"')
+                form_html = html[start:html.index("</form>", start)]
+                self.assertEqual(form_html.count('class="sv-step-block'), 3)
+                for heading in ("Thông tin liên hệ", "Thông tin dịch vụ", "Ghi chú & xác nhận"):
+                    self.assertIn(heading, form_html)
+                self.assertIn(f"Dịch vụ: <strong>{escape(title)}</strong>", form_html)
+                self.assertNotIn('name="service_slug"', form_html)
+                self.assertNotIn('name="service_type"', form_html)
+                self.assertIn('name="csrfmiddlewaretoken"', form_html)
+                self.assertIn('name="email"', form_html)
+                self.assertIn('name="contact_channel"', form_html)
+
+    def test_rental_keeps_return_date_and_quantity_without_event(self):
+        response = self.client.post(reverse("rental"), {
+            **CONTACT, "product_name": "Cần tư vấn chọn mẫu", "quantity": "3",
+            "preferred_date": future(10), "return_date": future(12),
+            "height": "175", "weight": "70",
+        })
+        self.assertEqual(response.status_code, 302)
+        details = {d["key"]: d["value"] for d in ServiceRequest.objects.get().service_details}
+        self.assertEqual(details["quantity"], "3")
+        self.assertIn("return_date", details)
+        self.assertNotIn("rental_event", details)
+
+    def test_group_keeps_headcount_without_group_type(self):
+        response = self.client.post(reverse("group_tailoring"), {
+            **CONTACT, "headcount": "8", "preferred_date": future(30),
+            "garments": ["suit2"], "group_mode": "tailor",
+        })
+        self.assertEqual(response.status_code, 302)
+        req = ServiceRequest.objects.get()
+        details = {d["key"]: d["value"] for d in req.service_details}
+        self.assertEqual(details["headcount"], "8")
+        self.assertEqual(req.preferred_date.isoformat(), future(30))
+
+    def test_error_inside_optional_part_opens_it(self):
+        response = self.client.post(reverse("group_tailoring"), {
+            **CONTACT, "headcount": "8", "preferred_date": future(30),
+            "garments": ["suit2"], "group_mode": "tailor", "onsite_measure": "on",
+        })
+        self.assertContains(response, '<details class="sv-more" open>')
+        self.assertContains(response, "Vui lòng nhập địa chỉ")
+
+    def test_measurements_not_required(self):
+        response = self.client.post(reverse("personal_tailoring"), {
+            **CONTACT, "consult_focus": ["style"], "consult_format": "store",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ServiceRequest.objects.get().submitted_measurements, {})
 
 
 class HubQuickFormTests(TestCase):

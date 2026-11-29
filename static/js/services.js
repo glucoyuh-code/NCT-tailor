@@ -147,6 +147,8 @@
     var bad = validate();
     if (bad) {
       event.preventDefault();
+      var details = bad.closest("details");
+      if (details) details.open = true;
       var target = fieldWrap(bad) || bad;
       target.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "center" });
       bad.focus({ preventScroll: true });
