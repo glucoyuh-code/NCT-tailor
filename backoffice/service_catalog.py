@@ -31,6 +31,7 @@ SERVICES = {
     # ------------------------------------------------------------------ BESPOKE
     "bespoke": {
         "slug": "bespoke",
+        "name_en": "Bespoke Tailoring",
         "url_name": "bespoke",
         "service_type": "bespoke",
         "number": "01",
@@ -111,6 +112,7 @@ SERVICES = {
     # ------------------------------------------------------------------ RENTAL
     "rental": {
         "slug": "rental",
+        "name_en": "Suit Rental",
         "url_name": "rental",
         "service_type": "rental",
         "number": "02",
@@ -188,6 +190,7 @@ SERVICES = {
     # ------------------------------------------------------------------ ALTERATIONS
     "alterations": {
         "slug": "alterations",
+        "name_en": "Alterations",
         "url_name": "alterations",
         "service_type": "alteration",
         "number": "03",
@@ -271,6 +274,7 @@ SERVICES = {
     # ------------------------------------------------------------------ PERSONAL
     "personal-tailoring": {
         "slug": "personal-tailoring",
+        "name_en": "Personal Tailoring",
         "url_name": "personal_tailoring",
         "service_type": "personal",
         "number": "04",
@@ -351,6 +355,7 @@ SERVICES = {
     # ------------------------------------------------------------------ GROUP
     "group-tailoring": {
         "slug": "group-tailoring",
+        "name_en": "Group Tailoring",
         "url_name": "group_tailoring",
         "service_type": "corporate",
         "number": "05",
@@ -451,6 +456,10 @@ def service_nav():
             "kicker": SERVICES[s]["kicker"],
             "hero": SERVICES[s]["hero"],
             "hero_position": SERVICES[s].get("hero_position", "center 25%"),
+            "name_en": SERVICES[s]["name_en"],
+            "title": SERVICES[s]["title"],
+            "lead": SERVICES[s]["lead"],
+            "facts": SERVICES[s]["facts"],
         }
         for s in SERVICE_ORDER
     ]

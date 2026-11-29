@@ -558,3 +558,51 @@ class ServiceBookingForm(forms.Form):
                 text = str(value)
             details.append({"key": name, "label": str(field.label), "value": text})
         return details
+
+
+# ---------------------------------------------------------------- form nhanh (trang tổng Dịch vụ)
+
+QUICK_FORM_CONFIG = {
+    "sections": [
+        {"title": "Thời gian", "fields": ["preferred_date"]},
+    ],
+    "measurements": "none",
+    "date_label": "Ngày mong muốn",
+    "date_help": "Không bắt buộc — nhân viên sẽ gọi xác nhận.",
+    "date_required": False,
+    "description_label": "Bạn cần gì?",
+    "description_placeholder": "Ví dụ: may một bộ vest cưới cho tháng 12, hoặc thuê 5 bộ cho đội phù rể…",
+}
+
+
+class QuickServiceForm(ServiceBookingForm):
+    """
+    Form ngắn ở trang tổng /service-request/: khách chọn 1 trong 5 dịch vụ
+    và để lại liên hệ. Chi tiết (số đo, lựa chọn riêng) nằm ở form của
+    từng trang dịch vụ.
+    """
+
+    def __init__(self, *args, services, **kwargs):
+        super().__init__(*args, service={"form": QUICK_FORM_CONFIG}, **kwargs)
+        self.service_map = {s["slug"]: s for s in services}
+        self.fields["service_slug"] = forms.ChoiceField(
+            label="Dịch vụ bạn quan tâm",
+            choices=[(s["slug"], s["name_en"]) for s in services],
+            widget=forms.RadioSelect,
+            error_messages={"required": "Vui lòng chọn một dịch vụ."},
+        )
+        # Đặt ô chọn dịch vụ lên đầu.
+        self.order_fields(["service_slug"])
+
+    @property
+    def chosen_service(self):
+        return self.service_map.get(self.cleaned_data.get("service_slug"))
+
+    def service_details(self):
+        details = super().service_details()
+        details.insert(0, {
+            "key": "source_form",
+            "label": "Gửi từ",
+            "value": "Form đặt nhanh — trang Dịch vụ",
+        })
+        return details

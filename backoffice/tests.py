@@ -223,6 +223,37 @@ class ServiceSubmitTests(TestCase):
         self.assertFalse(ServiceRequest.objects.exists())
 
 
+class HubQuickFormTests(TestCase):
+    def test_hub_renders_sections_and_links(self):
+        response = self.client.get(reverse("public_service_request"))
+        html = response.content.decode()
+        self.assertIn('id="dat-nhanh"', html)
+        self.assertIn('name="service_slug"', html)
+        self.assertIn("Our Services", html)
+        for url_name in ("bespoke", "rental", "alterations", "personal_tailoring", "group_tailoring"):
+            self.assertIn(f'href="{reverse(url_name)}"', html)
+        self.assertIn(f'href="{reverse("appointment")}"', html)
+
+    def test_quick_form_saves_to_chosen_service(self):
+        response = self.client.post(reverse("public_service_request"), {
+            **CONTACT, "service_slug": "group-tailoring",
+            "preferred_date": future(20), "description": "6 bộ phù rể",
+        })
+        self.assertRedirects(response, reverse("public_service_success"), fetch_redirect_response=False)
+        req = ServiceRequest.objects.get()
+        self.assertEqual(req.service_type, "corporate")
+        self.assertEqual(req.source, "website")
+        self.assertEqual(req.customer.phone, "0905 123 456")
+        self.assertEqual(req.submitted_measurements, {})
+        self.assertEqual(req.service_details[0]["value"], "Form đặt nhanh — trang Dịch vụ")
+        self.assertContains(self.client.get(reverse("public_service_success")), "Group Tailoring")
+
+    def test_quick_form_requires_service(self):
+        response = self.client.post(reverse("public_service_request"), CONTACT)
+        self.assertContains(response, "Vui lòng chọn một dịch vụ.")
+        self.assertFalse(Customer.objects.exists())
+
+
 class AdminPanelTests(TestCase):
     def test_request_shows_in_backoffice(self):
         self.client.post(reverse("rental"), {

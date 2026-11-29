@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .models import Customer, ServiceRequest
-from .public_forms import ServiceBookingForm
+from .public_forms import QuickServiceForm, ServiceBookingForm
 from .service_catalog import SERVICES, get_service, service_nav
 
 
@@ -87,24 +87,49 @@ def service_page(request, slug):
     )
 
 
-@require_GET
+HUB_FORM_ANCHOR = "dat-nhanh"
+
+
+@require_http_methods(["GET", "POST"])
 def public_service_request(request):
-    """Trang tổng Đặt dịch vụ Online: chọn 1 trong 5 dịch vụ."""
-    # Đường dẫn cũ /service-request/?service=rental → trang dịch vụ tương ứng.
-    wanted = request.GET.get("service", "")
-    legacy = {
-        "bespoke": "bespoke", "rental": "rental", "alteration": "alterations",
-        "personal": "personal-tailoring", "corporate": "group-tailoring",
-    }
-    slug = legacy.get(wanted) or (wanted if wanted in SERVICES else None)
-    if slug:
-        url = reverse(SERVICES[slug]["url_name"])
-        return redirect(f"{url}#{FORM_ANCHOR}")
+    """
+    Trang tổng Dịch vụ NCT Tailor: giới thiệu, form đặt nhanh,
+    danh sách 5 dịch vụ (cuộn để xem từng dịch vụ).
+    """
+    services = service_nav()
+
+    if request.method == "POST":
+        form = QuickServiceForm(request.POST, services=services)
+        if form.is_valid():
+            chosen = SERVICES[form.cleaned_data["service_slug"]]
+            service_request = _save_request(form, chosen)
+            request.session["service_request_receipt"] = {
+                "code": service_request.request_code,
+                "service": chosen["title"],
+                "slug": chosen["slug"],
+            }
+            return redirect("public_service_success")
+    else:
+        # Đường dẫn cũ /service-request/?service=rental → trang dịch vụ tương ứng.
+        wanted = request.GET.get("service", "")
+        legacy = {
+            "bespoke": "bespoke", "rental": "rental", "alteration": "alterations",
+            "personal": "personal-tailoring", "corporate": "group-tailoring",
+        }
+        slug = legacy.get(wanted) or (wanted if wanted in SERVICES else None)
+        if slug:
+            url = reverse(SERVICES[slug]["url_name"])
+            return redirect(f"{url}#{FORM_ANCHOR}")
+        form = QuickServiceForm(services=services)
 
     return render(
         request,
         "services/hub.html",
-        {"services": service_nav(), "form_anchor": FORM_ANCHOR},
+        {
+            "services": services,
+            "form": form,
+            "form_anchor": HUB_FORM_ANCHOR,
+        },
     )
 
 
