@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'backoffice',
     'django.contrib.staticfiles',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',

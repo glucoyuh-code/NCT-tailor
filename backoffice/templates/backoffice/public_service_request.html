@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Đặt dịch vụ Online | NCT Tailor</title>
+
+    <style>
+        :root {
+            --navy: #1A1C4E;
+            --text: #262943;
+            --muted: #777D92;
+            --border: #E5E7EF;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #F7F7FA;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        .site-header {
+            background: var(--navy);
+            color: white;
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: auto;
+            padding: 22px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            font: bold 25px Georgia, serif;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .home-link {
+            color: #D8DBEC;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .hero {
+            background: linear-gradient(
+                125deg, #1A1C4E, #363965
+            );
+            color: white;
+            text-align: center;
+            padding: 65px 20px 100px;
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: #C7B88A;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0 0 16px;
+            font: normal 43px Georgia, serif;
+        }
+
+        .hero p:last-child {
+            max-width: 680px;
+            margin: auto;
+            color: #DEE0F0;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: -52px auto 65px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 16px 48px rgba(26,28,78,.09);
+            padding: 38px;
+        }
+
+        .section {
+            padding-bottom: 32px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section:last-of-type {
+            border-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 37px;
+            height: 37px;
+            background: #EFF0F9;
+            color: var(--navy);
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 19px;
+            color: var(--navy);
+        }
+
+        .section-heading p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .field { min-width: 0; }
+
+        .field.full { grid-column: 1 / -1; }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            display: block;
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #DADDE8;
+            border-radius: 9px;
+            background: #FBFCFF;
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 125px;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: 2px solid #A7ABD1;
+            outline-offset: 1px;
+        }
+
+        .help {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .notice {
+            background: #F3F4FA;
+            border-left: 3px solid #C7B88A;
+            padding: 16px 18px;
+            border-radius: 5px 10px 10px 5px;
+            color: #525A75;
+            font-size: 13px;
+        }
+
+        .measurement-section {
+            display: none;
+            margin-top: 22px;
+            padding: 23px;
+            background: #F7F8FC;
+            border: 1px solid #E9EBF4;
+            border-radius: 12px;
+        }
+
+        .measurement-section.visible {
+            display: block;
+        }
+
+        .measurement-section h3 {
+            margin: 0 0 5px;
+            color: var(--navy);
+            font-size: 16px;
+        }
+
+        .measurement-section > p {
+            margin: 0 0 22px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .errorlist {
+            margin: 7px 0 0;
+            padding-left: 18px;
+            color: #AD2838;
+            font-size: 12px;
+        }
+
+        .submit-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding-top: 25px;
+        }
+
+        .submit-row p {
+            margin: 0;
+            max-width: 430px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .submit-btn {
+            padding: 15px 29px;
+            background: var(--navy);
+            color: white;
+            border: 0;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover { background: #343762; }
+
+        .submit-btn:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .form-errors {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 9px;
+            background: #FFF1F1;
+            color: #A12D38;
+            font-size: 13px;
+        }
+
+        .footer {
+            padding: 25px;
+            text-align: center;
+            color: #85899B;
+            font-size: 12px;
+        }
+
+        @media (max-width: 680px) {
+            .header-inner { padding: 18px; }
+            .hero { padding: 44px 18px 85px; }
+            .hero h1 { font-size: 32px; }
+            .form-card { padding: 23px 18px; }
+            .fields { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .measurement-section { padding: 16px; }
+            .submit-btn { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/">NCT TAILOR</a>
+        <a class="home-link" href="/">← Về trang chủ</a>
+    </div>
+</header>
+
+<section class="hero">
+    <p class="eyebrow">NCT Tailor · Bespoke Services</p>
+    <h1>Đặt dịch vụ Online</h1>
+    <p>
+        Chia sẻ mong muốn của bạn để đội ngũ NCT Tailor
+        tư vấn và xác nhận phương án phù hợp.
+    </p>
+</section>
+
+<main class="container">
+    <form method="post" class="form-card" id="serviceForm">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="form-errors">
+            Vui lòng kiểm tra những trường được báo lỗi bên dưới.
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <!-- THÔNG TIN KHÁCH -->
+        <section class="section">
+            <div class="section-heading">
+                <span class="step">01</span>
+                <div>
+                    <h2>Thông tin liên hệ</h2>
+                    <p>Để NCT Tailor có thể liên hệ tư vấn</p>
+                </div>
+            </div>
+
+            <div class="fields">
+                <div class="field">
+                    <label for="{{ form.full_name.id_for_label }}">
+                        Họ và tên *
+                    </label>
+                    {{ form.full_name }}
+                    {{ form.full_name.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.phone.id_for_label }}">
+                        Số điện thoại *
+                    </label>
+                    {{ form.phone }}
+                    {{ form.phone.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.email.id_for_label }}">
+                        Email
+                    </label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.address.id_for_label }}">
+                        Địa chỉ
+                    </label>
+                    {{ form.address }}
+                    {{ form.address.errors }}
+                </div>
+            </div>
+        </section>
+
+        <!-- CHỌN DỊCH VỤ -->
+        <section class="section">
+            <div class="section-heading">
+                <span class="step">02</span>
+                <div>
+                    <h2>Dịch vụ mong muốn</h2>
+                    <p>Chọn loại dịch vụ và mô tả nhu cầu</p>
+                </div>
+            </div>
+
+            <div class="fields">
+                <div class="field">
+                    <label for="{{ form.service_type.id_for_label }}">
+                        Loại dịch vụ *
+                    </label>
+                    {{ form.service_type }}
+                    {{ form.service_type.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.product_name.id_for_label }}">
+                        Sản phẩm hoặc mẫu quan tâm
+                    </label>
+                    {{ form.product_name }}
+                    {{ form.product_name.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.preferred_date.id_for_label }}">
+                        Ngày mong muốn
+                    </label>
+                    {{ form.preferred_date }}
+                    {{ form.preferred_date.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.preferred_time.id_for_label }}">
+                        Giờ mong muốn
+                    </label>
+                    {{ form.preferred_time }}
+                    {{ form.preferred_time.errors }}
+                </div>
+
+                <div class="field full">
+                    <label for="{{ form.description.id_for_label }}">
+                        Mô tả yêu cầu
+                    </label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+            </div>
+
+            <p class="help">
+                Ngày giờ mong muốn chỉ để nhân viên tham khảo,
+                không phải lịch hẹn tại cửa hàng đã được xác nhận.
+            </p>
+        </section>
+
+        <!-- SỐ ĐO TÙY DỊCH VỤ -->
+        <section class="section">
+            <div class="section-heading">
+                <span class="step">03</span>
+                <div>
+                    <h2>Thông số tham khảo</h2>
+                    <p>Chỉ nhập nếu bạn đã biết số đo</p>
+                </div>
+            </div>
+
+            <div class="notice">
+                Không bắt buộc nhập số đo. NCT Tailor sẽ liên hệ
+                để tư vấn và xác minh thông số trước khi thực hiện.
+                Bạn có thể gửi yêu cầu ngay cả khi chưa có số đo.
+            </div>
+
+            <div class="measurement-section" id="tailorMeasurements">
+                <h3>Số đo dành cho may đo</h3>
+                <p>Đơn vị cm · Có thể bỏ trống từng ô</p>
+
+                <div class="fields">
+                    <div class="field">
+                        <label for="{{ form.shoulder.id_for_label }}">
+                            Rộng vai
+                        </label>
+                        {{ form.shoulder }}
+                        {{ form.shoulder.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.chest.id_for_label }}">
+                            Vòng ngực
+                        </label>
+                        {{ form.chest }}
+                        {{ form.chest.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.waist.id_for_label }}">
+                            Vòng eo
+                        </label>
+                        {{ form.waist }}
+                        {{ form.waist.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.sleeve_length.id_for_label }}">
+                            Dài tay
+                        </label>
+                        {{ form.sleeve_length }}
+                        {{ form.sleeve_length.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.shirt_length.id_for_label }}">
+                            Dài áo
+                        </label>
+                        {{ form.shirt_length }}
+                        {{ form.shirt_length.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="measurement-section" id="rentalMeasurements">
+                <h3>Thông số dành cho thuê trang phục</h3>
+                <p>Thông tin để tư vấn size tham khảo</p>
+
+                <div class="fields">
+                    <div class="field">
+                        <label for="{{ form.height.id_for_label }}">
+                            Chiều cao (cm)
+                        </label>
+                        {{ form.height }}
+                        {{ form.height.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.weight.id_for_label }}">
+                            Cân nặng (kg)
+                        </label>
+                        {{ form.weight }}
+                        {{ form.weight.errors }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="submit-row">
+            <p>
+                Khi gửi biểu mẫu, bạn đồng ý để NCT Tailor sử dụng
+                thông tin cung cấp nhằm liên hệ và xử lý yêu cầu này.
+                Đây chưa phải xác nhận đơn hàng hoặc báo giá cuối cùng.
+            </p>
+
+            <button type="submit"
+                    class="submit-btn"
+                    id="submitButton">
+                Gửi yêu cầu dịch vụ →
+            </button>
+        </div>
+    </form>
+</main>
+
+<footer class="footer">
+    NCT TAILOR · 334 Hải Phòng, Đà Nẵng
+</footer>
+
+<script>
+(function () {
+    const typeInput = document.getElementById("id_service_type");
+    const tailor = document.getElementById("tailorMeasurements");
+    const rental = document.getElementById("rentalMeasurements");
+    const form = document.getElementById("serviceForm");
+    const submitButton = document.getElementById("submitButton");
+
+    function updateMeasurementFields() {
+        const value = typeInput ? typeInput.value : "";
+
+        const isTailoring = [
+            "bespoke", "personal", "corporate"
+        ].includes(value);
+
+        const isRental = value === "rental";
+
+        tailor.classList.toggle("visible", isTailoring);
+        rental.classList.toggle("visible", isRental);
+
+        // Những ô không liên quan sẽ không được gửi.
+        tailor.querySelectorAll("input").forEach(function (input) {
+            input.disabled = !isTailoring;
+        });
+
+        rental.querySelectorAll("input").forEach(function (input) {
+            input.disabled = !isRental;
+        });
+    }
+
+    if (typeInput) {
+        typeInput.addEventListener("change", updateMeasurementFields);
+    }
+
+    updateMeasurementFields();
+
+    if (form && submitButton) {
+        form.addEventListener("submit", function () {
+            if (form.checkValidity()) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Đang gửi yêu cầu...";
+            }
+        });
+    }
+})();
+</script>
+</body>
+</html>
