@@ -52,13 +52,14 @@
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-pressed", on ? "true" : "false");
         });
-        card.querySelector("[data-colorname]").textContent = color;
+        var cn = card.querySelector("[data-colorname]");
+        if (cn) cn.textContent = color;
       });
     });
   });
 
-  // menus
-  var toggles = Array.prototype.slice.call(root.querySelectorAll(".plp__toggle"));
+  // menus (sắp xếp)
+  var toggles = Array.prototype.slice.call(root.querySelectorAll(".plp__toggle:not([data-filter-toggle])"));
   function closeMenus(except) {
     toggles.forEach(function (t) {
       if (t === except) return;
@@ -70,36 +71,57 @@
     t.addEventListener("click", function () {
       var open = t.getAttribute("aria-expanded") !== "true";
       closeMenus(t);
+      setFilter(false);
       t.setAttribute("aria-expanded", open ? "true" : "false");
       document.getElementById(t.getAttribute("aria-controls")).hidden = !open;
     });
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".plp__menu")) closeMenus(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenus(); });
 
   function setActive(btn) {
     btn.parentElement.querySelectorAll(".plp__option").forEach(function (o) { o.classList.toggle("is-active", o === btn); });
   }
 
-  // lọc màu
-  root.querySelectorAll("[data-filter]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var color = btn.getAttribute("data-filter");
-      var shown = 0;
-      cards.forEach(function (card) {
-        var match = !color || card.getAttribute("data-colors").split("|").indexOf(color) !== -1;
-        card.classList.toggle("is-filtered", !match);
-        if (match) {
-          shown++;
-          var sw = color && card.querySelector('[data-swatch="' + color + '"]');
-          if (sw) sw.click();
-        }
-      });
-      root.querySelector("[data-count]").textContent = shown;
-      root.querySelector("[data-none]").hidden = shown > 0;
-      setActive(btn);
-      closeMenus();
+  // lọc màu: bảng checkbox phủ lên lưới, tích là lọc ngay (chọn được nhiều màu)
+  var filterToggle = root.querySelector("[data-filter-toggle]");
+  var filterPanel = root.querySelector("[data-filter-panel]");
+  var checks = Array.prototype.slice.call(root.querySelectorAll("[data-color-check]"));
+  var badge = root.querySelector("[data-filter-count]");
+
+  function setFilter(open) {
+    filterPanel.hidden = !open;
+    filterToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    root.classList.toggle("is-filtering", open);
+    if (open) { closeMenus(); (checks[0] || filterPanel).focus(); }
+  }
+
+  function applyFilter() {
+    var picked = checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var shown = 0;
+    cards.forEach(function (card) {
+      var groups = card.getAttribute("data-colors").split("|");
+      var match = !picked.length || groups.some(function (g) { return picked.indexOf(g) !== -1; });
+      card.classList.toggle("is-filtered", !match);
+      if (match) {
+        shown++;
+        // chuyển ảnh sang màu thuộc nhóm đã chọn (khi sản phẩm có nhiều màu)
+        var sw = picked.length && card.querySelector('[data-group="' + picked.filter(function (g) { return groups.indexOf(g) !== -1; })[0] + '"]');
+        if (sw && !sw.classList.contains("is-active")) sw.click();
+      }
     });
+    root.querySelector("[data-count]").textContent = shown;
+    root.querySelector("[data-none]").hidden = shown > 0;
+    badge.hidden = !picked.length;
+    badge.textContent = picked.length ? "(" + picked.length + ")" : "";
+  }
+
+  filterToggle.addEventListener("click", function () { setFilter(filterPanel.hidden); });
+  root.querySelector("[data-filter-close]").addEventListener("click", function () { setFilter(false); filterToggle.focus(); });
+  checks.forEach(function (c) { c.addEventListener("change", applyFilter); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    closeMenus();
+    if (!filterPanel.hidden) { setFilter(false); filterToggle.focus(); }
   });
 
   // sắp xếp

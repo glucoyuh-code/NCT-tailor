@@ -343,52 +343,86 @@ def _feedback(n):
 PRODUCTS = {
     "suits": [
         {
-            "name": "Suit đỏ rượu dệt xương cá",
+            "name": "Suit Plume tím đậm vân xương cá Super 160's",
             "slug": "suit-do-ruou-xuong-ca",
-            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {
-                "before": "images/tryon/suit-do-ruou-xuong-ca-truoc.webp",
-                "after": "images/tryon/suit-do-ruou-xuong-ca-sau.webp",
-            },
+            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {"before": "images/tryon/suit-do-ruou-xuong-ca-truoc.webp", "after": "images/tryon/suit-do-ruou-xuong-ca-sau.webp"},
             "colors": [
-                {"name": "Đỏ rượu", "hex": "#4a2c33", "images": [
-                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit đỏ rượu dệt xương cá, hai khuy"),
-                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit đỏ rượu"),
+                {"name": "Tím đậm", "hex": "#4a2c33", "group": "Tím", "images": [
+                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit tím đậm vân xương cá, hai khuy"),
+                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit tím đậm"),
                 ]},
             ],
         },
         {
-            "name": "Suit hai hàng khuy nâu sọc",
+            "name": "Suit Plume nâu sọc mảnh Super 150's",
             "slug": "suit-nau-hai-hang-khuy",
-            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {
-                "before": "images/tryon/suit-nau-hai-hang-khuy-truoc.svg",
-                "after": "images/tryon/suit-nau-hai-hang-khuy-sau.svg",
-            },
+            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {"before": "images/tryon/suit-nau-hai-hang-khuy-truoc.svg", "after": "images/tryon/suit-nau-hai-hang-khuy-sau.svg"},
             "colors": [
-                {"name": "Nâu sọc", "hex": "#6b5848", "images": [
-                    ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc hai hàng khuy, ve nhọn"),
+                {"name": "Nâu sọc", "hex": "#6b5848", "group": "Nâu", "images": [
+                    ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc mảnh hai hàng khuy, ve nhọn"),
                     ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
                 ]},
             ],
         },
         {
-            "name": "Suit navy kẻ ô chìm",
+            "name": "Suit Brunico xanh midnight kẻ Glen Plaid Super 160's",
             "slug": "suit-navy-ke-o-chim",
-            # Thử đồ ảo (demo): cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {
-                "before": "images/tryon/suit-navy-ke-o-chim-truoc.svg",
-                "after": "images/tryon/suit-navy-ke-o-chim-sau.svg",
-            },
+            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
+            "tryon": {"before": "images/tryon/suit-navy-ke-o-chim-truoc.svg", "after": "images/tryon/suit-navy-ke-o-chim-sau.svg"},
             "colors": [
-                {"name": "Xanh navy", "hex": "#262a48", "images": [
-                    ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh navy kẻ ô chìm, hai khuy"),
-                    ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit navy kẻ ô chìm"),
+                {"name": "Xanh midnight", "hex": "#262a48", "group": "Xanh dương", "images": [
+                    ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh midnight kẻ Glen Plaid, hai khuy"),
+                    ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit xanh midnight"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Plume hai hàng khuy màu be, len Iride",
+            "slug": "suit-plume-be-hai-hang-khuy",
+            "colors": [
+                {"name": "Be", "hex": "#807158", "group": "Nâu", "images": [
+                    ("images/products/suit-plume-be-hai-hang-khuy-1.webp", "Bộ suit màu be hai hàng khuy, ve nhọn, khuy sáng màu"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit màu be"),
+                ]},
+            ],
+        },
+        {
+            "name": "Iride dark brown wool and silk Plume suit",
+            "slug": "suit-plume-nau-dam-len-lua",
+            "colors": [
+                {"name": "Nâu đậm", "hex": "#3c302d", "group": "Nâu", "images": [
+                    ("images/products/suit-plume-nau-dam-len-lua-1.webp", "Bộ suit nâu đậm len pha lụa, hai khuy"),
+                    ("images/products/suit-plume-nau-dam-len-lua-2.webp", "Cận ve áo và túi ngực của suit nâu đậm"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico xám vân sharkskin len Escorial",
+            "slug": "suit-brunico-xam-sharkskin",
+            "colors": [
+                {"name": "Xám", "hex": "#5a595a", "group": "Xám", "images": [
+                    ("images/products/suit-brunico-xam-sharkskin-1.webp", "Bộ suit xám vân sharkskin, hai khuy"),
+                    ("images/products/suit-brunico-xam-sharkskin-2.webp", "Cận ve áo và túi ngực của suit xám"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico xám than vân xương cá Super 150's wool",
+            "slug": "suit-brunico-xam-than-xuong-ca",
+            "colors": [
+                {"name": "Xám than", "hex": "#26282c", "group": "Đen", "images": [
+                    ("images/products/suit-brunico-xam-than-xuong-ca-1.webp", "Bộ suit xám than vân xương cá, hai khuy"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit xám than"),
                 ]},
             ],
         },
     ],
 }
+
+# Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
+COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
 
 # ---------------------------------------------------------------- đặt lịch
 

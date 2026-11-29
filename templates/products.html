@@ -20,13 +20,7 @@
     </header>
 
     <div class="plp__bar">
-      <div class="plp__menu">
-        <button class="plp__toggle" type="button" aria-expanded="false" aria-controls="plp-colors">Màu sắc {% include "partials/icon.html" with name="chevron-down" %}</button>
-        <div class="plp__dropdown" id="plp-colors" hidden>
-          <button type="button" class="plp__option is-active" data-filter="">Tất cả màu</button>
-          {% for c in color_names %}<button type="button" class="plp__option" data-filter="{{ c }}">{{ c }}</button>{% endfor %}
-        </div>
-      </div>
+      <button class="plp__toggle plp__toggle--filter" type="button" aria-expanded="false" aria-controls="plp-colors" data-filter-toggle>Màu sắc {% include "partials/icon.html" with name="chevron-down" %}<span class="plp__badge" data-filter-count hidden></span></button>
 
       <div class="plp__right">
         <div class="plp__density" role="group" aria-label="Số cột">
@@ -44,9 +38,25 @@
       </div>
     </div>
 
+    <div class="plp__results">
+    {% comment %} Bảng lọc màu: phủ lên lưới sản phẩm. Tích là lọc ngay, không cần nút xác nhận. {% endcomment %}
+    <div class="plp__filter" id="plp-colors" data-filter-panel hidden>
+      <fieldset class="plp__checks">
+        <legend class="sr-only">Lọc theo màu</legend>
+        {% for c in color_names %}
+          <label class="check">
+            <input type="checkbox" value="{{ c }}" data-color-check>
+            <span class="check__box" aria-hidden="true"></span>
+            <span class="check__label">{{ c }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      <button type="button" class="plp__filterclose" data-filter-close aria-label="Đóng bộ lọc màu">{% include "partials/icon.html" with name="close" %}</button>
+    </div>
+
     <ul class="plp__grid" role="list" data-grid>
       {% for p in products %}
-        <li class="pcard" data-name="{{ p.name }}" data-order="{{ forloop.counter0 }}" data-colors="{% for c in p.colors %}{{ c.name }}{% if not forloop.last %}|{% endif %}{% endfor %}">
+        <li class="pcard" data-name="{{ p.name }}" data-order="{{ forloop.counter0 }}" data-colors="{% for c in p.colors %}{{ c.group }}{% if not forloop.last %}|{% endif %}{% endfor %}">
           {% for c in p.colors %}
             <div class="pcard__gallery{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
               <a class="pcard__link" href="{% url 'suit_detail' p.slug %}" tabindex="-1" aria-hidden="true"></a>
@@ -63,10 +73,9 @@
           {% endfor %}
           <div class="pcard__info">
             <h2 class="pcard__name"><a href="{% url 'suit_detail' p.slug %}">{{ p.name }}</a></h2>
-            <p class="pcard__colorname" data-colorname>{{ p.colors.0.name }}</p>
             <div class="pcard__swatches" role="group" aria-label="Màu của {{ p.name }}">
               {% for c in p.colors %}
-                <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+                <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-group="{{ c.group }}" title="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
               {% endfor %}
             </div>
           </div>
@@ -76,6 +85,7 @@
       {% endfor %}
     </ul>
     <p class="plp__none" data-none hidden>Không có sản phẩm ở màu này.</p>
+    </div>
   </section>
 {% endblock %}
 

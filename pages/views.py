@@ -354,12 +354,12 @@ def product_list(request, category, title):
     products = []
     for p in content.PRODUCTS.get(category, []):
         colors = [
-            {"name": c["name"], "hex": c["hex"],
+            {"name": c["name"], "hex": c["hex"], "group": c["group"],
              "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
             for c in p["colors"]
         ]
         products.append({"name": p["name"], "slug": p["slug"], "colors": colors})
-    color_names = sorted({c["name"] for p in products for c in p["colors"]})
+    color_names = content.COLOR_GROUPS
     return render(request, "products.html", {
         "title": title, "products": products, "color_names": color_names,
     })

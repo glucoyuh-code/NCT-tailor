@@ -411,3 +411,98 @@
     position: static;
   }
 }
+
+/* ---------------------------------------------------------------- bộ lọc màu (bảng checkbox phủ lưới) */
+.plp__results {
+  position: relative;
+}
+
+.plp__filter {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(32px, 4vw, 64px) clamp(20px, 3.2vw, 60px);
+  background: rgba(245, 242, 235, 0.86); /* màu be, hơi trong suốt */
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  min-height: 360px;
+}
+
+.plp__filter[hidden] {
+  display: none;
+}
+
+.plp__checks {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: var(--t-md);
+  font-weight: 400;
+  color: var(--navy);
+}
+
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.check__box {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--navy);
+  background: transparent;
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.check input:checked + .check__box {
+  background: #1f6fd1; /* xanh biển */
+  border-color: #1f6fd1;
+}
+
+.check input:focus-visible + .check__box {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.check:hover .check__box {
+  border-color: #1f6fd1;
+}
+
+.plp__filterclose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--navy);
+}
+
+.plp__filterclose .icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.5;
+}
+
+.plp__toggle--filter[aria-expanded="true"] {
+  outline: 1.5px solid var(--navy);
+  outline-offset: 6px;
+}
+
+.plp__badge {
+  font-weight: 400;
+  letter-spacing: 0;
+}
