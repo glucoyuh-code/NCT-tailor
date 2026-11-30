@@ -1,15 +1,15 @@
 {% load static %}
 {% comment %}
-  09 — Câu chuyện thương hiệu.
-  Trái: khung ảnh dính (sticky), ảnh chuyển mờ (crossfade) sang ảnh của chương đang đọc.
-  Giữa: nội dung từng chương, cuộn bình thường. Phải: vòng thước dây xoay theo cuộn.
-  Logic: static/js/home.js (phần 3). Giảm chuyển động / thiết bị yếu: chuyển ảnh không hiệu ứng.
+  09 — Câu chuyện thương hiệu (bố cục "ô cửa tròn").
+  - Nền: ảnh của chương đang đọc phủ toàn section, dính theo màn hình, phủ gradient navy
+    đậm dần sang trái (nơi đặt chữ).
+  - Bên phải: vòng thước dây lớn (bị cắt mép) là ô cửa tròn hiện rõ ảnh của chương đang đọc,
+    số và tên chương nằm trong vòng; vòng xoay theo cuộn.
+  - Bên trái: nội dung các chương, cuộn bình thường.
+  Logic: static/js/home.js (phần 3) — chương đang đọc = khối chữ gần giữa màn hình nhất.
+  Ảnh: pages/content.py → home_context()["chapters"]; nên dùng ảnh ngang 16:9.
 {% endcomment %}
 <section class="story" aria-labelledby="story-title" data-story>
-  {% comment %}
-    Nền phía sau: bản phóng lớn, làm mờ của ảnh chương đang đọc, dính theo màn hình
-    và chuyển mờ cùng ảnh chính → ảnh và nền thành một không gian. Phủ gradient navy.
-  {% endcomment %}
   <div class="story__bg" aria-hidden="true">
     <div class="story__bg-pin">
       {% for ch in chapters %}
@@ -17,53 +17,49 @@
              src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
       {% endfor %}
       <span class="story__bg-veil"></span>
+
+      <div class="story__dial">
+        <div class="story__window">
+          {% for ch in chapters %}
+            <img class="story__window-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
+                 src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
+          {% endfor %}
+          <span class="story__lens"></span>
+        </div>
+        <img class="story__ring" src="{% static 'images/placeholders/tape-ring.svg' %}" alt="" loading="lazy" data-tape>
+        <div class="story__dial-center">
+          <span class="story__dial-num" data-tape-num>01</span>
+          <span class="story__dial-label" data-tape-label>{{ chapters.0.title }}</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <header class="sec-head story__intro">
-    <h2 class="sec-title" id="story-title">Một tiệm nhỏ cho một bờ vai chuẩn xác</h2>
-    <p class="story__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
-  </header>
-
-  <div class="story__stage">
-    <div class="story__media" aria-hidden="true">
-      <span class="story__arc"></span>
-      <div class="story__frame">
-        {% for ch in chapters %}
-          <div class="story__img{% if forloop.first %} is-active{% endif %}" data-story-img="{{ forloop.counter }}">
-            {% include "partials/media.html" with m=ch.media sizes="(min-width: 1000px) 36vw, 90vw" %}
-          </div>
-        {% endfor %}
-      </div>
-    </div>
+  <div class="story__content">
+    <header class="story__intro">
+      <h2 class="sec-title story__heading" id="story-title">Một tiệm nhỏ cho một bờ vai chuẩn xác</h2>
+      <span class="story__rule" aria-hidden="true"></span>
+      <p class="story__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
+    </header>
 
     <ol class="chapters" role="list">
       {% for ch in chapters %}
         <li class="chapter" data-chapter="{{ forloop.counter }}" data-chapter-title="{{ ch.title }}">
           <div class="chapter__media-mobile">
-            {% include "partials/media.html" with m=ch.media sizes="90vw" %}
+            {% include "partials/media.html" with m=ch.media sizes="80vw" %}
           </div>
           <div class="chapter__body">
             <span class="chapter__num" aria-hidden="true">0{{ forloop.counter }}</span>
             <h3 class="chapter__title">{{ ch.title }}</h3>
+            <span class="story__rule" aria-hidden="true"></span>
             <p class="chapter__text">{{ ch.text }}</p>
           </div>
         </li>
       {% endfor %}
     </ol>
 
-    <div class="story__aside" aria-hidden="true">
-      <div class="tape">
-        <img class="tape__ring" src="{% static 'images/placeholders/tape-ring.svg' %}" alt="" loading="lazy" data-tape>
-        <div class="tape__center">
-          <span class="tape__num" data-tape-num>01</span>
-          <span class="tape__label" data-tape-label>{{ chapters.0.title }}</span>
-        </div>
-      </div>
+    <div class="story__cta">
+      <a class="btn btn--solid" href="{% url 'atelier' %}">Khám phá câu chuyện NCT Tailor</a>
     </div>
-  </div>
-
-  <div class="story__cta">
-    <a class="btn btn--solid" href="{% url 'atelier' %}">Khám phá câu chuyện NCT Tailor</a>
   </div>
 </section>
