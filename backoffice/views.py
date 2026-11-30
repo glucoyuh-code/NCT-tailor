@@ -30,31 +30,37 @@ from .inventory_views import inventory_summary
 
 @role_required("dashboard")
 def dashboard(request):
-    today = timezone.localdate()
-    active = Booking.objects.exclude(status="cancelled")
+    """Tổng quan theo vai trò: nhân viên kho chỉ thấy phần kho."""
+    from aftercare.models import AlterationTicket
+    from shop.models import OnlineOrder
+    from support.models import SupportTicket
 
+    from .permissions import can
+
+    today = timezone.localdate()
     context = {
-        "total_customers": Customer.objects.count(),
-        "total_requests": ServiceRequest.objects.count(),
-        "pending_requests": ServiceRequest.objects.filter(
-            status="pending"
-        ).count(),
-        "today_appointments": active.filter(date=today).count(),
-        "upcoming_appointments": active.filter(date__gte=today)
-        .select_related("service_request")[:6],
-        "latest_requests": ServiceRequest.objects.select_related(
-            "customer"
-        )[:6],
-        "active_orders": TailoringOrder.objects.filter(status="active").count(),
         **inventory_summary(),
         "fabric_alerts": Fabric.objects.needs_attention()[:8],
     }
-
-    return render(
-        request,
-        "backoffice/dashboard.html",
-        context,
-    )
+    if can(request.user, "store"):
+        active = Booking.objects.exclude(status="cancelled")
+        open_after = AlterationTicket.objects.exclude(status__in=["delivered", "cancelled"])
+        context.update({
+            "total_customers": Customer.objects.count(),
+            "pending_requests": ServiceRequest.objects.filter(status="pending").count(),
+            "today_appointments": active.filter(date=today).count(),
+            "upcoming_appointments": active.filter(date__gte=today).select_related("service_request")[:6],
+            "latest_requests": ServiceRequest.objects.select_related("customer")[:6],
+            "active_orders": TailoringOrder.objects.filter(status="active").count(),
+            "overdue_orders": TailoringOrder.objects.filter(status="active", expected_delivery_date__lt=today).count(),
+            "pending_online": OnlineOrder.objects.filter(status="pending").count(),
+            "online_to_handle": OnlineOrder.objects.filter(status__in=["pending", "confirmed"]).order_by("created_at")[:6],
+            "aftercare_open": open_after.count(),
+            "aftercare_fee_pending": open_after.filter(fee_type="pending").count(),
+            "aftercare_overdue": open_after.filter(due_date__lt=today).select_related("customer")[:6],
+            "support_new": SupportTicket.objects.filter(status="new").count(),
+        })
+    return render(request, "backoffice/dashboard.html", context)
 
 
 # =========================================

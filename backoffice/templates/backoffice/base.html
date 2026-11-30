@@ -309,10 +309,22 @@
                 ✉ &nbsp; Hỗ trợ khách hàng
             </a>
             {% endif %}
+            {% if nct_can.reports %}
+            <a href="{% url 'backoffice:reports' %}"
+               class="{% if url_name == 'reports' %}active{% endif %}">
+                ◩ &nbsp; Báo cáo
+            </a>
+            {% endif %}
             {% if nct_can.staff %}
             <a href="{% url 'backoffice:staff_list' %}"
                class="{% if url_name|slice:':5' == 'staff' %}active{% endif %}">
                 ♧ &nbsp; Nhân sự & phân quyền
+            </a>
+            {% endif %}
+            {% if nct_can.settings %}
+            <a href="{% url 'backoffice:site_settings' %}"
+               class="{% if url_name == 'site_settings' %}active{% endif %}">
+                ⚙ &nbsp; Cài đặt
             </a>
             {% endif %}
             {% endwith %}

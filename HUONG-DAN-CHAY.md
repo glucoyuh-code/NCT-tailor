@@ -8,7 +8,7 @@
 ## 2. Tải code về
 
 - Mở https://github.com/glucoyuh-code/NCT-tailor
-- Bấm nút chọn nhánh (góc trên bên trái, đang ghi `main`) → chọn **`claude/tender-bardeen-5hflh6`**
+- Bấm nút chọn nhánh (góc trên bên trái, đang ghi `main`) → chọn **`feature/admin-panel-next`**
 - Bấm nút xanh **Code** → **Download ZIP** → giải nén ra một thư mục (ví dụ trên Desktop)
 
 ## 3. Mở cửa sổ lệnh tại thư mục code
@@ -54,11 +54,21 @@ Mở trình duyệt, vào **http://127.0.0.1:8000/**
 - Muốn tắt website: quay lại cửa sổ lệnh, bấm **Ctrl + C**.
 - Lần sau chỉ cần làm lại bước 3 và 6.
 
-## Xem lịch hẹn khách đã đặt
+## Admin Panel (quản lý cửa hàng)
 
-Tạo tài khoản quản trị một lần: `py manage.py createsuperuser` (macOS: `python3 manage.py createsuperuser`),
-rồi vào http://127.0.0.1:8000/admin/ → **Lịch hẹn**.
-Khung giờ nhận khách sửa trong `pages/content.py` → `BOOKING_SLOTS`.
+1. Tạo tài khoản Quản lý đầu tiên (một lần): `py manage.py createsuperuser`
+   (macOS: `python3 manage.py createsuperuser`).
+2. Vào **http://127.0.0.1:8000/management/** và đăng nhập.
+3. Vào **Nhân sự & phân quyền** để tạo tài khoản cho nhân viên và chọn vai trò:
+   - **Quản lý**: toàn quyền, báo cáo, cài đặt, nhân sự.
+   - **Nhân viên cửa hàng**: khách hàng, yêu cầu, lịch hẹn, đơn may, chỉnh sửa & hậu mãi,
+     đơn mua online, hỗ trợ khách hàng, sản phẩm; chỉ **xem** kho vải.
+   - **Nhân viên kho**: kho vải — thêm/sửa vải, nhập, xuất, điều chỉnh tồn.
+4. **Cài đặt**: sửa địa chỉ, giờ mở cửa, số điện thoại, mạng xã hội hiển thị trên website.
+5. **Sản phẩm & CMS**: nhập giá và bật “Cho phép mua online” để sản phẩm có nút “Thêm vào giỏ”.
+
+Ảnh tải lên (ảnh vải, ảnh sản phẩm) lưu trong thư mục `media/` — thư mục này không đưa lên GitHub,
+hãy sao lưu riêng. Khung giờ nhận khách sửa trong `pages/content.py` → `BOOKING_SLOTS`.
 
 ## Thay ảnh
 

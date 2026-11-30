@@ -40,8 +40,8 @@ def _answer(reply, links=None, suggestions=None, handoff=False):
 
 
 def _store():
-    from pages.content import STORE
-    return STORE
+    from pages.models import SiteSettings
+    return SiteSettings.load().as_store()
 
 
 def _order_status(code_digits, phone_digits):
@@ -140,14 +140,19 @@ def reply_to(message, state):
         return _answer("Bạn đặt lịch tư vấn và đo may tại tiệm ngay trên website: chọn ngày, khung giờ và nội dung buổi hẹn.",
                        [_link("Đặt lịch hẹn", "appointment")])
 
-    if _has(text, "dia chi", "o dau", "cua hang", "tiem", "gio mo cua", "mo cua", "may gio", "ban do"):
-        store = _store()
-        return _answer(f"{store['name']}: {store['street']}, {store['city']}. {store['visits']} — "
-                       "bạn đặt lịch trước để thợ chuẩn bị nhé.", [_link("Đặt lịch hẹn", "appointment"), _link("Liên hệ", "contact")])
-
     if _has(text, "so dien thoai", "hotline", "zalo", "email", "sdt"):
+        store = _store()
+        if store["phone"] or store["email"]:
+            parts = [f"Điện thoại: {store['phone']}" if store["phone"] else "", f"Email: {store['email']}" if store["email"] else ""]
+            return _answer(" · ".join(p for p in parts if p) + ".", [_link("Liên hệ", "contact")])
         return _answer("Số điện thoại và email của tiệm sẽ được cập nhật trên trang Liên hệ. Bạn có thể để lại thông tin, "
                        "nhân viên sẽ gọi lại.", [_link("Liên hệ", "contact")], ["Gặp nhân viên"])
+
+    if _has(text, "dia chi", "o dau", "cua hang", "tiem", "gio mo cua", "mo cua", "may gio", "ban do"):
+        store = _store()
+        hours = f" Giờ mở cửa: {store['hours']}." if store["hours"] else ""
+        return _answer(f"{store['name']}: {store['street']}, {store['city']}. {store['visits']}.{hours} "
+                       "Bạn đặt lịch trước để thợ chuẩn bị nhé.", [_link("Đặt lịch hẹn", "appointment"), _link("Liên hệ", "contact")])
 
     if _has(text, "gia", "bao nhieu", "chi phi", "bang gia"):
         found = _product_answer(text)

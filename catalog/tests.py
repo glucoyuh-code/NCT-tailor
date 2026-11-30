@@ -13,7 +13,7 @@ from django.urls import reverse
 
 from backoffice.permissions import ROLE_GROUPS
 
-from .models import Category, Product, ProductColor, ProductImage
+from .models import Category, Product, ProductImage
 
 TEMP_MEDIA = tempfile.mkdtemp()
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")

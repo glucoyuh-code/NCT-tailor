@@ -104,20 +104,7 @@ FOOTER_COLUMNS = [
     },
 ]
 
-# Điền URL thật khi có. URL rỗng = biểu tượng hiển thị mờ, chưa bấm được.
-SOCIAL_LINKS = [
-    {"name": "Instagram", "icon": "instagram", "url": ""},
-    {"name": "Facebook", "icon": "facebook", "url": ""},
-    {"name": "TikTok", "icon": "tiktok", "url": ""},
-    {"name": "YouTube", "icon": "youtube", "url": ""},
-]
-
-STORE = {
-    "name": "NCT Tailor",
-    "street": "334 Hải Phòng",
-    "city": "Đà Nẵng, Việt Nam",
-    "visits": "Tiếp khách theo lịch hẹn",
-}
+# Thông tin cửa hàng và mạng xã hội: Admin → Cài đặt (pages.models.SiteSettings).
 
 # Lựa chọn trong popup quốc gia / ngôn ngữ. Mặc định: Việt Nam, Tiếng Việt.
 COUNTRIES = [
@@ -282,12 +269,10 @@ _FEEDBACK_PLACEHOLDERS = [
 FEEDBACK_ALT = {
     2: "Quý ông mặc tuxedo đen ve satin, sơ mi trắng và nơ đen, chỉnh cổ tay áo trước rèm nhung",
     4: "Chú rể và nhóm phù rể mặc vest đen cùng bước xuống cầu thang, ảnh đen trắng",
-    6: "Ba chàng trai mặc blazer navy, sơ mi trắng, cà vạt sọc và giày sneaker, chụp trên nền trắng",
     8: "Ba quý ông mặc tuxedo đen trong buổi tiệc, một người cầm máy ảnh chụp lại",
     10: "Ba quý ông mặc vest công sở, một người lớn tuổi ngồi ghế bành, hai người đứng phía sau",
     14: "Nhóm phù rể giúp chú rể thắt nơ và mang giày trước lễ cưới",
     12: "Áo tuxedo trắng, sơ mi và nơ đen treo trên tường, đôi giày da bóng đặt trên ghế gỗ",
-    16: "Quý ông mặc tuxedo đen và nơ đen, cầm ly cocktail đứng trước rèm nhung vàng",
     1: "Khách hàng đeo kính mặc suit ba mảnh màu xám và cà vạt đỏ đô, ngồi trên ghế trước tủ kính của tiệm",
     3: "Khách hàng mặc suit xám và cà vạt sọc, ngồi cười trên ghế trước cửa tiệm",
     5: "Khách hàng thử suit ba mảnh màu xám than trước gương trong phòng thử của tiệm",

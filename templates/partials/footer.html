@@ -62,7 +62,7 @@
             {% if s.url %}
               <a href="{{ s.url }}" rel="noopener" target="_blank" aria-label="{{ s.name }}">{% include "partials/icon.html" with name=s.icon %}</a>
             {% else %}
-              {# Chưa có URL: điền trong pages/content.py → SOCIAL_LINKS #}
+              {# Chưa có URL: điền ở Admin → Cài đặt #}
               <span class="social__pending" title="Liên kết {{ s.name }} sẽ được cập nhật">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (sắp cập nhật)</span></span>
             {% endif %}
           </li>

@@ -1,5 +1,5 @@
 from django.urls import path
-from . import aftercare_views, appointments, catalog_views, inventory_views, online_order_views, order_views, staff_views, support_views, views
+from . import aftercare_views, appointments, catalog_views, inventory_views, online_order_views, order_views, report_views, staff_views, support_views, views
 
 app_name = 'backoffice'
 
@@ -44,6 +44,10 @@ urlpatterns = [
     path('staff/', staff_views.staff_list, name='staff_list'),
     path('staff/add/', staff_views.staff_create, name='staff_create'),
     path('staff/<int:pk>/', staff_views.staff_edit, name='staff_edit'),
+
+    # Báo cáo & cài đặt
+    path('reports/', report_views.reports, name='reports'),
+    path('settings/', report_views.site_settings, name='site_settings'),
 
     # Sản phẩm & CMS
     path('products/', catalog_views.product_list, name='product_list'),
