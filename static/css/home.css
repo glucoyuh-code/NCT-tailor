@@ -2203,3 +2203,87 @@
 }
 
 
+
+/* ============================================================ ĐIỆN THOẠI (≤ 640px): thu nhỏ & cân đối
+   Tiêu đề, khoảng cách giữa các mục, ảnh tròn câu chuyện và thẻ bộ sưu tập được thu gọn
+   để mỗi mục vừa màn hình điện thoại. Chỉ áp dụng cho trang chủ (home.css). */
+@media (max-width: 640px) {
+  :root {
+    --section: 60px;
+  }
+
+  /* hero */
+  .hero__title {
+    font-size: clamp(2.4rem, 12vw, 3.25rem);
+  }
+
+  /* tiêu đề các mục: cùng một cỡ vừa phải */
+  .sec-title,
+  .voices__title.sec-title {
+    font-size: clamp(1.6rem, 7.6vw, 2.1rem);
+  }
+
+  /* bộ sưu tập: thẻ hẹp hơn, lộ một phần thẻ kế tiếp để thấy có thể vuốt */
+  .collection__grid {
+    grid-auto-columns: 64%;
+    gap: 14px;
+  }
+
+  .look__title {
+    font-size: 1.15rem;
+  }
+
+  .look__text {
+    font-size: var(--t-xs);
+  }
+
+  /* đặt lịch + dịch vụ */
+  .service__title {
+    font-size: 1.6rem;
+  }
+
+  .service__panel {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  /* câu chuyện: phần giới thiệu */
+  .story-intro {
+    gap: 16px;
+    padding-bottom: 44px;
+  }
+
+  .story-intro__lead {
+    font-size: var(--t-base);
+    line-height: 1.65;
+  }
+
+  /* câu chuyện: 4 chương gọn lại */
+  .story__content {
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+
+  .story .chapter {
+    margin-bottom: 44px;
+  }
+
+  .chapter__media-mobile {
+    width: min(54vw, 210px);
+    margin-bottom: 18px;
+    box-shadow: 0 0 0 1px rgba(245, 242, 235, 0.45), 0 0 0 6px rgba(245, 242, 235, 0.08), 0 14px 28px -16px rgba(0, 0, 0, 0.6);
+  }
+
+  .story .chapter__title {
+    font-size: 1.5rem;
+  }
+
+  .story .chapter__text {
+    font-size: var(--t-sm);
+    line-height: 1.65;
+  }
+
+  .story .chapter__body .story__rule {
+    margin-top: 12px;
+  }
+}

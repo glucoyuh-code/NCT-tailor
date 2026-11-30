@@ -1214,9 +1214,19 @@ main:focus {
     display: none;
   }
 
+  /* 4 nút bên phải rộng hơn cột 1fr → cột giữa lấy phần còn lại, logo nằm giữa khoảng trống */
+  .bar {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 8px;
+  }
+
+  .bar > .wordmark {
+    justify-self: center;
+  }
+
   .wordmark {
-    font-size: 1.125rem;
-    letter-spacing: 0.16em;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
   }
 
   .locale {
@@ -1454,7 +1464,19 @@ main:focus {
 
 @media (max-width: 860px) {
   .bk__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 14px;
+  }
+
+  /* Dịch vụ (ô thứ 3) dài nên chiếm cả hàng; bước 2: email và ghi chú cũng vậy */
+  .bk__grid > .bk__field:nth-child(3),
+  .bk__field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .bk__field input,
+  .bk__field select {
+    min-width: 0;
   }
 }
 

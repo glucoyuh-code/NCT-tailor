@@ -93,3 +93,16 @@ class BookingStylesTests(TestCase):
         for selector in (".bk {", ".bk__grid {", ".bk__field input,", ".bk__steplabel {", ".bk--dark {"):
             self.assertIn(selector, style)
         self.assertNotIn(".bk__", Path("static/css/home.css").read_text())
+
+
+class MobileHomepageCssTests(TestCase):
+    """Điện thoại: header không để logo dính 4 nút; trang chủ có khối CSS thu gọn riêng."""
+
+    def test_mobile_rules_present(self):
+        from pathlib import Path
+        style = Path("static/css/style.css").read_text()
+        home = Path("static/css/home.css").read_text()
+        self.assertIn("grid-template-columns: auto 1fr auto;", style)
+        self.assertIn("ĐIỆN THOẠI (≤ 640px): thu nhỏ & cân đối", home)
+        self.assertIn("--section: 60px;", home)
+        self.assertIn("grid-template-columns: 1fr 1fr;", style)        # form đặt lịch 2 cột trên điện thoại
