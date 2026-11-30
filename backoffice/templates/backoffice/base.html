@@ -277,6 +277,10 @@
                class="{% if request.resolver_match.url_name|slice:':15' == 'tailoring_order' %}active{% endif %}">
                 ✂ &nbsp; Đơn may
             </a>
+            <a href="{% url 'backoffice:aftercare_list' %}"
+               class="{% if request.resolver_match.url_name|slice:':9' == 'aftercare' %}active{% endif %}">
+                ⟲ &nbsp; Chỉnh sửa & hậu mãi
+            </a>
             <a href="{% url 'backoffice:fabric_list' %}"
                class="{% if request.resolver_match.url_name|slice:':6' == 'fabric' %}active{% endif %}">
                 ▧ &nbsp; Kho vải

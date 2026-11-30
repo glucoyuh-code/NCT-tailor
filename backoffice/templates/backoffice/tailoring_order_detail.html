@@ -384,6 +384,18 @@
             <p class="muted" style="margin-bottom:0;font-size:12px">Kho chỉ thay đổi khi lập phiếu xuất / nhập trả; sửa đơn không trừ kho lần nữa.</p>
         </section>
 
+        <section class="panel od-section" id="hau-mai">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                <h2 style="margin:0">Chỉnh sửa & hậu mãi</h2>
+                <a class="btn btn-secondary" href="{% url 'backoffice:aftercare_create' %}?order={{ order.pk }}">+ Tạo phiếu chỉnh sửa</a>
+            </div>
+            {% for t in order.alteration_tickets.all %}
+            <p style="margin:8px 0;font-size:13px"><a href="{% url 'backoffice:aftercare_detail' t.pk %}"><strong>{{ t.code }}</strong></a> · {{ t.garment }} · {{ t.get_status_display }} · {{ t.get_fee_type_display }}</p>
+            {% empty %}
+            <p class="muted" style="margin:0">Chưa có phiếu chỉnh sửa cho đơn này.</p>
+            {% endfor %}
+        </section>
+
         <section class="panel od-section">
             <h2>Số đo sử dụng cho đơn</h2>
 

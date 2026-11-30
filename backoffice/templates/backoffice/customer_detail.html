@@ -610,6 +610,19 @@
 
 </section>
 
+<!-- PHIẾU CHỈNH SỬA & HẬU MÃI -->
+<section class="panel full-panel">
+    <div class="ap-panel-head">
+        <h2>Chỉnh sửa & hậu mãi · {{ customer.alteration_tickets.count }}</h2>
+        <a class="btn btn-small" href="{% url 'backoffice:aftercare_create' %}?customer={{ customer.pk }}">+ Tạo phiếu chỉnh sửa</a>
+    </div>
+    {% for t in customer.alteration_tickets.all %}
+    <p style="margin:8px 0;font-size:13px"><a href="{% url 'backoffice:aftercare_detail' t.pk %}"><strong>{{ t.code }}</strong></a> · {{ t.garment }} · {{ t.get_status_display }} · {{ t.get_fee_type_display }}</p>
+    {% empty %}
+    <p class="muted" style="margin:0">Chưa có phiếu chỉnh sửa.</p>
+    {% endfor %}
+</section>
+
 <!-- LỊCH HẸN TẠI CỬA HÀNG -->
 <section class="panel full-panel">
     <div class="ap-panel-head">

@@ -596,6 +596,19 @@
     </p>
 </section>
 
+<!-- PHIẾU CHỈNH SỬA & HẬU MÃI -->
+<section class="panel detail-panel">
+    <div class="order-panel-head">
+        <h2>Phiếu chỉnh sửa & hậu mãi</h2>
+        <a class="btn btn-small" href="{% url 'backoffice:aftercare_create' %}?request={{ service_request.pk }}">+ Tạo phiếu chỉnh sửa</a>
+    </div>
+    {% for t in service_request.alteration_tickets.all %}
+    <p style="margin:8px 0;font-size:13px"><a href="{% url 'backoffice:aftercare_detail' t.pk %}"><strong>{{ t.code }}</strong></a> · {{ t.garment }} · {{ t.get_status_display }} · {{ t.get_fee_type_display }}</p>
+    {% empty %}
+    <p class="muted" style="margin:0">Chưa có phiếu chỉnh sửa cho yêu cầu này.</p>
+    {% endfor %}
+</section>
+
 <!-- ĐƠN MAY LIÊN QUAN -->
 <section class="panel detail-panel">
     <div class="order-panel-head">
