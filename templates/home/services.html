@@ -1,5 +1,5 @@
-{% comment %} 07 + 08 — Đặt lịch (trái, có form đặt lịch) và Thuê đồ (phải). Xếp dọc trên mobile. {% endcomment %}
-<section class="services" id="dat-lich" aria-label="Đặt lịch và thuê trang phục">
+{% comment %} 07 + 08 — Đặt lịch (trái, có form đặt lịch) và 3 dịch vụ chính (phải). Xếp dọc trên mobile. {% endcomment %}
+<section class="services" id="dat-lich" aria-label="Đặt lịch và dịch vụ NCT Tailor">
   <article class="service service--booking" aria-labelledby="booking-title">
     <div class="service__panel">
       <h2 class="service__title" id="booking-title">Đặt lịch may đo</h2>
@@ -8,12 +8,15 @@
     </div>
   </article>
 
-  <article class="service service--rental" aria-labelledby="rental-title">
-    {% include "partials/media.html" with m=rental sizes="(min-width: 900px) 50vw, 100vw" %}
+  <article class="service service--offer" aria-labelledby="offer-title">
+    {% include "partials/media.html" with m=services_teaser sizes="(min-width: 900px) 50vw, 100vw" %}
     <div class="service__body">
-      <h2 class="service__title" id="rental-title">Thuê trang phục</h2>
-      <p class="service__text">Khám phá dịch vụ thuê vest và trang phục sự kiện.</p>
-      <a class="text-cta" href="{% url 'rental' %}">Xem dịch vụ thuê →</a>
+      <h2 class="service__title" id="offer-title">Dịch vụ NCT</h2>
+      <ul class="service__links" role="list">
+        <li><a href="{% url 'personal_tailoring' %}">May đo cá nhân &amp; Bespoke</a></li>
+        <li><a href="{% url 'group_tailoring' %}">May đo theo nhóm</a></li>
+        <li><a href="{% url 'alterations' %}">Chỉnh sửa &amp; hậu mãi</a></li>
+      </ul>
       <a class="text-cta" href="{% url 'services' %}">Xem tất cả dịch vụ →</a>
     </div>
   </article>

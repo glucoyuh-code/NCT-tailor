@@ -7,11 +7,9 @@ from pages.models import Booking
 
 
 SERVICE_TO_BOOKING = {
-    "bespoke": "bespoke",
-    "rental": "rental",
+    "personal": "bespoke",
+    "corporate": "group",
     "alteration": "alteration",
-    "personal": "consult",
-    "corporate": "bespoke",
     "other": "consult",
 }
 

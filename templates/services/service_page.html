@@ -73,6 +73,34 @@
   </div>
 </section>
 
+{# ------------------------------------------------------------------ PHƯƠNG PHÁP (May đo cá nhân: tiêu chuẩn / Bespoke) #}
+{% if service.methods %}
+<section class="sv-section sv-section--flush sv-methods" aria-labelledby="sv-methods-title">
+  <div class="sv-wrap">
+    <header class="sv-head">
+      <p class="sv-kicker">Phương pháp may đo</p>
+      <h2 class="sv-h2" id="sv-methods-title">{{ service.methods_title }}</h2>
+      <p class="sv-body">{{ service.methods_intro }}</p>
+    </header>
+    <ul class="sv-methods__list" role="list">
+      {% for m in service.methods %}
+        <li class="sv-method{% if m.featured %} sv-method--featured{% endif %}">
+          <p class="sv-method__kicker">{{ m.kicker }}</p>
+          <h3 class="sv-method__name">{{ m.name }}</h3>
+          <p class="sv-method__text">{{ m.text }}</p>
+          <ul class="sv-method__points" role="list">
+            {% for point in m.points %}
+              <li>{% include "services/_icon.html" with name="check" %}<span>{{ point }}</span></li>
+            {% endfor %}
+          </ul>
+          <p class="sv-method__fit">{{ m.fit }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 {# ------------------------------------------------------------------ BENEFITS (thẻ ảnh) #}
 <section class="sv-section sv-section--tint" aria-labelledby="sv-benefit-title">
   <div class="sv-wrap">
@@ -157,7 +185,7 @@
 
       <p class="sv-form__legend"><span class="sv-req">*</span> Thông tin bắt buộc</p>
 
-      {# ===== 01. Thông tin liên hệ (giống nhau ở cả 5 dịch vụ) ===== #}
+      {# ===== 01. Thông tin liên hệ (giống nhau ở cả 3 dịch vụ) ===== #}
       <fieldset class="sv-step-block">
         <legend class="sv-block-head">
           <span class="sv-block-head__no">01</span>
@@ -205,8 +233,6 @@
               {% for field in form.measurement_fields %}{% include "services/_field.html" %}{% endfor %}
             </div>
           </div>
-        {% elif form.measurement_mode == "rental" %}
-          <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="ruler" %}<span>Chỉ cần chiều cao và cân nặng — chúng tôi chuẩn bị sẵn size để bạn thử.</span></p>
         {% elif service.service_type == "corporate" %}
           <p class="sv-note sv-note--compact">{% include "services/_icon.html" with name="pin" %}<span>Không cần số đo từng người — thợ sẽ đo trực tiếp từng thành viên.</span></p>
         {% else %}

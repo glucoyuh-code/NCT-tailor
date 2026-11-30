@@ -126,7 +126,7 @@ def _prefill(service_request, customer):
     if service_request:
         initial["service"] = SERVICE_TO_BOOKING.get(service_request.service_type, "consult")
         details = {d.get("key"): d.get("value") for d in service_request.service_details or []}
-        for key in ("headcount", "quantity"):
+        for key in ("headcount",):
             if str(details.get(key, "")).isdigit():
                 initial["people"] = min(int(details[key]), content.BOOKING_MAX_PEOPLE)
         day = service_request.preferred_date

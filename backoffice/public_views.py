@@ -1,8 +1,8 @@
 """
 Đặt dịch vụ Online — trang công khai, khách không cần đăng nhập.
 
-- Mỗi trang dịch vụ (/bespoke/, /rental/, /alterations/,
-  /personal-tailoring/, /group-tailoring/) có form đặt dịch vụ riêng.
+- Mỗi trang dịch vụ (/personal-tailoring/, /group-tailoring/, /alterations/)
+  có form đặt dịch vụ riêng. /bespoke/ và /rental/ cũ chuyển về May đo cá nhân.
 - /service-request/ là trang tổng để khách chọn dịch vụ.
 - Dữ liệu lưu vào Customer + ServiceRequest, xem ở /management/.
 
@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from .models import Customer, ServiceRequest
 from .public_forms import QuickServiceForm, ServiceBookingForm
-from .service_catalog import SERVICES, get_service, service_nav
+from .service_catalog import LEGACY_SLUGS, SERVICES, get_service, service_nav
 
 
 FORM_ANCHOR = "dat-dich-vu"
@@ -94,7 +94,7 @@ HUB_FORM_ANCHOR = "dat-nhanh"
 def public_service_request(request):
     """
     Trang tổng Dịch vụ NCT Tailor: giới thiệu, form đặt nhanh,
-    danh sách 5 dịch vụ (cuộn để xem từng dịch vụ).
+    danh sách 3 dịch vụ (cuộn để xem từng dịch vụ).
     """
     services = service_nav()
 
@@ -110,10 +110,11 @@ def public_service_request(request):
             }
             return redirect("public_service_success")
     else:
-        # Đường dẫn cũ /service-request/?service=rental → trang dịch vụ tương ứng.
+        # Đường dẫn cũ /service-request/?service=alteration → trang dịch vụ tương ứng.
         wanted = request.GET.get("service", "")
         legacy = {
-            "bespoke": "bespoke", "rental": "rental", "alteration": "alterations",
+            **LEGACY_SLUGS,
+            "alteration": "alterations",
             "personal": "personal-tailoring", "corporate": "group-tailoring",
         }
         slug = legacy.get(wanted) or (wanted if wanted in SERVICES else None)

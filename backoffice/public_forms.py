@@ -2,14 +2,13 @@
 Form Đặt dịch vụ Online (khách không cần đăng nhập).
 
 ServiceBookingForm chỉ tạo những trường mà dịch vụ cần — cấu hình nằm ở
-backoffice/service_catalog.py. Vì vậy form Bespoke, Thuê, Sửa đồ,
-Personal và Group có trường nhập khác nhau cả trên giao diện lẫn khi kiểm tra.
+backoffice/service_catalog.py. Vì vậy form May đo cá nhân, May đo theo nhóm
+và Chỉnh sửa & hậu mãi có trường nhập khác nhau cả trên giao diện lẫn khi kiểm tra.
 """
 
 from django import forms
 from django.utils import timezone
 
-from pages import content
 
 
 # ---------------------------------------------------------------- lựa chọn
@@ -50,25 +49,6 @@ BUDGET_CHOICES = [
     ("advise", "Cần tư vấn"),
 ]
 
-RENTAL_EVENT_CHOICES = [
-    ("", "Chọn dịp"),
-    ("wedding", "Tiệc cưới / phù rể"),
-    ("gala", "Dạ tiệc / gala"),
-    ("graduation", "Lễ tốt nghiệp"),
-    ("photo", "Chụp hình"),
-    ("business", "Sự kiện công việc"),
-    ("other", "Khác"),
-]
-
-SIZE_CHOICES = [
-    ("", "Chưa rõ"),
-    ("S", "S"),
-    ("M", "M"),
-    ("L", "L"),
-    ("XL", "XL"),
-    ("XXL", "XXL"),
-]
-
 ALTERATION_ITEM_CHOICES = [
     ("jacket", "Áo vest"),
     ("trousers", "Quần âu"),
@@ -85,12 +65,20 @@ ALTERATION_WORK_CHOICES = [
     ("length", "Chỉnh dài áo"),
     ("lining", "Thay lót / khuy"),
     ("repair", "Vá, sửa đường may"),
+    ("refit", "Chỉnh lại đồ may tại NCT"),
+    ("press", "Là hơi, phục hồi phom"),
     ("other", "Khác"),
 ]
 
 YES_NO_CHOICES = [
     ("yes", "Có"),
     ("no", "Không"),
+]
+
+TAILORING_METHOD_CHOICES = [
+    ("standard", "May đo tiêu chuẩn"),
+    ("bespoke", "Bespoke — rập riêng, nhiều buổi thử"),
+    ("advise", "Chưa chắc — cần tư vấn"),
 ]
 
 CONSULT_FOCUS_CHOICES = [
@@ -124,12 +112,6 @@ GROUP_TYPE_CHOICES = [
     ("other", "Khác"),
 ]
 
-GROUP_MODE_CHOICES = [
-    ("tailor", "May đo"),
-    ("rent", "Thuê"),
-    ("mix", "Kết hợp may & thuê"),
-]
-
 CONTACT_CHANNEL_CHOICES = [
     ("phone", "Gọi điện"),
     ("zalo", "Zalo"),
@@ -140,14 +122,6 @@ MEASUREMENT_MODE_CHOICES = [
     ("no", "Chưa có — nhờ NCT đo giúp"),
     ("yes", "Tôi đã có số đo"),
 ]
-
-
-def rental_product_choices():
-    names = [p["name"] for p in content.PRODUCTS.get("suits", [])]
-    return (
-        [("", "Chọn mẫu suit"), ("Cần tư vấn chọn mẫu", "Chưa chọn — cần tư vấn")]
-        + [(n, n) for n in names]
-    )
 
 
 # ---------------------------------------------------------------- hướng dẫn số đo
@@ -170,15 +144,13 @@ TAILOR_MEASUREMENTS = [
     "height", "weight", "neck", "shoulder", "chest",
     "waist", "hip", "sleeve_length", "shirt_length", "trouser_length",
 ]
-RENTAL_MEASUREMENTS = ["height", "weight"]
 
 # Trường riêng của dịch vụ được lưu vào ServiceRequest.service_details.
 DETAIL_FIELDS = [
-    "garments", "occasion", "fabric", "budget",
-    "rental_event", "quantity", "return_date", "usual_size",
+    "garments", "tailoring_method", "occasion", "fabric", "budget",
     "alteration_items", "item_count", "bought_at_nct", "alteration_works",
     "consult_focus", "consult_format", "style_pref",
-    "organization", "group_type", "headcount", "group_mode", "onsite_measure",
+    "organization", "group_type", "headcount", "onsite_measure",
     "contact_channel",
 ]
 
@@ -236,35 +208,19 @@ def _build_field(name, config):
         return forms.ChoiceField(label="Chất liệu mong muốn", choices=FABRIC_CHOICES, required=False)
     if name == "budget":
         return forms.ChoiceField(label="Ngân sách dự kiến", choices=BUDGET_CHOICES, required=False)
+    if name == "tailoring_method":
+        return forms.ChoiceField(
+            label="Phương pháp may đo",
+            choices=TAILORING_METHOD_CHOICES,
+            widget=forms.RadioSelect,
+            initial="advise",
+        )
     if name == "product_name":
-        if config.get("measurements") == "rental":
-            return forms.ChoiceField(
-                label="Mẫu muốn thuê",
-                choices=rental_product_choices(),
-                error_messages={"required": "Vui lòng chọn mẫu hoặc “Chưa chọn — cần tư vấn”."},
-            )
         return forms.CharField(
             label=config.get("product_label", "Mẫu tham khảo"),
             max_length=200,
             required=False,
             widget=forms.TextInput(attrs={"placeholder": config.get("product_placeholder", "")}),
-        )
-    if name == "rental_event":
-        return forms.ChoiceField(label="Dịp sử dụng", choices=RENTAL_EVENT_CHOICES, required=False)
-    if name == "quantity":
-        return forms.IntegerField(
-            label="Số bộ cần thuê", min_value=1, max_value=30, initial=1,
-            widget=forms.NumberInput(attrs={"inputmode": "numeric"}),
-        )
-    if name == "return_date":
-        return forms.DateField(
-            label="Ngày hoàn trả dự kiến", required=False,
-            input_formats=["%Y-%m-%d"], widget=_date_widget(),
-        )
-    if name == "usual_size":
-        return forms.ChoiceField(
-            label="Size áo thường mặc", choices=SIZE_CHOICES, required=False,
-            help_text="Không bắt buộc — giúp chúng tôi chuẩn bị thêm size dự phòng.",
         )
     if name == "alteration_items":
         return forms.MultipleChoiceField(
@@ -319,11 +275,6 @@ def _build_field(name, config):
         return forms.IntegerField(
             label="Số người", min_value=2, max_value=500,
             widget=forms.NumberInput(attrs={"inputmode": "numeric", "placeholder": "Tối thiểu 2"}),
-        )
-    if name == "group_mode":
-        return forms.ChoiceField(
-            label="Hình thức", choices=GROUP_MODE_CHOICES,
-            widget=forms.RadioSelect, initial="tailor",
         )
     if name == "onsite_measure":
         return forms.BooleanField(
@@ -436,15 +387,10 @@ class ServiceBookingForm(forms.Form):
 
         # Giữ ngày tối thiểu là hôm nay trên lịch chọn ngày.
         today = timezone.localdate().isoformat()
-        for name in ("preferred_date", "return_date"):
-            if name in self.fields:
-                self.fields[name].widget.attrs["min"] = today
+        if "preferred_date" in self.fields:
+            self.fields["preferred_date"].widget.attrs["min"] = today
 
     def _make_field(self, name):
-        if name in RENTAL_MEASUREMENTS and self.measurement_mode == "rental":
-            field = _measure_field(name, required=True)
-            field.error_messages["required"] = "Cần thông tin này để chọn size."
-            return field
         return _build_field(name, self.config)
 
     # ------------------------------------------------------------ cho template
@@ -497,11 +443,6 @@ class ServiceBookingForm(forms.Form):
     def clean(self):
         data = super().clean()
 
-        # Ngày hoàn trả không trước ngày nhận.
-        start, end = data.get("preferred_date"), data.get("return_date")
-        if start and end and end < start:
-            self.add_error("return_date", "Ngày hoàn trả phải sau hoặc trùng ngày nhận đồ.")
-
         # Địa chỉ chỉ bắt buộc khi khách chọn gặp tại nhà / đo tại đơn vị.
         needs_address = (
             data.get("consult_format") == "home"
@@ -515,9 +456,7 @@ class ServiceBookingForm(forms.Form):
 
         # Số đo: chỉ ghi nhận khi dịch vụ cần, và khi khách chọn "đã có số đo".
         keys = []
-        if self.measurement_mode == "rental":
-            keys = RENTAL_MEASUREMENTS
-        elif self.measurement_mode == "optional" and data.get("has_measurements") == "yes":
+        if self.measurement_mode == "optional" and data.get("has_measurements") == "yes":
             keys = TAILOR_MEASUREMENTS
             if not any(data.get(k) is not None for k in keys) and not any(
                 k in self.errors for k in keys
@@ -578,7 +517,7 @@ QUICK_FORM_CONFIG = {
 
 class QuickServiceForm(ServiceBookingForm):
     """
-    Form ngắn ở trang tổng /service-request/: khách chọn 1 trong 5 dịch vụ
+    Form ngắn ở trang tổng /service-request/: khách chọn 1 trong 3 dịch vụ
     và để lại liên hệ. Chi tiết (số đo, lựa chọn riêng) nằm ở form của
     từng trang dịch vụ.
     """
@@ -588,7 +527,7 @@ class QuickServiceForm(ServiceBookingForm):
         self.service_map = {s["slug"]: s for s in services}
         self.fields["service_slug"] = forms.ChoiceField(
             label="Dịch vụ bạn quan tâm",
-            choices=[(s["slug"], s["name_en"]) for s in services],
+            choices=[(s["slug"], s["title"]) for s in services],
             widget=forms.RadioSelect,
             error_messages={"required": "Vui lòng chọn một dịch vụ."},
         )

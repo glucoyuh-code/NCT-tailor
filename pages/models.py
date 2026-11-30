@@ -83,9 +83,9 @@ class Booking(models.Model):
 
     @property
     def service_label(self):
-        from .content import BOOKING_SERVICES
+        from .content import BOOKING_SERVICES, LEGACY_BOOKING_SERVICES
 
-        return dict(BOOKING_SERVICES).get(self.service, self.service)
+        return dict(BOOKING_SERVICES + LEGACY_BOOKING_SERVICES).get(self.service, self.service)
 
     @property
     def is_active(self):

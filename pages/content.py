@@ -35,11 +35,9 @@ MENU_GROUPS = [
         "title": "Dịch vụ",
         "links": [
             ("Tất cả dịch vụ", "services"),
-            ("May đo theo yêu cầu", "bespoke"),
-            ("Thuê vest & trang phục", "rental"),
-            ("Sửa đồ", "alterations"),
-            ("May đo cá nhân", "personal_tailoring"),
-            ("May đồng phục & sự kiện", "group_tailoring"),
+            ("May đo cá nhân & Bespoke", "personal_tailoring"),
+            ("May đo theo nhóm", "group_tailoring"),
+            ("Chỉnh sửa & hậu mãi", "alterations"),
         ],
     },
     {
@@ -78,9 +76,9 @@ FOOTER_COLUMNS = [
         "title": "Dịch vụ",
         "links": [
             ("Tất cả dịch vụ", "services"),
-            ("May đo theo yêu cầu", "bespoke"),
-            ("Thuê trang phục", "rental"),
-            ("Sửa đồ", "alterations"),
+            ("May đo cá nhân", "personal_tailoring"),
+            ("May đo theo nhóm", "group_tailoring"),
+            ("Chỉnh sửa & hậu mãi", "alterations"),
             ("Đặt lịch hẹn", "appointment"),
         ],
     },
@@ -242,7 +240,7 @@ def home_context():
             },
         ],
         "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
-        "rental": slot("rental", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen", "draft-rental", "tủ vest cho thuê, gần vuông"),
+        "services_teaser": slot("home-services", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen", "draft-services", "nhóm khách mặc vest đồng bộ, gần vuông"),
         "chapters": [
             {
                 "title": "Cuộc trò chuyện",
@@ -431,12 +429,16 @@ COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
 # Khung giờ nhận khách (sửa theo giờ mở cửa thật của tiệm). Mỗi khung nhận 1 lượt đặt.
 BOOKING_SLOTS = ["09:00", "10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30"]
 BOOKING_SERVICES = [
-    ("bespoke", "May đo vest"),
+    ("bespoke", "May đo vest (cá nhân / Bespoke)"),
     ("shirt", "May sơ mi"),
     ("wedding", "Vest cưới"),
-    ("rental", "Thuê trang phục"),
-    ("alteration", "Sửa đồ"),
+    ("group", "May đo theo nhóm"),
+    ("alteration", "Chỉnh sửa & hậu mãi"),
     ("consult", "Tư vấn chọn vải"),
+]
+# Nội dung lịch hẹn không còn nhận đặt mới — chỉ để hiển thị lịch hẹn cũ.
+LEGACY_BOOKING_SERVICES = [
+    ("rental", "Thuê trang phục (đã ngừng)"),
 ]
 BOOKING_MAX_PEOPLE = 10
 BOOKING_DAYS_AHEAD = 60

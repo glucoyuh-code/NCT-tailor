@@ -2,6 +2,7 @@
 """Đường dẫn của các trang NCT Tailor. Trang chủ là path rỗng, tức là /."""
 
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import views
 from backoffice import public_views
@@ -25,12 +26,18 @@ CONTENT_PAGES = [
 ]
 
 # Trang dịch vụ có form đặt dịch vụ online riêng (backoffice/service_catalog.py)
+# NCT Tailor có 3 dịch vụ: May đo cá nhân (gồm Bespoke), May đo theo nhóm,
+# Chỉnh sửa & hậu mãi.
 SERVICE_PAGES = [
-    ("bespoke", "bespoke"),
-    ("rental", "rental"),
-    ("alterations", "alterations"),
     ("personal-tailoring", "personal_tailoring"),
     ("group-tailoring", "group_tailoring"),
+    ("alterations", "alterations"),
+]
+
+# Địa chỉ cũ: Bespoke đã gộp vào May đo cá nhân; NCT không cho thuê trang phục.
+LEGACY_SERVICE_REDIRECTS = [
+    ("bespoke", "personal_tailoring"),
+    ("rental", "personal_tailoring"),
 ]
 
 urlpatterns = [
@@ -61,6 +68,13 @@ urlpatterns = [
             name=name,
         )
         for slug, name in SERVICE_PAGES
+    ],
+    *[
+        path(
+            f"{slug}/",
+            RedirectView.as_view(pattern_name=target, permanent=True),
+        )
+        for slug, target in LEGACY_SERVICE_REDIRECTS
     ],
 
     # Sản phẩm và Virtual Try-On
