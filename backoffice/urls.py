@@ -1,5 +1,5 @@
 from django.urls import path
-from . import aftercare_views, appointments, catalog_views, inventory_views, online_order_views, order_views, views
+from . import aftercare_views, appointments, catalog_views, inventory_views, online_order_views, order_views, support_views, views
 
 app_name = 'backoffice'
 
@@ -35,6 +35,10 @@ urlpatterns = [
     path('aftercare/add/', aftercare_views.ticket_create, name='aftercare_create'),
     path('aftercare/<int:pk>/', aftercare_views.ticket_detail, name='aftercare_detail'),
     path('aftercare/<int:pk>/edit/', aftercare_views.ticket_edit, name='aftercare_edit'),
+
+    # Hỗ trợ khách hàng
+    path('support/', support_views.ticket_list, name='support_list'),
+    path('support/<int:pk>/', support_views.ticket_detail, name='support_detail'),
 
     # Sản phẩm & CMS
     path('products/', catalog_views.product_list, name='product_list'),

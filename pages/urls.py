@@ -7,6 +7,7 @@ from django.views.generic import RedirectView
 from . import views
 from backoffice import public_views
 from shop import views as shop_views
+from support import views as support_views
 
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
@@ -153,6 +154,11 @@ urlpatterns = [
 
     # Những chức năng còn lại
     path("track-order/", shop_views.track_order, name="track_order"),
+
+    # Hỗ trợ khách hàng + chatbot
+    path("support/", support_views.support_page, name="support"),
+    path("api/chat/", support_views.chat_api, name="chat_api"),
+    path("api/chat/handoff/", support_views.chat_handoff, name="chat_handoff"),
 
     path(
         "account/",

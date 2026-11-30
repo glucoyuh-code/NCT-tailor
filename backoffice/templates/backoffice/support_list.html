@@ -1,0 +1,52 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Hỗ trợ khách hàng | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Hệ thống / Hỗ trợ khách hàng</p>
+        <h1>Yêu cầu hỗ trợ</h1>
+        <p class="muted">Từ trang Hỗ trợ khách hàng và chatbot trên website (kèm đoạn chat).</p>
+    </div>
+</div>
+<div class="inv-metrics">
+    <a class="inv-metric{% if new_count %} inv-metric--alert{% endif %}" href="?status=new"><span class="muted">Mới, chưa xử lý</span><strong>{{ new_count }}</strong></a>
+    <a class="inv-metric" href="?status=open"><span class="muted">Đang mở</span><strong>{{ open_count }}</strong><small>Mới / đang xử lý / chờ khách</small></a>
+    <a class="inv-metric" href="?source=chatbot&status=open"><span class="muted">Từ chatbot (đang mở)</span><strong>{{ chatbot_count }}</strong><small>Kèm đoạn chat</small></a>
+</div>
+<div class="panel">
+    <form method="get" class="inv-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Mã HT, tên, SĐT, nội dung, mã đơn"></label>
+        <label>Trạng thái<select name="status"><option value="">Tất cả</option><option value="open" {% if selected_status == 'open' %}selected{% endif %}>Đang mở</option>{% for v, l in status_choices %}<option value="{{ v }}" {% if selected_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label>Chủ đề<select name="topic"><option value="">Tất cả</option>{% for v, l in topic_choices %}<option value="{{ v }}" {% if selected_topic == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label style="flex:0;min-width:auto;display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" name="mine" value="1" {% if mine %}checked{% endif %} style="width:auto"> Việc của tôi</label>
+        <button class="btn" type="submit">Lọc</button>
+        {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}">{% endif %}
+        {% if keyword or selected_status or selected_topic or mine or selected_source %}<a class="btn btn-secondary" href="{% url 'backoffice:support_list' %}">Xóa lọc</a>{% endif %}
+    </form>
+    <div class="inv-table-wrap"><table class="inv-table">
+        <thead><tr><th>Mã</th><th>Ngày gửi</th><th>Khách</th><th>Chủ đề</th><th>Nội dung</th><th>Nguồn</th><th>Phụ trách</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        {% for t in tickets %}
+        <tr>
+            <td><a href="{% url 'backoffice:support_detail' t.pk %}">{{ t.code }}</a></td>
+            <td>{{ t.created_at|date:'d/m/Y H:i' }}</td>
+            <td><strong>{{ t.full_name }}</strong><div class="muted">{{ t.phone }}</div></td>
+            <td>{{ t.get_topic_display }}{% if t.reference %}<div class="muted">{{ t.reference }}</div>{% endif %}</td>
+            <td>{{ t.message|truncatechars:70 }}</td>
+            <td><span class="inv-pill">{{ t.get_source_display }}</span></td>
+            <td>{{ t.assigned_to.username|default:'—' }}</td>
+            <td><span class="{% if t.status == 'new' %}stock-badge stock-badge--low{% elif t.is_open %}inv-pill{% else %}inv-pill inv-pill--off{% endif %}">{{ t.get_status_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="8" class="inv-empty">Chưa có yêu cầu hỗ trợ{% if keyword or selected_status or selected_topic or mine %} phù hợp{% endif %}.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="inv-pagination">
+        {% if page_obj.has_previous %}<a href="?{{ filter_query }}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{{ filter_query }}&page={{ page_obj.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

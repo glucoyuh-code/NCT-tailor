@@ -296,7 +296,10 @@
 
             <div class="nav-label">Hệ thống</div>
 
-            <a href="#">✉ &nbsp; Hỗ trợ khách hàng</a>
+            <a href="{% url 'backoffice:support_list' %}"
+               class="{% if request.resolver_match.url_name|slice:':7' == 'support' %}active{% endif %}">
+                ✉ &nbsp; Hỗ trợ khách hàng
+            </a>
             <a href="#">♧ &nbsp; Nhân sự & phân quyền</a>
             <a href="#">⚙ &nbsp; Cài đặt</a>
         </nav>

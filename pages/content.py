@@ -46,7 +46,8 @@ MENU_GROUPS = [
             ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
             ("Theo dõi đơn hàng", "track_order"),
-            ("Hỗ trợ khách hàng", "faqs"),
+            ("Hỗ trợ khách hàng", "support"),
+            ("Câu hỏi thường gặp", "faqs"),
         ],
     },
     {
@@ -87,7 +88,7 @@ FOOTER_COLUMNS = [
         "links": [
             ("Liên hệ", "contact"),
             ("Theo dõi đơn hàng", "track_order"),
-            ("Hỗ trợ khách hàng", "faqs"),
+            ("Hỗ trợ khách hàng", "support"),
             ("Chính sách & hướng dẫn", "policies"),
         ],
     },

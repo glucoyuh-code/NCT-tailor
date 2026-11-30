@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'catalog',
     'shop',
     'aftercare',
+    'support',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',
 ]
