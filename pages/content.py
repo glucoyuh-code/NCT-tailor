@@ -247,22 +247,22 @@ def home_context():
             {
                 "title": "Cuộc trò chuyện",
                 "text": "Mọi bộ đồ bắt đầu từ câu hỏi bạn sẽ mặc nó ở đâu: văn phòng, lễ cưới hay một buổi tối dài. Hãy mang theo chiếc áo bạn hay mặc nhất, chúng tôi bắt đầu từ đó.",
-                "media": slot("story-conversation", "Khách mặc tuxedo đen thắt nơ chỉnh cổ tay áo trước rèm nhung", "draft-conversation", "khách và thợ may trò chuyện, dọc 4:5"),
+                "media": slot("story-wide-atelier", "Phòng tư vấn NCT Tailor với bộ suit sọc navy hai hàng khuy trên ma-nơ-canh", "draft-conversation", "phòng tư vấn, ngang 16:9"),
             },
             {
                 "title": "Số đo",
                 "text": "Dáng đứng của bạn được dựng thành một bộ rập giấy riêng. Rập được lưu tại tiệm, để lần may sau bắt đầu xa hơn một bước.",
-                "media": slot("story-measure", "Bàn tay thợ cầm thước dây đo trên các mảnh rập giấy", "draft-measure", "thước dây trên rập giấy, dọc 4:5"),
+                "media": slot("story-wide-pattern", "Đôi tay thợ đặt rập lên vải navy trên bàn cắt kẻ ô", "draft-measure", "dựng rập trên bàn cắt, ngang 16:9"),
             },
             {
                 "title": "Chất liệu",
                 "text": "Len, linen và vải sơ mi được so sánh dưới ánh sáng tự nhiên, ngay trên tay bạn, không chọn qua một tấm ảnh nhỏ.",
-                "media": slot("story-cloth", "Cận cảnh cổ áo sơ mi navy", "cloth-herringbone", "cận chất liệu vải, dọc 4:5"),
+                "media": slot("story-wide-cloth", "Chân vịt máy may bằng đồng chạy đường chỉ trên vải navy, bên cạnh cây kéo", "cloth-herringbone", "cận chất liệu vải, ngang 16:9"),
             },
             {
                 "title": "Thử đồ",
                 "text": "Độ cân, cổ áo và độ dài được đánh phấn, chỉnh sửa trước khi bộ đồ rời 334 Hải Phòng.",
-                "media": slot("story-fitting", "Khách mặc suit xám ngồi trước cửa hàng, mỉm cười", "draft-fitting", "áo vest lược có vết phấn, dọc 4:5"),
+                "media": slot("story-wide-cutting", "Tay thợ cầm kéo đồng cắt theo đường phấn trên vải navy", "draft-fitting", "cắt vải theo đường phấn, ngang 16:9"),
             },
         ],
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
