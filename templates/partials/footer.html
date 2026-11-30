@@ -1,62 +1,86 @@
 {% load static %}
+{% comment %}
+  Footer: dải trắng phía trên (nút Đặt lịch hẹn ở giữa), dải navy phía dưới (chữ chạy + các hàng liên kết).
+  Hai nhóm người mẫu đứng hai bên, cao bằng cả footer; mọi nội dung nằm ở cột giữa.
+  Ảnh: static/images/footer-figure-left.webp / -right.webp (cắt từ footer-figures.webp).
+  Điện thoại: ảnh đầy đủ thành băng ảnh phía trên, nội dung xếp dưới. CSS: style.css → footer.
+{% endcomment %}
 <footer class="site-footer">
-  <div class="footer__top">
+  <img class="footer__fig footer__fig--left" src="{% static 'images/footer-figure-left.webp' %}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="490" height="1080">
+  <img class="footer__fig footer__fig--right" src="{% static 'images/footer-figure-right.webp' %}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="530" height="1080">
+
+  <div class="footer__scene" aria-hidden="true">
+    <img src="{% static 'images/footer-figures-1000.webp' %}" alt="" loading="lazy" decoding="async" width="1000" height="563">
+  </div>
+
+  {# ---- dải trắng ---- #}
+  <div class="footer__hero">
     <a class="wordmark wordmark--footer" href="{% url 'home' %}" aria-label="NCT Tailor, trang chủ">
       <span>NCT</span><span class="wordmark__dot" aria-hidden="true">.</span><span>TAILOR</span>
     </a>
-    <address class="footer__store">
-      {{ site.store.name }}<br>
-      {{ site.store.street }}<br>
-      {{ site.store.city }}<br>
-      <span class="footer__muted">{{ site.store.visits }}</span>
-    </address>
-    <a class="btn btn--line-light" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+    <a class="footer__cta" href="{% url 'appointment' %}">
+      Đặt lịch hẹn
+      {% include "partials/icon.html" with name="arrow-right" %}
+    </a>
   </div>
 
-  <nav class="footer__cols" aria-label="Liên kết cuối trang">
-    {% for column in site.footer_columns %}
-      <section class="footer__col" aria-labelledby="footer-col-{{ forloop.counter }}">
-        <h2 id="footer-col-{{ forloop.counter }}">{{ column.title }}</h2>
-        <ul>
-          {% for link in column.links %}
-            <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+  {# ---- dải navy ---- #}
+  <div class="footer__body">
+    <div class="footer__marquee" aria-hidden="true">
+      <div class="footer__marquee-track">
+        {% for i in "1234" %}
+          <span>May đo tại Đà Nẵng</span><span class="footer__marquee-dot">✦</span>
+          <span>Bespoke &amp; Suit</span><span class="footer__marquee-dot">✦</span>
+          <span>334 Hải Phòng</span><span class="footer__marquee-dot">✦</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <nav class="footer__rows" aria-label="Liên kết cuối trang">
+      <section class="footer__row" aria-labelledby="footer-store">
+        <h2 class="footer__label" id="footer-store">Cửa hàng</h2>
+        <address class="footer__list footer__store">
+          <span>{{ site.store.street }}</span>
+          <span>{{ site.store.city }}</span>
+          <span class="footer__muted">{{ site.store.visits }}</span>
+        </address>
+      </section>
+
+      {% for column in site.footer_columns %}
+        <section class="footer__row" aria-labelledby="footer-col-{{ forloop.counter }}">
+          <h2 class="footer__label" id="footer-col-{{ forloop.counter }}">{{ column.title }}</h2>
+          <ul class="footer__list">
+            {% for link in column.links %}
+              <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+
+      <section class="footer__row" aria-labelledby="footer-follow">
+        <h2 class="footer__label" id="footer-follow">Theo dõi</h2>
+        <ul class="social" aria-label="NCT Tailor trên mạng xã hội">
+          {% for s in site.social %}
+            <li>
+              {% if s.url %}
+                <a href="{{ s.url }}" rel="noopener" target="_blank" aria-label="{{ s.name }}">{% include "partials/icon.html" with name=s.icon %}</a>
+              {% else %}
+                {# Chưa có URL: điền trong pages/content.py → SOCIAL_LINKS #}
+                <span class="social__pending" title="Liên kết {{ s.name }} sẽ được cập nhật">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (sắp cập nhật)</span></span>
+              {% endif %}
+            </li>
           {% endfor %}
         </ul>
       </section>
-    {% endfor %}
-  </nav>
+    </nav>
 
-  <div class="footer__base">
-    <ul class="social" aria-label="NCT Tailor trên mạng xã hội">
-      {% for s in site.social %}
-        <li>
-          {% if s.url %}
-            <a href="{{ s.url }}" rel="noopener" target="_blank" aria-label="{{ s.name }}">{% include "partials/icon.html" with name=s.icon %}</a>
-          {% else %}
-            {# Chưa có URL: điền trong pages/content.py → SOCIAL_LINKS #}
-            <span class="social__pending" title="Liên kết {{ s.name }} sẽ được cập nhật">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (sắp cập nhật)</span></span>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-
-    <button class="locale-btn" type="button" data-locale-open aria-controls="locale">
-      {% include "partials/icon.html" with name="globe" %}
-      <span data-locale-summary>Việt Nam, Tiếng Việt</span>
-      <span class="locale-btn__hint">Thay đổi</span>
-    </button>
-
-    <p class="footer__copy">© {% now "Y" %} NCT Tailor. Bảo lưu mọi quyền.</p>
-  </div>
-
-  {% comment %}
-    Ảnh footer: nền trắng phía trên, navy phía dưới, người mẫu hai bên.
-    Máy tính: ảnh là nền của cả footer, nội dung nằm ở cột giữa (CSS: style.css → footer).
-    Điện thoại / tablet: ảnh hiện như một băng ảnh phía trên, nội dung xếp bên dưới trên nền navy.
-  {% endcomment %}
-  <div class="footer__scene" aria-hidden="true">
-    <img src="{% static 'images/footer-figures.webp' %}"
-         srcset="{% static 'images/footer-figures-1000.webp' %} 1000w, {% static 'images/footer-figures.webp' %} 1920w"
-         sizes="100vw" alt="" loading="lazy" decoding="async" width="1920" height="1080">
+    <div class="footer__base">
+      <button class="locale-btn" type="button" data-locale-open aria-controls="locale">
+        {% include "partials/icon.html" with name="globe" %}
+        <span data-locale-summary>Việt Nam, Tiếng Việt</span>
+        <span class="locale-btn__hint">Thay đổi</span>
+      </button>
+      <p class="footer__copy">© {% now "Y" %} NCT Tailor. Bảo lưu mọi quyền.</p>
+    </div>
   </div>
 </footer>
