@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'shop',
     'aftercare',
     'support',
+    'accounts',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',
 ]
@@ -92,6 +93,13 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+# Đăng nhập: nhân viên dùng tên đăng nhập (/admin/login/), khách hàng dùng số điện thoại (/account/login/).
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'accounts.backends.PhoneBackend',
+]
 
 
 # Password validation

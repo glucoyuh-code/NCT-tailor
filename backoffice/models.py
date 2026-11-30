@@ -57,6 +57,16 @@ class Customer(models.Model):
     notes = models.TextField("Ghi chú", blank=True)
     created_at = models.DateTimeField("Ngày tạo", auto_now_add=True)
 
+    # Tài khoản website của khách (nhân viên xác nhận liên kết với hồ sơ cũ).
+    account = models.ForeignKey(
+        "accounts.CustomerAccount",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="customers",
+        verbose_name="Tài khoản website",
+    )
+
     @property
     def customer_code(self):
         if self.pk is None:

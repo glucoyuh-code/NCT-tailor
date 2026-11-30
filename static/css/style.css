@@ -1279,6 +1279,27 @@ main:focus {
 .pdp__buy input { width: 64px; padding: 12px 8px; border: 1px solid var(--line); color: var(--navy); }
 @media (max-width: 860px) { .shop { grid-template-columns: 1fr; } }
 
+/* Tài khoản khách hàng (templates/account/) */
+.account { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.account__nav { display: grid; gap: 6px; position: sticky; top: 100px; }
+.account__name { font-size: var(--t-lg); color: var(--navy); }
+.account__nav nav { display: grid; margin: 14px 0; border-top: 1px solid var(--line); }
+.account__nav nav a { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+.account__nav nav a[aria-current="page"] { color: var(--navy); font-weight: 500; }
+.account__main h2 { font-size: var(--t-xl); margin-bottom: 14px; }
+.account-list { list-style: none; padding: 0; margin: 0 0 12px; border-top: 1px solid var(--line); }
+.account-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.account-list strong { color: var(--navy); font-weight: 500; text-align: right; }
+.account-list a { color: var(--navy); }
+.account-status { display: inline-block; padding: 3px 10px; border: 1px solid var(--line); font-size: var(--t-xs); color: var(--navy); white-space: nowrap; }
+.account-steps { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+.account-steps li { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.account-steps li::before { content: ""; width: 10px; height: 10px; border: 1px solid var(--navy); border-radius: 50%; flex: none; }
+.account-steps li.is-done { color: var(--navy); }
+.account-steps li.is-done::before { background: var(--navy); }
+.account-steps li.is-current { color: var(--navy); font-weight: 500; }
+@media (max-width: 860px) { .account { grid-template-columns: 1fr; } .account__nav { position: static; } }
+
 /* Trợ lý tự động (templates/partials/chatbot.html) */
 .chatbot { position: fixed; right: 20px; bottom: 20px; z-index: 60; font-size: var(--t-sm); }
 .chatbot__toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--navy); color: var(--cream); box-shadow: 0 10px 30px -10px rgba(26, 28, 78, 0.5); cursor: pointer; font: inherit; letter-spacing: 0.06em; }

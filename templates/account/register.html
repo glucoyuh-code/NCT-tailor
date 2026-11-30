@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký tài khoản · NCT Tailor{% endblock %}
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kicker">Tài khoản</p>
+      <h1>Đăng ký tài khoản</h1>
+      <p class="lead">Đăng nhập bằng số điện thoại. Đã có tài khoản? <a href="{% url 'account_login' %}">Đăng nhập</a>.</p>
+      {% if staff_notice %}<p class="form-error">Bạn đang đăng nhập bằng tài khoản nhân viên — hãy đăng xuất khỏi Admin trước khi tạo tài khoản khách hàng.</p>{% endif %}
+      <form class="stack-form" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "account/_field.html" with field=form.full_name %}
+        <div class="form-row">
+          {% include "account/_field.html" with field=form.phone %}
+          {% include "account/_field.html" with field=form.email %}
+        </div>
+        <div class="form-row">
+          {% include "account/_field.html" with field=form.password1 %}
+          {% include "account/_field.html" with field=form.password2 %}
+        </div>
+        <div class="shop-choices"><label>{{ form.consent }} {{ form.consent.label }}</label>{% for e in form.consent.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</div>
+        <div class="sr-only" aria-hidden="true">{{ form.website }}</div>
+        <button class="btn btn--solid" type="submit">Tạo tài khoản</button>
+      </form>
+      <p class="fine-print" style="margin-top:24px">Đơn may, lịch hẹn bạn đã có trước đây sẽ hiện trong tài khoản sau khi nhân viên NCT Tailor xác nhận đúng là bạn (để bảo vệ số đo và thông tin của bạn).</p>
+    </div>
+  </section>
+{% endblock %}

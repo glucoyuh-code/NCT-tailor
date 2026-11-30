@@ -6,6 +6,7 @@ from django.views.generic import RedirectView
 
 from . import views
 from backoffice import public_views
+from accounts import views as account_views
 from shop import views as shop_views
 from support import views as support_views
 
@@ -160,11 +161,13 @@ urlpatterns = [
     path("api/chat/", support_views.chat_api, name="chat_api"),
     path("api/chat/handoff/", support_views.chat_handoff, name="chat_handoff"),
 
-    path(
-        "account/",
-        views.account,
-        name="account",
-    ),
+    # Tài khoản khách hàng (app accounts)
+    path("account/", account_views.overview, name="account"),
+    path("account/login/", account_views.login_view, name="account_login"),
+    path("account/register/", account_views.register, name="account_register"),
+    path("account/logout/", account_views.logout_view, name="account_logout"),
+    path("account/profile/", account_views.profile, name="account_profile"),
+    path("account/password/", account_views.change_password, name="account_password"),
 
     path(
         "search/",

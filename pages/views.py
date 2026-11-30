@@ -375,21 +375,6 @@ def tryon(request, category, slug):
     return render(request, "tryon.html", {"product": product})
 
 
-def account(request):
-    """Form tài khoản mẫu. Không tạo user và không lưu mật khẩu."""
-    email = ""
-    notice = ""
-
-    if request.method == "POST":
-        email = request.POST.get("email", "").strip()
-        notice = (
-            "Accounts are not open yet, so nothing was saved. "
-            "You can still book a fitting without an account."
-        )
-
-    return render(request, "account.html", {"email": email, "notice": notice})
-
-
 def search(request):
     """Tìm trong danh sách trang tĩnh theo từ khóa ?q=."""
     query = request.GET.get("q", "").strip()
