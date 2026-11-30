@@ -2061,6 +2061,81 @@
   margin-top: clamp(48px, 6vw, 88px);
 }
 
+/* ---------- 09 câu chuyện: nền xanh đậm (ảnh gradient mờ), chữ sáng */
+.story {
+  --story-ink: #f5f2eb;
+  --story-text: rgba(245, 242, 235, 0.74);
+  --story-gold: #c2a876;
+  --focus: var(--cream);
+  position: relative;
+  isolation: isolate;
+  color: var(--story-text);
+  background: #0f1736 url("../images/story-bg.webp") center / cover no-repeat;
+}
+
+/* lớp tối nhẹ để chữ luôn đủ tương phản trên vùng sáng của ảnh */
+.story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(10, 16, 44, 0.35) 0%, rgba(10, 16, 44, 0.2) 50%, rgba(10, 16, 44, 0.45) 100%);
+  pointer-events: none;
+}
+
+@media (min-width: 1000px) {
+  .story {
+    background-attachment: fixed; /* nền đứng yên khi cuộn qua các chương */
+  }
+}
+
+.story .sec-title,
+.story .chapter__title,
+.story .tape__num {
+  color: var(--story-ink);
+}
+
+.story .story__lead,
+.story .chapter__text,
+.story .tape__label {
+  color: var(--story-text);
+}
+
+.story .chapter__num {
+  color: var(--story-gold);
+}
+
+.story .story__frame {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+}
+
+/* vòng thước dây: nét sáng trên nền tối */
+.story .tape::before {
+  background: rgba(245, 242, 235, 0.1);
+}
+
+.story .tape::after {
+  background: rgba(10, 16, 44, 0.45);
+}
+
+.story .tape__ring {
+  filter: brightness(0) invert(1);
+  opacity: 0.7;
+}
+
+.story .btn--solid {
+  --btn-bg: var(--cream);
+  --btn-fg: var(--navy);
+  --btn-bd: var(--cream);
+}
+
+.story .btn--solid:hover {
+  --btn-bg: var(--white);
+  --btn-bd: var(--white);
+  --btn-fg: var(--navy);
+}
+
 /* ---------- 10 feedback: tiêu đề lớn, viết hoa, căn giữa */
 .voices__title.sec-title {
   width: min(92%, 1100px);
