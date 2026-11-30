@@ -12,19 +12,18 @@ Admin Panel — Kho vải.
 """
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from inventory.models import Fabric, StockMovement
 from inventory.services import record_movement
 from orders.models import TailoringOrder
 
+from .permissions import role_required
 from .inventory_forms import FabricForm, MovementForm
 
 LEVEL_FILTERS = {
@@ -54,7 +53,7 @@ def _query_string(request, drop=("page",)):
 
 # ------------------------------------------------------------------ danh mục
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_view")
 def fabric_list(request):
     keyword = request.GET.get("q", "").strip()
     material = request.GET.get("material", "").strip()
@@ -96,7 +95,7 @@ def fabric_list(request):
     })
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_manage")
 def fabric_create(request):
     form = FabricForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
@@ -113,7 +112,7 @@ def fabric_create(request):
     return render(request, "backoffice/fabric_form.html", {"form": form, "fabric": None, "materials": _materials()})
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_manage")
 def fabric_edit(request, pk):
     fabric = get_object_or_404(Fabric, pk=pk)
     form = FabricForm(request.POST or None, request.FILES or None, instance=fabric)
@@ -128,7 +127,7 @@ def _materials():
     return Fabric.objects.order_by("material").values_list("material", flat=True).distinct()
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_view")
 def fabric_detail(request, pk):
     fabric = get_object_or_404(Fabric, pk=pk)
     movements = fabric.movements.select_related("order", "order__customer", "created_by")
@@ -143,7 +142,7 @@ def fabric_detail(request, pk):
     })
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_manage")
 @require_POST
 def fabric_toggle_status(request, pk):
     fabric = get_object_or_404(Fabric, pk=pk)
@@ -157,7 +156,7 @@ def fabric_toggle_status(request, pk):
     return redirect("backoffice:fabric_detail", pk=fabric.pk)
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_manage")
 @require_POST
 def fabric_delete(request, pk):
     fabric = get_object_or_404(Fabric, pk=pk)
@@ -174,7 +173,7 @@ def fabric_delete(request, pk):
 
 # ------------------------------------------------------------------ phiếu kho
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_stock")
 def movement_create(request):
     if request.method == "POST":
         form = MovementForm(request.POST)
@@ -224,7 +223,7 @@ def movement_create(request):
     })
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("inventory_view")
 def movement_list(request):
     kind = request.GET.get("type", "").strip()
     keyword = request.GET.get("q", "").strip()

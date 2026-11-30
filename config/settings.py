@@ -73,6 +73,8 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 # Menu, footer, thông tin cửa hàng cho mọi trang.
                 'pages.context_processors.site',
+                # Quyền theo vai trò cho Admin Panel (menu, nút).
+                'backoffice.context_processors.nct_permissions',
             ],
         },
     },

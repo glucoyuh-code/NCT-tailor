@@ -13,6 +13,7 @@
     </div>
     <div class="inv-actions">
         <a class="btn btn-secondary" href="{% url 'backoffice:fabric_list' %}">← Danh sách</a>
+        {% if nct_can.inventory_manage %}
         <a class="btn btn-secondary" href="{% url 'backoffice:fabric_edit' fabric.pk %}">Sửa thông tin</a>
         <form method="post" action="{% url 'backoffice:fabric_toggle_status' fabric.pk %}" style="display:inline">
             {% csrf_token %}
@@ -26,6 +27,7 @@
             {% csrf_token %}
             <button class="btn inv-danger" type="submit" onclick="return confirm('Xóa hẳn vải {{ fabric.code }}? Chỉ làm được vì vải chưa có giao dịch.')">Xóa</button>
         </form>
+        {% endif %}
         {% endif %}
     </div>
 </div>
@@ -78,6 +80,7 @@
             <p style="margin:10px 0 0">{% include 'backoffice/_stock_badge.html' %}</p>
         </section>
 
+        {% if nct_can.inventory_stock %}
         <section class="panel inv-section">
             <h2>Lập phiếu kho</h2>
             <form method="post" action="{% url 'backoffice:fabric_movement_create' %}" novalidate>
@@ -98,6 +101,12 @@
                 <button class="btn" type="submit" style="width:100%">Ghi phiếu kho</button>
             </form>
         </section>
+        {% else %}
+        <section class="panel inv-section">
+            <h2>Phiếu kho</h2>
+            <p class="muted" style="margin:0">Chỉ Quản lý và Nhân viên kho được nhập, xuất, điều chỉnh tồn kho.</p>
+        </section>
+        {% endif %}
 
         <section class="panel inv-section">
             <h2>Đơn may dùng vải này</h2>

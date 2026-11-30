@@ -63,7 +63,7 @@
 </div>
 
 <div class="cards">
-
+    {% if nct_can.store %}
     <div class="panel">
         <div class="stat-title">Đơn may đang xử lý</div>
         <div class="number">{{ active_orders }}</div>
@@ -81,6 +81,7 @@
         <div class="number">{{ total_customers|default:0 }}</div>
         <div class="muted">Hồ sơ đã lưu</div>
     </div>
+    {% endif %}
 
     <div class="panel{% if fabric_low or fabric_out %} inv-metric--alert{% endif %}">
         <div class="stat-title">Vải sắp hết / hết hàng</div>
@@ -106,6 +107,7 @@
 </div>
 {% endif %}
 
+{% if nct_can.store %}
 <div class="sections">
     <div class="panel">
         <div class="ap-panel-head">
@@ -136,4 +138,5 @@
         {% endfor %}
     </div>
 </div>
+{% endif %}
 {% endblock %}

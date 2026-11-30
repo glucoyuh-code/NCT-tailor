@@ -10,7 +10,7 @@
     </div>
     <div class="inv-actions">
         <a class="btn btn-secondary" href="{% url 'backoffice:fabric_list' %}">← Kho vải</a>
-        <a class="btn" href="{% url 'backoffice:fabric_movement_create' %}">+ Lập phiếu kho</a>
+        {% if nct_can.inventory_stock %}<a class="btn" href="{% url 'backoffice:fabric_movement_create' %}">+ Lập phiếu kho</a>{% endif %}
     </div>
 </div>
 <div class="panel">

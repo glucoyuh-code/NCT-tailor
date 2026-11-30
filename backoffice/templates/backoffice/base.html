@@ -250,58 +250,72 @@
         <div class="brand-subtitle">Tailoring Management</div>
 
         <nav class="nav" aria-label="Điều hướng quản trị">
+            {% with url_name=request.resolver_match.url_name %}
             <div class="nav-label">Tổng quan</div>
 
             <a href="{% url 'backoffice:dashboard' %}"
-               class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+               class="{% if url_name == 'dashboard' %}active{% endif %}">
                 ◫ &nbsp; Dashboard
             </a>
 
             <div class="nav-label">Quản lý cửa hàng</div>
 
+            {% if nct_can.store %}
             <a href="{% url 'backoffice:customer_list' %}"
-               class="{% if request.resolver_match.url_name == 'customer_list' or request.resolver_match.url_name == 'customer_create' or request.resolver_match.url_name == 'customer_detail' or request.resolver_match.url_name == 'customer_edit' %}active{% endif %}">
+               class="{% if url_name|slice:':8' == 'customer' %}active{% endif %}">
                 ♙ &nbsp; Khách hàng & số đo
             </a>
-
             <a href="{% url 'backoffice:service_request_list' %}"
-               class="{% if request.resolver_match.url_name == 'service_request_list' or request.resolver_match.url_name == 'service_request_create' or request.resolver_match.url_name == 'service_request_detail' %}active{% endif %}">
+               class="{% if url_name|slice:':15' == 'service_request' %}active{% endif %}">
                 ▤ &nbsp; Yêu cầu dịch vụ
             </a>
-
             <a href="{% url 'backoffice:appointment_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':11' == 'appointment' %}active{% endif %}">
+               class="{% if url_name|slice:':11' == 'appointment' %}active{% endif %}">
                 ◷ &nbsp; Lịch hẹn tại cửa hàng
             </a>
             <a href="{% url 'backoffice:tailoring_order_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':15' == 'tailoring_order' %}active{% endif %}">
+               class="{% if url_name|slice:':15' == 'tailoring_order' %}active{% endif %}">
                 ✂ &nbsp; Đơn may
             </a>
             <a href="{% url 'backoffice:aftercare_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':9' == 'aftercare' %}active{% endif %}">
+               class="{% if url_name|slice:':9' == 'aftercare' %}active{% endif %}">
                 ⟲ &nbsp; Chỉnh sửa & hậu mãi
             </a>
+            {% endif %}
+            {% if nct_can.inventory_view %}
             <a href="{% url 'backoffice:fabric_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':6' == 'fabric' %}active{% endif %}">
+               class="{% if url_name|slice:':6' == 'fabric' %}active{% endif %}">
                 ▧ &nbsp; Kho vải
             </a>
+            {% endif %}
+            {% if nct_can.catalog %}
             <a href="{% url 'backoffice:product_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':7' == 'product' or request.resolver_match.url_name|slice:':8' == 'category' %}active{% endif %}">
+               class="{% if url_name|slice:':7' == 'product' or url_name|slice:':8' == 'category' %}active{% endif %}">
                 ◇ &nbsp; Sản phẩm & CMS
             </a>
+            {% endif %}
+            {% if nct_can.online_orders %}
             <a href="{% url 'backoffice:online_order_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':12' == 'online_order' %}active{% endif %}">
+               class="{% if url_name|slice:':12' == 'online_order' %}active{% endif %}">
                 ▣ &nbsp; Đơn mua online
             </a>
+            {% endif %}
 
-            <div class="nav-label">Hệ thống</div>
+            {% if nct_can.store or nct_can.staff or nct_can.reports or nct_can.settings %}<div class="nav-label">Hệ thống</div>{% endif %}
 
+            {% if nct_can.store %}
             <a href="{% url 'backoffice:support_list' %}"
-               class="{% if request.resolver_match.url_name|slice:':7' == 'support' %}active{% endif %}">
+               class="{% if url_name|slice:':7' == 'support' %}active{% endif %}">
                 ✉ &nbsp; Hỗ trợ khách hàng
             </a>
-            <a href="#">♧ &nbsp; Nhân sự & phân quyền</a>
-            <a href="#">⚙ &nbsp; Cài đặt</a>
+            {% endif %}
+            {% if nct_can.staff %}
+            <a href="{% url 'backoffice:staff_list' %}"
+               class="{% if url_name|slice:':5' == 'staff' %}active{% endif %}">
+                ♧ &nbsp; Nhân sự & phân quyền
+            </a>
+            {% endif %}
+            {% endwith %}
         </nav>
     </aside>
 
@@ -320,7 +334,8 @@
                         {{ request.user.username }}
                     </div>
                     <div class="topbar-sub">
-                        Tài khoản nội bộ
+                        {{ nct_role|default:"Tài khoản nội bộ" }} ·
+                        <form method="post" action="{% url 'admin:logout' %}" style="display:inline">{% csrf_token %}<button type="submit" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">Đăng xuất</button></form>
                     </div>
                 </div>
 

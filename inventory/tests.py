@@ -192,8 +192,13 @@ def tiny_png():
 
 
 class StaffTestCase(TestCase):
+    """Đăng nhập bằng tài khoản Quản lý (được làm mọi thao tác kho và đơn may)."""
+
     def setUp(self):
+        from django.contrib.auth.models import Group
+
         self.staff = get_user_model().objects.create_user("nv_kho", password="x", is_staff=True)
+        self.staff.groups.add(Group.objects.get(name="Quản lý"))
         self.client.force_login(self.staff)
 
 

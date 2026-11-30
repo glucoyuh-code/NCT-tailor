@@ -87,7 +87,6 @@ def _product_answer(text):
 def reply_to(message, state):
     """Trả lời một tin nhắn. state: dict lưu trong session (ví dụ mã đơn đang chờ SĐT)."""
     text = normalize(message)
-    digits = re.sub(r"\D", "", message or "")
     order_match = re.search(r"\bod\s*0*(\d{1,7})\b", text)
 
     # --- tra cứu đơn mua online

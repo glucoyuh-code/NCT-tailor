@@ -25,7 +25,7 @@
         {% endfor %}
     </div>
     {% if fabric %}
-    <p class="inv-note">Tồn hiện tại: <strong class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</strong> — muốn thay đổi, dùng <a href="{% url 'backoffice:fabric_movement_create' %}?fabric={{ fabric.pk }}&type=adjust">Điều chỉnh tồn</a>.</p>
+    <p class="inv-note">Tồn hiện tại: <strong class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</strong> — muốn thay đổi, dùng {% if nct_can.inventory_stock %}<a href="{% url 'backoffice:fabric_movement_create' %}?fabric={{ fabric.pk }}&type=adjust">Điều chỉnh tồn</a>{% else %}phiếu Điều chỉnh tồn (Quản lý / Nhân viên kho){% endif %}.</p>
     {% endif %}
     <datalist id="material-options">{% for m in materials %}<option value="{{ m }}">{% endfor %}</datalist>
     <div class="inv-actions" style="justify-content:flex-end;margin-top:18px">

@@ -1,6 +1,5 @@
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.utils import timezone
 from django.db.models import Q
@@ -10,6 +9,7 @@ from django.shortcuts import (
     render,
 )
 
+from .permissions import role_required
 from .forms import (
     CustomerForm,
     ServiceRequestForm,
@@ -28,7 +28,7 @@ from .inventory_views import inventory_summary
 # TRANG 1 - DASHBOARD
 # =========================================
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("dashboard")
 def dashboard(request):
     today = timezone.localdate()
     active = Booking.objects.exclude(status="cancelled")
@@ -61,7 +61,7 @@ def dashboard(request):
 # TRANG 2 - KHÁCH HÀNG
 # =========================================
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_list(request):
     keyword = request.GET.get("q", "").strip()
     customers = Customer.objects.all()
@@ -91,7 +91,7 @@ def customer_list(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_create(request):
     if request.method == "POST":
         form = CustomerForm(request.POST)
@@ -117,7 +117,7 @@ def customer_create(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_detail(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
 
@@ -134,7 +134,7 @@ def customer_detail(request, pk):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_edit(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
 
@@ -169,7 +169,7 @@ def customer_edit(request, pk):
 # YÊU CẦU DỊCH VỤ
 # =========================================
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def service_request_list(request):
     keyword = request.GET.get("q", "").strip()
     status = request.GET.get("status", "").strip()
@@ -224,7 +224,7 @@ def service_request_list(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def service_request_create(request):
     if request.method == "POST":
         form = ServiceRequestForm(request.POST)
@@ -261,7 +261,7 @@ def service_request_create(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def service_request_detail(request, pk):
     service_request = get_object_or_404(
         ServiceRequest.objects.select_related("customer"),

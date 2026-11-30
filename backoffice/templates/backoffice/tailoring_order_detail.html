@@ -356,7 +356,7 @@
         <section class="panel od-section" id="vai-su-dung">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
                 <h2 style="margin:0">Vải đã xuất cho đơn</h2>
-                {% if order.status == 'active' %}
+                {% if order.status == 'active' and nct_can.inventory_stock %}
                 <a class="btn btn-secondary" href="{% url 'backoffice:fabric_movement_create' %}?order={{ order.pk }}&type=out">+ Xuất vải cho đơn</a>
                 {% endif %}
             </div>
