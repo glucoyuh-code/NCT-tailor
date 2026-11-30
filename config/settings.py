@@ -78,6 +78,8 @@ TEMPLATES = [
                 'backoffice.context_processors.nct_permissions',
                 # Tài khoản khách hàng đang đăng nhập (điền sẵn form, header).
                 'accounts.context_processors.customer',
+                # Số món trong giỏ hàng (biểu tượng giỏ ở header).
+                'shop.context_processors.cart',
             ],
         },
     },

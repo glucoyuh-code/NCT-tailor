@@ -231,24 +231,6 @@ PAGES = {
 }
 
 
-# Gợi ý khi khách gõ ô Search. Lọc theo tên và câu mô tả.
-SEARCH_CATALOG = [
-    {"name": "Suits", "url_name": "suits", "blurb": "Jackets and trousers, made to measure."},
-    {"name": "Shirts", "url_name": "shirts", "blurb": "Cotton shirts cut to your collar and cuff."},
-    {"name": "Wedding Suits", "url_name": "weddings", "blurb": "Ceremony and evening tailoring."},
-    {"name": "Dịch vụ · Our Services", "url_name": "services", "blurb": "Personal tailoring, group tailoring, alterations & aftercare. Đặt dịch vụ online."},
-    {"name": "Personal Tailoring · May đo cá nhân", "url_name": "personal_tailoring", "blurb": "Made-to-measure or bespoke: a personal pattern, cloth, and fitting."},
-    {"name": "Group Tailoring · May đo theo nhóm", "url_name": "group_tailoring", "blurb": "Groomsmen, uniforms, and events, measured one by one."},
-    {"name": "Alterations & Aftercare", "url_name": "alterations", "blurb": "Hems, waists, sleeves, linings, and pressing."},
-    {"name": "The Atelier", "url_name": "atelier", "blurb": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
-    {"name": "Book an Appointment", "url_name": "appointment", "blurb": "Reserve a fitting at the atelier."},
-    {"name": "Vests", "url_name": "vests", "blurb": "Waistcoats for the suit or worn alone."},
-    {"name": "Trousers", "url_name": "trousers", "blurb": "Trousers drafted to your seat and rise."},
-    {"name": "Accessories", "url_name": "accessories", "blurb": "Ties, pocket squares, cufflinks."},
-    {"name": "Fabrics", "url_name": "fabrics", "blurb": "Wool, linen, and shirting cloth."},
-    {"name": "Tailoring Process", "url_name": "process", "blurb": "Conversation, measure, cloth, fitting."},
-    {"name": "Contact", "url_name": "contact", "blurb": "334 Hải Phòng, Đà Nẵng."},
-]
 
 
 def home(request):
@@ -378,20 +360,13 @@ def tryon(request, category, slug):
 
 
 def search(request):
-    """Tìm trong danh sách trang tĩnh theo từ khóa ?q=."""
-    query = request.GET.get("q", "").strip()
-    if query:
-        needle = query.lower()
-        results = [
-            item
-            for item in SEARCH_CATALOG
-            if needle in item["name"].lower() or needle in item["blurb"].lower()
-        ]
-    else:
-        results = []
+    """Tìm sản phẩm, danh mục, dịch vụ và trang theo từ khóa ?q= (không phân biệt dấu)."""
+    from .search import search as run_search
 
-    return render(
-        request,
-        "search.html",
-        {"query": query, "results": results},
-    )
+    query = request.GET.get("q", "").strip()[:100]
+    results = run_search(query) if query else {"products": [], "pages": []}
+    return render(request, "search.html", {
+        "query": query, **results,
+        "total": len(results["products"]) + len(results["pages"]),
+        "suggestions": ["Suit", "Vest cưới", "Bespoke", "May đo theo nhóm", "Sửa đồ", "Đặt lịch"],
+    })
