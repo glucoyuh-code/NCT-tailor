@@ -49,10 +49,14 @@
     <p class="footer__copy">© {% now "Y" %} NCT Tailor. Bảo lưu mọi quyền.</p>
   </div>
 
-  {% comment %} Cảnh minh họa cuối trang. Bầu trời trong ảnh trùng màu nền footer (--footer-sky) nên hai phần nối liền. {% endcomment %}
+  {% comment %}
+    Ảnh footer: nền trắng phía trên, navy phía dưới, người mẫu hai bên.
+    Máy tính: ảnh là nền của cả footer, nội dung nằm ở cột giữa (CSS: style.css → footer).
+    Điện thoại / tablet: ảnh hiện như một băng ảnh phía trên, nội dung xếp bên dưới trên nền navy.
+  {% endcomment %}
   <div class="footer__scene" aria-hidden="true">
-    <img src="{% static 'images/footer-landscape.webp' %}"
-         srcset="{% static 'images/footer-landscape-1000.webp' %} 1000w, {% static 'images/footer-landscape.webp' %} 2000w"
-         sizes="100vw" alt="" loading="lazy" decoding="async" width="2000" height="750">
+    <img src="{% static 'images/footer-figures.webp' %}"
+         srcset="{% static 'images/footer-figures-1000.webp' %} 1000w, {% static 'images/footer-figures.webp' %} 1920w"
+         sizes="100vw" alt="" loading="lazy" decoding="async" width="1920" height="1080">
   </div>
 </footer>
