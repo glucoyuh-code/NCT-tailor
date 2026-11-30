@@ -34,6 +34,7 @@ MENU_GROUPS = [
     {
         "title": "Dịch vụ",
         "links": [
+            ("Tất cả dịch vụ", "services"),
             ("May đo theo yêu cầu", "bespoke"),
             ("Thuê vest & trang phục", "rental"),
             ("Sửa đồ", "alterations"),
@@ -46,7 +47,6 @@ MENU_GROUPS = [
         "links": [
             ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
-            ("Đặt dịch vụ online", "public_service_request"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "faqs"),
         ],
@@ -77,6 +77,7 @@ FOOTER_COLUMNS = [
     {
         "title": "Dịch vụ",
         "links": [
+            ("Tất cả dịch vụ", "services"),
             ("May đo theo yêu cầu", "bespoke"),
             ("Thuê trang phục", "rental"),
             ("Sửa đồ", "alterations"),
@@ -241,27 +242,27 @@ def home_context():
             },
         ],
         "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
-        "rental": slot("rental", "Những bộ vest cho thuê treo tại tiệm", "draft-rental", "tủ vest cho thuê, gần vuông"),
+        "rental": slot("rental", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen", "draft-rental", "tủ vest cho thuê, gần vuông"),
         "chapters": [
             {
                 "title": "Cuộc trò chuyện",
                 "text": "Mọi bộ đồ bắt đầu từ câu hỏi bạn sẽ mặc nó ở đâu: văn phòng, lễ cưới hay một buổi tối dài. Hãy mang theo chiếc áo bạn hay mặc nhất, chúng tôi bắt đầu từ đó.",
-                "media": slot("story-conversation", "Khách hàng và thợ may trò chuyện trong phòng thử", "draft-conversation", "khách và thợ may trò chuyện, dọc 4:5"),
+                "media": slot("story-wide-atelier", "Phòng tư vấn NCT Tailor với bộ suit sọc navy hai hàng khuy trên ma-nơ-canh", "draft-conversation", "phòng tư vấn, ngang 16:9"),
             },
             {
                 "title": "Số đo",
                 "text": "Dáng đứng của bạn được dựng thành một bộ rập giấy riêng. Rập được lưu tại tiệm, để lần may sau bắt đầu xa hơn một bước.",
-                "media": slot("story-measure", "Thước dây đặt trên rập áo vest", "draft-measure", "thước dây trên rập giấy, dọc 4:5"),
+                "media": slot("story-wide-pattern", "Đôi tay thợ đặt rập lên vải navy trên bàn cắt kẻ ô", "draft-measure", "dựng rập trên bàn cắt, ngang 16:9"),
             },
             {
                 "title": "Chất liệu",
                 "text": "Len, linen và vải sơ mi được so sánh dưới ánh sáng tự nhiên, ngay trên tay bạn, không chọn qua một tấm ảnh nhỏ.",
-                "media": slot("story-cloth", "Những cây vải may vest trên bàn cắt", "cloth-herringbone", "cận chất liệu vải, dọc 4:5"),
+                "media": slot("story-wide-cloth", "Chân vịt máy may bằng đồng chạy đường chỉ trên vải navy, bên cạnh cây kéo", "cloth-herringbone", "cận chất liệu vải, ngang 16:9"),
             },
             {
                 "title": "Thử đồ",
                 "text": "Độ cân, cổ áo và độ dài được đánh phấn, chỉnh sửa trước khi bộ đồ rời 334 Hải Phòng.",
-                "media": slot("story-fitting", "Vết phấn trên áo vest lược khi thử đồ", "draft-fitting", "áo vest lược có vết phấn, dọc 4:5"),
+                "media": slot("story-wide-cutting", "Tay thợ cầm kéo đồng cắt theo đường phấn trên vải navy", "draft-fitting", "cắt vải theo đường phấn, ngang 16:9"),
             },
         ],
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()

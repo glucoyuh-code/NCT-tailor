@@ -288,6 +288,40 @@
   object-position: var(--hero-pos, center 30%);
 }
 
+/* ------------------------------------------------------------- breadcrumb */
+
+.sv-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: var(--sv-muted);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+}
+
+.sv-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--sv-navy);
+  border-bottom: 1px solid rgba(180, 154, 104, 0.6);
+  line-height: 1.2;
+}
+
+.sv-crumbs a:hover {
+  border-color: var(--sv-navy);
+}
+
+.sv-success__more {
+  margin-top: 18px;
+}
+
+.sv-success__more a {
+  color: var(--sv-navy);
+  border-bottom: 1px solid var(--sv-gold);
+}
+
 /* ------------------------------------------------------------- switcher */
 
 .sv-switch {
@@ -346,6 +380,16 @@
 
 .sv-switch__link[aria-current="page"]::after {
   transform: scaleX(1);
+}
+
+.sv-switch__link--all {
+  color: var(--sv-navy);
+  font-weight: 500;
+}
+
+.sv-switch__link--all .sv-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .sv-switch__no {

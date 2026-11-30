@@ -36,8 +36,8 @@
     <div class="cats__center">
       {% comment %} Trụ giữa: logo NCT Bespoke & Suit (static/images/brand/) và bộ đếm {% endcomment %}
       <picture class="cats__logo">
-        <source srcset="{% static 'images/brand/nct-logo-360.webp' %}" type="image/webp">
-        <img src="{% static 'images/brand/nct-logo-360.png' %}" alt="NCT Bespoke &amp; Suit" width="360" height="431" loading="lazy" decoding="async">
+        <source srcset="{% static 'images/brand/nct-logo-white-360.webp' %}" type="image/webp">
+        <img src="{% static 'images/brand/nct-logo-white-360.png' %}" alt="NCT Bespoke &amp; Suit" width="360" height="431" loading="lazy" decoding="async">
       </picture>
       {% comment %} Không hiện số; dòng ẩn này báo danh mục hiện tại cho trình đọc màn hình {% endcomment %}
       <p class="sr-only" aria-live="polite" data-carousel-status>{{ categories.0.name }}</p>

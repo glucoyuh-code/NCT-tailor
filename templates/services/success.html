@@ -32,6 +32,7 @@
         {% if service %}<a class="sv-btn sv-btn--ghost" href="{% url service.url_name %}">Về trang {{ service.short }}</a>{% endif %}
         <a class="sv-btn sv-btn--solid" href="{% url 'home' %}">Trở về trang chủ</a>
       </div>
+      <p class="sv-fine sv-success__more">Muốn đến cửa hàng ngay? <a href="{% url 'appointment' %}">Đặt lịch tư vấn tại cửa hàng</a> · <a href="{% url 'services' %}">Xem tất cả dịch vụ</a></p>
     </div>
   </div>
 </section>

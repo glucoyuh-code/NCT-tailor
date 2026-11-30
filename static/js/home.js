@@ -224,8 +224,8 @@
       if (tapeNum.textContent === "0" + n) return;
       tapeNum.textContent = "0" + n;
       tapeLabel.textContent = chapter.getAttribute("data-chapter-title");
-      story.querySelectorAll("[data-story-img]").forEach(function (img) {
-        img.classList.toggle("is-active", img.getAttribute("data-story-img") === n);
+      story.querySelectorAll("[data-story-bg]").forEach(function (img) {
+        img.classList.toggle("is-active", img.getAttribute("data-story-bg") === n);
       });
     };
 
@@ -239,19 +239,37 @@
         });
       }, { rootMargin: "0px 0px -15% 0px" });
 
-      var active = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) setChapter(entry.target);
-        });
-      }, { rootMargin: "-45% 0px -45% 0px" });
-
-      chapters.forEach(function (c) {
-        revealer.observe(c);
-        active.observe(c);
-      });
+      chapters.forEach(function (c) { revealer.observe(c); });
     } else {
       chapters.forEach(function (c) { c.classList.add("is-visible"); });
     }
+
+    // Chương đang đọc = chương có khối chữ gần giữa màn hình nhất.
+    // Tính lại mỗi lần cuộn (kể cả cuộn nhanh / cuộn ngược) để ảnh, số và nhãn
+    // trên vòng thước luôn khớp với đoạn chữ đang ở giữa màn hình.
+    var bodies = chapters.map(function (c) { return c.querySelector(".chapter__body") || c; });
+    var syncTicking = false;
+    var syncChapter = function () {
+      syncTicking = false;
+      var mid = window.innerHeight / 2;
+      var best = 0;
+      var bestDist = Infinity;
+      bodies.forEach(function (body, i) {
+        var r = body.getBoundingClientRect();
+        var dist = Math.abs(r.top + r.height / 2 - mid);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      });
+      setChapter(chapters[best]);
+    };
+    var onSyncScroll = function () {
+      if (!syncTicking) {
+        syncTicking = true;
+        window.requestAnimationFrame(syncChapter);
+      }
+    };
+    window.addEventListener("scroll", onSyncScroll, { passive: true });
+    window.addEventListener("resize", onSyncScroll);
+    syncChapter();
 
     var update = function () {
       ticking = false;

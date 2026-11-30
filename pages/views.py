@@ -236,6 +236,7 @@ SEARCH_CATALOG = [
     {"name": "Suits", "url_name": "suits", "blurb": "Jackets and trousers, made to measure."},
     {"name": "Shirts", "url_name": "shirts", "blurb": "Cotton shirts cut to your collar and cuff."},
     {"name": "Wedding Suits", "url_name": "weddings", "blurb": "Ceremony and evening tailoring."},
+    {"name": "Dịch vụ · Our Services", "url_name": "services", "blurb": "Bespoke, suit rental, alterations, personal and group tailoring. Đặt dịch vụ online."},
     {"name": "Bespoke Tailoring", "url_name": "bespoke", "blurb": "A personal pattern, cloth, and fitting."},
     {"name": "The Atelier", "url_name": "atelier", "blurb": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
     {"name": "Book an Appointment", "url_name": "appointment", "blurb": "Reserve a fitting at the atelier."},

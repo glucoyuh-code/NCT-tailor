@@ -208,6 +208,16 @@
             outline-offset: 1px;
         }
 
+        .flash-list { display: grid; gap: 10px; margin-bottom: 22px; }
+        .flash {
+            padding: 13px 16px;
+            border-radius: 10px;
+            background: #E4F5E9;
+            color: #237347;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .flash-error { background: #FBE8EA; color: #A33441; }
         @media (max-width: 850px) {
             .layout { flex-direction: column; }
             .sidebar { width: 100%; padding: 20px; }
@@ -260,7 +270,10 @@
                 ▤ &nbsp; Yêu cầu dịch vụ
             </a>
 
-            <a href="#">◷ &nbsp; Lịch hẹn</a>
+            <a href="{% url 'backoffice:appointment_list' %}"
+               class="{% if request.resolver_match.url_name|slice:':11' == 'appointment' %}active{% endif %}">
+                ◷ &nbsp; Lịch hẹn tại cửa hàng
+            </a>
             <a href="#">✂ &nbsp; Đơn may</a>
             <a href="#">▧ &nbsp; Kho vải</a>
             <a href="#">◇ &nbsp; Sản phẩm & CMS</a>
@@ -298,6 +311,14 @@
                 </span>
             </div>
         </header>
+
+        {% if messages %}
+        <div class="flash-list" role="status">
+            {% for message in messages %}
+            <div class="flash flash-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         {% block content %}{% endblock %}
     </main>

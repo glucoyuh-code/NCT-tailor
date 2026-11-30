@@ -416,6 +416,8 @@ class ServiceBookingForm(forms.Form):
         self.extra_names = list(self.config.get("extra", []))
         for name in self.main_names + self.extra_names:
             self.fields[name] = self._make_field(name)
+        for name in self.extra_names:  # mục "Thêm chi tiết" luôn không bắt buộc
+            self.fields[name].required = False
 
         # Số đo đầy đủ: chỉ với dịch vụ may đo, và chỉ khi khách chọn "đã có số đo".
         if self.measurement_mode == "optional":

@@ -120,6 +120,9 @@ def public_service_request(request):
         if slug:
             url = reverse(SERVICES[slug]["url_name"])
             return redirect(f"{url}#{FORM_ANCHOR}")
+        # Địa chỉ cũ /service-request/ → địa chỉ chính /services/.
+        if request.resolver_match.url_name == "public_service_request":
+            return redirect("services", permanent=True)
         form = QuickServiceForm(services=services)
 
     return render(
@@ -138,7 +141,7 @@ def public_service_request(request):
 def public_service_success(request):
     receipt = request.session.pop("service_request_receipt", None)
     if not receipt:
-        return redirect("public_service_request")
+        return redirect("services")
 
     service = get_service(receipt.get("slug", ""))
     return render(

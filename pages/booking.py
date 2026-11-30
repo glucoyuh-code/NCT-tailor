@@ -1,8 +1,11 @@
 """
 Đặt lịch: kiểm tra khung giờ trống, đề xuất khung gần nhất, tạo lịch hẹn.
 
-Quy tắc: mỗi (ngày, khung giờ) nhận một lượt đặt. Khung giờ và dịch vụ cấu hình
-trong pages/content.py (BOOKING_SLOTS, BOOKING_SERVICES).
+Quy tắc: mỗi (ngày, khung giờ) nhận một lịch đang hiệu lực (lịch đã hủy trả lại
+khung giờ). Khung giờ và dịch vụ cấu hình trong pages/content.py.
+
+Dùng chung cho form khách (/appointment/, API booking_check / booking_create)
+và trang Quản lý lịch hẹn trong Admin (backoffice/appointments.py).
 """
 
 import datetime as dt
@@ -25,8 +28,31 @@ def is_past(day, time_str):
     return _slot_datetime(day, time_str) <= timezone.now()
 
 
-def is_free(day, time_str):
-    return not is_past(day, time_str) and not Booking.objects.filter(date=day, time=time_str).exists()
+def active_bookings():
+    """Lịch đang giữ khung giờ (mọi trạng thái trừ đã hủy)."""
+    return Booking.objects.exclude(status="cancelled")
+
+
+def is_taken(day, time_str, exclude_pk=None):
+    qs = active_bookings().filter(date=day, time=time_str)
+    if exclude_pk:
+        qs = qs.exclude(pk=exclude_pk)
+    return qs.exists()
+
+
+def is_free(day, time_str, exclude_pk=None):
+    return not is_past(day, time_str) and not is_taken(day, time_str, exclude_pk)
+
+
+def day_slots(day, exclude_pk=None):
+    """Tình trạng từng khung giờ trong ngày (cho ô chọn giờ ở Admin)."""
+    taken = dict(
+        active_bookings().filter(date=day).exclude(pk=exclude_pk or 0).values_list("time", "name")
+    )
+    return [
+        {"time": slot, "past": is_past(day, slot), "taken": slot in taken, "by": taken.get(slot, "")}
+        for slot in content.BOOKING_SLOTS
+    ]
 
 
 def nearest_free(day, time_str, limit=4, days=7):
@@ -35,7 +61,7 @@ def nearest_free(day, time_str, limit=4, days=7):
     first = max(day - dt.timedelta(days=days), timezone.localdate())
     last = day + dt.timedelta(days=days)
     taken = set(
-        Booking.objects.filter(date__gte=first, date__lte=last).values_list("date", "time")
+        active_bookings().filter(date__gte=first, date__lte=last).values_list("date", "time")
     )
     candidates = []
     current = first
@@ -100,8 +126,7 @@ def check(data):
     return {"ok": True, "available": False, "reason": reason, "suggestions": nearest_free(day, time_str)}
 
 
-def create(data):
-    values, errors = validate_request(data)
+def validate_contact(data, errors):
     name = data.get("name", "").strip()
     phone = data.get("phone", "").strip()
     email = data.get("email", "").strip()
@@ -112,20 +137,39 @@ def create(data):
         errors["phone"] = "Nhập số điện thoại để tiệm liên hệ xác nhận."
     if email and "@" not in email:
         errors["email"] = "Email chưa đúng định dạng."
+    return {"name": name, "phone": phone, "email": email, "note": data.get("note", "").strip()}
+
+
+def book(values, contact, **extra):
+    """
+    Lưu lịch hẹn nếu khung giờ còn trống. Trả về Booking, hoặc None nếu khung
+    vừa có người đặt (kể cả khi hai người bấm cùng lúc — ràng buộc DB chặn lại).
+    extra: customer, service_request, source, status, staff_notes (dùng ở Admin).
+    """
+    day, time_str = values["date"], values["time"]
+    if not is_free(day, time_str):
+        return None
+    try:
+        return Booking.objects.create(
+            date=day, time=time_str, service=values["service"], people=values["people"],
+            name=contact["name"][:120], phone=contact["phone"][:32],
+            email=contact["email"][:254], note=contact["note"][:1000], **extra,
+        )
+    except IntegrityError:
+        return None
+
+
+def create(data):
+    values, errors = validate_request(data)
+    contact = validate_contact(data, errors)
     if errors:
         return {"ok": False, "errors": errors}
     day, time_str = values["date"], values["time"]
-    if not is_free(day, time_str):
+    booking = book(values, contact)
+    if booking is None:
         return {"ok": True, "booked": False, "reason": "Khung giờ này vừa có người đặt.",
                 "suggestions": nearest_free(day, time_str)}
-    try:
-        booking = Booking.objects.create(
-            date=day, time=time_str, service=values["service"], people=values["people"],
-            name=name[:120], phone=phone[:32], email=email[:254], note=data.get("note", "").strip()[:1000],
-        )
-    except IntegrityError:  # hai người đặt cùng lúc
-        return {"ok": True, "booked": False, "reason": "Khung giờ này vừa có người đặt.",
-                "suggestions": nearest_free(day, time_str)}
+    name = contact["name"]
     return {
         "ok": True, "booked": True, "id": booking.pk, "label": label(day, time_str),
         "service": SERVICE_NAMES[values["service"]], "people": values["people"], "name": name,
