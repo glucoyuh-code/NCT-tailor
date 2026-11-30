@@ -242,7 +242,7 @@ def home_context():
             },
         ],
         "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
-        "rental": slot("rental", "Những bộ vest cho thuê treo tại tiệm", "draft-rental", "tủ vest cho thuê, gần vuông"),
+        "rental": slot("rental", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen", "draft-rental", "tủ vest cho thuê, gần vuông"),
         "chapters": [
             {
                 "title": "Cuộc trò chuyện",
