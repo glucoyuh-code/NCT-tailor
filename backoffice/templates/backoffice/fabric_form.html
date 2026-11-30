@@ -1,0 +1,36 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}{% if fabric %}Sửa {{ fabric.code }}{% else %}Thêm vải{% endif %} | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Quản lý cửa hàng / Kho vải</p>
+        <h1>{% if fabric %}Sửa vải {{ fabric.code }}{% else %}Thêm vải{% endif %}</h1>
+        <p class="muted">{% if fabric %}Tồn kho chỉ thay đổi qua phiếu nhập, xuất hoặc điều chỉnh.{% else %}Đơn vị tính: mét. Có thể nhập tồn đầu kỳ ngay khi tạo.{% endif %}</p>
+    </div>
+    <a class="btn btn-secondary" href="{% if fabric %}{% url 'backoffice:fabric_detail' fabric.pk %}{% else %}{% url 'backoffice:fabric_list' %}{% endif %}">← Quay lại</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="panel" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="inv-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="inv-form-grid">
+        {% for field in form %}
+        <div class="inv-field{% if field.name == 'notes' or field.name == 'image' %} inv-wide{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+    </div>
+    {% if fabric %}
+    <p class="inv-note">Tồn hiện tại: <strong class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</strong> — muốn thay đổi, dùng <a href="{% url 'backoffice:fabric_movement_create' %}?fabric={{ fabric.pk }}&type=adjust">Điều chỉnh tồn</a>.</p>
+    {% endif %}
+    <datalist id="material-options">{% for m in materials %}<option value="{{ m }}">{% endfor %}</datalist>
+    <div class="inv-actions" style="justify-content:flex-end;margin-top:18px">
+        <a class="btn btn-secondary" href="{% if fabric %}{% url 'backoffice:fabric_detail' fabric.pk %}{% else %}{% url 'backoffice:fabric_list' %}{% endif %}">Hủy</a>
+        <button class="btn" type="submit">{% if fabric %}Lưu thay đổi{% else %}Thêm vải{% endif %}</button>
+    </div>
+</form>
+{% endblock %}

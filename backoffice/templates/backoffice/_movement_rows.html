@@ -1,0 +1,15 @@
+{% comment %} Các dòng lịch sử kho. Tham số: movements, show_fabric (hiện cột vải). {% endcomment %}
+{% for m in movements %}
+<tr>
+    <td style="white-space:nowrap">{{ m.created_at|date:'d/m/Y H:i' }}<div class="muted" style="font-size:11px">{{ m.code }}</div></td>
+    {% if show_fabric %}<td><a href="{% url 'backoffice:fabric_detail' m.fabric_id %}">{{ m.fabric.code }}</a><div class="muted" style="font-size:11px">{{ m.fabric.name }}</div></td>{% endif %}
+    <td><span class="inv-pill">{{ m.get_movement_type_display }}</span></td>
+    <td class="num"><span class="{% if m.change > 0 %}inv-change--in{% else %}inv-change--out{% endif %}">{% if m.change > 0 %}+{% endif %}{{ m.change }} m</span></td>
+    <td class="num">{{ m.balance_before }} → <strong>{{ m.balance_after }} m</strong></td>
+    <td>{{ m.reason }}</td>
+    <td>{% if m.order %}<a href="{% url 'backoffice:tailoring_order_detail' m.order_id %}">{{ m.order.order_code }}</a><div class="muted" style="font-size:11px">{{ m.order.customer.full_name }}</div>{% else %}—{% endif %}</td>
+    <td>{{ m.created_by_name|default:'—' }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="{% if show_fabric %}8{% else %}7{% endif %}" class="inv-empty">Chưa có giao dịch kho.</td></tr>
+{% endfor %}

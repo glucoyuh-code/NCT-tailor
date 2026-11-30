@@ -170,3 +170,141 @@ class MovementTests(TestCase):
         from django.db.models import ProtectedError
         with self.assertRaises(ProtectedError):
             self.fabric.delete()
+
+
+# ====================================================================== Admin Panel
+
+import shutil
+import tempfile
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from django.urls import reverse
+
+TEMP_MEDIA = tempfile.mkdtemp()
+
+
+def tiny_png():
+    import base64
+    return SimpleUploadedFile("vai.png", base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    ), content_type="image/png")
+
+
+class StaffTestCase(TestCase):
+    def setUp(self):
+        self.staff = get_user_model().objects.create_user("nv_kho", password="x", is_staff=True)
+        self.client.force_login(self.staff)
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class FabricCatalogueViewTests(StaffTestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
+
+    def test_requires_staff_login(self):
+        self.client.logout()
+        for name in ("fabric_list", "fabric_create", "fabric_movement_list", "fabric_movement_create"):
+            with self.subTest(name):
+                self.assertEqual(self.client.get(reverse(f"backoffice:{name}")).status_code, 302)
+
+    def test_sidebar_links_to_inventory(self):
+        html = self.client.get(reverse("backoffice:dashboard")).content.decode()
+        self.assertIn(f'href="{reverse("backoffice:fabric_list")}"', html)
+
+    def test_create_with_opening_stock_and_image(self):
+        response = self.client.post(reverse("backoffice:fabric_create"), {
+            "code": " vl-navy-01 ", "name": "Wool navy", "material": "Wool 100%", "color": "Navy",
+            "supplier": "Vải Hòa Phát", "initial_stock": "12.5", "image": tiny_png(),
+        })
+        fabric = Fabric.objects.get()
+        self.assertRedirects(response, reverse("backoffice:fabric_detail", args=[fabric.pk]))
+        self.assertEqual(fabric.code, "VL-NAVY-01")
+        self.assertEqual(fabric.stock_quantity, Decimal("12.5"))
+        self.assertTrue(fabric.image.name.startswith("fabrics/"))
+        m = fabric.movements.get()
+        self.assertEqual((m.movement_type, m.change, m.created_by), ("in", Decimal("12.5"), self.staff))
+
+    def test_create_validation(self):
+        make_fabric(code="VL-01")
+        response = self.client.post(reverse("backoffice:fabric_create"), {
+            "code": "vl-01", "name": "", "material": "Wool", "color": "Đen", "initial_stock": "-1",
+        })
+        self.assertContains(response, "Mã vải đã tồn tại.")
+        self.assertEqual(Fabric.objects.count(), 1)
+        self.assertFalse(StockMovement.objects.exists())
+
+    def test_edit_cannot_change_stock(self):
+        fabric = make_fabric(stock="5")
+        self.client.post(reverse("backoffice:fabric_edit", args=[fabric.pk]), {
+            "code": fabric.code, "name": "Tên mới", "material": "Linen", "color": "Be",
+            "supplier": "", "notes": "", "stock_quantity": "999", "initial_stock": "50",
+        })
+        fabric.refresh_from_db()
+        self.assertEqual((fabric.name, fabric.material), ("Tên mới", "Linen"))
+        self.assertEqual(fabric.stock_quantity, Decimal("5"))
+        self.assertFalse(StockMovement.objects.exists())
+
+    def test_list_metrics_search_and_filters(self):
+        make_fabric(code="A0", stock="0", name="Linen trắng", material="Linen")
+        make_fabric(code="A1", stock="2.5", color="Xám")
+        make_fabric(code="A2", stock="3")
+        make_fabric(code="A3", stock="3.1", supplier="Thành Công")
+        make_fabric(code="Z9", stock="0", status=Fabric.STATUS_DISCONTINUED)
+        url = reverse("backoffice:fabric_list")
+        r = self.client.get(url)
+        self.assertEqual((r.context["fabric_total"], r.context["fabric_low"], r.context["fabric_out"]), (4, 2, 1))
+        self.assertEqual(r.context["fabric_discontinued"], 1)
+        html = r.content.decode()
+        self.assertEqual(html.count("stock-badge stock-badge--out"), 2)
+        self.assertEqual(html.count("stock-badge stock-badge--low"), 2)
+        self.assertEqual(html.count("stock-badge stock-badge--ok"), 1)
+
+        def codes(query):
+            return [f.code for f in self.client.get(url + query).context["fabrics"]]
+
+        self.assertEqual(codes("?level=low"), ["A1", "A2"])
+        self.assertEqual(codes("?level=out&status=active"), ["A0"])
+        self.assertEqual(codes("?level=ok"), ["A3"])
+        self.assertEqual(codes("?status=discontinued"), ["Z9"])
+        self.assertEqual(codes("?material=linen"), ["A0"])
+        self.assertEqual(codes("?q=thành công"), ["A3"])
+        self.assertEqual(codes("?q=xám"), ["A1"])
+        self.assertEqual(codes("?level=bogus"), ["A0", "A1", "A2", "A3", "Z9"])
+
+    def test_detail_shows_red_warnings(self):
+        for i, (stock, text) in enumerate([("0", "Hết hàng"), ("2.5", "Sắp hết"), ("3", "Sắp hết")]):
+            fabric = make_fabric(code=f"D{i}", stock=stock)
+            with self.subTest(stock):
+                r = self.client.get(reverse("backoffice:fabric_detail", args=[fabric.pk]))
+                self.assertContains(r, 'role="alert"')
+                self.assertContains(r, f"<strong>{text}</strong>")
+        ok = make_fabric(code="D9", stock="3.1")
+        r = self.client.get(reverse("backoffice:fabric_detail", args=[ok.pk]))
+        self.assertNotContains(r, 'role="alert"')
+        self.assertContains(r, "stock-badge--ok")
+
+    def test_discontinue_instead_of_delete(self):
+        fabric = make_fabric(stock="4")
+        record_movement(fabric=fabric, movement_type="out", quantity="1", reason="Cắt mẫu", user=self.staff)
+        r = self.client.post(reverse("backoffice:fabric_delete", args=[fabric.pk]), follow=True)
+        self.assertContains(r, "không thể xóa")
+        self.assertTrue(Fabric.objects.filter(pk=fabric.pk).exists())
+        self.assertNotContains(self.client.get(reverse("backoffice:fabric_detail", args=[fabric.pk])),
+                               reverse("backoffice:fabric_delete", args=[fabric.pk]))
+
+        self.client.post(reverse("backoffice:fabric_toggle_status", args=[fabric.pk]))
+        fabric.refresh_from_db()
+        self.assertEqual(fabric.status, Fabric.STATUS_DISCONTINUED)
+        self.assertEqual(fabric.movements.count(), 1)
+        self.client.post(reverse("backoffice:fabric_toggle_status", args=[fabric.pk]))
+        fabric.refresh_from_db()
+        self.assertTrue(fabric.is_active)
+
+    def test_fabric_without_history_can_be_deleted(self):
+        fabric = make_fabric()
+        self.assertEqual(self.client.get(reverse("backoffice:fabric_delete", args=[fabric.pk])).status_code, 405)
+        self.client.post(reverse("backoffice:fabric_delete", args=[fabric.pk]))
+        self.assertFalse(Fabric.objects.exists())

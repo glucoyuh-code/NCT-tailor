@@ -277,7 +277,10 @@
                class="{% if request.resolver_match.url_name|slice:':15' == 'tailoring_order' %}active{% endif %}">
                 ✂ &nbsp; Đơn may
             </a>
-            <a href="#">▧ &nbsp; Kho vải</a>
+            <a href="{% url 'backoffice:fabric_list' %}"
+               class="{% if request.resolver_match.url_name|slice:':6' == 'fabric' %}active{% endif %}">
+                ▧ &nbsp; Kho vải
+            </a>
             <a href="#">◇ &nbsp; Sản phẩm & CMS</a>
             <a href="#">▣ &nbsp; Đơn mua online</a>
 

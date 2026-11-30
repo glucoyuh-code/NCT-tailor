@@ -1,0 +1,63 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Kho vải | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Quản lý cửa hàng / Kho vải</p>
+        <h1>Kho vải</h1>
+        <p class="muted">Danh mục vải, tồn kho theo mét và cảnh báo vải sắp hết.</p>
+    </div>
+    <div class="inv-actions">
+        <a class="btn btn-secondary" href="{% url 'backoffice:fabric_movement_list' %}">Lịch sử kho</a>
+        <a class="btn btn-secondary" href="{% url 'backoffice:fabric_movement_create' %}">Nhập / xuất kho</a>
+        <a class="btn" href="{% url 'backoffice:fabric_create' %}">+ Thêm vải</a>
+    </div>
+</div>
+
+<div class="inv-metrics">
+    <a class="inv-metric" href="?status=active"><span class="muted">Tổng loại vải</span><strong>{{ fabric_total }}</strong><small>Đang sử dụng{% if fabric_discontinued %} · {{ fabric_discontinued }} ngừng sử dụng{% endif %}</small></a>
+    <a class="inv-metric{% if fabric_low %} inv-metric--alert{% endif %}" href="?level=low&status=active"><span class="muted">Sắp hết</span><strong>{{ fabric_low }}</strong><small>Tồn trên 0 đến 3 m</small></a>
+    <a class="inv-metric{% if fabric_out %} inv-metric--alert{% endif %}" href="?level=out&status=active"><span class="muted">Hết hàng</span><strong>{{ fabric_out }}</strong><small>Tồn bằng 0 m</small></a>
+</div>
+
+<div class="panel">
+    <form method="get" class="inv-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Mã, tên, màu, nhà cung cấp"></label>
+        <label>Chất liệu<select name="material"><option value="">Tất cả chất liệu</option>{% for m in materials %}<option value="{{ m }}" {% if selected_material|lower == m|lower %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+        <label>Tồn kho<select name="level"><option value="">Mọi mức tồn</option>{% for value, label in level_choices %}<option value="{{ value }}" {% if selected_level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Trạng thái<select name="status"><option value="">Tất cả</option>{% for value, label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button class="btn" type="submit">Lọc</button>
+        {% if is_filtered %}<a class="btn btn-secondary" href="{% url 'backoffice:fabric_list' %}">Xóa lọc</a>{% endif %}
+    </form>
+
+    <div class="inv-table-wrap"><table class="inv-table">
+        <thead><tr><th></th><th>Mã vải</th><th>Tên vải</th><th>Chất liệu</th><th>Màu sắc</th><th>Nhà cung cấp</th><th class="num">Tồn kho</th><th>Cảnh báo</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        {% for fabric in fabrics %}
+        <tr class="inv-row--{{ fabric.stock_level }}{% if not fabric.is_active %} inv-row--muted{% endif %}">
+            <td>{% if fabric.image %}<img class="inv-thumb" src="{{ fabric.image.url }}" alt="" loading="lazy">{% else %}<span class="inv-thumb inv-thumb--empty" aria-hidden="true">▧</span>{% endif %}</td>
+            <td><a href="{% url 'backoffice:fabric_detail' fabric.pk %}">{{ fabric.code }}</a></td>
+            <td>{{ fabric.name }}</td>
+            <td>{{ fabric.material }}</td>
+            <td>{{ fabric.color }}</td>
+            <td>{{ fabric.supplier|default:'—' }}</td>
+            <td class="num"><span class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</span></td>
+            <td>{% include 'backoffice/_stock_badge.html' %}</td>
+            <td><span class="inv-pill{% if not fabric.is_active %} inv-pill--off{% endif %}">{{ fabric.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="inv-empty">{% if is_filtered %}Không có vải phù hợp bộ lọc.{% else %}Chưa có vải trong kho. <a href="{% url 'backoffice:fabric_create' %}">Thêm vải đầu tiên</a>.{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="inv-pagination">
+        {% if page_obj.has_previous %}<a href="?{{ filter_query }}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{{ filter_query }}&page={{ page_obj.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

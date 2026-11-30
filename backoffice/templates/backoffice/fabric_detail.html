@@ -1,0 +1,115 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}{{ fabric.code }} | Kho vải | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Kho vải / Chi tiết vải</p>
+        <h1>{{ fabric.code }} · {{ fabric.name }}</h1>
+        <p class="muted">
+            <span class="inv-pill{% if not fabric.is_active %} inv-pill--off{% endif %}">{{ fabric.get_status_display }}</span>
+            &nbsp;Cập nhật {{ fabric.updated_at|date:'d/m/Y H:i' }}
+        </p>
+    </div>
+    <div class="inv-actions">
+        <a class="btn btn-secondary" href="{% url 'backoffice:fabric_list' %}">← Danh sách</a>
+        <a class="btn btn-secondary" href="{% url 'backoffice:fabric_edit' fabric.pk %}">Sửa thông tin</a>
+        <form method="post" action="{% url 'backoffice:fabric_toggle_status' fabric.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="btn btn-secondary" type="submit"
+                {% if fabric.is_active %}onclick="return confirm('Chuyển {{ fabric.code }} sang Ngừng sử dụng? Lịch sử kho vẫn được giữ.')"{% endif %}>
+                {% if fabric.is_active %}Ngừng sử dụng{% else %}Kích hoạt lại{% endif %}
+            </button>
+        </form>
+        {% if fabric.can_hard_delete %}
+        <form method="post" action="{% url 'backoffice:fabric_delete' fabric.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="btn inv-danger" type="submit" onclick="return confirm('Xóa hẳn vải {{ fabric.code }}? Chỉ làm được vì vải chưa có giao dịch.')">Xóa</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if fabric.stock_level == 'out' %}
+<div class="inv-alert inv-alert--out" role="alert"><div><strong>Hết hàng</strong>Tồn kho bằng 0 m. Cần nhập thêm trước khi xuất cho đơn may.</div></div>
+{% elif fabric.stock_level == 'low' %}
+<div class="inv-alert" role="alert"><div><strong>Sắp hết</strong>Chỉ còn {{ fabric.stock_quantity }} m (ngưỡng cảnh báo: 3 m).</div></div>
+{% endif %}
+
+<div class="inv-grid">
+    <div>
+        <section class="panel inv-section">
+            <h2>Thông tin vải</h2>
+            {% if fabric.image %}<img class="inv-photo" src="{{ fabric.image.url }}" alt="Ảnh vải {{ fabric.name }}">{% endif %}
+            <div class="inv-pairs">
+                <div class="inv-pair"><small>Mã vải</small><strong>{{ fabric.code }}</strong></div>
+                <div class="inv-pair"><small>Tên vải</small><strong>{{ fabric.name }}</strong></div>
+                <div class="inv-pair"><small>Chất liệu</small><strong>{{ fabric.material }}</strong></div>
+                <div class="inv-pair"><small>Màu sắc</small><strong>{{ fabric.color }}</strong></div>
+                <div class="inv-pair"><small>Nhà cung cấp</small><strong>{{ fabric.supplier|default:'—' }}</strong></div>
+                <div class="inv-pair"><small>Đơn vị</small><strong>Mét (m)</strong></div>
+                <div class="inv-pair inv-wide" style="grid-column:1/-1"><small>Ghi chú</small><strong style="font-weight:400">{{ fabric.notes|default:'—'|linebreaksbr }}</strong></div>
+            </div>
+        </section>
+
+        <section class="panel inv-section">
+            <div class="inv-head" style="margin-bottom:12px">
+                <h2 style="margin:0">Lịch sử giao dịch</h2>
+                <a class="ap-link" href="{% url 'backoffice:fabric_movement_list' %}?q={{ fabric.code|urlencode }}">Xem trong lịch sử kho ›</a>
+            </div>
+            <div class="inv-table-wrap"><table class="inv-table" style="min-width:760px">
+                <thead><tr><th>Thời gian</th><th>Loại</th><th class="num">Thay đổi</th><th class="num">Tồn</th><th>Lý do</th><th>Đơn may</th><th>Nhân viên</th></tr></thead>
+                <tbody>{% include 'backoffice/_movement_rows.html' with show_fabric=False %}</tbody>
+            </table></div>
+            {% if page_obj.has_other_pages %}
+            <div class="inv-pagination">
+                {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Mới hơn</a>{% endif %}
+                <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Cũ hơn →</a>{% endif %}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div>
+        <section class="panel inv-section">
+            <h2>Tồn kho</h2>
+            <div class="inv-stock-big stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} <small>m</small></div>
+            <p style="margin:10px 0 0">{% include 'backoffice/_stock_badge.html' %}</p>
+        </section>
+
+        <section class="panel inv-section">
+            <h2>Lập phiếu kho</h2>
+            <form method="post" action="{% url 'backoffice:fabric_movement_create' %}" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="fabric" value="{{ fabric.pk }}">
+                <div class="inv-field">
+                    <span class="inv-label">Loại giao dịch</span>
+                    <div class="inv-types">
+                        {% for radio in form.movement_type %}
+                        <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                        {% endfor %}
+                    </div>
+                    {% if not fabric.is_active %}<small>Vải ngừng sử dụng: không nhập thêm, vẫn xuất / điều chỉnh được.</small>{% endif %}
+                </div>
+                <div class="inv-field"><label for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }} *</label>{{ form.quantity }}<small>{{ form.quantity.help_text }}</small></div>
+                <div class="inv-field"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }} *</label>{{ form.reason }}</div>
+                <div class="inv-field"><label for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>{{ form.order }}<small>{{ form.order.help_text }}</small></div>
+                <button class="btn" type="submit" style="width:100%">Ghi phiếu kho</button>
+            </form>
+        </section>
+
+        <section class="panel inv-section">
+            <h2>Đơn may dùng vải này</h2>
+            {% for item in orders_using %}
+            <div class="ap-row" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+                <a href="{% url 'backoffice:tailoring_order_detail' item.order_id %}" style="color:var(--navy);font-weight:700;text-decoration:none">{{ item.order.order_code }}</a>
+                <span class="muted">{{ item.get_product_type_display }} · {{ item.order.customer.full_name }}</span>
+            </div>
+            {% empty %}
+            <p class="muted" style="margin:0">Chưa có đơn may nào chọn vải này.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}
