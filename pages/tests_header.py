@@ -78,3 +78,18 @@ class HeaderToolsTests(TestCase):
         from pathlib import Path
         css = Path("static/css/style.css").read_text()
         self.assertNotRegex(css, r"\.tool--account,\s*\.tool--cart\s*\{\s*display:\s*none")
+
+
+class BookingStylesTests(TestCase):
+    """Form đặt lịch dùng ở /appointment/ nên CSS phải nằm trong style.css (tải mọi trang), không chỉ home.css."""
+
+    def test_booking_form_styles_are_global(self):
+        from pathlib import Path
+        html = self.client.get(reverse("appointment")).content.decode()
+        self.assertIn('class="bk', html)
+        self.assertIn("css/style.css", html)
+        self.assertNotIn("css/home.css", html)
+        style = Path("static/css/style.css").read_text()
+        for selector in (".bk {", ".bk__grid {", ".bk__field input,", ".bk__steplabel {", ".bk--dark {"):
+            self.assertIn(selector, style)
+        self.assertNotIn(".bk__", Path("static/css/home.css").read_text())

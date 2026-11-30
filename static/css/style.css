@@ -1252,6 +1252,212 @@ main:focus {
   }
 }
 
+/* Form đặt lịch (partials/booking_form.html) — dùng ở trang chủ và /appointment/,
+   nên phải nằm trong style.css (home.css chỉ tải ở trang chủ). */
+.bk {
+  --bk-fg: var(--navy);
+  --bk-muted: var(--muted);
+  --bk-line: rgba(26, 28, 78, 0.35);
+  --bk-chip: var(--cream);
+  color: var(--bk-fg);
+  width: 100%;
+}
+
+.bk--dark {
+  --bk-fg: var(--cream);
+  --bk-muted: rgba(245, 242, 235, 0.7);
+  --bk-line: rgba(245, 242, 235, 0.45);
+  --bk-chip: rgba(245, 242, 235, 0.08);
+}
+
+.bk__step {
+  display: grid;
+  gap: 18px;
+}
+
+.bk__step[hidden] {
+  display: none;
+}
+
+.bk__steplabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.bk__steplabel span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--bk-line);
+  border-radius: 50%;
+  letter-spacing: 0;
+}
+
+.bk__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.bk__field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bk__field--wide {
+  grid-column: 1 / -1;
+}
+
+.bk__field > span:first-child {
+  font-size: var(--t-xs);
+  color: var(--bk-muted);
+}
+
+.bk__field input,
+.bk__field select,
+.bk__field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--bk-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bk-fg);
+  font-size: var(--t-base);
+  font-weight: 400;
+}
+
+.bk__field textarea {
+  resize: vertical;
+}
+
+.bk__field select {
+  appearance: none;
+  padding-right: 24px;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9.5l6 6 6-6' fill='none' stroke='%238A8478' stroke-width='1.4'/%3E%3C/svg%3E") right 0 center / 16px no-repeat;
+  cursor: pointer;
+}
+
+.bk--dark .bk__field select option {
+  color: var(--navy);
+}
+
+.bk--dark .bk__field input[type="date"] {
+  color-scheme: dark;
+}
+
+.bk__field input:focus,
+.bk__field select:focus,
+.bk__field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--bk-fg);
+  box-shadow: 0 1px 0 var(--bk-fg);
+}
+
+.bk__field [aria-invalid="true"] {
+  border-bottom-color: #e2a4a4;
+}
+
+.bk__error {
+  font-size: var(--t-xs);
+  color: #f1b8b8;
+}
+
+.bk:not(.bk--dark) .bk__error {
+  color: #a43a3a;
+}
+
+.bk__submit {
+  justify-self: start;
+}
+
+.bk__result:empty {
+  display: none;
+}
+
+.bk__result {
+  display: grid;
+  gap: 10px;
+}
+
+.bk__msg {
+  font-size: var(--t-sm);
+}
+
+.bk__msg--warn {
+  font-weight: 500;
+}
+
+.bk__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bk__chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--bk-line);
+  background: var(--bk-chip);
+  color: var(--bk-fg);
+  font-size: var(--t-sm);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.bk__chip:hover {
+  background: var(--bk-fg);
+  color: var(--navy);
+}
+
+.bk:not(.bk--dark) .bk__chip:hover {
+  color: var(--cream);
+}
+
+.bk__chosen {
+  padding: 12px 14px;
+  border-left: 2px solid var(--bk-fg);
+  background: var(--bk-chip);
+  font-size: var(--t-sm);
+}
+
+.bk__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.bk__back {
+  font-size: var(--t-sm);
+  color: var(--bk-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+
+.bk__done:focus {
+  outline: none;
+}
+
+.bk__donetext {
+  max-width: 52ch;
+  font-size: var(--t-md);
+}
+
+@media (max-width: 860px) {
+  .bk__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Thông báo sau thao tác (thêm vào giỏ, lỗi…) */
 .site-messages { display: grid; gap: 8px; padding-top: 24px; }
 .site-message { padding: 14px 18px; border-left: 2px solid var(--navy); background: var(--cream); color: var(--navy); font-size: var(--t-sm); }
