@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from accounts.utils import current_account
 from catalog.models import Product
 
 from . import cart as cart_store
@@ -65,9 +66,14 @@ def checkout(request):
         if not removed:
             messages.info(request, "Giỏ hàng đang trống.")
         return redirect("cart")
-    form = CheckoutForm(request.POST or None)
+    account = current_account(request)
+    initial = {}
+    if account:
+        initial = {"full_name": account.user.first_name, "phone": account.phone,
+                   "email": account.user.email, "address": account.address}
+    form = CheckoutForm(request.POST or None, initial=initial)
     if request.method == "POST" and not removed and form.is_valid():
-        order = place_order(lines, form.cleaned_data)
+        order = place_order(lines, form.cleaned_data, account)
         cart_store.clear(request)
         request.session["online_order_receipt"] = order.pk
         return redirect("checkout_success")

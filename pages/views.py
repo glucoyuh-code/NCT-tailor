@@ -291,7 +291,9 @@ def booking_check(request):
 @require_POST
 def booking_create(request):
     """Bước 3: lưu lịch hẹn (kiểm tra lại khung giờ trước khi lưu)."""
-    result = booking_logic.create(request.POST)
+    from accounts.utils import current_account
+
+    result = booking_logic.create(request.POST, account=current_account(request))
     return JsonResponse(result, status=201 if result.get("booked") else 200)
 
 

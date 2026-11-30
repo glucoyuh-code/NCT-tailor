@@ -168,6 +168,9 @@ urlpatterns = [
     path("account/logout/", account_views.logout_view, name="account_logout"),
     path("account/profile/", account_views.profile, name="account_profile"),
     path("account/password/", account_views.change_password, name="account_password"),
+    path("account/orders/", account_views.orders, name="account_orders"),
+    path("account/orders/online/<int:pk>/", account_views.online_order_detail, name="account_order_online"),
+    path("account/orders/tailoring/<int:pk>/", account_views.tailoring_order_detail, name="account_order_tailoring"),
 
     path(
         "search/",

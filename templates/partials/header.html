@@ -25,7 +25,7 @@
       <a class="tool" id="search-toggle" href="{% url 'search' %}" aria-expanded="false" aria-controls="search-panel" aria-label="Tìm kiếm" data-tip="Tìm kiếm">
         {% include "partials/icon.html" with name="search" %}
       </a>
-      <a class="tool tool--account" href="{% url 'account' %}" aria-label="Tài khoản" data-tip="Tài khoản"{% if current == 'account' %} aria-current="page"{% endif %}>
+      <a class="tool tool--account" href="{% url 'account' %}" aria-label="{% if my_account %}Tài khoản của tôi ({{ my_account.display_name }}){% else %}Đăng nhập / Đăng ký{% endif %}" data-tip="{% if my_account %}Tài khoản của tôi{% else %}Đăng nhập{% endif %}"{% if current == 'account' %} aria-current="page"{% endif %}>
         {% include "partials/icon.html" with name="account" %}
       </a>
       <a class="tool tool--book" href="{% url 'appointment' %}" aria-label="Đặt lịch hẹn" data-tip="Đặt lịch"{% if current == 'appointment' %} aria-current="page"{% endif %}>

@@ -59,6 +59,15 @@ class Booking(models.Model):
         on_delete=models.SET_NULL,
         related_name="appointments",
     )
+    # Tài khoản website của khách đặt lịch (khi đã đăng nhập).
+    account = models.ForeignKey(
+        "accounts.CustomerAccount",
+        verbose_name="Tài khoản website",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="bookings",
+    )
     staff_notes = models.TextField("Ghi chú nội bộ", blank=True)
     updated_at = models.DateTimeField("Cập nhật lúc", auto_now=True)
 

@@ -1,0 +1,36 @@
+{% extends "account/_layout.html" %}
+{% load humanize_vnd %}
+{% block account_title %}{{ order.order_code }}{% endblock %}
+{% block account_content %}
+  <p class="fine-print"><a href="{% url 'account_orders' %}">← Đơn hàng của tôi</a></p>
+  <h1>Đơn may {{ order.order_code }}</h1>
+  <p class="lead">{{ order.get_status_display }} · tạo ngày {{ order.created_at|date:"d/m/Y" }} · giao dự kiến {{ order.expected_delivery_date|date:"d/m/Y"|default:"chưa hẹn" }}{% if order.actual_delivery_date %} · đã bàn giao {{ order.actual_delivery_date|date:"d/m/Y" }}{% endif %}</p>
+
+  {% if order.status != 'cancelled' %}
+  <h2 style="margin-top:28px">Tiến độ</h2>
+  <ol class="account-steps">
+    {% for s in stages %}<li class="{% if s.done or order.status == 'delivered' %}is-done{% elif s.current %}is-current{% endif %}">{{ s.label }}{% if s.current and order.status == 'active' %} — đang ở bước này{% endif %}</li>{% endfor %}
+  </ol>
+  {% endif %}
+
+  <h2 style="margin-top:28px">Trang phục</h2>
+  <ul class="account-list" role="list">
+    {% for item in order.items.all %}
+    <li><span>{{ item.get_product_type_display }}{% if item.description %} · {{ item.description }}{% endif %} × {{ item.quantity }}{% if item.fabric_name %}<br><small class="fine-print">Vải: {{ item.fabric_name }}</small>{% endif %}</span><strong>{{ item.line_total|vnd }}</strong></li>
+    {% endfor %}
+    {% if order.discount %}<li><span>Giảm giá</span><strong>−{{ order.discount|vnd }}</strong></li>{% endif %}
+    <li><span><strong>Tổng tiền</strong></span><strong>{{ order.total_amount|vnd }}</strong></li>
+  </ul>
+  {% if order.design_notes %}<p class="fine-print">Yêu cầu thiết kế: {{ order.design_notes }}</p>{% endif %}
+
+  {% if measurements %}
+  <h2 style="margin-top:28px">Số đo dùng cho đơn</h2>
+  <ul class="account-list" role="list">{% for label, value in measurements %}<li><span>{{ label }}</span><strong>{{ value }} cm</strong></li>{% endfor %}</ul>
+  {% endif %}
+
+  {% with tickets=order.alteration_tickets.all %}{% if tickets %}
+  <h2 style="margin-top:28px">Chỉnh sửa & hậu mãi</h2>
+  <ul class="account-list" role="list">{% for t in tickets %}<li><span>{{ t.code }} · {{ t.garment }}</span><strong><span class="account-status">{{ t.get_status_display }}</span></strong></li>{% endfor %}</ul>
+  {% endif %}{% endwith %}
+  <p class="fine-print" style="margin-top:24px">Cần thay đổi đơn? Liên hệ qua <a href="{% url 'support' %}">Hỗ trợ khách hàng</a> kèm mã {{ order.order_code }}.</p>
+{% endblock %}

@@ -76,6 +76,8 @@ TEMPLATES = [
                 'pages.context_processors.site',
                 # Quyền theo vai trò cho Admin Panel (menu, nút).
                 'backoffice.context_processors.nct_permissions',
+                # Tài khoản khách hàng đang đăng nhập (điền sẵn form, header).
+                'accounts.context_processors.customer',
             ],
         },
     },

@@ -130,3 +130,63 @@ def change_password(request):
 @customer_required
 def overview(request):
     return render(request, "account/overview.html", {"account": request.account})
+
+
+# ------------------------------------------------------------------ đơn hàng của tôi
+# Mọi truy vấn đều lọc theo tài khoản đang đăng nhập → không xem được đơn của người khác.
+
+def _mine(account):
+    from django.db.models import Q
+
+    from aftercare.models import AlterationTicket
+    from backoffice.models import ServiceRequest
+    from orders.models import TailoringOrder
+    from pages.models import Booking
+    from shop.models import OnlineOrder
+    from support.models import SupportTicket
+
+    return {
+        "online_orders": OnlineOrder.objects.filter(customer__account=account).prefetch_related("items"),
+        "tailoring_orders": TailoringOrder.objects.filter(customer__account=account).prefetch_related("items"),
+        "aftercare": AlterationTicket.objects.filter(customer__account=account).select_related("tailoring_order"),
+        "bookings": Booking.objects.filter(Q(account=account) | Q(customer__account=account)).distinct().order_by("-date", "-time"),
+        "requests": ServiceRequest.objects.filter(customer__account=account),
+        "support": SupportTicket.objects.filter(Q(account=account) | Q(customer__account=account)).distinct(),
+    }
+
+
+@customer_required
+def orders(request):
+    data = _mine(request.account)
+    return render(request, "account/orders.html", {"account": request.account, **data,
+                                                   "has_any": any(qs.exists() for qs in data.values())})
+
+
+@customer_required
+def online_order_detail(request, pk):
+    from django.shortcuts import get_object_or_404
+
+    from shop.models import OnlineOrder
+
+    order = get_object_or_404(OnlineOrder.objects.prefetch_related("items"), pk=pk, customer__account=request.account)
+    return render(request, "account/online_order.html", {"account": request.account, "order": order})
+
+
+@customer_required
+def tailoring_order_detail(request, pk):
+    from django.shortcuts import get_object_or_404
+
+    from orders.models import TailoringOrder
+
+    order = get_object_or_404(TailoringOrder.objects.prefetch_related("items", "alteration_tickets"),
+                              pk=pk, customer__account=request.account)
+    stages = []
+    current_index = [s for s, _ in TailoringOrder.STAGE_CHOICES].index(order.stage)
+    for i, (value, label) in enumerate(TailoringOrder.STAGE_CHOICES):
+        stages.append({"label": label.split(" - ", 1)[-1], "done": i < current_index, "current": i == current_index})
+    labels = {"shoulder": "Rộng vai", "chest": "Vòng ngực", "waist": "Vòng eo",
+              "sleeve_length": "Dài tay", "shirt_length": "Dài áo"}
+    measurements = [(labels.get(k, k), v) for k, v in (order.measurement_snapshot or {}).items()]
+    return render(request, "account/tailoring_order.html", {
+        "account": request.account, "order": order, "stages": stages, "measurements": measurements,
+    })

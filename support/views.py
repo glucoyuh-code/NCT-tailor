@@ -7,24 +7,29 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from accounts.utils import current_account
+
 from .chatbot import MAX_MESSAGE, MAX_TURNS, SESSION_KEY, reply_to
 from .forms import HandoffForm, SupportForm
 from .models import SupportTicket
 
 
-def _create_ticket(data, source, transcript=None):
+def _create_ticket(data, source, transcript=None, account=None):
     return SupportTicket.objects.create(
         full_name=data["full_name"], phone=data["phone"], email=data.get("email") or "",
         topic=data.get("topic") or "other", reference=data.get("reference") or "",
         message=data.get("message") or "(Khách yêu cầu nhân viên liên hệ qua chatbot)",
-        transcript=transcript or [], source=source,
+        transcript=transcript or [], source=source, account=account,
+        customer=account.customers.order_by("-created_at").first() if account else None,
     )
 
 
 def support_page(request):
-    form = SupportForm(request.POST or None)
+    account = current_account(request)
+    initial = {"full_name": account.user.first_name, "phone": account.phone, "email": account.user.email} if account else {}
+    form = SupportForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        ticket = _create_ticket(form.cleaned_data, "form")
+        ticket = _create_ticket(form.cleaned_data, "form", account=account)
         request.session["support_receipt"] = ticket.code
         return redirect("support")
     receipt = request.session.pop("support_receipt", None)
@@ -64,7 +69,7 @@ def chat_handoff(request):
     if not form.is_valid():
         return JsonResponse({"ok": False, "errors": {k: v[0] for k, v in form.errors.items()}}, status=400)
     state = _chat_state(request)
-    ticket = _create_ticket(form.cleaned_data, "chatbot", state.get("log", []))
+    ticket = _create_ticket(form.cleaned_data, "chatbot", state.get("log", []), current_account(request))
     request.session[SESSION_KEY] = {"log": [], "turns": 0}
     return JsonResponse({"ok": True, "code": ticket.code,
                          "reply": f"Đã chuyển tới nhân viên (mã {ticket.code}). NCT Tailor sẽ liên hệ số {ticket.phone} sớm nhất."})

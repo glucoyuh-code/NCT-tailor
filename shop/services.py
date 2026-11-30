@@ -21,13 +21,13 @@ def log(order, message, user=None):
 
 
 @transaction.atomic
-def place_order(cart_lines, data):
+def place_order(cart_lines, data, account=None):
     """Tạo đơn từ giỏ hàng đã kiểm tra lại giá. Không tự ghép khách theo SĐT."""
     if not cart_lines:
         raise ValidationError("Giỏ hàng đang trống.")
     customer = Customer.objects.create(
         full_name=data["full_name"], phone=data["phone"], email=data.get("email") or "",
-        address=data.get("address") or "",
+        address=data.get("address") or "", account=account,
     )
     subtotal = sum(line["unit_price"] * line["quantity"] for line in cart_lines)
     order = OnlineOrder.objects.create(

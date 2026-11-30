@@ -44,6 +44,8 @@ class SupportTicket(models.Model):
     transcript = models.JSONField("Đoạn chat với chatbot", default=list, blank=True)
     source = models.CharField("Nguồn", max_length=10, choices=SOURCE_CHOICES, default="form")
     status = models.CharField("Trạng thái", max_length=15, choices=STATUS_CHOICES, default=STATUS_NEW)
+    account = models.ForeignKey("accounts.CustomerAccount", on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="support_tickets", verbose_name="Tài khoản website")
     assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="support_tickets", verbose_name="Nhân viên phụ trách")
     created_at = models.DateTimeField("Ngày gửi", auto_now_add=True)

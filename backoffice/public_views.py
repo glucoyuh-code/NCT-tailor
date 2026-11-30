@@ -16,6 +16,8 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from accounts.utils import current_account
+
 from .models import Customer, ServiceRequest
 from .public_forms import QuickServiceForm, ServiceBookingForm
 from .service_catalog import LEGACY_SLUGS, SERVICES, get_service, service_nav
@@ -24,7 +26,7 @@ from .service_catalog import LEGACY_SLUGS, SERVICES, get_service, service_nav
 FORM_ANCHOR = "dat-dich-vu"
 
 
-def _save_request(form, service):
+def _save_request(form, service, account=None):
     data = form.cleaned_data
     with transaction.atomic():
         # Tạo hồ sơ tiếp nhận mới; không tự ghép theo số điện thoại
@@ -34,6 +36,7 @@ def _save_request(form, service):
             phone=data["phone"],
             email=data.get("email") or "",
             address=data.get("address") or "",
+            account=account,
         )
         return ServiceRequest.objects.create(
             customer=customer,
@@ -50,6 +53,14 @@ def _save_request(form, service):
         )
 
 
+def _contact_initial(request):
+    """Khách đã đăng nhập: điền sẵn họ tên, số điện thoại, email."""
+    account = current_account(request)
+    if account is None:
+        return {}
+    return {"full_name": account.user.first_name, "phone": account.phone, "email": account.user.email}
+
+
 @require_http_methods(["GET", "POST"])
 def service_page(request, slug):
     """Trang giới thiệu dịch vụ + form đặt dịch vụ online ngay trên trang."""
@@ -60,7 +71,7 @@ def service_page(request, slug):
     if request.method == "POST":
         form = ServiceBookingForm(request.POST, service=service)
         if form.is_valid():
-            service_request = _save_request(form, service)
+            service_request = _save_request(form, service, current_account(request))
             # Chỉ lưu mã trong phiên; không công khai hồ sơ bằng ID trên URL.
             request.session["service_request_receipt"] = {
                 "code": service_request.request_code,
@@ -69,7 +80,7 @@ def service_page(request, slug):
             }
             return redirect("public_service_success")
     else:
-        initial = {}
+        initial = _contact_initial(request)
         product = request.GET.get("product", "").strip()
         if product:
             initial["product_name"] = product[:200]
@@ -102,7 +113,7 @@ def public_service_request(request):
         form = QuickServiceForm(request.POST, services=services)
         if form.is_valid():
             chosen = SERVICES[form.cleaned_data["service_slug"]]
-            service_request = _save_request(form, chosen)
+            service_request = _save_request(form, chosen, current_account(request))
             request.session["service_request_receipt"] = {
                 "code": service_request.request_code,
                 "service": chosen["title"],
@@ -124,7 +135,7 @@ def public_service_request(request):
         # Địa chỉ cũ /service-request/ → địa chỉ chính /services/.
         if request.resolver_match.url_name == "public_service_request":
             return redirect("services", permanent=True)
-        form = QuickServiceForm(services=services)
+        form = QuickServiceForm(services=services, initial=_contact_initial(request))
 
     return render(
         request,
