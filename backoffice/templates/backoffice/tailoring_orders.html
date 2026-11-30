@@ -1,0 +1,66 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Đơn may | NCT Admin{% endblock %}
+{% block extra_css %}
+<style>
+.orders-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:22px }
+.orders-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin-bottom:23px }
+.orders-metric { background:white; border:1px solid var(--border); border-radius:15px; padding:20px; box-shadow:var(--shadow) }
+.orders-metric strong { display:block; margin-top:7px; color:var(--navy); font-size:27px }
+.orders-filters { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin-bottom:20px }
+.orders-filters label { display:grid; gap:5px; font-size:12px; color:var(--muted); flex:1; min-width:150px }
+.orders-filters input, .orders-filters select { padding:11px; width:100%; background:#fff; border:1px solid var(--border); border-radius:9px }
+.orders-table-wrap { overflow-x:auto }
+.orders-table { border-collapse:collapse; width:100%; min-width:750px; font-size:13px }
+.orders-table th { text-align:left; background:#F6F7FC; color:#747A94; font-size:11px; text-transform:uppercase; letter-spacing:.6px; padding:14px }
+.orders-table td { padding:15px 14px; border-bottom:1px solid var(--border) }
+.orders-table a { color:var(--navy); font-weight:700; text-decoration:none }
+.orders-table a:hover { text-decoration:underline }
+.orders-pill { display:inline-block; background:#EEF0F8; color:var(--navy); border-radius:25px; padding:5px 10px; font-size:11px }
+.orders-pagination { display:flex; align-items:center; justify-content:flex-end; gap:15px; margin-top:22px; font-size:13px }
+.orders-pagination a { color:var(--navy) }
+@media(max-width:650px) { .orders-metrics { grid-template-columns:1fr } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="orders-head">
+    <div><p class="eyebrow">Quản lý cửa hàng / Đơn may</p><h1>Đơn may</h1><p class="muted">Theo dõi các đơn may đo chính thức của NCT Tailor.</p></div>
+    <a class="btn" href="{% url 'backoffice:tailoring_order_create' %}">+ Tạo đơn may</a>
+</div>
+<div class="orders-metrics">
+    <div class="orders-metric"><span class="muted">Tổng đơn</span><strong>{{ total_orders }}</strong></div>
+    <div class="orders-metric"><span class="muted">Đang thực hiện</span><strong>{{ active_count }}</strong></div>
+    <div class="orders-metric"><span class="muted">Đã bàn giao</span><strong>{{ delivered_count }}</strong></div>
+</div>
+<div class="panel">
+    <form method="get" class="orders-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Mã DH, tên, số điện thoại"></label>
+        <label>Giai đoạn<select name="stage"><option value="">Tất cả giai đoạn</option>{% for value, label in stage_choices %}<option value="{{ value }}" {% if selected_stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Trạng thái<select name="status"><option value="">Tất cả trạng thái</option>{% for value, label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button class="btn" type="submit">Lọc đơn</button>
+        <a class="btn btn-secondary" href="{% url 'backoffice:tailoring_order_list' %}">Xóa lọc</a>
+    </form>
+    <div class="orders-table-wrap"><table class="orders-table">
+        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Giai đoạn</th><th>Trạng thái</th><th>Ngày giao dự kiến</th><th>Tổng tiền</th><th></th></tr></thead>
+        <tbody>
+        {% for order in orders %}
+        <tr>
+            <td><a href="{% url 'backoffice:tailoring_order_detail' order.pk %}">{{ order.order_code }}</a></td>
+            <td><strong>{{ order.customer.full_name }}</strong><div class="muted">{{ order.customer.phone }}</div></td>
+            <td>{{ order.get_stage_display }}</td>
+            <td><span class="orders-pill">{{ order.get_status_display }}</span></td>
+            <td>{{ order.expected_delivery_date|date:'d/m/Y'|default:'—' }}</td>
+            <td><strong>{{ order.total_amount|floatformat:0 }} đ</strong></td>
+            <td><a href="{% url 'backoffice:tailoring_order_detail' order.pk %}">Chi tiết ↗</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="7" style="text-align:center;padding:40px" class="muted">Chưa có đơn may phù hợp.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="orders-pagination">
+        {% if page_obj.has_previous %}<a href="?q={{ keyword|urlencode }}&stage={{ selected_stage }}&status={{ selected_status }}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?q={{ keyword|urlencode }}&stage={{ selected_stage }}&status={{ selected_status }}&page={{ page_obj.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

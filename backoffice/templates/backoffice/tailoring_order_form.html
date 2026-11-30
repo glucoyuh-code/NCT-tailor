@@ -1,0 +1,94 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}{% if is_edit %}Sửa đơn {{ order.order_code }}{% else %}Tạo đơn may{% endif %} | NCT Admin{% endblock %}
+{% block extra_css %}
+<style>
+.order-form-head { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:24px }
+.order-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.order-field { display:grid; gap:7px; min-width:0 }
+.order-field label { font-size:13px; font-weight:600; color:var(--navy) }
+.order-field input, .order-field select, .order-field textarea { width:100%; border:1px solid #DDE1EE; border-radius:9px; padding:11px 13px; background:#fff; color:var(--text) }
+.order-field .errorlist, .order-error { color:#B12D43; font-size:12px; margin:4px 0; padding-left:15px }
+.order-wide { grid-column:1/-1 }
+.order-section { margin-bottom:22px }
+.order-section h2 { font-size:18px; margin:0 0 18px }
+.order-items { width:100%; border-collapse:collapse; min-width:760px }
+.order-items th { text-align:left; background:#F6F7FC; padding:12px; font-size:11px; color:#747A94 }
+.order-items td { padding:10px 7px; border-bottom:1px solid var(--border); vertical-align:top }
+.order-items input, .order-items select { width:100%; min-width:90px; border:1px solid #DDE1EE; padding:9px; border-radius:7px }
+.order-items .errorlist { color:#B12D43; font-size:11px; padding-left:16px }
+.order-form-actions { display:flex; gap:12px; justify-content:flex-end; margin-top:20px }
+@media(max-width:720px) { .order-form-grid { grid-template-columns:1fr } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="order-form-head">
+    <div><p class="eyebrow">Quản lý cửa hàng / Đơn may</p>
+        <h1>{% if is_edit %}Chỉnh sửa {{ order.order_code }}{% else %}Tạo đơn may{% endif %}</h1>
+        <p class="muted">Chỉ tạo đơn chính thức sau khi khách hàng đồng ý đặt may.</p>
+    </div>
+    <a class="btn btn-secondary" href="{% if is_edit %}{% url 'backoffice:tailoring_order_detail' order.pk %}{% else %}{% url 'backoffice:tailoring_order_list' %}{% endif %}">← Quay lại</a>
+</div>
+<form method="post" id="tailoring-form">
+    {% csrf_token %}
+    <section class="panel order-section">
+        <h2>01. Thông tin đơn may</h2>
+        {% if form.non_field_errors %}<div class="order-error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="order-form-grid">
+            {% for field in form %}
+            <div class="order-field {% if field.name == 'design_notes' or field.name == 'staff_notes' %}order-wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+        </div>
+        <p class="muted">Số đo hồ sơ khách sẽ được sao chép vào đơn khi tạo. Sau này cập nhật hồ sơ không làm thay đổi số đo của đơn cũ.</p>
+    </section>
+    <section class="panel order-section">
+        <h2>02. Danh sách trang phục</h2>
+        <p class="muted">Thêm ít nhất một trang phục vào đơn. Tổng tiền sẽ được tính từ số lượng × đơn giá, trừ giảm giá.</p>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="order-error">{{ formset.non_form_errors }}</div>{% endif %}
+        <div style="overflow-x:auto"><table class="order-items">
+            <thead><tr><th>Loại</th><th>Mô tả</th><th>Vải</th><th>SL</th><th>Đơn giá (VNĐ)</th><th>Ghi chú</th><th>Xóa</th></tr></thead>
+            <tbody id="order-items-body">
+                {% for item_form in formset %}
+                <tr>
+                    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    {% for field in item_form.visible_fields %}
+                    <td>{{ field }}{{ field.errors }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+        <button class="btn btn-secondary" type="button" id="add-order-item" style="margin-top:16px">+ Thêm trang phục</button>
+    </section>
+    <div class="order-form-actions">
+        <a class="btn btn-secondary" href="{% url 'backoffice:tailoring_order_list' %}">Hủy thao tác</a>
+        <button class="btn" type="submit">{% if is_edit %}Lưu thay đổi{% else %}Tạo đơn may{% endif %}</button>
+    </div>
+</form>
+<template id="order-empty-row">
+    <tr>
+        {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for field in formset.empty_form.visible_fields %}<td>{{ field }}</td>{% endfor %}
+    </tr>
+</template>
+<script>
+(function () {
+    const button = document.getElementById('add-order-item');
+    const total = document.getElementById('id_items-TOTAL_FORMS');
+    const tbody = document.getElementById('order-items-body');
+    const template = document.getElementById('order-empty-row');
+    if (!button || !total || !tbody || !template) return;
+    button.addEventListener('click', function () {
+        const index = Number(total.value);
+        const row = template.innerHTML.replace(/__prefix__/g, String(index));
+        tbody.insertAdjacentHTML('beforeend', row);
+        total.value = String(index + 1);
+    });
+})();
+</script>
+{% endblock %}

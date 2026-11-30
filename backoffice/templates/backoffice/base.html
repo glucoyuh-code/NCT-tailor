@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -274,7 +273,10 @@
                class="{% if request.resolver_match.url_name|slice:':11' == 'appointment' %}active{% endif %}">
                 ◷ &nbsp; Lịch hẹn tại cửa hàng
             </a>
-            <a href="#">✂ &nbsp; Đơn may</a>
+            <a href="{% url 'backoffice:tailoring_order_list' %}"
+               class="{% if request.resolver_match.url_name|slice:':15' == 'tailoring_order' %}active{% endif %}">
+                ✂ &nbsp; Đơn may
+            </a>
             <a href="#">▧ &nbsp; Kho vải</a>
             <a href="#">◇ &nbsp; Sản phẩm & CMS</a>
             <a href="#">▣ &nbsp; Đơn mua online</a>
