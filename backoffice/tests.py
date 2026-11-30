@@ -304,7 +304,8 @@ class ServicesNavigationTests(TestCase):
             with self.subTest(url):
                 html = self.client.get(url).content.decode()
                 header = html[html.index('class="quick"'):html.index("</nav>", html.index('class="quick"'))]
-                self.assertIn(overview, header)                 # header
+                self.assertNotIn(overview, header)              # header giữ nguyên Suits/Shirts/Weddings
+                self.assertIn(overview, html)
                 self.assertIn(">Tất cả dịch vụ</a>", html)      # menu + footer
         home = self.client.get("/").content.decode()
         self.assertIn("Xem tất cả dịch vụ", home)
@@ -313,7 +314,6 @@ class ServicesNavigationTests(TestCase):
         html = self.client.get(reverse("alterations")).content.decode()
         self.assertIn('class="sv-crumbs"', html)
         self.assertIn('sv-switch__link--all', html)
-        self.assertIn('aria-current="true">Services</a>', html)
 
     def test_search_finds_overview(self):
         html = self.client.get("/search/?q=dịch vụ").content.decode()

@@ -480,14 +480,12 @@ main:focus {
 }
 
 .quick a:hover,
-.quick a[aria-current="page"],
-.quick a[aria-current="true"] {
+.quick a[aria-current="page"] {
   opacity: 1;
 }
 
 .quick a:hover::after,
-.quick a[aria-current="page"]::after,
-.quick a[aria-current="true"]::after {
+.quick a[aria-current="page"]::after {
   transform: scaleX(1);
 }
 

@@ -14,7 +14,6 @@
         <a href="{% url 'suits' %}"{% if current == 'suits' %} aria-current="page"{% endif %}>Suits</a>
         <a href="{% url 'shirts' %}"{% if current == 'shirts' %} aria-current="page"{% endif %}>Shirts</a>
         <a href="{% url 'weddings' %}"{% if current == 'weddings' %} aria-current="page"{% endif %}>Weddings</a>
-        <a href="{% url 'services' %}"{% if current == 'services' %} aria-current="page"{% elif current == 'bespoke' or current == 'rental' or current == 'alterations' or current == 'personal_tailoring' or current == 'group_tailoring' %} aria-current="true"{% endif %}>Services</a>
       </nav>
     </div>
 
