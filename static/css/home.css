@@ -2315,7 +2315,7 @@
 .voices {
   position: relative;
   isolation: isolate;
-  background: #0f1736 url("../images/story-bg.webp") center / cover no-repeat;
+  background: #05060f url("../images/section-bg-dark.webp") center / cover no-repeat;
 }
 
 .cats::before,
@@ -2324,7 +2324,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(10, 16, 44, 0.35) 0%, rgba(10, 16, 44, 0.2) 50%, rgba(10, 16, 44, 0.45) 100%);
+  background: none; /* ảnh nền mới vốn đã tối, không cần phủ thêm */
   pointer-events: none;
 }
 
