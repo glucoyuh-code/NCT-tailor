@@ -11,6 +11,7 @@ class TailoringOrderItemInline(admin.TabularInline):
         "product_type",
         "description",
         "fabric_name",
+        "fabric",
         "quantity",
         "unit_price",
         "notes",

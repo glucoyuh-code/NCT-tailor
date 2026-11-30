@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from backoffice.models import Customer, ServiceRequest
+from inventory.services import order_fabric_usage
 from orders.models import TailoringOrder
 
 from .order_forms import TailoringItemFormSet, TailoringOrderForm, TailoringProgressForm
@@ -119,7 +120,7 @@ def tailoring_order_edit(request, pk):
 @staff_member_required(login_url='/admin/login/')
 def tailoring_order_detail(request, pk):
     order = get_object_or_404(
-        TailoringOrder.objects.select_related('customer', 'service_request').prefetch_related('items'),
+        TailoringOrder.objects.select_related('customer', 'service_request').prefetch_related('items__fabric'),
         pk=pk,
     )
     if request.method == 'POST':
@@ -144,4 +145,6 @@ def tailoring_order_detail(request, pk):
         'form': form,
         'measurements': measurements,
         'stages': TailoringOrder.STAGE_CHOICES,
+        'fabric_usage': order_fabric_usage(order),
+        'fabric_movements': order.fabric_movements.select_related('fabric')[:20],
     })

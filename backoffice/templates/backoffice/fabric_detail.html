@@ -57,7 +57,7 @@
                 <h2 style="margin:0">Lịch sử giao dịch</h2>
                 <a class="ap-link" href="{% url 'backoffice:fabric_movement_list' %}?q={{ fabric.code|urlencode }}">Xem trong lịch sử kho ›</a>
             </div>
-            <div class="inv-table-wrap"><table class="inv-table" style="min-width:760px">
+            <div class="inv-table-wrap"><table class="inv-table" style="min-width:640px">
                 <thead><tr><th>Thời gian</th><th>Loại</th><th class="num">Thay đổi</th><th class="num">Tồn</th><th>Lý do</th><th>Đơn may</th><th>Nhân viên</th></tr></thead>
                 <tbody>{% include 'backoffice/_movement_rows.html' with show_fabric=False %}</tbody>
             </table></div>

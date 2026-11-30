@@ -390,3 +390,138 @@ class MovementViewTests(StaffTestCase):
     def test_prefill_from_query_string(self):
         r = self.client.get(self.url + f"?fabric={self.fabric.pk}&type=adjust")
         self.assertEqual(r.context["form"].initial, {"fabric": self.fabric.pk, "movement_type": "adjust"})
+
+
+class OrderLinkTests(StaffTestCase):
+    """Liên kết vải với đơn may: không tự trừ kho, không trừ hai lần khi sửa đơn."""
+
+    def setUp(self):
+        super().setUp()
+        self.fabric = make_fabric(code="VL-SUIT", stock="10")
+        self.old = make_fabric(code="VL-OLD", stock="5", status=Fabric.STATUS_DISCONTINUED)
+        self.customer = Customer.objects.create(full_name="Lê Huy", phone="0905111222")
+
+    def order_payload(self, **item):
+        row = {"items-0-product_type": "suit", "items-0-description": "Suit 2 mảnh",
+               "items-0-fabric_name": "", "items-0-fabric": str(self.fabric.pk),
+               "items-0-quantity": "1", "items-0-unit_price": "8000000", "items-0-notes": ""}
+        row.update({f"items-0-{k}": v for k, v in item.items()})
+        return {"customer": self.customer.pk, "service_request": "", "design_notes": "",
+                "expected_delivery_date": "", "discount": "0", "staff_notes": "",
+                "items-TOTAL_FORMS": "1", "items-INITIAL_FORMS": "0",
+                "items-MIN_NUM_FORMS": "1", "items-MAX_NUM_FORMS": "1000", **row}
+
+    def stock(self):
+        self.fabric.refresh_from_db()
+        return self.fabric.stock_quantity
+
+    def create_order(self):
+        self.client.post(reverse("backoffice:tailoring_order_create"), self.order_payload())
+        return TailoringOrder.objects.get()
+
+    def test_item_links_fabric_without_touching_stock(self):
+        order = self.create_order()
+        item = order.items.get()
+        self.assertEqual(item.fabric, self.fabric)
+        self.assertEqual(item.fabric_name, "Wool navy")     # tự điền tên khi để trống
+        self.assertEqual(self.stock(), Decimal("10"))
+        self.assertFalse(StockMovement.objects.exists())
+
+    def test_discontinued_fabric_not_offered_for_new_items(self):
+        form_html = self.client.get(reverse("backoffice:tailoring_order_create")).content.decode()
+        self.assertIn("VL-SUIT", form_html)
+        self.assertNotIn("VL-OLD", form_html)
+        r = self.client.post(reverse("backoffice:tailoring_order_create"),
+                             self.order_payload(fabric=str(self.old.pk)))
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(TailoringOrder.objects.exists())
+
+    def test_export_for_order_then_edit_order_does_not_deduct_again(self):
+        order = self.create_order()
+        url = reverse("backoffice:fabric_movement_create")
+        r = self.client.post(url, {"fabric": self.fabric.pk, "movement_type": "out", "quantity": "3.2",
+                                   "reason": "Cắt suit", "order": order.pk, "next": "order"})
+        self.assertRedirects(r, reverse("backoffice:tailoring_order_detail", args=[order.pk]))
+        self.assertEqual(self.stock(), Decimal("6.8"))
+
+        # Sửa đơn nhiều lần (đổi số lượng, đổi giá) — kho giữ nguyên.
+        item = order.items.get()
+        for qty in ("2", "3"):
+            payload = self.order_payload(id=str(item.pk), quantity=qty)
+            payload["items-INITIAL_FORMS"] = "1"
+            self.client.post(reverse("backoffice:tailoring_order_edit", args=[order.pk]), payload)
+        self.assertEqual(order.items.get().quantity, 3)
+        self.assertEqual(self.stock(), Decimal("6.8"))
+        self.assertEqual(StockMovement.objects.count(), 1)
+
+        detail = self.client.get(reverse("backoffice:tailoring_order_detail", args=[order.pk]))
+        self.assertContains(detail, "Vải đã xuất cho đơn")
+        self.assertContains(detail, "3.20 m")
+        self.assertContains(detail, "+ Xuất vải cho đơn")
+
+    def test_second_export_of_same_fabric_needs_confirmation(self):
+        order = self.create_order()
+        url = reverse("backoffice:fabric_movement_create")
+        data = {"fabric": self.fabric.pk, "movement_type": "out", "quantity": "2",
+                "reason": "Cắt suit", "order": order.pk}
+        self.client.post(url, data)
+        r = self.client.post(url, data)
+        self.assertContains(r, "đã được xuất 2.00 m cho đơn")
+        self.assertEqual(self.stock(), Decimal("8"))
+        self.client.post(url, {**data, "confirm_duplicate": "on"})
+        self.assertEqual(self.stock(), Decimal("6"))
+
+    def test_return_leftover_and_closed_order(self):
+        order = self.create_order()
+        url = reverse("backoffice:fabric_movement_create")
+        self.client.post(url, {"fabric": self.fabric.pk, "movement_type": "out", "quantity": "3",
+                               "reason": "Cắt", "order": order.pk})
+        self.client.post(url, {"fabric": self.fabric.pk, "movement_type": "in", "quantity": "0.5",
+                               "reason": "Trả vải thừa", "order": order.pk})
+        self.assertEqual(self.stock(), Decimal("7.5"))
+        TailoringOrder.objects.filter(pk=order.pk).update(status="cancelled")
+        r = self.client.post(url, {"fabric": self.fabric.pk, "movement_type": "out", "quantity": "1",
+                                   "reason": "Cắt", "order": order.pk, "confirm_duplicate": "on"})
+        self.assertContains(r, "Chỉ xuất vải cho đơn may đang thực hiện.")
+        detail = self.client.get(reverse("backoffice:tailoring_order_detail", args=[order.pk]))
+        self.assertNotContains(detail, "+ Xuất vải cho đơn")
+        self.assertContains(detail, "2.50 m")
+
+    def test_prefill_from_order(self):
+        order = self.create_order()
+        r = self.client.get(reverse("backoffice:fabric_movement_create") + f"?order={order.pk}")
+        self.assertEqual(r.context["form"].initial["movement_type"], "out")
+        self.assertEqual(r.context["order"], order)
+
+    def test_fabric_on_order_cannot_be_deleted(self):
+        fresh = make_fabric(code="VL-NEW")
+        self.client.post(reverse("backoffice:tailoring_order_create"), self.order_payload(fabric=str(fresh.pk)))
+        self.assertFalse(fresh.can_hard_delete)
+        self.client.post(reverse("backoffice:fabric_delete", args=[fresh.pk]))
+        self.assertTrue(Fabric.objects.filter(pk=fresh.pk).exists())
+
+
+class DashboardInventoryTests(StaffTestCase):
+    def test_dashboard_counts_and_red_alerts(self):
+        make_fabric(code="K0", stock="0")
+        make_fabric(code="K1", stock="2.5")
+        make_fabric(code="K2", stock="3")
+        make_fabric(code="K3", stock="3.1")
+        make_fabric(code="K9", stock="0", status=Fabric.STATUS_DISCONTINUED)
+        r = self.client.get(reverse("backoffice:dashboard"))
+        ctx = r.context
+        self.assertEqual((ctx["fabric_total"], ctx["fabric_low"], ctx["fabric_out"]), (4, 2, 1))
+        self.assertEqual([f.code for f in ctx["fabric_alerts"]], ["K0", "K1", "K2"])
+        html = r.content.decode()
+        self.assertIn("Cảnh báo kho vải", html)
+        self.assertIn("2 / 1", html)
+        self.assertIn("stock-badge stock-badge--out", html)
+        self.assertEqual(html.count("stock-badge stock-badge--low"), 2)
+        self.assertNotIn("K3 —", html)
+        self.assertNotIn("K9 —", html)
+
+    def test_no_alert_panel_when_stock_is_healthy(self):
+        make_fabric(code="OK", stock="3.1")
+        html = self.client.get(reverse("backoffice:dashboard")).content.decode()
+        self.assertNotIn("Cảnh báo kho vải", html)
+        self.assertIn("0 / 0", html)

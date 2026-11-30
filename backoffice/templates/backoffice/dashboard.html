@@ -5,6 +5,7 @@
 
 {% block extra_css %}
 {% include "backoffice/_appointment_styles.html" %}
+{% include "backoffice/_inventory_styles.html" %}
 <style>
     .cards {
         display: grid;
@@ -65,8 +66,8 @@
 
     <div class="panel">
         <div class="stat-title">Đơn may đang xử lý</div>
-        <div class="number">—</div>
-        <div class="muted">Chưa kết nối dữ liệu</div>
+        <div class="number">{{ active_orders }}</div>
+        <div class="muted"><a href="{% url 'backoffice:tailoring_order_list' %}?status=active">Xem đơn đang thực hiện ›</a></div>
     </div>
 
     <div class="panel">
@@ -81,13 +82,29 @@
         <div class="muted">Hồ sơ đã lưu</div>
     </div>
 
-    <div class="panel">
-        <div class="stat-title">Vải sắp hết</div>
-        <div class="number">—</div>
-        <div class="muted">Cảnh báo dưới 3 m</div>
+    <div class="panel{% if fabric_low or fabric_out %} inv-metric--alert{% endif %}">
+        <div class="stat-title">Vải sắp hết / hết hàng</div>
+        <div class="number" {% if fabric_low or fabric_out %}style="color:#B12D43"{% endif %}>{{ fabric_low }} / {{ fabric_out }}</div>
+        <div class="muted"><a href="{% url 'backoffice:fabric_list' %}?level=low&status=active">Sắp hết (≤ 3 m)</a> · <a href="{% url 'backoffice:fabric_list' %}?level=out&status=active">Hết hàng</a> · {{ fabric_total }} loại vải</div>
     </div>
 
 </div>
+
+{% if fabric_alerts %}
+<div class="panel inv-section" style="margin-top:25px;border-color:#F1C4CA" role="region" aria-label="Cảnh báo kho vải">
+    <div class="ap-panel-head">
+        <h2 style="color:#B12D43">Cảnh báo kho vải</h2>
+        <a class="ap-link" href="{% url 'backoffice:fabric_list' %}?status=active">Kho vải ›</a>
+    </div>
+    {% for fabric in fabric_alerts %}
+    <div class="ap-row">
+        <span><a href="{% url 'backoffice:fabric_detail' fabric.pk %}">{{ fabric.code }} — {{ fabric.name }}</a></span>
+        <span><span class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</span> &nbsp;{% include 'backoffice/_stock_badge.html' %}</span>
+    </div>
+    {% endfor %}
+    {% if fabric_low|add:fabric_out > fabric_alerts|length %}<p class="muted" style="margin:10px 0 0">Còn {{ fabric_low|add:fabric_out|add:"-8" }} loại khác — xem trong Kho vải.</p>{% endif %}
+</div>
+{% endif %}
 
 <div class="sections">
     <div class="panel">

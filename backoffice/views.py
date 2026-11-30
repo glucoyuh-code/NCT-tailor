@@ -17,7 +17,11 @@ from .forms import (
 )
 from .customer_matching import is_empty_intake, same_phone_customers
 from .models import Customer, ServiceRequest
+from inventory.models import Fabric
+from orders.models import TailoringOrder
 from pages.models import Booking
+
+from .inventory_views import inventory_summary
 
 
 # =========================================
@@ -41,6 +45,9 @@ def dashboard(request):
         "latest_requests": ServiceRequest.objects.select_related(
             "customer"
         )[:6],
+        "active_orders": TailoringOrder.objects.filter(status="active").count(),
+        **inventory_summary(),
+        "fabric_alerts": Fabric.objects.needs_attention()[:8],
     }
 
     return render(

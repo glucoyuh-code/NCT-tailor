@@ -89,6 +89,8 @@ class MovementForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["order"].empty_label = "— Không gắn đơn may —"
+        self.fields["fabric"].empty_label = "— Chọn vải —"
         self.fields["order"].label_from_instance = (
             lambda o: f"{o.order_code} · {o.customer.full_name} · {o.get_status_display()}"
         )
