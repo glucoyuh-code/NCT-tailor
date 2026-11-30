@@ -34,6 +34,7 @@ MENU_GROUPS = [
     {
         "title": "Dịch vụ",
         "links": [
+            ("Tất cả dịch vụ", "services"),
             ("May đo theo yêu cầu", "bespoke"),
             ("Thuê vest & trang phục", "rental"),
             ("Sửa đồ", "alterations"),
@@ -46,7 +47,6 @@ MENU_GROUPS = [
         "links": [
             ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
-            ("Đặt dịch vụ online", "public_service_request"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "faqs"),
         ],
@@ -77,6 +77,7 @@ FOOTER_COLUMNS = [
     {
         "title": "Dịch vụ",
         "links": [
+            ("Tất cả dịch vụ", "services"),
             ("May đo theo yêu cầu", "bespoke"),
             ("Thuê trang phục", "rental"),
             ("Sửa đồ", "alterations"),

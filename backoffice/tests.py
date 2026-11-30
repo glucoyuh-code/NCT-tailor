@@ -50,7 +50,7 @@ class ServicePagesRenderTests(TestCase):
         self.assertNotIn('name="shoulder"', rental)
 
     def test_hub_and_legacy_redirect(self):
-        self.assertEqual(self.client.get(reverse("public_service_request")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("services")).status_code, 200)
         response = self.client.get(reverse("public_service_request") + "?service=corporate")
         self.assertRedirects(response, reverse("group_tailoring") + "#dat-dich-vu", fetch_redirect_response=False)
 
@@ -290,9 +290,39 @@ class UnifiedFormTests(TestCase):
         self.assertEqual(ServiceRequest.objects.get().submitted_measurements, {})
 
 
+class ServicesNavigationTests(TestCase):
+    """Trang tổng quan Dịch vụ phải vào được từ giao diện, không cần gõ URL."""
+
+    def test_overview_url_and_legacy_redirect(self):
+        self.assertEqual(reverse("services"), "/services/")
+        self.assertEqual(self.client.get("/services/").status_code, 200)
+        self.assertRedirects(self.client.get("/service-request/"), "/services/", status_code=301)
+
+    def test_links_on_every_page(self):
+        overview = f'href="{reverse("services")}"'
+        for url in ["/", "/suits/", "/appointment/", "/bespoke/", "/rental/", "/services/"]:
+            with self.subTest(url):
+                html = self.client.get(url).content.decode()
+                header = html[html.index('class="quick"'):html.index("</nav>", html.index('class="quick"'))]
+                self.assertIn(overview, header)                 # header
+                self.assertIn(">Tất cả dịch vụ</a>", html)      # menu + footer
+        home = self.client.get("/").content.decode()
+        self.assertIn("Xem tất cả dịch vụ", home)
+
+    def test_detail_pages_link_back(self):
+        html = self.client.get(reverse("alterations")).content.decode()
+        self.assertIn('class="sv-crumbs"', html)
+        self.assertIn('sv-switch__link--all', html)
+        self.assertIn('aria-current="true">Services</a>', html)
+
+    def test_search_finds_overview(self):
+        html = self.client.get("/search/?q=dịch vụ").content.decode()
+        self.assertIn(f'href="{reverse("services")}"', html)
+
+
 class HubQuickFormTests(TestCase):
     def test_hub_renders_sections_and_links(self):
-        response = self.client.get(reverse("public_service_request"))
+        response = self.client.get(reverse("services"))
         html = response.content.decode()
         self.assertIn('id="dat-nhanh"', html)
         self.assertIn('name="service_slug"', html)

@@ -111,7 +111,14 @@ urlpatterns = [
         name="booking_create",
     ),
 
-    # ĐẶT DỊCH VỤ ONLINE - CHỨC NĂNG MỚI
+    # Trang tổng quan Dịch vụ (Our Services) + form đặt nhanh
+    path(
+        "services/",
+        public_views.public_service_request,
+        name="services",
+    ),
+
+    # Địa chỉ cũ: GET chuyển sang /services/, POST vẫn nhận để không mất yêu cầu
     path(
         "service-request/",
         public_views.public_service_request,

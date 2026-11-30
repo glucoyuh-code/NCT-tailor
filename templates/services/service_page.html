@@ -11,6 +11,11 @@
 {# ------------------------------------------------------------------ HERO #}
 <section class="sv-hero" aria-labelledby="sv-title">
   <div class="sv-hero__copy">
+    <nav class="sv-crumbs" aria-label="Đường dẫn">
+      <a href="{% url 'services' %}">Dịch vụ</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ service.short }}</span>
+    </nav>
     <p class="sv-eyebrow"><span>Dịch vụ {{ service.number }}</span><span aria-hidden="true" class="sv-eyebrow__rule"></span><span>{{ service.kicker }}</span></p>
     <h1 class="sv-hero__title" id="sv-title">{{ service.title }}</h1>
     <p class="sv-hero__lead">{{ service.lead }}</p>
@@ -35,6 +40,11 @@
 {# ------------------------------------------------------------------ SERVICE SWITCHER #}
 <nav class="sv-switch" aria-label="Các dịch vụ của NCT Tailor">
   <ul class="sv-switch__list" role="list">
+    <li>
+      <a href="{% url 'services' %}" class="sv-switch__link sv-switch__link--all">
+        {% include "services/_icon.html" with name="arrow-left" %}Tất cả dịch vụ
+      </a>
+    </li>
     {% for item in services %}
       <li>
         <a href="{% url item.url_name %}#{{ form_anchor }}" class="sv-switch__link"{% if item.slug == service.slug %} aria-current="page"{% endif %}>
@@ -168,7 +178,7 @@
         <p class="sv-service-chip">
           {% include "services/_icon.html" with name="check" %}
           <span>Dịch vụ: <strong>{{ service.title }}</strong></span>
-          <a href="{% url 'public_service_request' %}#dich-vu">Đổi</a>
+          <a href="{% url 'services' %}#dich-vu">Đổi</a>
         </p>
 
         <div class="sv-grid">
