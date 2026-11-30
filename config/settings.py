@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'backoffice',
     'django.contrib.staticfiles',
     'orders',
+    'inventory',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',
 ]
@@ -125,6 +126,10 @@ STATIC_URL = 'static/'
 
 # CSS, JavaScript và ảnh gốc nằm trong static/ (không nằm trong app).
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Ảnh tải lên (ví dụ ảnh vải trong Kho vải). Không đưa lên Git.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email
