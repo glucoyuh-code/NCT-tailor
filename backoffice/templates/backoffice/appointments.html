@@ -1,0 +1,104 @@
+{% extends "backoffice/base.html" %}
+
+{% block title %}Lịch hẹn tại cửa hàng | NCT Admin{% endblock %}
+
+{% block extra_css %}{% include "backoffice/_appointment_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="ap-heading">
+    <div>
+        <p class="eyebrow">Appointments</p>
+        <h1>Lịch hẹn tại cửa hàng</h1>
+        <p class="muted">Khách đến tư vấn, đo hoặc thử đồ. Lịch hẹn chưa phải đơn hàng.</p>
+    </div>
+    <a class="btn" href="{% url 'backoffice:appointment_create' %}">+ Tạo lịch hẹn</a>
+</div>
+
+<div class="ap-stats">
+    <div class="ap-stat">
+        <div class="ap-stat-label">Hôm nay</div>
+        <div class="ap-stat-value">{{ today_count }}</div>
+    </div>
+    <div class="ap-stat">
+        <div class="ap-stat-label">Sắp tới (kể cả hôm nay)</div>
+        <div class="ap-stat-value">{{ upcoming_count }}</div>
+    </div>
+    <div class="ap-stat">
+        <div class="ap-stat-label">Chờ xác nhận</div>
+        <div class="ap-stat-value">{{ waiting_count }}</div>
+    </div>
+</div>
+
+<section class="panel">
+    <nav class="ap-tabs" aria-label="Phạm vi">
+        {% for value, label in scopes %}
+        <a href="?scope={{ value }}" class="{% if scope == value %}on{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <div class="ap-toolbar">
+        <h2>Danh sách lịch hẹn</h2>
+        <form method="get" class="ap-filters">
+            <input type="hidden" name="scope" value="{{ scope }}">
+            <input type="search" name="q" value="{{ keyword }}" placeholder="Mã LH / YC, tên, SĐT…" aria-label="Tìm lịch hẹn">
+            <select name="status" aria-label="Lọc trạng thái">
+                <option value="">Mọi trạng thái</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn" type="submit">Lọc</button>
+            {% if keyword or selected_status %}
+            <a class="btn btn-secondary" href="?scope={{ scope }}">Xóa lọc</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="ap-table-wrap">
+        <table class="ap-table">
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Khách</th>
+                    <th>Nội dung</th>
+                    <th>Liên kết</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in appointments %}
+                <tr>
+                    <td>
+                        <span class="ap-when">{{ item.time }} · {{ item.date|date:"d/m/Y" }}</span>
+                        {% if item.date == today %}<span class="ap-today">Hôm nay</span>{% endif %}
+                        <span class="ap-sub">{{ item.code }} · {{ item.get_source_display }}</span>
+                    </td>
+                    <td>
+                        <strong>{{ item.name }}</strong>
+                        <span class="ap-sub">{{ item.phone }}</span>
+                    </td>
+                    <td>
+                        {{ item.service_label }}
+                        <span class="ap-sub">{{ item.people }} người</span>
+                    </td>
+                    <td>
+                        {% if item.customer %}
+                        <a class="ap-tag" href="{% url 'backoffice:customer_detail' item.customer.pk %}">{{ item.customer.customer_code }}</a>
+                        {% endif %}
+                        {% if item.service_request %}
+                        <a class="ap-tag" href="{% url 'backoffice:service_request_detail' item.service_request.pk %}">{{ item.service_request.request_code }}</a>
+                        {% endif %}
+                        {% if not item.customer and not item.service_request %}<span class="ap-sub">Chưa liên kết</span>{% endif %}
+                    </td>
+                    <td><span class="ap-badge {{ item.status }}">{{ item.get_status_display }}</span></td>
+                    <td><a class="ap-link" href="{% url 'backoffice:appointment_detail' item.pk %}">Xem ›</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="ap-empty">Không có lịch hẹn trong mục này.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

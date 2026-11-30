@@ -1,0 +1,152 @@
+{% extends "backoffice/base.html" %}
+
+{% block title %}{{ appointment.code }} | NCT Admin{% endblock %}
+
+{% block extra_css %}{% include "backoffice/_appointment_styles.html" %}{% endblock %}
+
+{% block content %}
+<a class="ap-back" href="{% url 'backoffice:appointment_list' %}">← Quay lại danh sách lịch hẹn</a>
+
+<div class="ap-heading">
+    <div>
+        <p class="eyebrow">Lịch hẹn tại cửa hàng · {{ appointment.code }}</p>
+        <h1>{{ label }}</h1>
+        <p class="muted">{{ appointment.service_label }} · {{ appointment.people }} người · {{ appointment.get_source_display }}</p>
+    </div>
+    <span class="ap-badge {{ appointment.status }}">{{ appointment.get_status_display }}</span>
+</div>
+
+<div class="ap-grid" style="margin-bottom:18px">
+    <section class="panel">
+        <div class="ap-panel-head"><h2>Khách đặt lịch</h2></div>
+        <div class="ap-row"><span>Họ tên</span><span>{{ appointment.name }}</span></div>
+        <div class="ap-row"><span>Số điện thoại</span><span>{{ appointment.phone }}</span></div>
+        <div class="ap-row"><span>Email</span><span>{{ appointment.email|default:"—" }}</span></div>
+        <div class="ap-row"><span>Ghi chú buổi hẹn</span><span>{{ appointment.note|default:"—"|linebreaksbr }}</span></div>
+        <div class="ap-row"><span>Tạo lúc</span><span>{{ appointment.created_at|date:"d/m/Y H:i" }}</span></div>
+    </section>
+
+    <section class="panel">
+        <div class="ap-panel-head"><h2>Liên kết</h2></div>
+
+        {# --- Hồ sơ khách hàng --- #}
+        <div class="ap-row">
+            <span>Hồ sơ khách hàng</span>
+            <span>
+                {% if appointment.customer %}
+                <a class="ap-tag" href="{% url 'backoffice:customer_detail' appointment.customer.pk %}">{{ appointment.customer.customer_code }} · {{ appointment.customer.full_name }}</a>
+                {% else %}Chưa liên kết{% endif %}
+            </span>
+        </div>
+
+        {% if appointment.customer %}
+        <form method="post" class="ap-actions" style="justify-content:flex-end; margin-bottom:10px">
+            {% csrf_token %}<input type="hidden" name="action" value="unlink_customer">
+            <button class="btn-danger-text" type="submit">Bỏ liên kết hồ sơ</button>
+        </form>
+        {% else %}
+        <div class="ap-callout{% if matches %} warn{% endif %}" style="margin:10px 0 14px">
+            <div>
+                {% if matches %}
+                Có <strong>{{ matches|length }}</strong> hồ sơ cùng số điện thoại. Hệ thống không tự gộp — hãy kiểm tra tên rồi chọn đúng hồ sơ, hoặc tạo hồ sơ mới.
+                {% else %}
+                Chưa có hồ sơ nào cùng số điện thoại. Tạo hồ sơ mới để lưu số đo và lịch sử cho khách.
+                {% endif %}
+            </div>
+        </div>
+        <div class="ap-actions" style="margin-bottom:14px">
+            {% for c in matches %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="link_customer">
+                <input type="hidden" name="customer_id" value="{{ c.pk }}">
+                <button class="btn btn-secondary btn-small" type="submit">Liên kết {{ c.customer_code }} · {{ c.full_name }}</button>
+            </form>
+            {% endfor %}
+            <form method="post">
+                {% csrf_token %}<input type="hidden" name="action" value="create_customer">
+                <button class="btn btn-small" type="submit">+ Tạo hồ sơ từ lịch hẹn</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {# --- Yêu cầu dịch vụ --- #}
+        <div class="ap-row">
+            <span>Yêu cầu dịch vụ online</span>
+            <span>
+                {% if appointment.service_request %}
+                <a class="ap-tag" href="{% url 'backoffice:service_request_detail' appointment.service_request.pk %}">{{ appointment.service_request.request_code }} · {{ appointment.service_request.get_service_type_display }}</a>
+                {% else %}Không có{% endif %}
+            </span>
+        </div>
+        {% if appointment.service_request %}
+        <form method="post" class="ap-actions" style="justify-content:flex-end">
+            {% csrf_token %}<input type="hidden" name="action" value="unlink_request">
+            <button class="btn-danger-text" type="submit">Bỏ liên kết yêu cầu</button>
+        </form>
+        {% elif linkable_requests %}
+        <form method="post" class="ap-actions" style="margin-top:10px">
+            {% csrf_token %}<input type="hidden" name="action" value="link_request">
+            <div class="ap-field" style="flex:1; min-width:200px">
+                <select name="request_id" aria-label="Chọn yêu cầu dịch vụ">
+                    {% for r in linkable_requests %}
+                    <option value="{{ r.pk }}">{{ r.request_code }} · {{ r.get_service_type_display }} · {{ r.get_status_display }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-secondary btn-small" type="submit">Liên kết</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
+
+<div class="ap-grid">
+    <section class="panel">
+        <div class="ap-panel-head"><h2>Cập nhật xử lý</h2></div>
+        <form method="post" novalidate>
+            {% csrf_token %}<input type="hidden" name="action" value="update">
+            <div class="ap-grid">
+                <div class="ap-field full">
+                    <label for="{{ update_form.status.id_for_label }}">Trạng thái</label>
+                    {{ update_form.status }}
+                    {{ update_form.status.errors }}
+                </div>
+                <div class="ap-field full">
+                    <label for="{{ update_form.staff_notes.id_for_label }}">Ghi chú nội bộ</label>
+                    {{ update_form.staff_notes }}
+                </div>
+            </div>
+            <div class="ap-actions" style="margin-top:16px; justify-content:flex-end">
+                <button class="btn" type="submit">Lưu</button>
+            </div>
+        </form>
+        <p class="muted" style="font-size:12px; margin:14px 0 0">
+            Hủy lịch sẽ trả khung giờ lại cho khách khác đặt. Sau buổi tư vấn, nếu khách đồng ý may / thuê,
+            hãy cập nhật yêu cầu dịch vụ — lịch hẹn không tự tạo đơn may hay đặt cọc.
+        </p>
+    </section>
+
+    <section class="panel">
+        <div class="ap-panel-head"><h2>Đổi giờ hẹn</h2></div>
+        <form method="post" novalidate>
+            {% csrf_token %}<input type="hidden" name="action" value="reschedule">
+            <div class="ap-grid">
+                <div class="ap-field full">
+                    <label for="{{ reschedule_form.date.id_for_label }}">{{ reschedule_form.date.label }}</label>
+                    {{ reschedule_form.date }}
+                    {{ reschedule_form.date.errors }}
+                </div>
+                <div class="ap-field full">
+                    <label for="{{ reschedule_form.time.id_for_label }}">{{ reschedule_form.time.label }}</label>
+                    {{ reschedule_form.time }}
+                    {% include "backoffice/_slot_picker.html" with date_id=reschedule_form.date.id_for_label time_id=reschedule_form.time.id_for_label exclude=appointment.pk %}
+                    {{ reschedule_form.time.errors }}
+                </div>
+            </div>
+            <div class="ap-actions" style="margin-top:16px; justify-content:flex-end">
+                <button class="btn btn-secondary" type="submit">Đổi giờ</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

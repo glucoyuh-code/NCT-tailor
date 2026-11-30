@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block extra_css %}
+{% include "backoffice/_appointment_styles.html" %}
 <style>
     .breadcrumb {
         display: inline-block;
@@ -607,6 +608,32 @@
 
     {% endif %}
 
+</section>
+
+<!-- LỊCH HẸN TẠI CỬA HÀNG -->
+<section class="panel full-panel">
+    <div class="ap-panel-head">
+        <h2>Lịch hẹn tại cửa hàng · {{ appointments|length }}</h2>
+        <a class="btn btn-small" href="{% url 'backoffice:appointment_create' %}?customer={{ customer.pk }}">+ Tạo lịch hẹn</a>
+    </div>
+    {% if appointments %}
+    <div class="ap-table-wrap">
+        <table class="ap-table">
+            <tbody>
+            {% for a in appointments %}
+            <tr>
+                <td><span class="ap-when">{{ a.time }} · {{ a.date|date:"d/m/Y" }}</span><span class="ap-sub">{{ a.code }}</span></td>
+                <td>{{ a.service_label }}{% if a.service_request %}<span class="ap-sub">{{ a.service_request.request_code }}</span>{% endif %}</td>
+                <td><span class="ap-badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+                <td><a class="ap-link" href="{% url 'backoffice:appointment_detail' a.pk %}">Xem ›</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin:0">Khách chưa có lịch hẹn nào được liên kết với hồ sơ này.</p>
+    {% endif %}
 </section>
 
 <!-- GHI CHÚ -->

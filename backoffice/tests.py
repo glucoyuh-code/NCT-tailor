@@ -373,3 +373,167 @@ class AdminPanelTests(TestCase):
         self.assertContains(detail, "Chiều cao")
         customer = self.client.get(reverse("backoffice:customer_detail", args=[req.customer.pk]))
         self.assertEqual(customer.status_code, 200)
+
+
+class AppointmentManagementTests(TestCase):
+    """Quản lý lịch hẹn trong Admin + liên kết với yêu cầu dịch vụ và hồ sơ khách."""
+
+    def setUp(self):
+        from pages.models import Booking
+
+        self.Booking = Booking
+        staff = get_user_model().objects.create_user("staff2", password="x", is_staff=True)
+        self.client.force_login(staff)
+        self.client.post(reverse("rental"), {
+            **CONTACT, "product_name": "Cần tư vấn chọn mẫu", "quantity": "3",
+            "preferred_date": future(6), "height": "170", "weight": "65",
+        })
+        self.req = ServiceRequest.objects.get()
+
+    def create(self, **extra):
+        data = {
+            "date": future(5), "time": "14:30", "service": "rental", "people": "1",
+            "name": "Nguyễn Văn An", "phone": "0905 123 456", "email": "",
+            "note": "", "status": "confirmed", "staff_notes": "",
+        }
+        data.update(extra)
+        return self.client.post(reverse("backoffice:appointment_create"), data)
+
+    def test_staff_pages_require_login(self):
+        self.client.logout()
+        for name in ("appointment_list", "appointment_create", "appointment_slots"):
+            self.assertEqual(self.client.get(reverse(f"backoffice:{name}")).status_code, 302)
+
+    def test_create_from_service_request_links_both(self):
+        page = self.client.get(reverse("backoffice:appointment_create") + f"?request={self.req.pk}")
+        self.assertContains(page, self.req.request_code)
+        self.assertEqual(page.context["form"].initial["people"], 3)       # số bộ thuê
+        self.assertEqual(page.context["form"].initial["service"], "rental")
+
+        response = self.create(request=str(self.req.pk))
+        appt = self.Booking.objects.get()
+        self.assertRedirects(response, reverse("backoffice:appointment_detail", args=[appt.pk]))
+        self.assertEqual(appt.service_request, self.req)
+        self.assertEqual(appt.customer, self.req.customer)
+        self.assertEqual((appt.source, appt.status), ("staff", "confirmed"))
+        # Không tạo thêm khách / yêu cầu, không đổi trạng thái yêu cầu
+        self.assertEqual(Customer.objects.count(), 1)
+        self.assertEqual(ServiceRequest.objects.count(), 1)
+        self.req.refresh_from_db()
+        self.assertEqual(self.req.status, "pending")
+
+        detail = self.client.get(reverse("backoffice:service_request_detail", args=[self.req.pk]))
+        self.assertContains(detail, appt.code)
+        self.assertContains(detail, "+ Tạo lịch hẹn")
+
+    def test_shared_slot_rules_with_public_form(self):
+        self.client.post(reverse("booking_create"), {
+            "date": future(5), "time": "14:30", "service": "bespoke", "people": "1",
+            "name": "Khách web", "phone": "0912345678",
+        })
+        response = self.create()
+        self.assertContains(response, "Khung giờ này đã có lịch")
+        self.assertEqual(self.Booking.objects.count(), 1)
+        slots = self.client.get(reverse("backoffice:appointment_slots") + f"?date={future(5)}").json()["slots"]
+        taken = {s["time"]: s["taken"] for s in slots}
+        self.assertTrue(taken["14:30"])
+        self.assertFalse(taken["09:00"])
+
+    def test_list_filters(self):
+        self.create()
+        self.create(time="09:00", status="booked")
+        self.assertContains(self.client.get(reverse("backoffice:appointment_list")), "Nguyễn Văn An")
+        r = self.client.get(reverse("backoffice:appointment_list") + "?status=booked")
+        self.assertEqual(len(r.context["appointments"]), 1)
+        r = self.client.get(reverse("backoffice:appointment_list") + "?scope=cancelled")
+        self.assertEqual(len(r.context["appointments"]), 0)
+
+    def test_update_cancel_and_reschedule(self):
+        self.create()
+        appt = self.Booking.objects.get()
+        url = reverse("backoffice:appointment_detail", args=[appt.pk])
+        self.client.post(url, {"action": "update", "status": "cancelled", "staff_notes": "Khách bận"})
+        appt.refresh_from_db()
+        self.assertEqual((appt.status, appt.staff_notes), ("cancelled", "Khách bận"))
+        # khung giờ đã được trả lại
+        self.client.post(reverse("booking_create"), {
+            "date": future(5), "time": "14:30", "service": "bespoke", "people": "1",
+            "name": "Khách khác", "phone": "0912345678",
+        })
+        # mở lại lịch cũ ở giờ cũ bị chặn; đổi giờ thì được
+        r = self.client.post(url, {"action": "update", "status": "confirmed", "staff_notes": ""})
+        self.assertContains(r, "Khung giờ cũ đã có lịch khác")
+        self.client.post(url, {"action": "reschedule", "date": future(5), "time": "15:30"})
+        appt.refresh_from_db()
+        self.assertEqual((appt.time, appt.status), ("15:30", "confirmed"))
+        r = self.client.post(url, {"action": "reschedule", "date": future(5), "time": "14:30"})
+        self.assertContains(r, "Khung giờ này đã có lịch khác")
+
+    def test_website_booking_customer_matching_is_manual(self):
+        self.client.post(reverse("booking_create"), {
+            "date": future(4), "time": "11:00", "service": "bespoke", "people": "1",
+            "name": "An", "phone": "+84 905 123 456",
+        })
+        appt = self.Booking.objects.get()
+        self.assertIsNone(appt.customer)                       # không tự gộp
+        url = reverse("backoffice:appointment_detail", args=[appt.pk])
+        page = self.client.get(url)
+        self.assertEqual(page.context["matches"], [self.req.customer])
+        self.client.post(url, {"action": "link_customer", "customer_id": self.req.customer.pk})
+        appt.refresh_from_db()
+        self.assertEqual(appt.customer, self.req.customer)
+        self.client.post(url, {"action": "link_request", "request_id": self.req.pk})
+        appt.refresh_from_db()
+        self.assertEqual(appt.service_request, self.req)
+        self.assertEqual(Customer.objects.count(), 1)
+
+    def test_create_customer_from_booking(self):
+        self.client.post(reverse("booking_create"), {
+            "date": future(4), "time": "11:00", "service": "bespoke", "people": "1",
+            "name": "Lê Cường", "phone": "0988 000 111", "email": "c@x.vn",
+        })
+        appt = self.Booking.objects.get()
+        self.client.post(reverse("backoffice:appointment_detail", args=[appt.pk]), {"action": "create_customer"})
+        appt.refresh_from_db()
+        self.assertEqual((appt.customer.full_name, appt.customer.email), ("Lê Cường", "c@x.vn"))
+
+    def test_move_request_to_existing_customer(self):
+        # Khách quay lại gửi yêu cầu mới → hồ sơ tạm mới, cùng SĐT
+        self.client.post(reverse("alterations"), {
+            **CONTACT, "alteration_items": ["trousers"], "alteration_works": ["hem"], "item_count": "1",
+        })
+        new_req = ServiceRequest.objects.latest("pk")
+        self.assertEqual(Customer.objects.count(), 2)            # không tự gộp
+        url = reverse("backoffice:service_request_detail", args=[new_req.pk])
+        self.assertContains(self.client.get(url), "Có thể là khách cũ")
+        self.client.post(url, {"action": "move_customer", "customer_id": self.req.customer.pk})
+        new_req.refresh_from_db()
+        self.assertEqual(new_req.customer, self.req.customer)
+        self.assertEqual(Customer.objects.count(), 1)            # hồ sơ tạm trống đã xóa
+
+    def test_move_keeps_intake_with_data(self):
+        self.client.post(reverse("alterations"), {
+            **CONTACT, "alteration_items": ["trousers"], "alteration_works": ["hem"], "item_count": "1",
+        })
+        new_req = ServiceRequest.objects.latest("pk")
+        intake = new_req.customer
+        intake.notes = "Khách VIP"
+        intake.save()
+        self.client.post(reverse("backoffice:service_request_detail", args=[new_req.pk]),
+                         {"action": "move_customer", "customer_id": self.req.customer.pk})
+        self.assertTrue(Customer.objects.filter(pk=intake.pk).exists())
+
+    def test_dashboard_and_customer_page(self):
+        self.create(date=timezone.localdate().isoformat(), time="21:00")  # giờ không hợp lệ → lỗi
+        self.create(request=str(self.req.pk))
+        dash = self.client.get(reverse("backoffice:dashboard"))
+        self.assertContains(dash, "Lịch hẹn sắp tới")
+        cust = self.client.get(reverse("backoffice:customer_detail", args=[self.req.customer.pk]))
+        self.assertContains(cust, self.Booking.objects.get().code)
+
+    def test_no_order_or_deposit_created(self):
+        from django.apps import apps
+
+        self.create(request=str(self.req.pk))
+        names = {m.__name__.lower() for m in apps.get_models()}
+        self.assertFalse({"order", "deposit"} & names)

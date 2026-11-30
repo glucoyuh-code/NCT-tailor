@@ -1,6 +1,6 @@
 
 from django.urls import path
-from . import views
+from . import appointments, views
 
 
 app_name = "backoffice"
@@ -56,5 +56,30 @@ urlpatterns = [
         "requests/<int:pk>/",
         views.service_request_detail,
         name="service_request_detail",
+    ),
+
+    # Lịch hẹn tư vấn tại cửa hàng
+    path(
+        "appointments/",
+        appointments.appointment_list,
+        name="appointment_list",
+    ),
+
+    path(
+        "appointments/add/",
+        appointments.appointment_create,
+        name="appointment_create",
+    ),
+
+    path(
+        "appointments/slots/",
+        appointments.appointment_slots,
+        name="appointment_slots",
+    ),
+
+    path(
+        "appointments/<int:pk>/",
+        appointments.appointment_detail,
+        name="appointment_detail",
     ),
 ]

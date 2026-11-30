@@ -1,5 +1,8 @@
 
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.db import transaction
+from django.utils import timezone
 from django.db.models import Q
 from django.shortcuts import (
     get_object_or_404,
@@ -12,7 +15,9 @@ from .forms import (
     ServiceRequestForm,
     ServiceRequestStatusForm,
 )
+from .customer_matching import is_empty_intake, same_phone_customers
 from .models import Customer, ServiceRequest
+from pages.models import Booking
 
 
 # =========================================
@@ -21,12 +26,18 @@ from .models import Customer, ServiceRequest
 
 @staff_member_required(login_url="/admin/login/")
 def dashboard(request):
+    today = timezone.localdate()
+    active = Booking.objects.exclude(status="cancelled")
     context = {
         "total_customers": Customer.objects.count(),
         "total_requests": ServiceRequest.objects.count(),
         "pending_requests": ServiceRequest.objects.filter(
             status="pending"
         ).count(),
+        "today_appointments": active.filter(date=today).count(),
+        "upcoming_appointments": active.filter(date__gte=today)
+        .select_related("service_request")[:6],
+        "latest_requests": ServiceRequest.objects.select_related("customer")[:6],
     }
 
     return render(
@@ -106,6 +117,8 @@ def customer_detail(request, pk):
         {
             "customer": customer,
             "service_requests": customer.service_requests.all(),
+            "appointments": customer.appointments.select_related("service_request")
+            .order_by("-date", "-time"),
         },
     )
 
@@ -244,6 +257,9 @@ def service_request_detail(request, pk):
         pk=pk,
     )
 
+    if request.method == "POST" and request.POST.get("action") == "move_customer":
+        return _move_request_customer(request, service_request)
+
     if request.method == "POST":
         form = ServiceRequestStatusForm(
             request.POST,
@@ -268,5 +284,42 @@ def service_request_detail(request, pk):
         {
             "service_request": service_request,
             "form": form,
+            "appointments": service_request.appointments.order_by("date", "time"),
+            "duplicate_customers": same_phone_customers(
+                service_request.customer.phone,
+                exclude=service_request.customer,
+            ),
         },
     )
+
+
+def _move_request_customer(request, service_request):
+    """
+    Nhân viên xác nhận yêu cầu này thuộc một hồ sơ khách đã có (cùng SĐT).
+    Chuyển yêu cầu (và lịch hẹn của nó) sang hồ sơ đó; hồ sơ tạm chỉ bị xóa
+    khi đã trống hoàn toàn. Không bao giờ tự chạy — chỉ khi nhân viên bấm.
+    """
+    target_id = request.POST.get("customer_id", "")
+    candidates = {
+        c.pk: c for c in same_phone_customers(
+            service_request.customer.phone, exclude=service_request.customer,
+        )
+    }
+    target = candidates.get(int(target_id)) if target_id.isdigit() else None
+    if target is None:
+        messages.error(request, "Không tìm thấy hồ sơ phù hợp để chuyển.")
+        return redirect("backoffice:service_request_detail", pk=service_request.pk)
+
+    old = service_request.customer
+    with transaction.atomic():
+        service_request.customer = target
+        service_request.save(update_fields=["customer", "updated_at"])
+        service_request.appointments.filter(customer=old).update(customer=target)
+        removed = is_empty_intake(old)
+        old_code = old.customer_code
+        if removed:
+            old.delete()
+
+    note = f" Đã xóa hồ sơ tạm {old_code} vì không còn dữ liệu." if removed else ""
+    messages.success(request, f"Đã chuyển {service_request.request_code} sang hồ sơ {target.customer_code}.{note}")
+    return redirect("backoffice:service_request_detail", pk=service_request.pk)

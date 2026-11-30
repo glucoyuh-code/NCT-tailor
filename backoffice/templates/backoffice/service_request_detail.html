@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block extra_css %}
+{% include "backoffice/_appointment_styles.html" %}
 <style>
     .back-link {
         display: inline-block;
@@ -446,6 +447,62 @@
     <div class="text-box">
         {{ service_request.description|default:"Chưa có mô tả."|linebreaksbr }}
     </div>
+</section>
+
+<!-- HỒ SƠ TRÙNG SĐT: chỉ gợi ý, nhân viên tự quyết -->
+{% if duplicate_customers %}
+<section class="panel detail-panel">
+    <div class="ap-panel-head"><h2>Có thể là khách cũ</h2></div>
+    <div class="ap-callout warn" style="margin-bottom:14px">
+        <div>
+            Hồ sơ {{ service_request.customer.customer_code }} có cùng số điện thoại với
+            {{ duplicate_customers|length }} hồ sơ khác. Hệ thống <strong>không tự gộp</strong>.
+            Nếu đúng là cùng một người, chuyển yêu cầu sang hồ sơ cũ để giữ chung lịch sử và số đo.
+            Hồ sơ tạm chỉ bị xóa khi không còn dữ liệu nào khác.
+        </div>
+    </div>
+    <div class="ap-actions">
+        {% for c in duplicate_customers %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="move_customer">
+            <input type="hidden" name="customer_id" value="{{ c.pk }}">
+            <button type="submit" class="btn btn-secondary btn-small">
+                Chuyển sang {{ c.customer_code }} · {{ c.full_name }} ({{ c.service_requests.count }} yêu cầu)
+            </button>
+        </form>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- LỊCH HẸN TẠI CỬA HÀNG liên kết với yêu cầu -->
+<section class="panel detail-panel">
+    <div class="ap-panel-head">
+        <h2>Lịch hẹn tại cửa hàng</h2>
+        <a class="btn btn-small" href="{% url 'backoffice:appointment_create' %}?request={{ service_request.pk }}">+ Tạo lịch hẹn</a>
+    </div>
+    {% if appointments %}
+    <div class="ap-table-wrap">
+        <table class="ap-table">
+            <tbody>
+            {% for a in appointments %}
+            <tr>
+                <td><span class="ap-when">{{ a.time }} · {{ a.date|date:"d/m/Y" }}</span><span class="ap-sub">{{ a.code }}</span></td>
+                <td>{{ a.service_label }}<span class="ap-sub">{{ a.people }} người</span></td>
+                <td><span class="ap-badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+                <td><a class="ap-link" href="{% url 'backoffice:appointment_detail' a.pk %}">Xem ›</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin:0">Chưa có lịch hẹn. Tạo lịch khi cần khách đến cửa hàng để đo, thử đồ hoặc chọn vải.</p>
+    {% endif %}
+    <p class="muted" style="font-size:12px; margin:14px 0 0">
+        Yêu cầu online và lịch hẹn không tự tạo đơn may hay đặt cọc. Đơn chính thức chỉ lập sau khi khách đồng ý tại buổi tư vấn.
+    </p>
 </section>
 
 <!-- CHI TIẾT THEO DỊCH VỤ (form online) -->

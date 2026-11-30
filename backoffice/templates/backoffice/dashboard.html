@@ -4,6 +4,7 @@
 {% block title %}Dashboard | NCT Admin{% endblock %}
 
 {% block extra_css %}
+{% include "backoffice/_appointment_styles.html" %}
 <style>
     .cards {
         display: grid;
@@ -70,8 +71,8 @@
 
     <div class="panel">
         <div class="stat-title">Lịch hẹn hôm nay</div>
-        <div class="number">—</div>
-        <div class="muted">Chưa kết nối dữ liệu</div>
+        <div class="number">{{ today_appointments }}</div>
+        <div class="muted"><a href="{% url 'backoffice:appointment_list' %}?scope=today">Xem lịch hôm nay ›</a></div>
     </div>
 
     <div class="panel">
@@ -89,21 +90,33 @@
 </div>
 
 <div class="sections">
-
     <div class="panel">
-        <h2>Hoạt động gần đây</h2>
-        <div class="empty">
-            Dữ liệu đơn may và lịch hẹn sẽ xuất hiện tại đây.
+        <div class="ap-panel-head">
+            <h2>Lịch hẹn sắp tới</h2>
+            <a class="ap-link" href="{% url 'backoffice:appointment_list' %}">Tất cả ›</a>
         </div>
+        {% for a in upcoming_appointments %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:appointment_detail' a.pk %}">{{ a.time }} · {{ a.date|date:"d/m" }} — {{ a.name }}</a></span>
+            <span><span class="ap-badge {{ a.status }}">{{ a.get_status_display }}</span></span>
+        </div>
+        {% empty %}
+        <div class="empty">Chưa có lịch hẹn sắp tới.</div>
+        {% endfor %}
     </div>
-
     <div class="panel">
-        <h2>Thông báo hệ thống</h2>
-        <div class="empty">
-            Chưa có thông báo.
+        <div class="ap-panel-head">
+            <h2>Yêu cầu dịch vụ mới</h2>
+            <a class="ap-link" href="{% url 'backoffice:service_request_list' %}">Tất cả ›</a>
         </div>
+        {% for r in latest_requests %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:service_request_detail' r.pk %}">{{ r.request_code }} — {{ r.customer.full_name }}</a></span>
+            <span>{{ r.get_service_type_display }} · {{ r.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <div class="empty">Chưa có yêu cầu dịch vụ.</div>
+        {% endfor %}
     </div>
-
 </div>
-
 {% endblock %}

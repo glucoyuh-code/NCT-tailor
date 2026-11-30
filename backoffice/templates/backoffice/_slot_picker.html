@@ -1,0 +1,55 @@
+{% comment %}
+  Ô chọn khung giờ: đọc tình trạng khung giờ từ appointment_slots (cùng logic với /appointment/).
+  Tham số: date_id, time_id, slots_url, exclude (pk lịch đang sửa, có thể trống).
+{% endcomment %}
+<div class="ap-slots" id="{{ time_id }}-slots" aria-live="polite"></div>
+<script>
+(function () {
+  var date = document.getElementById("{{ date_id }}");
+  var select = document.getElementById("{{ time_id }}");
+  var box = document.getElementById("{{ time_id }}-slots");
+  if (!date || !select || !box) return;
+  select.hidden = true;
+
+  function render(slots) {
+    box.innerHTML = "";
+    if (!slots.length) { box.innerHTML = '<span class="help">Chọn ngày để xem khung giờ trống.</span>'; return; }
+    slots.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ap-slot" + (select.value === s.time ? " on" : "");
+      b.textContent = s.time;
+      if (s.taken || s.past) {
+        b.disabled = true;
+        b.title = s.taken ? "Đã có lịch: " + s.by : "Đã qua";
+      }
+      b.addEventListener("click", function () {
+        select.value = s.time;
+        box.querySelectorAll(".ap-slot").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function load() {
+    if (!date.value) { render([]); return; }
+    var url = "{{ slots_url }}?date=" + encodeURIComponent(date.value){% if exclude %} + "&exclude={{ exclude }}"{% endif %};
+    fetch(url, { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var free = (d.slots || []).filter(function (s) { return !s.taken && !s.past; }).map(function (s) { return s.time; });
+        if (select.value && free.indexOf(select.value) === -1) select.value = "";
+        render(d.slots || []);
+      })
+      .catch(function () { select.hidden = false; box.innerHTML = ""; });
+  }
+
+  date.addEventListener("change", load);
+  load();
+
+  window.apPickSlot = function (d, t) {
+    date.value = d; select.value = t; load();
+  };
+})();
+</script>

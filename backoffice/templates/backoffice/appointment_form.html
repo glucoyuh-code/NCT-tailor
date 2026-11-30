@@ -1,0 +1,81 @@
+{% extends "backoffice/base.html" %}
+
+{% block title %}Tạo lịch hẹn | NCT Admin{% endblock %}
+
+{% block extra_css %}{% include "backoffice/_appointment_styles.html" %}{% endblock %}
+
+{% block content %}
+{% if service_request %}
+<a class="ap-back" href="{% url 'backoffice:service_request_detail' service_request.pk %}">← Quay lại yêu cầu {{ service_request.request_code }}</a>
+{% else %}
+<a class="ap-back" href="{% url 'backoffice:appointment_list' %}">← Quay lại danh sách lịch hẹn</a>
+{% endif %}
+
+<div class="ap-heading">
+    <div>
+        <p class="eyebrow">Appointments</p>
+        <h1>Tạo lịch hẹn tại cửa hàng</h1>
+        <p class="muted">Dùng chung khung giờ với form đặt lịch của khách — không thể đặt trùng giờ.</p>
+    </div>
+</div>
+
+{% if service_request or customer %}
+<div class="ap-callout" style="margin-bottom:20px">
+    <div>
+        {% if service_request %}
+        Lịch hẹn sẽ được liên kết với yêu cầu <strong>{{ service_request.request_code }}</strong>
+        ({{ service_request.get_service_type_display }}) và hồ sơ
+        <strong>{{ service_request.customer.customer_code }} · {{ service_request.customer.full_name }}</strong>.
+        {% else %}
+        Lịch hẹn sẽ được liên kết với hồ sơ <strong>{{ customer.customer_code }} · {{ customer.full_name }}</strong>.
+        {% endif %}
+        Tạo lịch hẹn <strong>không</strong> tạo đơn may hay đặt cọc.
+    </div>
+</div>
+{% endif %}
+
+<form method="post" class="panel" novalidate>
+    {% csrf_token %}
+    {% if service_request %}<input type="hidden" name="request" value="{{ service_request.pk }}">{% elif customer %}<input type="hidden" name="customer" value="{{ customer.pk }}">{% endif %}
+
+    {% if form.non_field_errors %}<ul class="ap-errors" style="margin-bottom:16px">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    <div class="ap-grid">
+        <div class="ap-field">
+            <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+            {{ form.date }}
+            <span class="help">Nhận lịch trong {{ max_days }} ngày tới.</span>
+            {{ form.date.errors }}
+        </div>
+        <div class="ap-field">
+            <label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>
+            {{ form.time }}
+            {% include "backoffice/_slot_picker.html" with date_id=form.date.id_for_label time_id=form.time.id_for_label exclude="" %}
+            {{ form.time.errors }}
+            {% if suggestions %}
+            <div class="ap-slots">
+                {% for s in suggestions %}
+                <button type="button" class="ap-slot" onclick="apPickSlot('{{ s.date }}','{{ s.time }}')">{{ s.label }}</button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% for field in form %}
+        {% if field.name != "date" and field.name != "time" %}
+        <div class="ap-field{% if field.name == 'note' or field.name == 'staff_notes' %} full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+            {{ field.errors }}
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="ap-actions" style="margin-top:24px; justify-content:flex-end">
+        <a class="btn btn-secondary" href="{% if service_request %}{% url 'backoffice:service_request_detail' service_request.pk %}{% else %}{% url 'backoffice:appointment_list' %}{% endif %}">Hủy</a>
+        <button type="submit" class="btn">Lưu lịch hẹn</button>
+    </div>
+</form>
+{% endblock %}

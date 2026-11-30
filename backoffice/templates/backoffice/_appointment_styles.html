@@ -1,0 +1,70 @@
+<style>
+    /* Dùng chung cho các trang lịch hẹn và khối "Lịch hẹn" ở trang yêu cầu / khách hàng. */
+    .ap-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+    .ap-heading p:last-child { margin: 0; }
+    .ap-back { display: inline-block; margin-bottom: 18px; color: var(--muted); font-size: 13px; text-decoration: none; }
+    .ap-back:hover { color: var(--navy); }
+    .ap-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .ap-stat { padding: 22px 24px; background: #fff; border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow); }
+    .ap-stat-label { color: var(--muted); font-size: 13px; }
+    .ap-stat-value { margin-top: 8px; color: var(--navy); font-size: 30px; font-weight: 700; }
+    .ap-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ap-tabs a { padding: 9px 14px; border-radius: 999px; background: #EEF0F7; color: var(--navy); font-size: 13px; font-weight: 600; text-decoration: none; }
+    .ap-tabs a.on { background: var(--navy); color: #fff; }
+    .ap-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .ap-toolbar h2 { margin: 0; font-size: 19px; }
+    .ap-filters { display: flex; gap: 9px; flex-wrap: wrap; }
+    .ap-filters input, .ap-filters select { padding: 11px 12px; border: 1px solid #DFE3EF; border-radius: 9px; background: #FAFBFE; font-size: 13px; }
+    .ap-filters input { width: 240px; }
+    .ap-table-wrap { overflow-x: auto; }
+    .ap-table { width: 100%; border-collapse: collapse; }
+    .ap-table th { padding: 13px 14px; background: #F4F5FA; color: #6E7591; text-align: left; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap; }
+    .ap-table td { padding: 15px 14px; border-bottom: 1px solid #EEF0F6; font-size: 13px; vertical-align: top; }
+    .ap-table tbody tr:hover { background: #FAFBFF; }
+    .ap-code { color: var(--navy); font-weight: 700; white-space: nowrap; }
+    .ap-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .ap-when { font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .ap-today { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: #FFF4DD; color: #976600; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .ap-badge { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #EDF0F7; color: #56617E; }
+    .ap-badge.booked { background: #FFF4DD; color: #976600; }
+    .ap-badge.confirmed { background: #E5F1FF; color: #205D99; }
+    .ap-badge.visited { background: #E4F5E9; color: #237347; }
+    .ap-badge.no_show { background: #F1ECF7; color: #6B4A8F; }
+    .ap-badge.cancelled { background: #FBE8EA; color: #A33441; }
+    .ap-link { display: inline-block; padding: 8px 12px; border-radius: 8px; background: #EDF0FA; color: var(--navy); text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .ap-link:hover { background: #DDE2F4; }
+    .ap-tag { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 6px; background: #F1F2F8; color: #535A78; font-size: 11px; font-weight: 600; text-decoration: none; }
+    a.ap-tag:hover { background: #E2E5F2; }
+    .ap-empty { padding: 40px 12px; text-align: center; color: var(--muted); }
+    .ap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .ap-field { display: grid; gap: 7px; }
+    .ap-field.full { grid-column: 1 / -1; }
+    .ap-field label { font-size: 13px; font-weight: 600; }
+    .ap-field input, .ap-field select, .ap-field textarea { width: 100%; padding: 12px 13px; border: 1px solid #DFE3EF; border-radius: 9px; background: #FAFBFE; font-size: 14px; color: var(--text); }
+    .ap-field .help { color: var(--muted); font-size: 12px; }
+    .ap-field .errorlist, .ap-errors { margin: 0; padding: 0; list-style: none; color: #B42318; font-size: 12px; }
+    .ap-slots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .ap-slot { padding: 8px 12px; border: 1px solid #DFE3EF; border-radius: 8px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ap-slot:hover { border-color: var(--navy); }
+    .ap-slot.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .ap-slot[disabled] { background: #F4F5FA; color: #A8ADC2; cursor: not-allowed; text-decoration: line-through; }
+    .ap-callout { display: flex; gap: 12px; padding: 14px 16px; border-radius: 11px; background: #F5F6FB; border: 1px solid #E4E7F2; color: #535A78; font-size: 13px; line-height: 1.6; }
+    .ap-callout strong { color: var(--navy); }
+    .ap-callout.warn { background: #FFF8E8; border-color: #F2E2B5; color: #7A5A12; }
+    .ap-row { display: flex; justify-content: space-between; gap: 15px; padding: 12px 0; border-bottom: 1px solid #EEF0F6; font-size: 13px; }
+    .ap-row:last-child { border-bottom: 0; }
+    .ap-row span:first-child { color: var(--muted); }
+    .ap-row span:last-child { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+    .ap-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .ap-actions form { margin: 0; }
+    .btn-small { padding: 9px 13px; font-size: 12px; }
+    .btn-danger-text { background: none; border: 0; color: #A33441; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    .ap-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ap-panel-head h2 { margin: 0; font-size: 18px; }
+    @media (max-width: 760px) {
+        .ap-stats, .ap-grid { grid-template-columns: 1fr; }
+        .ap-filters input { width: 100%; }
+        .ap-row { flex-direction: column; gap: 4px; }
+        .ap-row span:last-child { text-align: left; }
+    }
+</style>
