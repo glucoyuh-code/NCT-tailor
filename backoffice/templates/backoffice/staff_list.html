@@ -1,0 +1,44 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Nhân sự & phân quyền | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Hệ thống / Nhân sự & phân quyền</p>
+        <h1>Nhân sự & phân quyền</h1>
+        <p class="muted">Mỗi tài khoản có một vai trò. Chỉ Quản lý và Nhân viên kho được nhập, xuất, điều chỉnh tồn kho.</p>
+    </div>
+    <a class="btn" href="{% url 'backoffice:staff_create' %}">+ Thêm nhân viên</a>
+</div>
+<div>
+    <div class="panel inv-section">
+        <div class="inv-table-wrap"><table class="inv-table" style="min-width:560px">
+            <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th></th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+            <tr class="{% if not row.user.is_active %}inv-row--muted{% endif %}">
+                <td><strong>{{ row.user.username }}</strong>{% if row.user.is_superuser %} <span class="inv-pill">superuser</span>{% endif %}</td>
+                <td>{{ row.user.get_full_name|default:'—' }}</td>
+                <td>{% if row.role == 'Chưa gán vai trò' %}<span class="stock-badge stock-badge--low">Chưa gán vai trò</span>{% else %}<span class="inv-pill">{{ row.role }}</span>{% endif %}</td>
+                <td>{% if row.user.is_active %}<span class="stock-badge stock-badge--ok">Đang làm việc</span>{% else %}<span class="inv-pill inv-pill--off">Đã khóa</span>{% endif %}</td>
+                <td>{{ row.user.last_login|date:'d/m/Y H:i'|default:'—' }}</td>
+                <td>{% if not row.user.is_superuser or request.user.is_superuser %}<a href="{% url 'backoffice:staff_edit' row.user.pk %}">Sửa</a>{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="inv-note">“Chưa gán vai trò”: tài khoản cũ, được dùng như Nhân viên cửa hàng nhưng không được nhập / xuất kho. Nên gán vai trò cụ thể.</p>
+    </div>
+    <div class="panel">
+        <h2 style="margin-top:0;font-size:18px">Quyền theo vai trò</h2>
+        <div class="inv-table-wrap"><table class="inv-table" style="min-width:560px">
+            <thead><tr><th>Chức năng</th>{% for name in role_names %}<th style="text-align:center">{{ name }}</th>{% endfor %}</tr></thead>
+            <tbody>
+            {% for label, flags in matrix %}
+            <tr><td>{{ label }}</td>{% for ok in flags %}<td style="text-align:center">{% if ok %}<span aria-label="Có">✓</span>{% else %}<span class="muted" aria-label="Không">—</span>{% endif %}</td>{% endfor %}</tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    </div>
+</div>
+{% endblock %}

@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block extra_css %}
+{% include 'backoffice/_inventory_styles.html' %}
 <style>
 .od-head {
     display: flex;
@@ -317,7 +318,16 @@
                                 {% endif %}
                             </td>
 
-                            <td>{{ item.fabric_name|default:'—' }}</td>
+                            <td>
+                                {{ item.fabric_name|default:'—' }}
+                                {% if item.fabric %}
+                                <div class="muted">
+                                    Kho: <a href="{% url 'backoffice:fabric_detail' item.fabric_id %}">{{ item.fabric.code }}</a>
+                                    · {{ item.fabric.stock_quantity }} m
+                                    {% if item.fabric.needs_attention %}<span class="stock-badge stock-badge--{{ item.fabric.stock_level }}">{{ item.fabric.stock_level_label }}</span>{% endif %}
+                                </div>
+                                {% endif %}
+                            </td>
                             <td>{{ item.quantity }}</td>
                             <td>{{ item.unit_price|floatformat:0 }} đ</td>
                             <td>{{ item.line_total|floatformat:0 }} đ</td>
@@ -341,6 +351,49 @@
             <div class="od-total">
                 Tổng tiền: {{ order.total_amount|floatformat:0 }} đ
             </div>
+        </section>
+
+        <section class="panel od-section" id="vai-su-dung">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                <h2 style="margin:0">Vải đã xuất cho đơn</h2>
+                {% if order.status == 'active' and nct_can.inventory_stock %}
+                <a class="btn btn-secondary" href="{% url 'backoffice:fabric_movement_create' %}?order={{ order.pk }}&type=out">+ Xuất vải cho đơn</a>
+                {% endif %}
+            </div>
+            {% if fabric_usage %}
+            <div class="od-table-wrap"><table class="od-table">
+                <thead><tr><th>Vải</th><th style="text-align:right">Đã dùng (thuần)</th></tr></thead>
+                <tbody>
+                {% for u in fabric_usage %}
+                <tr><td><a href="{% url 'backoffice:fabric_detail' u.fabric.pk %}">{{ u.fabric.code }}</a> · {{ u.fabric.name }}</td><td style="text-align:right"><strong>{{ u.meters }} m</strong></td></tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+            <details style="margin-top:12px">
+                <summary class="muted" style="cursor:pointer">Phiếu kho của đơn ({{ fabric_movements|length }})</summary>
+                {% for m in fabric_movements %}
+                <div class="muted" style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)">
+                    {{ m.created_at|date:'d/m/Y H:i' }} · {{ m.code }} · {{ m.get_movement_type_display }}
+                    {% if m.change > 0 %}+{% endif %}{{ m.change }} m {{ m.fabric.code }} · {{ m.reason }} · {{ m.created_by_name|default:'—' }}
+                </div>
+                {% endfor %}
+            </details>
+            {% else %}
+            <p class="muted" style="margin:0">Chưa xuất vải nào cho đơn này.</p>
+            {% endif %}
+            <p class="muted" style="margin-bottom:0;font-size:12px">Kho chỉ thay đổi khi lập phiếu xuất / nhập trả; sửa đơn không trừ kho lần nữa.</p>
+        </section>
+
+        <section class="panel od-section" id="hau-mai">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                <h2 style="margin:0">Chỉnh sửa & hậu mãi</h2>
+                <a class="btn btn-secondary" href="{% url 'backoffice:aftercare_create' %}?order={{ order.pk }}">+ Tạo phiếu chỉnh sửa</a>
+            </div>
+            {% for t in order.alteration_tickets.all %}
+            <p style="margin:8px 0;font-size:13px"><a href="{% url 'backoffice:aftercare_detail' t.pk %}"><strong>{{ t.code }}</strong></a> · {{ t.garment }} · {{ t.get_status_display }} · {{ t.get_fee_type_display }}</p>
+            {% empty %}
+            <p class="muted" style="margin:0">Chưa có phiếu chỉnh sửa cho đơn này.</p>
+            {% endfor %}
         </section>
 
         <section class="panel od-section">

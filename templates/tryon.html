@@ -7,7 +7,7 @@
 {% comment %}
   Thử đồ ảo (DEMO). Luồng: Chi tiết sản phẩm → trang này: 1 Tải ảnh → 2 Cắt ảnh → 3 Kết quả.
   - Ảnh của khách đọc và cắt hoàn toàn trong trình duyệt (FileReader + canvas), KHÔNG gửi lên máy chủ.
-  - Kết quả là cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN cho sản phẩm (pages/content.py → PRODUCTS[...]["tryon"]),
+  - Kết quả là cặp ảnh minh họa trước/sau CHUẨN BỊ SẴN cho sản phẩm (Admin → Sản phẩm: ảnh thử đồ ảo trước/sau),
     không phải AI xử lý ảnh khách. Trang luôn ghi rõ điều này.
   - Phần upload / xem trước / trạng thái / khung kết quả / tải ảnh được chuyển từ
     SamurAIGPT/ai-tryon (src/app/page.js, MIT) sang JavaScript thuần — xem static/js/tryon.js
@@ -17,11 +17,11 @@
 {% block content %}
   <section class="vto" data-tryon
            data-before="{% static product.tryon.before %}" data-after="{% static product.tryon.after %}"
-           data-product-img="{% static product.colors.0.images.0.src %}" data-product-name="{{ product.name }}">
+           data-product-img="{{ product.colors.0.images.0.src }}" data-product-name="{{ product.name }}">
 
     <nav class="vto__crumbs" aria-label="Đường dẫn">
-      <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
-      <a href="{% url 'suit_detail' product.slug %}">{{ product.name }}</a><span aria-hidden="true">/</span>
+      <a href="{{ product.category.url }}">{{ product.category.name }}</a><span aria-hidden="true">/</span>
+      <a href="{{ product.url }}">{{ product.name }}</a><span aria-hidden="true">/</span>
       <span aria-current="page">Thử đồ ảo</span>
     </nav>
 
@@ -108,7 +108,7 @@
             <span class="vto__inputslabel">Ảnh đầu vào</span>
             <div class="vto__inputsrow">
               <img alt="Ảnh bạn đã cắt" data-result-person>
-              <img src="{% static product.colors.0.images.0.src %}" alt="{{ product.name }}">
+              <img src="{{ product.colors.0.images.0.src }}" alt="{{ product.name }}">
             </div>
           </div>
         </div>
@@ -124,9 +124,9 @@
 
       <!-- Cột phải: sản phẩm đang thử -->
       <aside class="vto__aside" aria-label="Sản phẩm đang thử">
-        <img src="{% static product.colors.0.images.0.src %}" alt="{{ product.name }}">
+        <img src="{{ product.colors.0.images.0.src }}" alt="{{ product.name }}">
         <p class="vto__asidename">{{ product.name }}</p>
-        <a class="vto__link" href="{% url 'suit_detail' product.slug %}">Quay lại sản phẩm</a>
+        <a class="vto__link" href="{{ product.url }}">Quay lại sản phẩm</a>
       </aside>
     </div>
   </section>

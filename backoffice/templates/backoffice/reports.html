@@ -1,0 +1,87 @@
+{% extends 'backoffice/base.html' %}
+{% load humanize_vnd %}
+{% block title %}Báo cáo | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}
+<style>
+.rp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
+.rp-list { margin:0; padding:0; list-style:none }
+.rp-list li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px }
+.rp-list li:last-child { border-bottom:0 }
+.rp-list strong { color:var(--navy); font-variant-numeric:tabular-nums }
+.rp-note { font-size:12px; color:var(--muted); margin:10px 0 0 }
+@media(max-width:900px) { .rp-grid { grid-template-columns:1fr } }
+</style>{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Hệ thống / Báo cáo</p>
+        <h1>Báo cáo</h1>
+        <p class="muted">Từ {{ start|date:'d/m/Y' }} đến {{ end|date:'d/m/Y' }} · tính trực tiếp từ dữ liệu trong hệ thống.</p>
+    </div>
+</div>
+<div class="panel inv-section">
+    <form method="get" class="inv-filters" style="margin:0">
+        <label>Từ ngày<input type="date" name="from" value="{{ start|date:'Y-m-d' }}"></label>
+        <label>Đến ngày<input type="date" name="to" value="{{ end|date:'Y-m-d' }}"></label>
+        <button class="btn" type="submit">Xem báo cáo</button>
+        <a class="btn btn-secondary" href="{% url 'backoffice:reports' %}">Tháng này</a>
+    </form>
+</div>
+<div class="inv-metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="inv-metric"><span class="muted">Đơn may đã bàn giao</span><strong>{{ tailoring.delivered }}</strong><small>Giá trị {{ tailoring.delivered_value|vnd|default:'0 ₫' }}</small></div>
+    <div class="inv-metric"><span class="muted">Doanh thu đơn online</span><strong>{{ online.revenue|vnd|default:'0 ₫' }}</strong><small>{{ online.completed }} đơn hoàn tất & đã thanh toán</small></div>
+    <div class="inv-metric"><span class="muted">Phí chỉnh sửa đã thu</span><strong>{{ aftercare.fees|vnd|default:'0 ₫' }}</strong><small>{{ aftercare.delivered }} phiếu đã trả · {{ aftercare.free }} miễn phí</small></div>
+    <div class="inv-metric"><span class="muted">Vải xuất kho</span><strong>{{ fabric.out }} m</strong><small>Nhập {{ fabric.in }} m · {{ fabric.adjust }} lần điều chỉnh</small></div>
+</div>
+<div class="rp-grid">
+    <section class="panel">
+        <h2 style="margin-top:0;font-size:18px">Đơn may</h2>
+        <ul class="rp-list">
+            <li><span>Đơn tạo trong kỳ</span><strong>{{ tailoring.created }}</strong></li>
+            <li><span>Đơn bàn giao trong kỳ</span><strong>{{ tailoring.delivered }}</strong></li>
+            <li><span>Giá trị đơn đã bàn giao</span><strong>{{ tailoring.delivered_value|vnd|default:'0 ₫' }}</strong></li>
+            <li><span>Đang thực hiện (hiện tại)</span><strong>{{ tailoring.active_now }}</strong></li>
+        </ul>
+        <p class="rp-note">Giá trị = tổng tiền trên đơn (số lượng × đơn giá − giảm giá). Hệ thống chưa ghi nhận thanh toán / đặt cọc của đơn may.</p>
+    </section>
+    <section class="panel">
+        <h2 style="margin-top:0;font-size:18px">Đơn mua online · {{ online.created }} đơn đặt trong kỳ</h2>
+        <ul class="rp-list">{% for row in online.by_status %}<li><span>{{ row.label }}</span><strong>{{ row.count }}</strong></li>{% endfor %}</ul>
+        <p class="rp-note">Doanh thu chỉ tính đơn Hoàn tất và Đã thanh toán (gồm phí giao hàng).</p>
+    </section>
+    <section class="panel">
+        <h2 style="margin-top:0;font-size:18px">Yêu cầu dịch vụ theo loại</h2>
+        <ul class="rp-list">{% for row in requests %}<li><span>{{ row.label }}</span><strong>{{ row.count }}</strong></li>{% endfor %}</ul>
+    </section>
+    <section class="panel">
+        <h2 style="margin-top:0;font-size:18px">Lịch hẹn tại cửa hàng</h2>
+        <ul class="rp-list">{% for row in bookings %}<li><span>{{ row.label }}</span><strong>{{ row.count }}</strong></li>{% endfor %}</ul>
+    </section>
+    <section class="panel">
+        <h2 style="margin-top:0;font-size:18px">Chỉnh sửa & hậu mãi</h2>
+        <ul class="rp-list">
+            <li><span>Phiếu tạo trong kỳ</span><strong>{{ aftercare.created }}</strong></li>
+            <li><span>Đã trả khách</span><strong>{{ aftercare.delivered }}</strong></li>
+            <li><span>Trong đó miễn phí</span><strong>{{ aftercare.free }}</strong></li>
+            <li><span>Phí đã thu (phiếu có phí đã trả)</span><strong>{{ aftercare.fees|vnd|default:'0 ₫' }}</strong></li>
+        </ul>
+    </section>
+    <section class="panel">
+        <h2 style="margin-top:0;font-size:18px">Hỗ trợ khách hàng</h2>
+        <ul class="rp-list">
+            <li><span>Yêu cầu mới trong kỳ</span><strong>{{ support.created }}</strong></li>
+            <li><span>Trong đó từ chatbot</span><strong>{{ support.from_chatbot }}</strong></li>
+            <li><span>Đã giải quyết trong kỳ</span><strong>{{ support.resolved }}</strong></li>
+            <li><span>Đang mở (hiện tại)</span><strong>{{ support.open_now }}</strong></li>
+        </ul>
+    </section>
+    <section class="panel" style="grid-column:1/-1">
+        <h2 style="margin-top:0;font-size:18px">Kho vải</h2>
+        <p class="muted" style="margin-top:0">Hiện tại: <span class="stock-qty--low">{{ fabric.low }} loại sắp hết (≤ {{ threshold }} m)</span> · <span class="stock-qty--out">{{ fabric.out_of_stock }} loại hết hàng</span></p>
+        <div class="inv-table-wrap"><table class="inv-table" style="min-width:420px">
+            <thead><tr><th>Vải xuất nhiều nhất trong kỳ</th><th class="num">Số mét</th></tr></thead>
+            <tbody>{% for r in fabric.top_out %}<tr><td><strong>{{ r.code }}</strong> · {{ r.name }}</td><td class="num">{{ r.meters }} m</td></tr>{% empty %}<tr><td colspan="2" class="inv-empty">Không có phiếu xuất kho trong kỳ.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+</div>
+{% endblock %}

@@ -11,7 +11,7 @@
 {% block content %}
   <nav class="pdp__crumbs" aria-label="Đường dẫn">
     <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
-    <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
+    <a href="{{ product.category.url }}">{{ product.category.name }}</a><span aria-hidden="true">/</span>
     <span aria-current="page">{{ product.name }}</span>
   </nav>
 
@@ -20,7 +20,7 @@
       {% for c in product.colors %}
         <div class="pdp__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
           {% for img in c.images %}
-            <img src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
+            <img src="{{ img.src }}" alt="{{ img.alt }}" decoding="async">
           {% endfor %}
         </div>
       {% endfor %}
@@ -28,21 +28,32 @@
 
     <div class="pdp__info">
       <h1 class="pdp__name">{{ product.name }}</h1>
-      <p class="pdp__price">Giá: liên hệ tiệm (may đo theo số đo)</p>
+      {% load humanize_vnd %}
+      <p class="pdp__price">{% if product.price %}Giá: {{ product.price|vnd }}{% else %}Giá: liên hệ tiệm (may đo theo số đo){% endif %}</p>
 
       <div class="pdp__block">
         <p class="pdp__label">Màu: <span data-colorname>{{ product.colors.0.name }}</span></p>
         <div class="pcard__swatches" role="group" aria-label="Chọn màu">
           {% for c in product.colors %}
-            <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+            <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-color-id="{{ c.pk|default:'' }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
           {% endfor %}
         </div>
       </div>
 
+      {% if product.can_buy %}
+      <form class="pdp__buy" method="post" action="{% url 'cart_add' %}" data-buy>
+        {% csrf_token %}
+        <input type="hidden" name="product" value="{{ product.pk }}">
+        <input type="hidden" name="color" value="{{ product.colors.0.pk|default:'' }}" data-color-input>
+        <label class="sr-only" for="buy-qty">Số lượng</label>
+        <input id="buy-qty" type="number" name="quantity" value="1" min="1" max="10">
+        <button class="btn btn--solid" type="submit">Thêm vào giỏ</button>
+      </form>
+      {% endif %}
       <div class="pdp__actions">
-        <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+        <a class="btn {% if product.can_buy %}btn--line{% else %}btn--solid{% endif %}" href="{% url 'appointment' %}">Đặt lịch may đo</a>
         {% if product.tryon %}
-          <a class="btn btn--line" href="{% url 'suit_tryon' product.slug %}">Thử đồ ảo (demo)</a>
+          <a class="btn btn--line" href="{{ product.tryon_url }}">Thử đồ ảo (demo)</a>
         {% endif %}
       </div>
       {% if product.tryon %}
@@ -69,6 +80,8 @@
         root.querySelectorAll(".pdp__images").forEach(function (g) { g.classList.toggle("is-hidden", g.getAttribute("data-color") !== color); });
         root.querySelectorAll("[data-swatch]").forEach(function (b) { b.classList.toggle("is-active", b === sw); b.setAttribute("aria-pressed", b === sw ? "true" : "false"); });
         root.querySelector("[data-colorname]").textContent = color;
+        var input = root.querySelector("[data-color-input]");
+        if (input) input.value = sw.getAttribute("data-color-id") || "";
       });
     });
   })();

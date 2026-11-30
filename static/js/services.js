@@ -1,5 +1,5 @@
 /*
-  Đặt dịch vụ Online — hành vi của form trên 5 trang dịch vụ.
+  Đặt dịch vụ Online — hành vi của form trên 3 trang dịch vụ.
   - data-depends="ten_truong:gia_tri": chỉ hiện khối khi trường điều khiển có giá trị đó
     (ví dụ số đo chỉ hiện khi khách chọn "Tôi đã có số đo"). Ô bị ẩn được tắt để không gửi đi.
   - Kiểm tra nhanh các ô bắt buộc trước khi gửi, báo lỗi ngay dưới ô.

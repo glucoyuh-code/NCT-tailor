@@ -1,16 +1,50 @@
 {% extends "base.html" %}
+{% load humanize_vnd %}
 
 {% block title %}Giỏ hàng · NCT Tailor{% endblock %}
 
 {% block content %}
   <section class="section">
-    <div class="wrap narrow cart-empty">
+    <div class="wrap">
       <h1>Giỏ hàng</h1>
-      <p class="lead">Giỏ hàng của bạn đang trống. Chức năng mua hàng trực tuyến sẽ sớm được mở; hiện bạn có thể đặt lịch để may đo tại tiệm.</p>
-      <div class="btn-row">
-        <a class="btn btn--solid" href="{% url 'suits' %}">Xem sản phẩm</a>
-        <a class="btn btn--line" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+      {% if lines %}
+      <div class="shop" style="margin-top:28px">
+        <ul class="shop-lines" role="list">
+          {% for line in lines %}
+          <li class="shop-line">
+            {% if line.image %}<img src="{{ line.image }}" alt="">{% else %}<span></span>{% endif %}
+            <div>
+              <a class="shop-line__name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+              <p class="shop-line__meta">{% if line.color %}Màu: {{ line.color.name }} · {% endif %}{{ line.unit_price|vnd }}</p>
+              <form class="shop-qty" method="post" action="{% url 'cart_update' %}">
+                {% csrf_token %}
+                <input type="hidden" name="key" value="{{ line.key }}">
+                <label class="sr-only" for="qty-{{ forloop.counter }}">Số lượng</label>
+                <input id="qty-{{ forloop.counter }}" type="number" name="quantity" min="1" max="10" value="{{ line.quantity }}">
+                <button class="shop-link" type="submit">Cập nhật</button>
+                <button class="shop-link" type="submit" name="remove" value="1">Bỏ khỏi giỏ</button>
+              </form>
+            </div>
+            <p class="shop-line__price">{{ line.line_total|vnd }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        <aside class="shop-summary" aria-label="Tóm tắt giỏ hàng">
+          <div class="shop-summary__row"><span>Tạm tính</span><strong>{{ subtotal|vnd }}</strong></div>
+          <p class="fine-print">Phí giao hàng (nếu có) được nhân viên báo khi gọi xác nhận đơn. Giá có thể cần thử đồ, chỉnh lai tại tiệm.</p>
+          <a class="btn btn--solid" href="{% url 'checkout' %}">Đặt hàng</a>
+          <a class="btn btn--line" href="{% url 'suits' %}">Tiếp tục xem sản phẩm</a>
+        </aside>
       </div>
+      {% else %}
+      <div class="cart-empty" style="margin-top:20px">
+        <p class="lead">Giỏ hàng của bạn đang trống. Các sản phẩm mở bán online có nút “Thêm vào giỏ” ở trang sản phẩm; với may đo, hãy đặt lịch để thợ đo tại tiệm.</p>
+        <div class="btn-row">
+          <a class="btn btn--solid" href="{% url 'suits' %}">Xem sản phẩm</a>
+          <a class="btn btn--line" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+        </div>
+      </div>
+      {% endif %}
     </div>
   </section>
 {% endblock %}

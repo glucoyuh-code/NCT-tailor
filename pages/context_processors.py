@@ -10,6 +10,9 @@ def _links(items):
 
 
 def site(request):
+    from .models import SiteSettings
+
+    settings_obj = SiteSettings.load()
     return {
         "site": {
             "menu_groups": [
@@ -19,8 +22,8 @@ def site(request):
             "footer_columns": [
                 {"title": c["title"], "links": _links(c["links"])} for c in content.FOOTER_COLUMNS
             ],
-            "social": content.SOCIAL_LINKS,
-            "store": content.STORE,
+            "social": settings_obj.social_links(),
+            "store": settings_obj.as_store(),
             "countries": content.COUNTRIES,
             "languages": content.LANGUAGES,
         }

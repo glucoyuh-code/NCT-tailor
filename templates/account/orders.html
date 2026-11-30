@@ -1,0 +1,70 @@
+{% extends "account/_layout.html" %}
+{% load humanize_vnd %}
+{% block account_title %}Đơn hàng của tôi{% endblock %}
+{% block account_content %}
+  <h1>Đơn hàng của tôi</h1>
+  {% if not has_any %}
+    <p class="lead">Chưa có đơn hàng hay lịch hẹn nào trong tài khoản.</p>
+    <p class="fine-print">Đơn may, lịch hẹn trước khi có tài khoản sẽ hiện ở đây sau khi nhân viên NCT Tailor xác nhận đúng là bạn. Hãy liên hệ qua <a href="{% url 'support' %}">Hỗ trợ khách hàng</a> nếu cần.</p>
+  {% endif %}
+
+  {% if tailoring_orders %}
+  <h2 style="margin-top:32px">Đơn may</h2>
+  <ul class="account-list" role="list">
+    {% for o in tailoring_orders %}
+    <li><span><a href="{% url 'account_order_tailoring' o.pk %}">{{ o.order_code }}</a> · {{ o.created_at|date:"d/m/Y" }}<br><small class="fine-print">{{ o.items.all|length }} trang phục · giao dự kiến {{ o.expected_delivery_date|date:"d/m/Y"|default:"chưa hẹn" }}</small></span>
+        <strong><span class="account-status">{% if o.status == 'active' %}{{ o.get_stage_display|slice:"5:" }}{% else %}{{ o.get_status_display }}{% endif %}</span></strong></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if online_orders %}
+  <h2 style="margin-top:32px">Đơn mua online</h2>
+  <ul class="account-list" role="list">
+    {% for o in online_orders %}
+    <li><span><a href="{% url 'account_order_online' o.pk %}">{{ o.code }}</a> · {{ o.created_at|date:"d/m/Y" }}<br><small class="fine-print">{{ o.items.all|length }} sản phẩm · {{ o.total|vnd }}</small></span>
+        <strong><span class="account-status">{{ o.get_status_display }}</span></strong></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if aftercare %}
+  <h2 style="margin-top:32px">Chỉnh sửa & hậu mãi</h2>
+  <ul class="account-list" role="list">
+    {% for t in aftercare %}
+    <li><span>{{ t.code }} · {{ t.garment }}<br><small class="fine-print">Nhận {{ t.received_date|date:"d/m/Y" }}{% if t.due_date %} · hẹn trả {{ t.due_date|date:"d/m/Y" }}{% endif %} · {% if t.fee_type == 'free' %}Miễn phí{% elif t.fee_type == 'paid' %}{{ t.fee_amount|vnd }}{% else %}Phí đang được xác nhận{% endif %}</small></span>
+        <strong><span class="account-status">{{ t.get_status_display }}</span></strong></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if bookings %}
+  <h2 style="margin-top:32px">Lịch hẹn tại cửa hàng</h2>
+  <ul class="account-list" role="list">
+    {% for b in bookings %}
+    <li><span>{{ b.time }} · {{ b.date|date:"d/m/Y" }}<br><small class="fine-print">{{ b.service_label }} · {{ b.people }} người</small></span>
+        <strong><span class="account-status">{{ b.get_status_display }}</span></strong></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if requests %}
+  <h2 style="margin-top:32px">Yêu cầu dịch vụ</h2>
+  <ul class="account-list" role="list">
+    {% for r in requests %}
+    <li><span>{{ r.request_code }} · {{ r.get_service_type_display }}<br><small class="fine-print">Gửi {{ r.created_at|date:"d/m/Y" }}</small></span>
+        <strong><span class="account-status">{{ r.get_status_display }}</span></strong></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if support %}
+  <h2 style="margin-top:32px">Yêu cầu hỗ trợ</h2>
+  <ul class="account-list" role="list">
+    {% for t in support %}
+    <li><span>{{ t.code }} · {{ t.get_topic_display }}<br><small class="fine-print">{{ t.message|truncatechars:80 }}</small></span>
+        <strong><span class="account-status">{{ t.get_status_display }}</span></strong></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endblock %}

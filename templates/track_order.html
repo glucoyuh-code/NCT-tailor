@@ -1,34 +1,39 @@
 {% extends "base.html" %}
+{% load humanize_vnd %}
 
-{% block title %}Track Order · NCT Tailor{% endblock %}
+{% block title %}Theo dõi đơn hàng · NCT Tailor{% endblock %}
 
 {% block content %}
   <section class="section">
     <div class="wrap narrow">
-      <p class="kicker">Support</p>
-      <h1>Track Order</h1>
-      <p class="lead">Enter the reference from the atelier. Order tracking is not linked to a database yet.</p>
+      <p class="kicker">Hỗ trợ</p>
+      <h1>Theo dõi đơn hàng</h1>
+      <p class="lead">Nhập mã đơn mua online (dạng OD…) và số điện thoại đã dùng khi đặt.</p>
 
-      <form class="stack-form" method="post" action="{% url 'track_order' %}">
+      <form class="stack-form" method="post" action="{% url 'track_order' %}" novalidate>
         {% csrf_token %}
-        <label class="field">
-          <span>Order reference</span>
-          <input type="text" name="code" value="{{ code }}" required>
-        </label>
-        <label class="field">
-          <span>Email</span>
-          <input type="email" name="email" value="{{ email }}" autocomplete="email">
-        </label>
-        <button class="btn btn--solid" type="submit">Check status</button>
+        <label class="field"><span>{{ form.code.label }}</span>{{ form.code }}{% for e in form.code.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        <label class="field"><span>{{ form.phone.label }}</span>{{ form.phone }}{% for e in form.phone.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        <button class="btn btn--solid" type="submit">Tra cứu</button>
       </form>
 
-      {% if checked %}
-        {% if code %}
-          <p class="form-error">No stored order matches “{{ code }}”. When orders are connected, the status will appear here.</p>
-        {% else %}
-          <p class="form-error">Add an order reference to check.</p>
-        {% endif %}
+      {% if not_found %}
+        <p class="form-error" style="margin-top:24px">Không tìm thấy đơn khớp với mã và số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ tiệm.</p>
       {% endif %}
+
+      {% if order %}
+      <div class="notice" style="margin-top:28px" aria-live="polite">
+        <h2>{{ order.code }} · {{ order.get_status_display }}</h2>
+        <p>Đặt ngày {{ order.created_at|date:"d/m/Y H:i" }} · {{ order.get_delivery_method_display }} · {{ order.get_payment_status_display }}</p>
+        {% if order.status == 'cancelled' and order.cancel_reason %}<p>Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
+        {% for item in order.items.all %}
+        <div class="shop-summary__row"><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %} × {{ item.quantity }}</span><span>{{ item.line_total|vnd }}</span></div>
+        {% endfor %}
+        {% if order.shipping_fee %}<div class="shop-summary__row"><span>Phí giao hàng</span><span>{{ order.shipping_fee|vnd }}</span></div>{% endif %}
+        <div class="shop-summary__row shop-summary__total"><span>Tổng cộng</span><strong>{{ order.total|vnd }}</strong></div>
+      </div>
+      {% endif %}
+      <p class="fine-print" style="margin-top:24px">Đơn may đo tại tiệm được thợ phụ trách thông báo trực tiếp.</p>
     </div>
   </section>
 {% endblock %}

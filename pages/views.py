@@ -222,7 +222,7 @@ PAGES = {
     "policies": {
         "kicker": "Support",
         "title": "Policies and Guidelines",
-        "lead": "Appointments, deposits, alterations, and rental terms.",
+        "lead": "Appointments, deposits, alterations, and aftercare.",
         "paragraphs": [
             "The atelier's policies will be published on this page. Until then, any question about an order can be answered at the fitting or by booking an appointment.",
         ],
@@ -231,23 +231,6 @@ PAGES = {
 }
 
 
-# Gợi ý khi khách gõ ô Search. Lọc theo tên và câu mô tả.
-SEARCH_CATALOG = [
-    {"name": "Suits", "url_name": "suits", "blurb": "Jackets and trousers, made to measure."},
-    {"name": "Shirts", "url_name": "shirts", "blurb": "Cotton shirts cut to your collar and cuff."},
-    {"name": "Wedding Suits", "url_name": "weddings", "blurb": "Ceremony and evening tailoring."},
-    {"name": "Dịch vụ · Our Services", "url_name": "services", "blurb": "Bespoke, suit rental, alterations, personal and group tailoring. Đặt dịch vụ online."},
-    {"name": "Bespoke Tailoring", "url_name": "bespoke", "blurb": "A personal pattern, cloth, and fitting."},
-    {"name": "The Atelier", "url_name": "atelier", "blurb": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
-    {"name": "Book an Appointment", "url_name": "appointment", "blurb": "Reserve a fitting at the atelier."},
-    {"name": "Vests", "url_name": "vests", "blurb": "Waistcoats for the suit or worn alone."},
-    {"name": "Trousers", "url_name": "trousers", "blurb": "Trousers drafted to your seat and rise."},
-    {"name": "Accessories", "url_name": "accessories", "blurb": "Ties, pocket squares, cufflinks."},
-    {"name": "Suit Rental", "url_name": "rental", "blurb": "A tailored suit for one occasion."},
-    {"name": "Fabrics", "url_name": "fabrics", "blurb": "Wool, linen, and shirting cloth."},
-    {"name": "Tailoring Process", "url_name": "process", "blurb": "Conversation, measure, cloth, fitting."},
-    {"name": "Contact", "url_name": "contact", "blurb": "334 Hải Phòng, Đà Nẵng."},
-]
 
 
 def home(request):
@@ -290,45 +273,78 @@ def booking_check(request):
 @require_POST
 def booking_create(request):
     """Bước 3: lưu lịch hẹn (kiểm tra lại khung giờ trước khi lưu)."""
-    result = booking_logic.create(request.POST)
+    from accounts.utils import current_account
+
+    result = booking_logic.create(request.POST, account=current_account(request))
     return JsonResponse(result, status=201 if result.get("booked") else 200)
 
 
-def product_list(request, category, title):
-    """Trang danh sách sản phẩm của một danh mục (hiện có: suits)."""
-    products = []
-    for p in content.PRODUCTS.get(category, []):
-        colors = [
-            {"name": c["name"], "hex": c["hex"], "group": c["group"],
-             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
-            for c in p["colors"]
-        ]
-        products.append({"name": p["name"], "slug": p["slug"], "colors": colors})
-    color_names = content.COLOR_GROUPS
-    return render(request, "products.html", {
-        "title": title, "products": products, "color_names": color_names,
-    })
-
-
-def _product_view_data(product):
+def _product_card(product):
+    """Dữ liệu một sản phẩm cho template (giữ nguyên cấu trúc cũ của PRODUCTS)."""
+    colors = list(product.colors.all())
+    images = list(product.images.all())
+    groups = []
+    for color in colors:
+        groups.append({
+            "pk": color.pk,
+            "name": color.name, "hex": color.hex, "group": color.group,
+            "images": [{"src": i.url, "alt": i.alt} for i in images if i.color_id == color.pk],
+        })
+    loose = [{"src": i.url, "alt": i.alt} for i in images if i.color_id is None]
+    if not groups:
+        groups.append({"name": "Mặc định", "hex": "#1a1c4e", "group": "", "images": loose})
+    elif loose:
+        groups[0]["images"] += loose
+    # Màu chưa có ảnh thì không hiện (tránh khung trống).
+    groups = [g for g in groups if g["images"]] or groups[:1]
     return {
-        "name": product["name"],
-        "slug": product["slug"],
-        "colors": [
-            {"name": c["name"], "hex": c["hex"],
-             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
-            for c in product["colors"]
-        ],
-        "tryon": product.get("tryon"),
+        "pk": product.pk,
+        "name": product.name,
+        "slug": product.slug,
+        "url": product.get_absolute_url(),
+        "price": product.price,
+        "can_buy": product.can_buy_online,
+        "description": product.description,
+        "category": {"name": product.category.name, "url": product.category.get_absolute_url()},
+        "colors": groups,
+        "tryon": {"before": product.tryon_before, "after": product.tryon_after} if product.has_tryon else None,
+        "tryon_url": product.get_tryon_url() if product.has_tryon else "",
     }
 
 
-def product_detail(request, category, slug):
-    """Trang chi tiết sản phẩm: ảnh, màu, nút đặt lịch và nút thử đồ ảo."""
-    product = content.get_product(category, slug)
+def _published_product(category, slug):
+    from catalog.models import Product
+
+    product = (
+        Product.objects.published().select_related("category")
+        .prefetch_related("colors", "images").filter(category__slug=category, slug=slug).first()
+    )
     if product is None:
         raise Http404("Không tìm thấy sản phẩm")
-    return render(request, "product_detail.html", {"product": _product_view_data(product)})
+    return product
+
+
+def product_list(request, category, title=None):
+    """Trang danh sách sản phẩm của một danh mục. Dữ liệu: Admin → Sản phẩm & CMS."""
+    from catalog.models import COLOR_GROUPS, Category
+
+    cat = Category.objects.filter(slug=category, is_visible=True).first()
+    if cat is None:
+        raise Http404("Không tìm thấy danh mục")
+    products = [
+        _product_card(p)
+        for p in cat.products.filter(is_visible=True).prefetch_related("colors", "images").select_related("category")
+    ]
+    present = {c["group"] for p in products for c in p["colors"]}
+    return render(request, "products.html", {
+        "title": title or cat.name, "category": cat, "products": products,
+        "color_names": [g for g in COLOR_GROUPS if g in present],
+    })
+
+
+def product_detail(request, category, slug):
+    """Trang chi tiết sản phẩm: ảnh, màu, giá, nút đặt lịch / thêm vào giỏ, thử đồ ảo."""
+    return render(request, "product_detail.html", {"product": _product_card(_published_product(category, slug))})
 
 
 def tryon(request, category, slug):
@@ -337,65 +353,20 @@ def tryon(request, category, slug):
     Ảnh của khách chỉ xử lý trong trình duyệt, không gửi lên máy chủ.
     Kết quả là cặp ảnh minh họa chuẩn bị sẵn, không phải AI xử lý ảnh khách.
     """
-    product = content.get_product(category, slug)
-    if product is None or not product.get("tryon"):
+    product = _product_card(_published_product(category, slug))
+    if not product["tryon"]:
         raise Http404("Sản phẩm này chưa có thử đồ ảo")
-    return render(request, "tryon.html", {"product": _product_view_data(product)})
-
-
-def cart(request):
-    """Giỏ hàng. Chưa có chức năng mua hàng online, nên giỏ luôn trống."""
-    return render(request, "cart.html")
-
-
-def track_order(request):
-    """Form tra cứu đơn. Chưa có bảng đơn hàng nên chỉ trả lời mẫu."""
-    code = ""
-    email = ""
-    checked = False
-
-    if request.method == "POST":
-        code = request.POST.get("code", "").strip()
-        email = request.POST.get("email", "").strip()
-        checked = True
-
-    return render(
-        request,
-        "track_order.html",
-        {"code": code, "email": email, "checked": checked},
-    )
-
-
-def account(request):
-    """Form tài khoản mẫu. Không tạo user và không lưu mật khẩu."""
-    email = ""
-    notice = ""
-
-    if request.method == "POST":
-        email = request.POST.get("email", "").strip()
-        notice = (
-            "Accounts are not open yet, so nothing was saved. "
-            "You can still book a fitting without an account."
-        )
-
-    return render(request, "account.html", {"email": email, "notice": notice})
+    return render(request, "tryon.html", {"product": product})
 
 
 def search(request):
-    """Tìm trong danh sách trang tĩnh theo từ khóa ?q=."""
-    query = request.GET.get("q", "").strip()
-    if query:
-        needle = query.lower()
-        results = [
-            item
-            for item in SEARCH_CATALOG
-            if needle in item["name"].lower() or needle in item["blurb"].lower()
-        ]
-    else:
-        results = []
+    """Tìm sản phẩm, danh mục, dịch vụ và trang theo từ khóa ?q= (không phân biệt dấu)."""
+    from .search import search as run_search
 
-    return render(
-        request,
-        "search.html",
-        {"query": query, "results": results},
-    )
+    query = request.GET.get("q", "").strip()[:100]
+    results = run_search(query) if query else {"products": [], "pages": []}
+    return render(request, "search.html", {
+        "query": query, **results,
+        "total": len(results["products"]) + len(results["pages"]),
+        "suggestions": ["Suit", "Vest cưới", "Bespoke", "May đo theo nhóm", "Sửa đồ", "Đặt lịch"],
+    })

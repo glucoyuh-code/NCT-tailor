@@ -1,5 +1,5 @@
 /*
-  NCT Tailor — Đặt dịch vụ Online (5 trang dịch vụ, trang tổng, trang cảm ơn).
+  NCT Tailor — Đặt dịch vụ Online (3 trang dịch vụ, trang tổng, trang cảm ơn).
   Phong cách Luxury Minimal: navy #1A1C4E, nền ngà, điểm nhấn vàng đồng,
   đường kẻ mảnh, đổ bóng nhẹ, nhiều khoảng thở. Dùng chung token của style.css.
 */
@@ -1536,6 +1536,111 @@
 
 @keyframes sv-spin {
   to { transform: rotate(360deg); }
+}
+
+/* ------------------------------------------------------------- phương pháp may đo (tiêu chuẩn / Bespoke) */
+
+.sv-methods__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 28px);
+}
+
+.sv-method {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3.4vw, 44px);
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-radius);
+  background: var(--sv-paper);
+  box-shadow: var(--sv-shadow-sm);
+}
+
+.sv-method--featured {
+  border-color: var(--sv-navy);
+  background: var(--sv-navy);
+  color: var(--white);
+}
+
+.sv-method__kicker {
+  color: var(--sv-gold-text);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.sv-method--featured .sv-method__kicker {
+  color: var(--sv-gold);
+}
+
+.sv-method--featured .sv-method__name {
+  color: var(--white);
+}
+
+.sv-method__name {
+  margin-top: 12px;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+  font-variation-settings: "wdth" 80;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.sv-method__text {
+  margin-top: 16px;
+  color: var(--sv-muted);
+  line-height: 1.75;
+}
+
+.sv-method--featured .sv-method__text,
+.sv-method--featured .sv-method__fit {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sv-method .sv-method__points {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--sv-line);
+}
+
+.sv-method--featured .sv-method__points {
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.sv-method__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--t-sm);
+  line-height: 1.6;
+}
+
+.sv-method__points svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--sv-gold-text);
+}
+
+.sv-method--featured .sv-method__points svg {
+  color: var(--sv-gold);
+}
+
+.sv-method__fit {
+  margin-top: auto;
+  padding-top: 24px;
+  color: var(--sv-muted);
+  font-size: var(--t-sm);
+  font-style: italic;
+}
+
+@media (max-width: 760px) {
+  .sv-methods__list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

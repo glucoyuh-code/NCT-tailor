@@ -1,0 +1,22 @@
+{% extends "account/_layout.html" %}
+{% block account_title %}Hồ sơ & số đo{% endblock %}
+{% block account_content %}
+  <h1>Hồ sơ & số đo</h1>
+  <form class="stack-form" method="post" novalidate>
+    {% csrf_token %}
+    {% include "account/_field.html" with field=form.full_name %}
+    <label class="field"><span>Số điện thoại đăng nhập</span><input value="{{ account.phone }}" disabled></label>
+    {% include "account/_field.html" with field=form.email %}
+    {% include "account/_field.html" with field=form.address %}
+    <button class="btn btn--solid" type="submit">Lưu hồ sơ</button>
+  </form>
+  <p class="fine-print" style="margin-top:12px">Muốn đổi số điện thoại đăng nhập, vui lòng liên hệ cửa hàng.</p>
+
+  <h2 style="margin-top:48px">Số đo</h2>
+  {% if measurements %}
+    <ul class="account-list" role="list">{% for label, value in measurements %}<li><span>{{ label }}</span><strong>{{ value }} cm</strong></li>{% endfor %}</ul>
+    <p class="fine-print">Số đo do thợ NCT Tailor ghi nhận. Cần thay đổi? Hãy đặt lịch để thợ đo lại.</p>
+  {% else %}
+    <p class="lead">Chưa có số đo trong tài khoản. Số đo sẽ hiện sau buổi đo tại tiệm{% if not account.customers.exists %} và khi nhân viên liên kết hồ sơ của bạn{% endif %}.</p>
+  {% endif %}
+{% endblock %}

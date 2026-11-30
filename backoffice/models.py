@@ -57,6 +57,16 @@ class Customer(models.Model):
     notes = models.TextField("Ghi chú", blank=True)
     created_at = models.DateTimeField("Ngày tạo", auto_now_add=True)
 
+    # Tài khoản website của khách (nhân viên xác nhận liên kết với hồ sơ cũ).
+    account = models.ForeignKey(
+        "accounts.CustomerAccount",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="customers",
+        verbose_name="Tài khoản website",
+    )
+
     @property
     def customer_code(self):
         if self.pk is None:
@@ -73,14 +83,19 @@ class Customer(models.Model):
 
 
 class ServiceRequest(models.Model):
-    SERVICE_CHOICES = [
-        ("bespoke", "May đo Bespoke"),
-        ("rental", "Thuê trang phục"),
-        ("alteration", "Chỉnh sửa trang phục"),
-        ("personal", "Tư vấn may đo cá nhân"),
-        ("corporate", "May đo doanh nghiệp / Sự kiện"),
+    # 3 dịch vụ chính của NCT Tailor (+ "Dịch vụ khác" cho nhân viên).
+    # Bespoke là một phương pháp bên trong May đo cá nhân.
+    ACTIVE_SERVICE_CHOICES = [
+        ("personal", "May đo cá nhân"),
+        ("corporate", "May đo theo nhóm"),
+        ("alteration", "Chỉnh sửa & hậu mãi"),
         ("other", "Dịch vụ khác"),
     ]
+    # Giữ để hiển thị đúng các yêu cầu cũ; không nhận yêu cầu mới.
+    LEGACY_SERVICE_CHOICES = [
+        ("rental", "Thuê trang phục (đã ngừng)"),
+    ]
+    SERVICE_CHOICES = ACTIVE_SERVICE_CHOICES + LEGACY_SERVICE_CHOICES
 
     STATUS_CHOICES = [
         ("pending", "Chờ xác nhận"),

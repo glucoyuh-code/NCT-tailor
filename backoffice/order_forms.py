@@ -1,7 +1,9 @@
 
 from django import forms
+from django.db.models import Q
 from django.forms import inlineformset_factory
 
+from inventory.models import Fabric
 from orders.models import TailoringOrder, TailoringOrderItem
 
 
@@ -57,6 +59,7 @@ class TailoringItemForm(forms.ModelForm):
             "product_type",
             "description",
             "fabric_name",
+            "fabric",
             "quantity",
             "unit_price",
             "notes",
@@ -64,6 +67,25 @@ class TailoringItemForm(forms.ModelForm):
         widgets = {
             "notes": forms.TextInput(),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Chỉ chọn vải đang sử dụng (giữ lại vải đã gắn trước đó dù đã ngừng).
+        current = self.instance.fabric_id if self.instance and self.instance.pk else None
+        queryset = Fabric.objects.filter(Q(status=Fabric.STATUS_ACTIVE) | Q(pk=current)).order_by("code")
+        field = self.fields["fabric"]
+        field.queryset = queryset
+        field.required = False
+        field.empty_label = "— Không chọn —"
+        field.label_from_instance = lambda f: f"{f.code} · {f.name} ({f.stock_quantity} m)"
+        field.help_text = "Chỉ để theo dõi; không tự trừ kho."
+
+    def clean(self):
+        cleaned = super().clean()
+        fabric = cleaned.get("fabric")
+        if fabric and not (cleaned.get("fabric_name") or "").strip():
+            cleaned["fabric_name"] = fabric.name
+        return cleaned
 
 
 TailoringItemFormSet = inlineformset_factory(

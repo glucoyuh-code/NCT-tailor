@@ -1,0 +1,51 @@
+{% extends 'backoffice/base.html' %}
+{% load humanize_vnd %}
+{% block title %}Đơn mua online | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Quản lý cửa hàng / Đơn mua online</p>
+        <h1>Đơn mua online</h1>
+        <p class="muted">Đơn khách đặt từ giỏ hàng trên website. Chỉ sản phẩm có giá và được bật “mua online” mới đặt được.</p>
+    </div>
+</div>
+<div class="inv-metrics">
+    <a class="inv-metric{% if pending_count %} inv-metric--alert{% endif %}" href="?status=pending"><span class="muted">Chờ xác nhận</span><strong>{{ pending_count }}</strong><small>Cần gọi khách</small></a>
+    <a class="inv-metric" href="{% url 'backoffice:online_order_list' %}"><span class="muted">Đang xử lý</span><strong>{{ open_count }}</strong><small>Đã xác nhận / đang giao / chờ nhận</small></a>
+    <a class="inv-metric" href="{% url 'backoffice:online_order_list' %}"><span class="muted">Tổng đơn</span><strong>{{ total_count }}</strong></a>
+</div>
+<div class="panel">
+    <form method="get" class="inv-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Mã OD, tên, số điện thoại, email"></label>
+        <label>Trạng thái<select name="status"><option value="">Tất cả</option>{% for v, l in status_choices %}<option value="{{ v }}" {% if selected_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label>Thanh toán<select name="payment"><option value="">Tất cả</option>{% for v, l in payment_choices %}<option value="{{ v }}" {% if selected_payment == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <button class="btn" type="submit">Lọc</button>
+        {% if keyword or selected_status or selected_payment %}<a class="btn btn-secondary" href="{% url 'backoffice:online_order_list' %}">Xóa lọc</a>{% endif %}
+    </form>
+    <div class="inv-table-wrap"><table class="inv-table">
+        <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Khách</th><th>Sản phẩm</th><th>Nhận hàng</th><th class="num">Tổng</th><th>Thanh toán</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        {% for o in orders %}
+        <tr>
+            <td><a href="{% url 'backoffice:online_order_detail' o.pk %}">{{ o.code }}</a></td>
+            <td>{{ o.created_at|date:'d/m/Y H:i' }}</td>
+            <td><strong>{{ o.full_name }}</strong><div class="muted">{{ o.phone }}</div></td>
+            <td>{{ o.items.all|length }} sản phẩm</td>
+            <td>{{ o.get_delivery_method_display }}</td>
+            <td class="num"><strong>{{ o.total|vnd }}</strong></td>
+            <td><span class="inv-pill">{{ o.get_payment_status_display }}</span></td>
+            <td><span class="{% if o.status == 'pending' %}stock-badge stock-badge--low{% elif o.status == 'cancelled' %}inv-pill inv-pill--off{% elif o.status == 'completed' %}stock-badge stock-badge--ok{% else %}inv-pill{% endif %}">{{ o.get_status_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="8" class="inv-empty">Chưa có đơn mua online{% if keyword or selected_status or selected_payment %} phù hợp bộ lọc{% endif %}.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="inv-pagination">
+        {% if page_obj.has_previous %}<a href="?{{ filter_query }}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{{ filter_query }}&page={{ page_obj.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

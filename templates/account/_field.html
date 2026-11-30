@@ -1,0 +1,2 @@
+{% comment %} Một ô nhập trong trang tài khoản. Tham số: field. {% endcomment %}
+<label class="field"><span>{{ field.label }}{% if field.field.required %} *{% endif %}</span>{{ field }}{% if field.help_text %}<small class="fine-print">{{ field.help_text }}</small>{% endif %}{% for e in field.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>

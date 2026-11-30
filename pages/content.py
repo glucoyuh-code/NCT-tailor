@@ -35,11 +35,9 @@ MENU_GROUPS = [
         "title": "Dịch vụ",
         "links": [
             ("Tất cả dịch vụ", "services"),
-            ("May đo theo yêu cầu", "bespoke"),
-            ("Thuê vest & trang phục", "rental"),
-            ("Sửa đồ", "alterations"),
-            ("May đo cá nhân", "personal_tailoring"),
-            ("May đồng phục & sự kiện", "group_tailoring"),
+            ("May đo cá nhân & Bespoke", "personal_tailoring"),
+            ("May đo theo nhóm", "group_tailoring"),
+            ("Chỉnh sửa & hậu mãi", "alterations"),
         ],
     },
     {
@@ -48,7 +46,8 @@ MENU_GROUPS = [
             ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
             ("Theo dõi đơn hàng", "track_order"),
-            ("Hỗ trợ khách hàng", "faqs"),
+            ("Hỗ trợ khách hàng", "support"),
+            ("Câu hỏi thường gặp", "faqs"),
         ],
     },
     {
@@ -78,9 +77,9 @@ FOOTER_COLUMNS = [
         "title": "Dịch vụ",
         "links": [
             ("Tất cả dịch vụ", "services"),
-            ("May đo theo yêu cầu", "bespoke"),
-            ("Thuê trang phục", "rental"),
-            ("Sửa đồ", "alterations"),
+            ("May đo cá nhân", "personal_tailoring"),
+            ("May đo theo nhóm", "group_tailoring"),
+            ("Chỉnh sửa & hậu mãi", "alterations"),
             ("Đặt lịch hẹn", "appointment"),
         ],
     },
@@ -89,7 +88,7 @@ FOOTER_COLUMNS = [
         "links": [
             ("Liên hệ", "contact"),
             ("Theo dõi đơn hàng", "track_order"),
-            ("Hỗ trợ khách hàng", "faqs"),
+            ("Hỗ trợ khách hàng", "support"),
             ("Chính sách & hướng dẫn", "policies"),
         ],
     },
@@ -105,20 +104,7 @@ FOOTER_COLUMNS = [
     },
 ]
 
-# Điền URL thật khi có. URL rỗng = biểu tượng hiển thị mờ, chưa bấm được.
-SOCIAL_LINKS = [
-    {"name": "Instagram", "icon": "instagram", "url": ""},
-    {"name": "Facebook", "icon": "facebook", "url": ""},
-    {"name": "TikTok", "icon": "tiktok", "url": ""},
-    {"name": "YouTube", "icon": "youtube", "url": ""},
-]
-
-STORE = {
-    "name": "NCT Tailor",
-    "street": "334 Hải Phòng",
-    "city": "Đà Nẵng, Việt Nam",
-    "visits": "Tiếp khách theo lịch hẹn",
-}
+# Thông tin cửa hàng và mạng xã hội: Admin → Cài đặt (pages.models.SiteSettings).
 
 # Lựa chọn trong popup quốc gia / ngôn ngữ. Mặc định: Việt Nam, Tiếng Việt.
 COUNTRIES = [
@@ -242,7 +228,7 @@ def home_context():
             },
         ],
         "booking": slot("booking", "Thợ may đo số đo cho khách tại phòng thử", "draft-booking", "thợ may đo cho khách, gần vuông"),
-        "rental": slot("rental", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen", "draft-rental", "tủ vest cho thuê, gần vuông"),
+        "services_teaser": slot("home-services", "Ảnh đen trắng ba người mặc vest kẻ ô và cà vạt đen", "draft-services", "nhóm khách mặc vest đồng bộ, gần vuông"),
         "chapters": [
             {
                 "title": "Cuộc trò chuyện",
@@ -283,12 +269,10 @@ _FEEDBACK_PLACEHOLDERS = [
 FEEDBACK_ALT = {
     2: "Quý ông mặc tuxedo đen ve satin, sơ mi trắng và nơ đen, chỉnh cổ tay áo trước rèm nhung",
     4: "Chú rể và nhóm phù rể mặc vest đen cùng bước xuống cầu thang, ảnh đen trắng",
-    6: "Ba chàng trai mặc blazer navy, sơ mi trắng, cà vạt sọc và giày sneaker, chụp trên nền trắng",
     8: "Ba quý ông mặc tuxedo đen trong buổi tiệc, một người cầm máy ảnh chụp lại",
     10: "Ba quý ông mặc vest công sở, một người lớn tuổi ngồi ghế bành, hai người đứng phía sau",
     14: "Nhóm phù rể giúp chú rể thắt nơ và mang giày trước lễ cưới",
     12: "Áo tuxedo trắng, sơ mi và nơ đen treo trên tường, đôi giày da bóng đặt trên ghế gỗ",
-    16: "Quý ông mặc tuxedo đen và nơ đen, cầm ly cocktail đứng trước rèm nhung vàng",
     1: "Khách hàng đeo kính mặc suit ba mảnh màu xám và cà vạt đỏ đô, ngồi trên ghế trước tủ kính của tiệm",
     3: "Khách hàng mặc suit xám và cà vạt sọc, ngồi cười trên ghế trước cửa tiệm",
     5: "Khách hàng thử suit ba mảnh màu xám than trước gương trong phòng thử của tiệm",
@@ -339,112 +323,24 @@ def _feedback(n):
 
 # ---------------------------------------------------------------- sản phẩm
 
-# Sản phẩm theo danh mục (trang danh sách). Mỗi sản phẩm có một hoặc nhiều màu;
-# mỗi màu có danh sách ảnh (ảnh đầu hiện sẵn, rê chuột thì lướt sang ảnh sau).
-# Ảnh: static/images/products/. Chưa có giá: tiệm sẽ cập nhật.
-PRODUCTS = {
-    "suits": [
-        {
-            "name": "Suit Plume tím đậm vân xương cá Super 160's",
-            "slug": "suit-do-ruou-xuong-ca",
-            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {"before": "images/tryon/suit-do-ruou-xuong-ca-truoc.webp", "after": "images/tryon/suit-do-ruou-xuong-ca-sau.webp"},
-            "colors": [
-                {"name": "Tím đậm", "hex": "#4a2c33", "group": "Tím", "images": [
-                    ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit tím đậm vân xương cá, hai khuy"),
-                    ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit tím đậm"),
-                ]},
-            ],
-        },
-        {
-            "name": "Suit Plume nâu sọc mảnh Super 150's",
-            "slug": "suit-nau-hai-hang-khuy",
-            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {"before": "images/tryon/suit-nau-hai-hang-khuy-truoc.svg", "after": "images/tryon/suit-nau-hai-hang-khuy-sau.svg"},
-            "colors": [
-                {"name": "Nâu sọc", "hex": "#6b5848", "group": "Nâu", "images": [
-                    ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc mảnh hai hàng khuy, ve nhọn"),
-                    ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
-                ]},
-            ],
-        },
-        {
-            "name": "Suit Brunico xanh midnight kẻ Glen Plaid Super 160's",
-            "slug": "suit-navy-ke-o-chim",
-            # Thử đồ ảo (demo): ảnh trước/sau CHUẨN BỊ SẴN, không tạo bằng AI.
-            "tryon": {"before": "images/tryon/suit-navy-ke-o-chim-truoc.svg", "after": "images/tryon/suit-navy-ke-o-chim-sau.svg"},
-            "colors": [
-                {"name": "Xanh midnight", "hex": "#262a48", "group": "Xanh dương", "images": [
-                    ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh midnight kẻ Glen Plaid, hai khuy"),
-                    ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit xanh midnight"),
-                ]},
-            ],
-        },
-        {
-            "name": "Suit Plume hai hàng khuy màu be, len Iride",
-            "slug": "suit-plume-be-hai-hang-khuy",
-            "colors": [
-                {"name": "Be", "hex": "#807158", "group": "Nâu", "images": [
-                    ("images/products/suit-plume-be-hai-hang-khuy-1.webp", "Bộ suit màu be hai hàng khuy, ve nhọn, khuy sáng màu"),
-                    ("images/products/suit-plume-be-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit màu be"),
-                ]},
-            ],
-        },
-        {
-            "name": "Iride dark brown wool and silk Plume suit",
-            "slug": "suit-plume-nau-dam-len-lua",
-            "colors": [
-                {"name": "Nâu đậm", "hex": "#3c302d", "group": "Nâu", "images": [
-                    ("images/products/suit-plume-nau-dam-len-lua-1.webp", "Bộ suit nâu đậm len pha lụa, hai khuy"),
-                    ("images/products/suit-plume-nau-dam-len-lua-2.webp", "Cận ve áo và túi ngực của suit nâu đậm"),
-                ]},
-            ],
-        },
-        {
-            "name": "Suit Brunico xám vân sharkskin len Escorial",
-            "slug": "suit-brunico-xam-sharkskin",
-            "colors": [
-                {"name": "Xám", "hex": "#5a595a", "group": "Xám", "images": [
-                    ("images/products/suit-brunico-xam-sharkskin-1.webp", "Bộ suit xám vân sharkskin, hai khuy"),
-                    ("images/products/suit-brunico-xam-sharkskin-2.webp", "Cận ve áo và túi ngực của suit xám"),
-                ]},
-            ],
-        },
-        {
-            "name": "Suit Brunico xám than vân xương cá Super 150's wool",
-            "slug": "suit-brunico-xam-than-xuong-ca",
-            "colors": [
-                {"name": "Xám than", "hex": "#26282c", "group": "Đen", "images": [
-                    ("images/products/suit-brunico-xam-than-xuong-ca-1.webp", "Bộ suit xám than vân xương cá, hai khuy"),
-                    ("images/products/suit-brunico-xam-than-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit xám than"),
-                ]},
-            ],
-        },
-    ],
-}
-
-# Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
-COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
+# Sản phẩm: đã chuyển vào database (app catalog, Admin → Sản phẩm & CMS).
+# Dữ liệu cũ được chép sang ở catalog/migrations/0002_import_website_products.py.
 
 # ---------------------------------------------------------------- đặt lịch
 
 # Khung giờ nhận khách (sửa theo giờ mở cửa thật của tiệm). Mỗi khung nhận 1 lượt đặt.
 BOOKING_SLOTS = ["09:00", "10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30"]
 BOOKING_SERVICES = [
-    ("bespoke", "May đo vest"),
+    ("bespoke", "May đo vest (cá nhân / Bespoke)"),
     ("shirt", "May sơ mi"),
     ("wedding", "Vest cưới"),
-    ("rental", "Thuê trang phục"),
-    ("alteration", "Sửa đồ"),
+    ("group", "May đo theo nhóm"),
+    ("alteration", "Chỉnh sửa & hậu mãi"),
     ("consult", "Tư vấn chọn vải"),
+]
+# Nội dung lịch hẹn không còn nhận đặt mới — chỉ để hiển thị lịch hẹn cũ.
+LEGACY_BOOKING_SERVICES = [
+    ("rental", "Thuê trang phục (đã ngừng)"),
 ]
 BOOKING_MAX_PEOPLE = 10
 BOOKING_DAYS_AHEAD = 60
-
-
-def get_product(category, slug):
-    """Tìm sản phẩm theo danh mục + slug. Không có thì trả None."""
-    for p in PRODUCTS.get(category, []):
-        if p["slug"] == slug:
-            return p
-    return None

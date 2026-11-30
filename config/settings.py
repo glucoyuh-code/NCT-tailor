@@ -39,6 +39,12 @@ INSTALLED_APPS = [
     'backoffice',
     'django.contrib.staticfiles',
     'orders',
+    'inventory',
+    'catalog',
+    'shop',
+    'aftercare',
+    'support',
+    'accounts',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',
 ]
@@ -68,6 +74,12 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 # Menu, footer, thông tin cửa hàng cho mọi trang.
                 'pages.context_processors.site',
+                # Quyền theo vai trò cho Admin Panel (menu, nút).
+                'backoffice.context_processors.nct_permissions',
+                # Tài khoản khách hàng đang đăng nhập (điền sẵn form, header).
+                'accounts.context_processors.customer',
+                # Số món trong giỏ hàng (biểu tượng giỏ ở header).
+                'shop.context_processors.cart',
             ],
         },
     },
@@ -85,6 +97,13 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+# Đăng nhập: nhân viên dùng tên đăng nhập (/admin/login/), khách hàng dùng số điện thoại (/account/login/).
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'accounts.backends.PhoneBackend',
+]
 
 
 # Password validation
@@ -125,6 +144,10 @@ STATIC_URL = 'static/'
 
 # CSS, JavaScript và ảnh gốc nằm trong static/ (không nằm trong app).
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Ảnh tải lên (ví dụ ảnh vải trong Kho vải). Không đưa lên Git.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email
