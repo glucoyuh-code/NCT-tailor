@@ -308,3 +308,85 @@ class FabricCatalogueViewTests(StaffTestCase):
         self.assertEqual(self.client.get(reverse("backoffice:fabric_delete", args=[fabric.pk])).status_code, 405)
         self.client.post(reverse("backoffice:fabric_delete", args=[fabric.pk]))
         self.assertFalse(Fabric.objects.exists())
+
+
+class MovementViewTests(StaffTestCase):
+    def setUp(self):
+        super().setUp()
+        self.fabric = make_fabric(code="VL-02", stock="3.1")
+        self.url = reverse("backoffice:fabric_movement_create")
+
+    def post(self, **data):
+        payload = {"fabric": self.fabric.pk, "movement_type": "out", "quantity": "1", "reason": "Cắt may"}
+        payload.update(data)
+        return self.client.post(self.url, payload)
+
+    def stock(self):
+        self.fabric.refresh_from_db()
+        return self.fabric.stock_quantity
+
+    def test_stock_in_from_detail_form(self):
+        r = self.post(movement_type="in", quantity="20", reason="Nhập lô tháng 12")
+        self.assertRedirects(r, reverse("backoffice:fabric_detail", args=[self.fabric.pk]))
+        self.assertEqual(self.stock(), Decimal("23.1"))
+        m = StockMovement.objects.get()
+        self.assertEqual((m.created_by, m.created_by_name), (self.staff, "nv_kho"))
+        detail = self.client.get(reverse("backoffice:fabric_detail", args=[self.fabric.pk]))
+        self.assertContains(detail, "Nhập lô tháng 12")
+        self.assertContains(detail, "+20.00 m")
+        self.assertContains(detail, "nv_kho")
+
+    def test_out_over_stock_shows_error_and_keeps_stock(self):
+        r = self.post(quantity="3.2")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Không đủ vải: chỉ còn 3.10 m, không thể xuất 3.20 m.")
+        self.assertEqual(self.stock(), Decimal("3.1"))
+        self.assertFalse(StockMovement.objects.exists())
+
+    def test_out_sequence_through_thresholds(self):
+        self.post(quantity="0.1")             # 3.1 → 3.0 : Sắp hết
+        self.assertEqual(self.stock(), Decimal("3"))
+        self.assertContains(self.client.get(reverse("backoffice:fabric_list")), "stock-badge--low")
+        self.post(quantity="0.5")             # → 2.5 : Sắp hết
+        self.post(quantity="2.5")             # → 0   : Hết hàng
+        self.assertEqual(self.stock(), Decimal("0"))
+        r = self.client.get(reverse("backoffice:fabric_list"))
+        self.assertEqual((r.context["fabric_low"], r.context["fabric_out"]), (0, 1))
+        r = self.post(quantity="0.01")        # hết hàng → không xuất được
+        self.assertContains(r, "Không đủ vải")
+        self.assertEqual(StockMovement.objects.count(), 3)
+
+    def test_invalid_input(self):
+        for data in ({"quantity": "0"}, {"quantity": "-1"}, {"quantity": "abc"}, {"reason": ""},
+                     {"movement_type": "steal"}, {"fabric": "9999"}):
+            with self.subTest(data):
+                self.assertEqual(self.post(**data).status_code, 200)
+        self.assertFalse(StockMovement.objects.exists())
+        self.assertEqual(self.stock(), Decimal("3.1"))
+
+    def test_adjust_requires_reason_and_sets_counted_stock(self):
+        r = self.post(movement_type="adjust", quantity="2", reason="")
+        self.assertContains(r, "Vui lòng nhập lý do.")
+        self.post(movement_type="adjust", quantity="2", reason="Kiểm kê: 1.1 m bị ố")
+        self.assertEqual(self.stock(), Decimal("2"))
+        self.assertEqual(StockMovement.objects.get().change, Decimal("-1.1"))
+
+    def test_stock_in_on_discontinued_fabric_is_blocked(self):
+        Fabric.objects.filter(pk=self.fabric.pk).update(status=Fabric.STATUS_DISCONTINUED)
+        r = self.post(movement_type="in", quantity="5")
+        self.assertContains(r, "ngừng sử dụng")
+        self.assertEqual(self.stock(), Decimal("3.1"))
+
+    def test_history_page_filters(self):
+        self.post(movement_type="in", quantity="2", reason="Nhập thêm")
+        self.post(quantity="1", reason="Cắt quần")
+        url = reverse("backoffice:fabric_movement_list")
+        self.assertEqual(len(self.client.get(url).context["movements"]), 2)
+        self.assertEqual([m.reason for m in self.client.get(url + "?type=out").context["movements"]], ["Cắt quần"])
+        self.assertEqual(len(self.client.get(url + "?q=VL-02").context["movements"]), 2)
+        first = StockMovement.objects.order_by("pk").first()
+        self.assertEqual(list(self.client.get(url + f"?q={first.code}").context["movements"]), [first])
+
+    def test_prefill_from_query_string(self):
+        r = self.client.get(self.url + f"?fabric={self.fabric.pk}&type=adjust")
+        self.assertEqual(r.context["form"].initial, {"fabric": self.fabric.pk, "movement_type": "adjust"})
