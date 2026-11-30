@@ -36,43 +36,39 @@
       </div>
     </div>
 
-    <nav class="footer__rows" aria-label="Liên kết cuối trang">
-      <section class="footer__row" aria-labelledby="footer-store">
-        <h2 class="footer__label" id="footer-store">Cửa hàng</h2>
-        <address class="footer__list footer__store">
-          <span>{{ site.store.street }}</span>
-          <span>{{ site.store.city }}</span>
-          <span class="footer__muted">{{ site.store.visits }}</span>
-        </address>
-      </section>
-
+    {# Các nhóm liên kết: mỗi nhóm một cột (tiêu đề trên, liên kết xếp dọc). #}
+    <nav class="footer__cols" aria-label="Liên kết cuối trang">
       {% for column in site.footer_columns %}
-        <section class="footer__row" aria-labelledby="footer-col-{{ forloop.counter }}">
+        <section class="footer__col" aria-labelledby="footer-col-{{ forloop.counter }}">
           <h2 class="footer__label" id="footer-col-{{ forloop.counter }}">{{ column.title }}</h2>
-          <ul class="footer__list">
+          <ul class="footer__list" role="list">
             {% for link in column.links %}
               <li><a href="{{ link.url }}">{{ link.label }}</a></li>
             {% endfor %}
           </ul>
         </section>
       {% endfor %}
-
-      <section class="footer__row" aria-labelledby="footer-follow">
-        <h2 class="footer__label" id="footer-follow">Theo dõi</h2>
-        <ul class="social" aria-label="NCT Tailor trên mạng xã hội">
-          {% for s in site.social %}
-            <li>
-              {% if s.url %}
-                <a href="{{ s.url }}" rel="noopener" target="_blank" aria-label="{{ s.name }}">{% include "partials/icon.html" with name=s.icon %}</a>
-              {% else %}
-                {# Chưa có URL: điền trong pages/content.py → SOCIAL_LINKS #}
-                <span class="social__pending" title="Liên kết {{ s.name }} sẽ được cập nhật">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (sắp cập nhật)</span></span>
-              {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
     </nav>
+
+    {# Địa chỉ cửa hàng + mạng xã hội: một hàng gọn bên dưới các cột. #}
+    <div class="footer__meta">
+      <address class="footer__store">
+        <span>{{ site.store.street }}, {{ site.store.city }}</span>
+        <span class="footer__muted">{{ site.store.visits }}</span>
+      </address>
+      <ul class="social" aria-label="NCT Tailor trên mạng xã hội">
+        {% for s in site.social %}
+          <li>
+            {% if s.url %}
+              <a href="{{ s.url }}" rel="noopener" target="_blank" aria-label="{{ s.name }}">{% include "partials/icon.html" with name=s.icon %}</a>
+            {% else %}
+              {# Chưa có URL: điền trong pages/content.py → SOCIAL_LINKS #}
+              <span class="social__pending" title="Liên kết {{ s.name }} sẽ được cập nhật">{% include "partials/icon.html" with name=s.icon %}<span class="sr-only">{{ s.name }} (sắp cập nhật)</span></span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
 
     <div class="footer__base">
       <button class="locale-btn" type="button" data-locale-open aria-controls="locale">

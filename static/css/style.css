@@ -1296,6 +1296,9 @@ main:focus {
   pointer-events: none;
 }
 
+/* không để quy tắc "img { height: auto }" của từng trang (vd. trang Dịch vụ) làm ngắn ảnh */
+.site-footer .footer__fig { height: 100%; }
+
 .footer__fig--left { left: 0; width: var(--fig-l); object-position: right top; }
 .footer__fig--right { right: 0; width: var(--fig-r); object-position: left top; }
 
@@ -1304,7 +1307,8 @@ main:focus {
 }
 
 .footer__hero,
-.footer__rows,
+.footer__cols,
+.footer__meta,
 .footer__base {
   padding-left: calc(var(--fig-l) + 8px);
   padding-right: calc(var(--fig-r) + 8px);
@@ -1393,56 +1397,39 @@ main:focus {
   to { transform: translateX(-50%); }
 }
 
-.footer__rows {
+/* các nhóm liên kết: mỗi nhóm một cột, chữ thường, nhiều khoảng thở */
+.footer__cols {
   display: grid;
-  align-content: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px clamp(16px, 2.2vw, 40px);
   margin: 0;
-  padding-top: clamp(10px, 1.4vw, 24px);
-}
-
-.footer__row {
-  display: grid;
-  grid-template-columns: minmax(96px, 0.24fr) 1fr;
-  gap: 4px 16px;
-  padding: clamp(6px, 0.7vw, 11px) 0;
-  border-top: 1px solid var(--line-light);
-}
-
-.footer__row:first-child {
-  border-top: 0;
+  padding-top: clamp(20px, 2.4vw, 40px);
+  padding-bottom: clamp(14px, 1.8vw, 28px);
 }
 
 .footer__label {
-  margin: 0;
-  padding-top: 2px;
+  margin: 0 0 clamp(12px, 1.2vw, 18px);
   font-family: var(--sans);
   font-variation-settings: normal;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cream);
+  letter-spacing: 0.01em;
+  color: var(--white);
 }
 
 .footer__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-  gap: 0 14px;
+  gap: clamp(6px, 0.7vw, 11px);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-style: normal;
 }
 
-.footer__list a,
-.footer__list span {
+.footer__list a {
   display: inline-block;
-  padding: 1px 0;
-  font-size: clamp(0.6875rem, 0.6rem + 0.15vw, 0.8125rem);
-  line-height: 1.6;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(245, 242, 235, 0.8);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: rgba(245, 242, 235, 0.72);
   transition: color var(--fast) var(--ease);
 }
 
@@ -1452,13 +1439,34 @@ main:focus {
   text-underline-offset: 4px;
 }
 
-.footer__list .footer__muted {
+/* địa chỉ + mạng xã hội */
+.footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-top: 1px solid var(--line-light);
+}
+
+.footer__store {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 0.8125rem;
+  font-style: normal;
+  color: rgba(245, 242, 235, 0.8);
+}
+
+.footer__muted {
   color: rgba(245, 242, 235, 0.55);
 }
 
-.footer__row .social {
+.footer__meta .social {
   gap: 2px;
-  margin: -8px 0 -8px -10px;
+  margin: -6px -10px -6px 0;
 }
 
 .footer__base {
@@ -1474,8 +1482,35 @@ main:focus {
   font-size: var(--t-xs);
 }
 
+/* màn hình vừa: thu hẹp ảnh người mẫu để 4 cột liên kết đủ chỗ */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .site-footer {
+    --fig-l: min(calc(var(--fh) * 490 / 1080), 21vw);
+    --fig-r: min(calc(var(--fh) * 530 / 1080), 21vw);
+  }
+
+  .footer__cols {
+    column-gap: 16px;
+    padding-top: 20px;
+    padding-bottom: 14px;
+  }
+
+  .footer__label {
+    margin-bottom: 10px;
+  }
+
+  .footer__list {
+    gap: 6px;
+  }
+
+  .footer__label,
+  .footer__list a {
+    font-size: 0.8125rem;
+  }
+}
+
 /* điện thoại / tablet dọc: ảnh đầy đủ thành băng phía trên, nội dung xếp bên dưới */
-@media (max-width: 860px) {
+@media (max-width: 1023px) {
   .site-footer {
     display: block;
     min-height: 0;
@@ -1526,19 +1561,38 @@ main:focus {
     height: 16px;
   }
 
-  .footer__rows,
+  .footer__cols,
+  .footer__meta,
   .footer__base {
     padding-left: var(--gutter);
     padding-right: var(--gutter);
   }
 
-  .footer__row {
-    grid-template-columns: 1fr;
-    padding: 14px 0;
+  .footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
   }
 
-  .footer__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .footer__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .footer__meta .social {
+    margin-left: -10px;
+  }
+
+  @media (min-width: 600px) {
+    .footer__cols {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .footer__meta {
+      flex-direction: row;
+      align-items: center;
+    }
   }
 
   .footer__base {
