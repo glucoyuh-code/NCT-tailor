@@ -528,6 +528,43 @@
 
 </div>
 
+<!-- TÀI KHOẢN WEBSITE -->
+<section class="panel full-panel" id="tai-khoan">
+    <div class="ap-panel-head"><h2>Tài khoản website</h2><a class="ap-link" href="{% url 'backoffice:account_list' %}">Tất cả tài khoản ›</a></div>
+    {% if customer.account %}
+        <p style="margin:0 0 12px;font-size:14px">
+            Đã liên kết với tài khoản <strong>{{ customer.account.phone }}</strong> ({{ customer.account.display_name }}) ·
+            {% if customer.account.user.is_active %}đang hoạt động{% else %}<strong style="color:#B12D43">đã khóa</strong>{% endif %}
+            {% if customer.account.must_change_password %} · chờ khách đổi mật khẩu tạm{% endif %}
+        </p>
+        <p class="muted" style="margin:0 0 12px;font-size:13px">Khách thấy đơn may, lịch hẹn, phiếu chỉnh sửa và số đo của hồ sơ này trong “Tài khoản của tôi”.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <form method="post" action="{% url 'backoffice:customer_account_action' customer.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reset_password">
+                <button class="btn btn-small" type="submit" onclick="return confirm('Tạo mật khẩu tạm mới cho tài khoản {{ customer.account.phone }}? Chỉ làm sau khi đã xác minh khách.')">Đặt lại mật khẩu</button></form>
+            <form method="post" action="{% url 'backoffice:customer_account_action' customer.pk %}">{% csrf_token %}<input type="hidden" name="action" value="toggle_active">
+                <button class="btn btn-small btn-secondary" type="submit">{% if customer.account.user.is_active %}Khóa tài khoản{% else %}Mở khóa{% endif %}</button></form>
+            <form method="post" action="{% url 'backoffice:customer_account_action' customer.pk %}">{% csrf_token %}<input type="hidden" name="action" value="unlink">
+                <button class="btn btn-small btn-secondary" type="submit" onclick="return confirm('Bỏ liên kết? Khách sẽ không thấy dữ liệu của hồ sơ này nữa.')">Bỏ liên kết</button></form>
+        </div>
+    {% else %}
+        <p class="muted" style="margin:0 0 12px;font-size:13px">Chưa liên kết. Chỉ liên kết sau khi đã gọi xác minh khách là chủ số điện thoại — khách sẽ xem được đơn, lịch hẹn và số đo của hồ sơ này.</p>
+        {% for acc in account_suggestions %}
+        <form method="post" action="{% url 'backoffice:customer_account_action' customer.pk %}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #EEF0F6">
+            {% csrf_token %}<input type="hidden" name="action" value="link"><input type="hidden" name="account_id" value="{{ acc.pk }}">
+            <span style="font-size:14px"><strong>{{ acc.phone }}</strong> · {{ acc.display_name }} · đăng ký {{ acc.created_at|date:"d/m/Y" }}</span>
+            <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" name="verified" value="on"> Đã gọi xác minh đúng khách</label>
+            <button class="btn btn-small" type="submit">Liên kết</button>
+        </form>
+        {% empty %}
+        <p class="muted" style="margin:0 0 10px;font-size:13px">Không có tài khoản nào đăng ký bằng số {{ customer.phone }}.</p>
+        {% endfor %}
+        <form method="get" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <input name="account_phone" value="{{ account_phone }}" placeholder="Tìm tài khoản theo số điện thoại khác" style="padding:9px;border:1px solid #DDE1EE;border-radius:8px;min-width:260px">
+            <button class="btn btn-small btn-secondary" type="submit">Tìm</button>
+        </form>
+    {% endif %}
+</section>
+
 <!-- DANH SÁCH YÊU CẦU DỊCH VỤ -->
 <section class="panel full-panel">
 

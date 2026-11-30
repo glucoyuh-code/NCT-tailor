@@ -265,6 +265,10 @@
                class="{% if url_name|slice:':8' == 'customer' %}active{% endif %}">
                 ♙ &nbsp; Khách hàng & số đo
             </a>
+            <a href="{% url 'backoffice:account_list' %}"
+               class="{% if url_name == 'account_list' %}active{% endif %}">
+                ⚿ &nbsp; Tài khoản website
+            </a>
             <a href="{% url 'backoffice:service_request_list' %}"
                class="{% if url_name|slice:':15' == 'service_request' %}active{% endif %}">
                 ▤ &nbsp; Yêu cầu dịch vụ

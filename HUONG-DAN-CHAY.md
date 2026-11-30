@@ -66,6 +66,10 @@ Mở trình duyệt, vào **http://127.0.0.1:8000/**
    - **Nhân viên kho**: kho vải — thêm/sửa vải, nhập, xuất, điều chỉnh tồn.
 4. **Cài đặt**: sửa địa chỉ, giờ mở cửa, số điện thoại, mạng xã hội hiển thị trên website.
 5. **Sản phẩm & CMS**: nhập giá và bật “Cho phép mua online” để sản phẩm có nút “Thêm vào giỏ”.
+6. **Tài khoản website của khách**: khách tự đăng ký tại /account/register/ bằng số điện thoại.
+   Đơn may / lịch hẹn cũ chỉ hiện cho khách sau khi nhân viên **gọi xác minh** rồi bấm “Liên kết”
+   ở trang chi tiết khách hàng (mục Tài khoản website). Khách quên mật khẩu: bấm “Đặt lại mật khẩu”
+   ở đó, đọc mật khẩu tạm cho khách — khách phải đổi mật khẩu khi đăng nhập.
 
 Ảnh tải lên (ảnh vải, ảnh sản phẩm) lưu trong thư mục `media/` — thư mục này không đưa lên GitHub,
 hãy sao lưu riêng. Khung giờ nhận khách sửa trong `pages/content.py` → `BOOKING_SLOTS`.

@@ -9,6 +9,7 @@ from django.shortcuts import (
     render,
 )
 
+from .account_views import account_suggestions
 from .permissions import role_required
 from .forms import (
     CustomerForm,
@@ -136,6 +137,10 @@ def customer_detail(request, pk):
             "appointments": customer.appointments.select_related(
                 "service_request"
             ).order_by("-date", "-time"),
+            "account_suggestions": [] if customer.account_id else account_suggestions(
+                customer, request.GET.get("account_phone", "")
+            ),
+            "account_phone": request.GET.get("account_phone", ""),
         },
     )
 

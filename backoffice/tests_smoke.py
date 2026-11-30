@@ -58,7 +58,7 @@ class SmokeTests(TestCase):
             ("product_edit", [o["product"].pk]), ("category_list", []), ("category_edit", [o["category"].pk]),
             ("online_order_list", []), ("online_order_detail", [o["online"].pk]), ("support_list", []),
             ("support_detail", [o["support"].pk]), ("staff_list", []), ("staff_create", []),
-            ("staff_edit", [self.user.pk]), ("reports", []), ("site_settings", []),
+            ("staff_edit", [self.user.pk]), ("reports", []), ("site_settings", []), ("account_list", []),
         ]
         for name, args in pages:
             with self.subTest(name):
@@ -68,7 +68,7 @@ class SmokeTests(TestCase):
         self.client.logout()
         for url in ["/", "/services/", "/personal-tailoring/", "/group-tailoring/", "/alterations/", "/appointment/",
                     "/suits/", self.objects["product"].get_absolute_url(), "/products/shirts/", "/cart/",
-                    "/track-order/", "/support/", "/contact/", "/faqs/", "/search/?q=suit", "/policies/"]:
+                    "/track-order/", "/support/", "/account/login/", "/account/register/", "/contact/", "/faqs/", "/search/?q=suit", "/policies/"]:
             with self.subTest(url):
                 self.assertEqual(self.client.get(url).status_code, 200)
         for old in ["/bespoke/", "/rental/", "/service-request/"]:
