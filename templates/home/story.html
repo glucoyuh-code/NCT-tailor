@@ -9,7 +9,15 @@
   Logic: static/js/home.js (phần 3) — chương đang đọc = khối chữ gần giữa màn hình nhất.
   Ảnh: pages/content.py → home_context()["chapters"]; nên dùng ảnh ngang 16:9.
 {% endcomment %}
-<section class="story" aria-labelledby="story-title" data-story>
+<section class="story-block" aria-labelledby="story-title" data-story>
+  {# Phần mở đầu: nền trắng, căn giữa, nằm trên — không đặt cạnh vòng tròn #}
+  <header class="story-intro">
+    <h2 class="sec-title story-intro__title" id="story-title">Một tiệm nhỏ cho một bờ vai chuẩn xác</h2>
+    <span class="story-intro__rule" aria-hidden="true"></span>
+    <p class="story-intro__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
+  </header>
+
+<div class="story">
   <div class="story__bg" aria-hidden="true">
     <div class="story__bg-pin">
       {% for ch in chapters %}
@@ -19,6 +27,7 @@
       <span class="story__bg-veil"></span>
 
       <div class="story__dial">
+        {# Ô cửa: cùng ảnh, cùng vị trí và tỉ lệ với nền phía sau (chỉ sắc nét, sáng hơn) #}
         <div class="story__window">
           {% for ch in chapters %}
             <img class="story__window-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
@@ -36,12 +45,6 @@
   </div>
 
   <div class="story__content">
-    <header class="story__intro">
-      <h2 class="sec-title story__heading" id="story-title">Một tiệm nhỏ cho một bờ vai chuẩn xác</h2>
-      <span class="story__rule" aria-hidden="true"></span>
-      <p class="story__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
-    </header>
-
     <ol class="chapters" role="list">
       {% for ch in chapters %}
         <li class="chapter" data-chapter="{{ forloop.counter }}" data-chapter-title="{{ ch.title }}">
@@ -62,4 +65,5 @@
       <a class="btn btn--solid" href="{% url 'atelier' %}">Khám phá câu chuyện NCT Tailor</a>
     </div>
   </div>
+</div>
 </section>

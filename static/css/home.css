@@ -1991,8 +1991,7 @@
   --story-text: rgba(245, 242, 235, 0.78);
   --story-gold: #c2a876;
   --navy-deep: #1a1c4e;
-  --dial: min(84vh, 64vw);           /* đường kính ô cửa tròn: vừa trong màn hình, không chạm mép section */
-  --dial-left: 58%;                  /* mép trái của vòng tròn */
+  --dial-left-n: 56;                 /* mép trái của vòng tròn, % chiều rộng */
   --focus: var(--cream);
   position: relative;
   isolation: isolate;
@@ -2011,29 +2010,38 @@
   pointer-events: none;
 }
 
+/* Pin = khung nhìn; dùng đơn vị cq* để ảnh nền và ảnh trong vòng tròn khớp nhau tuyệt đối */
 .story__bg-pin {
   position: sticky;
   top: 0;
   height: 100vh;
   overflow: hidden;
+  container-type: size;
+  --dial-size: min(84cqh, 64cqw);
+  --dial-x: calc(var(--dial-left-n) * 1cqw);
+  --dial-y: calc(50cqh - var(--dial-size) / 2);
+  --win-inset: calc(var(--dial-size) * 0.055);
+}
+
+.story__bg-img,
+.story__window-img {
+  position: absolute;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease);
 }
 
 .story__bg-img {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  object-fit: cover;
-  object-position: 50% 50%;
-  filter: blur(6px) saturate(0.85);
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 1.1s var(--ease), transform 2.4s var(--ease-out);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(5px) saturate(0.85);
 }
 
-.story__bg-img.is-active {
+.story__bg-img.is-active,
+.story__window-img.is-active {
   opacity: 1;
-  transform: none;
 }
 
 /* navy đậm bên trái (chữ), nhạt dần về phía vòng tròn; trên/dưới hòa vào section kế bên */
@@ -2048,11 +2056,10 @@
 /* --- ô cửa tròn (vòng thước dây) */
 .story__dial {
   position: absolute;
-  top: 50%;
-  left: var(--dial-left);
-  width: var(--dial);
-  aspect-ratio: 1;
-  transform: translateY(-50%);
+  top: var(--dial-y);
+  left: var(--dial-x);
+  width: var(--dial-size);
+  height: var(--dial-size);
 }
 
 .story__window {
@@ -2066,21 +2073,13 @@
     inset 0 0 0 1px rgba(245, 242, 235, 0.35);
 }
 
+/* ảnh trong vòng tròn = đúng khung nền, dịch ngược vị trí ô cửa → liền mạch với nền */
 .story__window-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: var(--win-pos, 62% 50%);   /* ảnh ngang: đưa chủ thể (nửa phải ảnh) vào phần vòng tròn đang hiện */
-  opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 1s var(--ease), transform 2s var(--ease-out);
-}
-
-.story__window-img.is-active {
-  opacity: 1;
-  transform: none;
+  max-width: none; /* bỏ giới hạn img { max-width: 100% } chung */
+  width: 100cqw;
+  height: 100cqh;
+  left: calc(-1 * (var(--dial-x) + var(--win-inset)));
+  top: calc(-1 * (var(--dial-y) + var(--win-inset)));
 }
 
 /* vòng "thấu kính" nhỏ bên trong như ảnh mẫu */
@@ -2143,27 +2142,49 @@
   color: #fff;
 }
 
+/* --- phần mở đầu: nền trắng, căn giữa, phía trên section tối */
+.story-intro {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: var(--section) var(--gutter) clamp(56px, 7vw, 104px);
+  background: var(--white);
+  text-align: center;
+}
+
+.story-intro__title {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.story-intro__rule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: var(--navy);
+  opacity: 0.5;
+}
+
+.story-intro__lead {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-md);
+  text-align: center;
+}
+
 /* --- cột chữ bên trái */
 .story__content {
   position: relative;
   max-width: calc(var(--max) - 2 * var(--gutter));
   margin: 0 auto;
-  padding: var(--section) 0 clamp(64px, 8vw, 112px);
+  padding: clamp(24px, 6vh, 64px) 0 clamp(64px, 8vw, 112px);
 }
 
 .story__content > * {
   width: min(44%, 560px);
-}
-
-.story .story__intro {
-  margin: 0 0 clamp(24px, 4vh, 48px);
-  text-align: left;
-}
-
-.story .story__heading {
-  font-size: clamp(2.2rem, 1.2rem + 3.4vw, 4.4rem);
-  text-align: left;
-  color: var(--story-ink);
 }
 
 .story__rule {
@@ -2173,12 +2194,6 @@
   margin: 22px 0;
   background: var(--story-ink);
   opacity: 0.85;
-}
-
-.story .story__lead {
-  max-width: 48ch;
-  margin: 0;
-  color: var(--story-text);
 }
 
 .story .chapters {
@@ -2239,7 +2254,7 @@
 /* màn hình vừa: vòng tròn lùi sang phải để chừa chỗ cho chữ */
 @media (max-width: 1100px) and (min-width: 861px) {
   .story {
-    --dial-left: 60%;
+    --dial-left-n: 58;
   }
 
   .story__content > * {
