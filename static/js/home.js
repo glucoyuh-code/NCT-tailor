@@ -227,6 +227,9 @@
       story.querySelectorAll("[data-story-img]").forEach(function (img) {
         img.classList.toggle("is-active", img.getAttribute("data-story-img") === n);
       });
+      story.querySelectorAll("[data-story-bg]").forEach(function (img) {
+        img.classList.toggle("is-active", img.getAttribute("data-story-bg") === n);
+      });
     };
 
     if ("IntersectionObserver" in window) {

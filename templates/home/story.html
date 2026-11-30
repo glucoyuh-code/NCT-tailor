@@ -6,6 +6,20 @@
   Logic: static/js/home.js (phần 3). Giảm chuyển động / thiết bị yếu: chuyển ảnh không hiệu ứng.
 {% endcomment %}
 <section class="story" aria-labelledby="story-title" data-story>
+  {% comment %}
+    Nền phía sau: bản phóng lớn, làm mờ của ảnh chương đang đọc, dính theo màn hình
+    và chuyển mờ cùng ảnh chính → ảnh và nền thành một không gian. Phủ gradient navy.
+  {% endcomment %}
+  <div class="story__bg" aria-hidden="true">
+    <div class="story__bg-pin">
+      {% for ch in chapters %}
+        <img class="story__bg-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
+             src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
+      {% endfor %}
+      <span class="story__bg-veil"></span>
+    </div>
+  </div>
+
   <header class="sec-head story__intro">
     <h2 class="sec-title" id="story-title">Một tiệm nhỏ cho một bờ vai chuẩn xác</h2>
     <p class="story__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
@@ -13,6 +27,7 @@
 
   <div class="story__stage">
     <div class="story__media" aria-hidden="true">
+      <span class="story__arc"></span>
       <div class="story__frame">
         {% for ch in chapters %}
           <div class="story__img{% if forloop.first %} is-active{% endif %}" data-story-img="{{ forloop.counter }}">
