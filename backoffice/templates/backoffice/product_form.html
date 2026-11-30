@@ -1,0 +1,86 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}{% if product %}{{ product.name }}{% else %}Thêm sản phẩm{% endif %} | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}
+<style>
+.pf-rows { width:100%; border-collapse:collapse; font-size:13px }
+.pf-rows th { text-align:left; background:#F6F7FC; color:#747A94; font-size:11px; padding:10px }
+.pf-rows td { padding:9px 7px; border-bottom:1px solid var(--border); vertical-align:top }
+.pf-rows input:not([type=checkbox]):not([type=file]):not([type=color]), .pf-rows select { width:100%; min-width:90px; border:1px solid #DDE1EE; padding:8px; border-radius:7px }
+.pf-rows input[type=color] { width:52px; height:36px; border:1px solid #DDE1EE; border-radius:7px; padding:2px }
+.pf-rows .errorlist { color:#B12D43; font-size:11px; padding-left:16px; margin:3px 0 }
+.pf-preview { width:56px; height:56px; object-fit:cover; border-radius:8px; background:#EEF0F8 }
+.inv-field input[type=checkbox] { width:auto }
+</style>{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Sản phẩm & CMS / {% if product %}Sửa sản phẩm{% else %}Thêm sản phẩm{% endif %}</p>
+        <h1>{% if product %}{{ product.name }}{% else %}Thêm sản phẩm{% endif %}</h1>
+        {% if product %}<p class="muted">{% if product.is_published %}Đang hiển thị — <a href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">xem trên website ↗</a>{% else %}Đang ẩn khỏi website{% endif %}</p>{% endif %}
+    </div>
+    <a class="btn btn-secondary" href="{% url 'backoffice:product_list' %}">← Danh sách</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="inv-alert" role="alert"><div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+    <section class="panel inv-section">
+        <h2>01. Thông tin sản phẩm</h2>
+        <div class="inv-form-grid">
+            {% for field in form %}
+            <div class="inv-field{% if field.name == 'description' %} inv-wide{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <label class="inv-check">{{ field }} {{ field.label }}</label>
+                {% else %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% endif %}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel inv-section">
+        <h2>02. Màu sắc</h2>
+        <p class="muted" style="margin-top:0">Mỗi màu có bộ ảnh riêng trên website. Nhóm màu dùng cho bộ lọc “Màu sắc”.</p>
+        {{ colors.management_form }}
+        {% if colors.non_form_errors %}<div class="inv-errors">{{ colors.non_form_errors }}</div>{% endif %}
+        <div style="overflow-x:auto"><table class="pf-rows" style="min-width:560px">
+            <thead><tr><th>Tên màu</th><th>Mã màu</th><th>Nhóm màu</th><th>Thứ tự</th><th>Xóa</th></tr></thead>
+            <tbody>
+            {% for f in colors %}
+            <tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+                <td>{{ f.name }}{{ f.name.errors }}</td><td>{{ f.hex }}{{ f.hex.errors }}</td><td>{{ f.group }}{{ f.group.errors }}</td><td>{{ f.sort_order }}</td><td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="panel inv-section">
+        <h2>03. Hình ảnh</h2>
+        <p class="muted" style="margin-top:0">JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh đầu tiên (thứ tự nhỏ nhất) là ảnh đại diện.{% if not product %} Lưu sản phẩm (kèm màu) trước để gán ảnh theo từng màu.{% endif %}</p>
+        {{ images.management_form }}
+        {% if images.non_form_errors %}<div class="inv-errors">{{ images.non_form_errors }}</div>{% endif %}
+        <div style="overflow-x:auto"><table class="pf-rows" style="min-width:720px">
+            <thead><tr><th>Ảnh</th><th>Tải ảnh</th><th>Mô tả ảnh *</th><th>Màu</th><th>Thứ tự</th><th>Xóa</th></tr></thead>
+            <tbody>
+            {% for f in images %}
+            <tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+                <td>{% if f.instance.pk %}<img class="pf-preview" src="{{ f.instance.url }}" alt="">{% endif %}</td>
+                <td>{% if f.instance.static_path and not f.instance.image %}<small class="muted">Ảnh có sẵn: {{ f.instance.static_path }}</small><br>{% endif %}{{ f.image }}{{ f.image.errors }}</td>
+                <td>{{ f.alt }}{{ f.alt.errors }}</td><td>{{ f.color }}{{ f.color.errors }}</td><td>{{ f.sort_order }}</td><td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+
+    <div class="inv-actions" style="justify-content:flex-end">
+        <a class="btn btn-secondary" href="{% url 'backoffice:product_list' %}">Hủy</a>
+        <button class="btn" type="submit">{% if product %}Lưu thay đổi{% else %}Thêm sản phẩm{% endif %}</button>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Danh mục sản phẩm | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Sản phẩm & CMS / Danh mục</p>
+        <h1>Danh mục sản phẩm</h1>
+        <p class="muted">Danh mục đang ẩn sẽ ẩn toàn bộ sản phẩm bên trong khỏi website.</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'backoffice:product_list' %}">← Sản phẩm</a>
+</div>
+<div class="inv-grid">
+    <div class="panel">
+        <div class="inv-table-wrap"><table class="inv-table" style="min-width:560px">
+            <thead><tr><th>Danh mục</th><th>Đường dẫn</th><th class="num">Sản phẩm</th><th>Hiển thị</th><th></th></tr></thead>
+            <tbody>
+            {% for c in categories %}
+            <tr class="{% if not c.is_visible %}inv-row--muted{% endif %}">
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{% if c.is_visible %}<a href="{{ c.get_absolute_url }}" target="_blank" rel="noopener">{{ c.get_absolute_url }}</a>{% else %}{{ c.get_absolute_url }}{% endif %}</td>
+                <td class="num">{{ c.n_visible }} / {{ c.n_products }}</td>
+                <td>{% if c.is_visible %}<span class="stock-badge stock-badge--ok">Hiển thị</span>{% else %}<span class="inv-pill inv-pill--off">Đang ẩn</span>{% endif %}</td>
+                <td><a href="{% url 'backoffice:category_edit' c.pk %}">Sửa</a> · <a href="{% url 'backoffice:product_list' %}?category={{ c.pk }}">Sản phẩm</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="inv-note">Cột Sản phẩm: đang hiển thị / tổng.</p>
+    </div>
+    <form method="post" class="panel" novalidate>
+        {% csrf_token %}
+        <h2 style="margin-top:0;font-size:18px">{% if editing %}Sửa “{{ editing.name }}”{% else %}Thêm danh mục{% endif %}</h2>
+        {% for field in form %}
+        <div class="inv-field">
+            {% if field.field.widget.input_type == 'checkbox' %}<label class="inv-check">{{ field }} {{ field.label }}</label>
+            {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field }}{% endif %}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <div class="inv-actions" style="justify-content:flex-end">
+            {% if editing %}<a class="btn btn-secondary" href="{% url 'backoffice:category_list' %}">Hủy</a>{% endif %}
+            <button class="btn" type="submit">{% if editing %}Lưu{% else %}Thêm danh mục{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'backoffice/base.html' %}
+{% load humanize_vnd %}
+{% block title %}Sản phẩm & CMS | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Quản lý cửa hàng / Sản phẩm & CMS</p>
+        <h1>Sản phẩm</h1>
+        <p class="muted">Sản phẩm hiển thị trên website: danh mục, giá, ảnh và trạng thái.</p>
+    </div>
+    <div class="inv-actions">
+        <a class="btn btn-secondary" href="{% url 'backoffice:category_list' %}">Danh mục</a>
+        <a class="btn" href="{% url 'backoffice:product_create' %}">+ Thêm sản phẩm</a>
+    </div>
+</div>
+<div class="inv-metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <a class="inv-metric" href="{% url 'backoffice:product_list' %}"><span class="muted">Tổng sản phẩm</span><strong>{{ total }}</strong></a>
+    <a class="inv-metric" href="?visibility=visible"><span class="muted">Đang hiển thị</span><strong>{{ published }}</strong></a>
+    <a class="inv-metric" href="?visibility=online"><span class="muted">Bán online</span><strong>{{ online }}</strong></a>
+    <a class="inv-metric" href="?visibility=no_price"><span class="muted">Chưa có giá</span><strong>{{ no_price }}</strong><small>Hiển thị “liên hệ tiệm”</small></a>
+</div>
+<div class="panel">
+    <form method="get" class="inv-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Tên, đường dẫn, mô tả"></label>
+        <label>Danh mục<select name="category"><option value="">Tất cả danh mục</option>{% for c in categories %}<option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+        <label>Trạng thái<select name="visibility">
+            <option value="">Tất cả</option>
+            <option value="visible" {% if selected_visibility == 'visible' %}selected{% endif %}>Đang hiển thị</option>
+            <option value="hidden" {% if selected_visibility == 'hidden' %}selected{% endif %}>Đang ẩn</option>
+            <option value="online" {% if selected_visibility == 'online' %}selected{% endif %}>Cho phép mua online</option>
+            <option value="no_price" {% if selected_visibility == 'no_price' %}selected{% endif %}>Chưa có giá</option>
+        </select></label>
+        <button class="btn" type="submit">Lọc</button>
+        {% if keyword or selected_category or selected_visibility %}<a class="btn btn-secondary" href="{% url 'backoffice:product_list' %}">Xóa lọc</a>{% endif %}
+    </form>
+    <div class="inv-table-wrap"><table class="inv-table">
+        <thead><tr><th></th><th>Sản phẩm</th><th>Danh mục</th><th class="num">Giá</th><th>Hiển thị</th><th>Mua online</th><th></th></tr></thead>
+        <tbody>
+        {% for p in products %}
+        <tr class="{% if not p.is_published %}inv-row--muted{% endif %}">
+            <td>{% if p.cover %}<img class="inv-thumb" src="{{ p.cover }}" alt="" loading="lazy">{% else %}<span class="inv-thumb inv-thumb--empty" aria-hidden="true">◇</span>{% endif %}</td>
+            <td><a href="{% url 'backoffice:product_edit' p.pk %}">{{ p.name }}</a><div class="muted" style="font-size:11px">/{{ p.slug }}</div></td>
+            <td>{{ p.category.name }}{% if not p.category.is_visible %} <span class="inv-pill inv-pill--off">DM đang ẩn</span>{% endif %}</td>
+            <td class="num">{% if p.price %}{{ p.price|vnd }}{% else %}<span class="muted">Liên hệ</span>{% endif %}</td>
+            <td>{% if p.is_published %}<span class="stock-badge stock-badge--ok">Hiển thị</span>{% else %}<span class="inv-pill inv-pill--off">Đang ẩn</span>{% endif %}</td>
+            <td>{% if p.sell_online %}<span class="inv-pill">Có</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td style="white-space:nowrap">
+                {% if p.is_published %}<a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">Xem ↗</a>{% endif %}
+                <form method="post" action="{% url 'backoffice:product_toggle_visibility' p.pk %}" style="display:inline;margin-left:8px">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-secondary" style="padding:6px 10px" type="submit">{% if p.is_visible %}Ẩn{% else %}Hiện{% endif %}</button></form>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="inv-empty">Chưa có sản phẩm phù hợp.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="inv-pagination">
+        {% if page_obj.has_previous %}<a href="?{{ filter_query }}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{{ filter_query }}&page={{ page_obj.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

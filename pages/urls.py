@@ -99,6 +99,11 @@ urlpatterns = [
         name="suit_tryon",
     ),
 
+    # Danh mục sản phẩm khác (Admin → Sản phẩm & CMS). /suits/ giữ đường dẫn cũ.
+    path("products/<slug:category>/", views.product_list, name="product_category"),
+    path("products/<slug:category>/<slug:slug>/", views.product_detail, name="product_detail"),
+    path("products/<slug:category>/<slug:slug>/thu-do-ao/", views.tryon, name="product_tryon"),
+
     # Giỏ hàng
     path(
         "cart/",

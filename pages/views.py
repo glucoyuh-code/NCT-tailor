@@ -295,41 +295,71 @@ def booking_create(request):
     return JsonResponse(result, status=201 if result.get("booked") else 200)
 
 
-def product_list(request, category, title):
-    """Trang danh sách sản phẩm của một danh mục (hiện có: suits)."""
-    products = []
-    for p in content.PRODUCTS.get(category, []):
-        colors = [
-            {"name": c["name"], "hex": c["hex"], "group": c["group"],
-             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
-            for c in p["colors"]
-        ]
-        products.append({"name": p["name"], "slug": p["slug"], "colors": colors})
-    color_names = content.COLOR_GROUPS
-    return render(request, "products.html", {
-        "title": title, "products": products, "color_names": color_names,
-    })
-
-
-def _product_view_data(product):
+def _product_card(product):
+    """Dữ liệu một sản phẩm cho template (giữ nguyên cấu trúc cũ của PRODUCTS)."""
+    colors = list(product.colors.all())
+    images = list(product.images.all())
+    groups = []
+    for color in colors:
+        groups.append({
+            "name": color.name, "hex": color.hex, "group": color.group,
+            "images": [{"src": i.url, "alt": i.alt} for i in images if i.color_id == color.pk],
+        })
+    loose = [{"src": i.url, "alt": i.alt} for i in images if i.color_id is None]
+    if not groups:
+        groups.append({"name": "Mặc định", "hex": "#1a1c4e", "group": "", "images": loose})
+    elif loose:
+        groups[0]["images"] += loose
+    # Màu chưa có ảnh thì không hiện (tránh khung trống).
+    groups = [g for g in groups if g["images"]] or groups[:1]
     return {
-        "name": product["name"],
-        "slug": product["slug"],
-        "colors": [
-            {"name": c["name"], "hex": c["hex"],
-             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
-            for c in product["colors"]
-        ],
-        "tryon": product.get("tryon"),
+        "pk": product.pk,
+        "name": product.name,
+        "slug": product.slug,
+        "url": product.get_absolute_url(),
+        "price": product.price,
+        "can_buy": product.can_buy_online,
+        "description": product.description,
+        "category": {"name": product.category.name, "url": product.category.get_absolute_url()},
+        "colors": groups,
+        "tryon": {"before": product.tryon_before, "after": product.tryon_after} if product.has_tryon else None,
+        "tryon_url": product.get_tryon_url() if product.has_tryon else "",
     }
 
 
-def product_detail(request, category, slug):
-    """Trang chi tiết sản phẩm: ảnh, màu, nút đặt lịch và nút thử đồ ảo."""
-    product = content.get_product(category, slug)
+def _published_product(category, slug):
+    from catalog.models import Product
+
+    product = (
+        Product.objects.published().select_related("category")
+        .prefetch_related("colors", "images").filter(category__slug=category, slug=slug).first()
+    )
     if product is None:
         raise Http404("Không tìm thấy sản phẩm")
-    return render(request, "product_detail.html", {"product": _product_view_data(product)})
+    return product
+
+
+def product_list(request, category, title=None):
+    """Trang danh sách sản phẩm của một danh mục. Dữ liệu: Admin → Sản phẩm & CMS."""
+    from catalog.models import COLOR_GROUPS, Category
+
+    cat = Category.objects.filter(slug=category, is_visible=True).first()
+    if cat is None:
+        raise Http404("Không tìm thấy danh mục")
+    products = [
+        _product_card(p)
+        for p in cat.products.filter(is_visible=True).prefetch_related("colors", "images").select_related("category")
+    ]
+    present = {c["group"] for p in products for c in p["colors"]}
+    return render(request, "products.html", {
+        "title": title or cat.name, "category": cat, "products": products,
+        "color_names": [g for g in COLOR_GROUPS if g in present],
+    })
+
+
+def product_detail(request, category, slug):
+    """Trang chi tiết sản phẩm: ảnh, màu, giá, nút đặt lịch / thêm vào giỏ, thử đồ ảo."""
+    return render(request, "product_detail.html", {"product": _product_card(_published_product(category, slug))})
 
 
 def tryon(request, category, slug):
@@ -338,10 +368,10 @@ def tryon(request, category, slug):
     Ảnh của khách chỉ xử lý trong trình duyệt, không gửi lên máy chủ.
     Kết quả là cặp ảnh minh họa chuẩn bị sẵn, không phải AI xử lý ảnh khách.
     """
-    product = content.get_product(category, slug)
-    if product is None or not product.get("tryon"):
+    product = _product_card(_published_product(category, slug))
+    if not product["tryon"]:
         raise Http404("Sản phẩm này chưa có thử đồ ảo")
-    return render(request, "tryon.html", {"product": _product_view_data(product)})
+    return render(request, "tryon.html", {"product": product})
 
 
 def cart(request):

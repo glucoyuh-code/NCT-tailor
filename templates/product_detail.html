@@ -11,7 +11,7 @@
 {% block content %}
   <nav class="pdp__crumbs" aria-label="Đường dẫn">
     <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
-    <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
+    <a href="{{ product.category.url }}">{{ product.category.name }}</a><span aria-hidden="true">/</span>
     <span aria-current="page">{{ product.name }}</span>
   </nav>
 
@@ -20,7 +20,7 @@
       {% for c in product.colors %}
         <div class="pdp__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
           {% for img in c.images %}
-            <img src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
+            <img src="{{ img.src }}" alt="{{ img.alt }}" decoding="async">
           {% endfor %}
         </div>
       {% endfor %}
@@ -28,7 +28,8 @@
 
     <div class="pdp__info">
       <h1 class="pdp__name">{{ product.name }}</h1>
-      <p class="pdp__price">Giá: liên hệ tiệm (may đo theo số đo)</p>
+      {% load humanize_vnd %}
+      <p class="pdp__price">{% if product.price %}Giá: {{ product.price|vnd }}{% else %}Giá: liên hệ tiệm (may đo theo số đo){% endif %}</p>
 
       <div class="pdp__block">
         <p class="pdp__label">Màu: <span data-colorname>{{ product.colors.0.name }}</span></p>
@@ -42,7 +43,7 @@
       <div class="pdp__actions">
         <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch may đo</a>
         {% if product.tryon %}
-          <a class="btn btn--line" href="{% url 'suit_tryon' product.slug %}">Thử đồ ảo (demo)</a>
+          <a class="btn btn--line" href="{{ product.tryon_url }}">Thử đồ ảo (demo)</a>
         {% endif %}
       </div>
       {% if product.tryon %}

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'orders',
     'inventory',
+    'catalog',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',
 ]
