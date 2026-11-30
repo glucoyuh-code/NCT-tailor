@@ -1,0 +1,537 @@
+
+{% extends 'backoffice/base.html' %}
+
+{% block title %}
+{{ order.order_code }} | NCT Admin
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.od-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.od-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, .8fr);
+    gap: 22px;
+}
+
+.od-section {
+    margin-bottom: 22px;
+}
+
+.od-section h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+}
+
+.od-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.od-pair small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.od-pair strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.od-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.od-table th {
+    text-align: left;
+    color: #757B94;
+    font-size: 11px;
+    background: #F6F7FC;
+    padding: 12px;
+}
+
+.od-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.od-table-wrap {
+    overflow-x: auto;
+}
+
+.od-total {
+    text-align: right;
+    color: var(--navy);
+    font-size: 22px;
+    font-weight: 700;
+    padding-top: 16px;
+}
+
+.od-step {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.od-step-num {
+    background: #ECEEF8;
+    color: var(--navy);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.od-step.current .od-step-num {
+    background: var(--navy);
+    color: #fff;
+}
+
+.od-field {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 14px;
+}
+
+.od-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.od-field input,
+.od-field select,
+.od-field textarea {
+    width: 100%;
+    border: 1px solid #DDE1EE;
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: #fff;
+    color: var(--text);
+}
+
+.od-field .errorlist {
+    color: #B12D43;
+    font-size: 12px;
+}
+
+.od-field input:disabled {
+    background: #F1F2F6;
+    color: #969AAC;
+    border-color: #E4E6EF;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.od-field.is-locked label {
+    color: #969AAC;
+}
+
+.od-field-help {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    color: #858BA2;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.od-field-help.is-ready {
+    color: #237347;
+}
+
+.od-measures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.od-measure {
+    background: #F6F7FC;
+    border-radius: 9px;
+    padding: 11px;
+}
+
+@media (max-width: 950px) {
+    .od-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .od-rows,
+    .od-measures {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="od-head">
+    <div>
+        <p class="eyebrow">Đơn may / Chi tiết đơn</p>
+        <h1>{{ order.order_code }}</h1>
+        <p class="muted">
+            Tạo ngày {{ order.created_at|date:'d/m/Y H:i' }}
+            · {{ order.get_status_display }}
+        </p>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a
+            class="btn btn-secondary"
+            href="{% url 'backoffice:tailoring_order_list' %}"
+        >
+            ← Danh sách
+        </a>
+
+        <a
+            class="btn"
+            href="{% url 'backoffice:tailoring_order_edit' order.pk %}"
+        >
+            Chỉnh sửa đơn
+        </a>
+    </div>
+</div>
+
+<div class="od-grid">
+
+    <div>
+
+        <section class="panel od-section">
+            <h2>Khách hàng & thông tin đơn</h2>
+
+            <div class="od-rows">
+
+                <div class="od-pair">
+                    <small>Khách hàng</small>
+                    <strong>
+                        <a href="{% url 'backoffice:customer_detail' order.customer.pk %}">
+                            {{ order.customer.full_name }}
+                        </a>
+                    </strong>
+                </div>
+
+                <div class="od-pair">
+                    <small>Điện thoại</small>
+                    <strong>{{ order.customer.phone }}</strong>
+                </div>
+
+                <div class="od-pair">
+                    <small>Yêu cầu liên quan</small>
+                    <strong>
+                        {% if order.service_request %}
+                            <a href="{% url 'backoffice:service_request_detail' order.service_request.pk %}">
+                                {{ order.service_request.request_code }}
+                            </a>
+                        {% else %}
+                            Không có
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="od-pair">
+                    <small>Ngày giao dự kiến</small>
+                    <strong>
+                        {{ order.expected_delivery_date|date:'d/m/Y'|default:'Chưa xác định' }}
+                    </strong>
+                </div>
+
+                <div class="od-pair">
+                    <small>Ngày bàn giao thực tế</small>
+                    <strong>
+                        {{ order.actual_delivery_date|date:'d/m/Y'|default:'Chưa giao' }}
+                    </strong>
+                </div>
+
+                <div class="od-pair">
+                    <small>Trạng thái</small>
+                    <strong>{{ order.get_status_display }}</strong>
+                </div>
+
+            </div>
+
+            {% if order.design_notes %}
+            <p>
+                <strong>Yêu cầu thiết kế:</strong>
+                {{ order.design_notes|linebreaksbr }}
+            </p>
+            {% endif %}
+        </section>
+
+        <section class="panel od-section">
+            <h2>Trang phục trong đơn</h2>
+
+            <div class="od-table-wrap">
+                <table class="od-table">
+                    <thead>
+                        <tr>
+                            <th>Trang phục</th>
+                            <th>Chất liệu</th>
+                            <th>SL</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ item.get_product_type_display }}
+                                </strong>
+
+                                {% if item.description %}
+                                <div class="muted">
+                                    {{ item.description }}
+                                </div>
+                                {% endif %}
+
+                                {% if item.notes %}
+                                <div class="muted">
+                                    {{ item.notes }}
+                                </div>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.fabric_name|default:'—' }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.unit_price|floatformat:0 }} đ</td>
+                            <td>{{ item.line_total|floatformat:0 }} đ</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="muted">
+                                Chưa có trang phục nào.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p style="text-align:right" class="muted">
+                Tạm tính: {{ order.subtotal|floatformat:0 }} đ
+                · Giảm giá: {{ order.discount|floatformat:0 }} đ
+            </p>
+
+            <div class="od-total">
+                Tổng tiền: {{ order.total_amount|floatformat:0 }} đ
+            </div>
+        </section>
+
+        <section class="panel od-section">
+            <h2>Số đo sử dụng cho đơn</h2>
+
+            {% if measurements %}
+            <div class="od-measures">
+                {% for m in measurements %}
+                <div class="od-measure">
+                    <div class="muted">{{ m.label }}</div>
+                    <strong>{{ m.value }} cm</strong>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="muted">
+                Chưa có số đo được lưu vào đơn.
+                Số đo cần được nhân viên xác nhận trước khi may.
+            </p>
+            {% endif %}
+
+            <p class="muted" style="margin-bottom:0">
+                Đây là bản số đo tại thời điểm tạo đơn;
+                không tự thay đổi theo hồ sơ khách.
+            </p>
+        </section>
+
+    </div>
+
+    <div>
+
+        <section class="panel od-section">
+            <h2>6 giai đoạn tiến độ</h2>
+
+            {% for value, label in stages %}
+            <div class="od-step {% if order.stage == value %}current{% endif %}">
+                <span class="od-step-num">
+                    {{ forloop.counter }}
+                </span>
+
+                <span>{{ label }}</span>
+
+                {% if order.stage == value %}
+                <strong style="margin-left:auto;color:var(--navy)">
+                    Hiện tại
+                </strong>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+
+        <section class="panel od-section">
+            <h2>Cập nhật tiến độ</h2>
+
+            <form method="post" id="order-progress-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div style="color:#B12D43">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                <div
+                    class="od-field"
+                    {% if field.name == 'actual_delivery_date' %}
+                    id="actual-delivery-field"
+                    {% endif %}
+                >
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.name == 'actual_delivery_date' %}
+                        <span id="actual-date-required"></span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+                    {{ field.errors }}
+
+                    {% if field.name == 'actual_delivery_date' %}
+                    <small
+                        class="od-field-help"
+                        id="actual-delivery-help"
+                        aria-live="polite"
+                    >
+                        Chỉ có thể nhập khi trạng thái đơn là Đã bàn giao.
+                    </small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <p class="muted">
+                    Để đánh dấu Đã bàn giao, hãy chọn
+                    giai đoạn 06 – Hoàn thành và nhập ngày bàn giao thực tế.
+                </p>
+
+                <button class="btn" type="submit">
+                    Lưu tiến độ
+                </button>
+            </form>
+        </section>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const form = document.getElementById("order-progress-form");
+
+    if (!form) {
+        return;
+    }
+
+    const statusField = document.getElementById("id_status");
+    const actualDateField = document.getElementById(
+        "id_actual_delivery_date"
+    );
+    const dateWrapper = document.getElementById(
+        "actual-delivery-field"
+    );
+    const helpText = document.getElementById(
+        "actual-delivery-help"
+    );
+    const requiredMark = document.getElementById(
+        "actual-date-required"
+    );
+
+    if (!statusField || !actualDateField) {
+        return;
+    }
+
+    let previousStatus = statusField.value;
+
+    function updateDeliveryDateState() {
+        const isDelivered = statusField.value === "delivered";
+
+        actualDateField.disabled = !isDelivered;
+        actualDateField.required = isDelivered;
+
+        if (dateWrapper) {
+            dateWrapper.classList.toggle(
+                "is-locked",
+                !isDelivered
+            );
+        }
+
+        if (requiredMark) {
+            requiredMark.textContent = isDelivered ? "*" : "";
+        }
+
+        if (helpText) {
+            if (isDelivered) {
+                helpText.textContent =
+                    "Chọn ngày đã bàn giao thực tế cho khách hàng.";
+                helpText.classList.add("is-ready");
+            } else {
+                helpText.textContent =
+                    "🔒 Chỉ mở khi trạng thái đơn là Đã bàn giao.";
+                helpText.classList.remove("is-ready");
+            }
+        }
+    }
+
+    statusField.addEventListener("change", function () {
+        const nextStatus = statusField.value;
+
+        if (nextStatus !== "delivered" && actualDateField.value) {
+            const confirmed = window.confirm(
+                "Chuyển đơn về trạng thái chưa bàn giao " +
+                "sẽ xóa ngày bàn giao thực tế đang nhập. " +
+                "Bạn có muốn tiếp tục không?"
+            );
+
+            if (!confirmed) {
+                statusField.value = previousStatus;
+                updateDeliveryDateState();
+                return;
+            }
+
+            actualDateField.value = "";
+        }
+
+        previousStatus = nextStatus;
+        updateDeliveryDateState();
+    });
+
+    updateDeliveryDateState();
+})();
+</script>
+
+{% endblock %}

@@ -295,6 +295,97 @@
         margin-top: 25px;
     }
 
+
+    /* ĐƠN MAY LIÊN QUAN */
+    .order-panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .order-panel-head h2 {
+        margin: 0;
+    }
+
+    .order-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .order-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border: 1px solid #E9ECF5;
+        border-radius: 12px;
+        background: #FAFBFF;
+    }
+
+    .order-main {
+        min-width: 0;
+    }
+
+    .order-code {
+        color: var(--navy);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .order-code:hover {
+        text-decoration: underline;
+    }
+
+    .order-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .order-total {
+        margin-top: 8px;
+        color: var(--navy);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .order-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #EEF0F8;
+        color: var(--navy);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .order-empty {
+        padding: 22px;
+        border: 1px dashed #DDE1EE;
+        border-radius: 11px;
+        color: var(--muted);
+        background: #FAFBFD;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    @media (max-width: 600px) {
+        .order-card {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
     @media (max-width: 1000px) {
         .measurement-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -502,6 +593,67 @@
     {% endif %}
     <p class="muted" style="font-size:12px; margin:14px 0 0">
         Yêu cầu online và lịch hẹn không tự tạo đơn may hay đặt cọc. Đơn chính thức chỉ lập sau khi khách đồng ý tại buổi tư vấn.
+    </p>
+</section>
+
+<!-- ĐƠN MAY LIÊN QUAN -->
+<section class="panel detail-panel">
+    <div class="order-panel-head">
+        <h2>Đơn may liên quan</h2>
+        <a class="btn btn-small"
+           href="{% url 'backoffice:tailoring_order_create' %}?request={{ service_request.pk }}">
+            + Tạo đơn may
+        </a>
+    </div>
+
+    {% if tailoring_orders %}
+    <div class="order-list">
+        {% for order in tailoring_orders %}
+        <article class="order-card">
+            <div class="order-main">
+                <a class="order-code"
+                   href="{% url 'backoffice:tailoring_order_detail' order.pk %}">
+                    {{ order.order_code }}
+                </a>
+
+                <div class="order-meta">
+                    <span>Ngày tạo: {{ order.created_at|date:"d/m/Y" }}</span>
+                    <span>Tiến độ: {{ order.get_stage_display }}</span>
+                    <span>
+                        Dự kiến bàn giao:
+                        {{ order.expected_delivery_date|date:"d/m/Y"|default:"Chưa xác định" }}
+                    </span>
+                </div>
+
+                <div class="order-total">
+                    {{ order.total_amount|floatformat:0 }} đ
+                </div>
+            </div>
+
+            <div>
+                <span class="order-status">
+                    {{ order.get_status_display }}
+                </span>
+                <div style="margin-top:10px">
+                    <a class="ap-link"
+                       href="{% url 'backoffice:tailoring_order_detail' order.pk %}">
+                        Xem chi tiết ›
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="order-empty">
+        Chưa có đơn may nào được tạo từ yêu cầu này.
+        Chỉ tạo đơn chính thức sau khi khách hàng đồng ý đặt may.
+    </div>
+    {% endif %}
+
+    <p class="muted" style="font-size:12px; margin:14px 0 0">
+        Một yêu cầu dịch vụ có thể liên kết với nhiều đơn may.
+        Việc tạo đơn không tự động thu tiền hoặc đặt cọc.
     </p>
 </section>
 

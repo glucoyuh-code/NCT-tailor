@@ -28,6 +28,7 @@ from pages.models import Booking
 def dashboard(request):
     today = timezone.localdate()
     active = Booking.objects.exclude(status="cancelled")
+
     context = {
         "total_customers": Customer.objects.count(),
         "total_requests": ServiceRequest.objects.count(),
@@ -37,7 +38,9 @@ def dashboard(request):
         "today_appointments": active.filter(date=today).count(),
         "upcoming_appointments": active.filter(date__gte=today)
         .select_related("service_request")[:6],
-        "latest_requests": ServiceRequest.objects.select_related("customer")[:6],
+        "latest_requests": ServiceRequest.objects.select_related(
+            "customer"
+        )[:6],
     }
 
     return render(
@@ -117,8 +120,9 @@ def customer_detail(request, pk):
         {
             "customer": customer,
             "service_requests": customer.service_requests.all(),
-            "appointments": customer.appointments.select_related("service_request")
-            .order_by("-date", "-time"),
+            "appointments": customer.appointments.select_related(
+                "service_request"
+            ).order_by("-date", "-time"),
         },
     )
 
@@ -257,7 +261,10 @@ def service_request_detail(request, pk):
         pk=pk,
     )
 
-    if request.method == "POST" and request.POST.get("action") == "move_customer":
+    if (
+        request.method == "POST"
+        and request.POST.get("action") == "move_customer"
+    ):
         return _move_request_customer(request, service_request)
 
     if request.method == "POST":
@@ -269,6 +276,11 @@ def service_request_detail(request, pk):
         if form.is_valid():
             form.save()
 
+            messages.success(
+                request,
+                f"Đã cập nhật yêu cầu {service_request.request_code}.",
+            )
+
             return redirect(
                 "backoffice:service_request_detail",
                 pk=service_request.pk,
@@ -278,48 +290,129 @@ def service_request_detail(request, pk):
             instance=service_request
         )
 
+    # Lấy các đơn may được tạo từ yêu cầu này.
+    # Một yêu cầu có thể liên kết với nhiều đơn may.
+    tailoring_orders = (
+        service_request.tailoring_orders
+        .select_related("customer")
+        .prefetch_related("items")
+        .order_by("-created_at")
+    )
+
+    context = {
+        "service_request": service_request,
+        "form": form,
+        "appointments": service_request.appointments.order_by(
+            "date",
+            "time",
+        ),
+        "duplicate_customers": same_phone_customers(
+            service_request.customer.phone,
+            exclude=service_request.customer,
+        ),
+        "tailoring_orders": tailoring_orders,
+    }
+
     return render(
         request,
         "backoffice/service_request_detail.html",
-        {
-            "service_request": service_request,
-            "form": form,
-            "appointments": service_request.appointments.order_by("date", "time"),
-            "duplicate_customers": same_phone_customers(
-                service_request.customer.phone,
-                exclude=service_request.customer,
-            ),
-        },
+        context,
     )
 
 
+# =========================================
+# CHUYỂN YÊU CẦU SANG HỒ SƠ KHÁCH HÀNG CŨ
+# =========================================
+
 def _move_request_customer(request, service_request):
     """
-    Nhân viên xác nhận yêu cầu này thuộc một hồ sơ khách đã có (cùng SĐT).
-    Chuyển yêu cầu (và lịch hẹn của nó) sang hồ sơ đó; hồ sơ tạm chỉ bị xóa
-    khi đã trống hoàn toàn. Không bao giờ tự chạy — chỉ khi nhân viên bấm.
+    Nhân viên xác nhận yêu cầu này thuộc một hồ sơ khách đã có.
+
+    Chuyển:
+    - Yêu cầu dịch vụ.
+    - Lịch hẹn liên quan.
+    - Các đơn may được tạo từ yêu cầu.
+
+    Hồ sơ tạm chỉ bị xóa nếu không còn dữ liệu liên quan.
     """
+
     target_id = request.POST.get("customer_id", "")
+
     candidates = {
-        c.pk: c for c in same_phone_customers(
-            service_request.customer.phone, exclude=service_request.customer,
+        c.pk: c
+        for c in same_phone_customers(
+            service_request.customer.phone,
+            exclude=service_request.customer,
         )
     }
-    target = candidates.get(int(target_id)) if target_id.isdigit() else None
+
+    target = (
+        candidates.get(int(target_id))
+        if target_id.isdigit()
+        else None
+    )
+
     if target is None:
-        messages.error(request, "Không tìm thấy hồ sơ phù hợp để chuyển.")
-        return redirect("backoffice:service_request_detail", pk=service_request.pk)
+        messages.error(
+            request,
+            "Không tìm thấy hồ sơ phù hợp để chuyển.",
+        )
+
+        return redirect(
+            "backoffice:service_request_detail",
+            pk=service_request.pk,
+        )
 
     old = service_request.customer
+
     with transaction.atomic():
+
+        # Chuyển yêu cầu sang khách hàng mới.
         service_request.customer = target
-        service_request.save(update_fields=["customer", "updated_at"])
-        service_request.appointments.filter(customer=old).update(customer=target)
-        removed = is_empty_intake(old)
+        service_request.save(
+            update_fields=["customer", "updated_at"]
+        )
+
+        # Chuyển các đơn may liên kết với yêu cầu.
+        service_request.tailoring_orders.update(
+            customer=target
+        )
+
+        # Chuyển các lịch hẹn liên quan.
+        service_request.appointments.filter(
+            customer=old
+        ).update(
+            customer=target
+        )
+
+        # Không xóa hồ sơ nếu vẫn còn đơn may khác liên kết.
+        has_other_orders = old.tailoring_orders.exists()
+
+        removed = (
+            is_empty_intake(old)
+            and not has_other_orders
+        )
+
         old_code = old.customer_code
+
         if removed:
             old.delete()
 
-    note = f" Đã xóa hồ sơ tạm {old_code} vì không còn dữ liệu." if removed else ""
-    messages.success(request, f"Đã chuyển {service_request.request_code} sang hồ sơ {target.customer_code}.{note}")
-    return redirect("backoffice:service_request_detail", pk=service_request.pk)
+    note = (
+        f" Đã xóa hồ sơ tạm {old_code} vì không còn dữ liệu."
+        if removed
+        else ""
+    )
+
+    messages.success(
+        request,
+        (
+            f"Đã chuyển {service_request.request_code} "
+            f"sang hồ sơ {target.customer_code}.{note}"
+        ),
+    )
+
+    return redirect(
+        "backoffice:service_request_detail",
+        pk=service_request.pk,
+    )
