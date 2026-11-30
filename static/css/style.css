@@ -1252,6 +1252,33 @@ main:focus {
   }
 }
 
+/* Thông báo sau thao tác (thêm vào giỏ, lỗi…) */
+.site-messages { display: grid; gap: 8px; padding-top: 24px; }
+.site-message { padding: 14px 18px; border-left: 2px solid var(--navy); background: var(--cream); color: var(--navy); font-size: var(--t-sm); }
+.site-message--error, .site-message--warning { border-left-color: #a3242f; background: #fbf1f1; color: #8e1f29; }
+
+/* Giỏ hàng, đặt hàng, tra cứu đơn */
+.shop { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.shop-lines { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.shop-line { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.shop-line img { width: 88px; height: 110px; object-fit: cover; background: #eef0f6; }
+.shop-line__name { color: var(--navy); font-weight: 500; }
+.shop-line__meta { font-size: var(--t-xs); color: var(--muted); margin-top: 4px; }
+.shop-line__price { text-align: right; color: var(--navy); white-space: nowrap; }
+.shop-qty { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.shop-qty input { width: 64px; padding: 8px; border: 1px solid var(--line); background: #fff; color: var(--navy); }
+.shop-link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: var(--t-xs); }
+.shop-summary { border: 1px solid var(--line); padding: 24px; display: grid; gap: 14px; background: #fff; }
+.shop-summary__row { display: flex; justify-content: space-between; gap: 12px; }
+.shop-summary__total { font-size: var(--t-lg); color: var(--navy); border-top: 1px solid var(--line); padding-top: 14px; }
+.shop-choices { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+.shop-choices legend { font-size: var(--t-xs); color: var(--muted); margin-bottom: 8px; }
+.shop-choices label { display: flex; gap: 10px; align-items: flex-start; color: var(--navy); }
+.field-error { color: #a3242f; font-size: var(--t-xs); }
+.pdp__buy { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pdp__buy input { width: 64px; padding: 12px 8px; border: 1px solid var(--line); color: var(--navy); }
+@media (max-width: 860px) { .shop { grid-template-columns: 1fr; } }
+
 /* Giỏ hàng (templates/cart.html) */
 .cart-empty {
   display: grid;

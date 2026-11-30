@@ -285,7 +285,10 @@
                class="{% if request.resolver_match.url_name|slice:':7' == 'product' or request.resolver_match.url_name|slice:':8' == 'category' %}active{% endif %}">
                 ◇ &nbsp; Sản phẩm & CMS
             </a>
-            <a href="#">▣ &nbsp; Đơn mua online</a>
+            <a href="{% url 'backoffice:online_order_list' %}"
+               class="{% if request.resolver_match.url_name|slice:':12' == 'online_order' %}active{% endif %}">
+                ▣ &nbsp; Đơn mua online
+            </a>
 
             <div class="nav-label">Hệ thống</div>
 

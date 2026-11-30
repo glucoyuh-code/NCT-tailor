@@ -302,6 +302,7 @@ def _product_card(product):
     groups = []
     for color in colors:
         groups.append({
+            "pk": color.pk,
             "name": color.name, "hex": color.hex, "group": color.group,
             "images": [{"src": i.url, "alt": i.alt} for i in images if i.color_id == color.pk],
         })
@@ -372,29 +373,6 @@ def tryon(request, category, slug):
     if not product["tryon"]:
         raise Http404("Sản phẩm này chưa có thử đồ ảo")
     return render(request, "tryon.html", {"product": product})
-
-
-def cart(request):
-    """Giỏ hàng. Chưa có chức năng mua hàng online, nên giỏ luôn trống."""
-    return render(request, "cart.html")
-
-
-def track_order(request):
-    """Form tra cứu đơn. Chưa có bảng đơn hàng nên chỉ trả lời mẫu."""
-    code = ""
-    email = ""
-    checked = False
-
-    if request.method == "POST":
-        code = request.POST.get("code", "").strip()
-        email = request.POST.get("email", "").strip()
-        checked = True
-
-    return render(
-        request,
-        "track_order.html",
-        {"code": code, "email": email, "checked": checked},
-    )
 
 
 def account(request):

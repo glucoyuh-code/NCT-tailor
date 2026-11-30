@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'orders',
     'inventory',
     'catalog',
+    'shop',
     # App chứa view của trang chủ và các trang nội dung.
     'pages',
 ]

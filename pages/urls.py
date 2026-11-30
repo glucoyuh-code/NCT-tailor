@@ -6,6 +6,7 @@ from django.views.generic import RedirectView
 
 from . import views
 from backoffice import public_views
+from shop import views as shop_views
 
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
@@ -105,11 +106,11 @@ urlpatterns = [
     path("products/<slug:category>/<slug:slug>/thu-do-ao/", views.tryon, name="product_tryon"),
 
     # Giỏ hàng
-    path(
-        "cart/",
-        views.cart,
-        name="cart",
-    ),
+    path("cart/", shop_views.cart, name="cart"),
+    path("cart/add/", shop_views.cart_add, name="cart_add"),
+    path("cart/update/", shop_views.cart_update, name="cart_update"),
+    path("checkout/", shop_views.checkout, name="checkout"),
+    path("checkout/success/", shop_views.checkout_success, name="checkout_success"),
 
     # Đặt lịch tư vấn tại cửa hàng - GIỮ NGUYÊN
     path(
@@ -151,11 +152,7 @@ urlpatterns = [
     ),
 
     # Những chức năng còn lại
-    path(
-        "track-order/",
-        views.track_order,
-        name="track_order",
-    ),
+    path("track-order/", shop_views.track_order, name="track_order"),
 
     path(
         "account/",
