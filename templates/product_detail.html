@@ -139,7 +139,7 @@
         </section>
 
         {# Sẽ mở cửa sổ trên cùng trang (làm sau); tạm thời dẫn tới trang Chính sách #}
-        <a class="pdp2__acc-link" href="{% url 'policies' %}">Chính sách giao hàng và đổi hàng</a>
+        <button type="button" class="pdp2__acc-link" data-pol-trigger aria-haspopup="dialog" aria-controls="policy-drawer">Chính sách giao hàng và đổi hàng</button>
       </div>
     </div>
   </div>
@@ -209,6 +209,8 @@
     </div>
   </div>
   {% endwith %}
+
+  {% include "partials/policy_drawer.html" %}
 </article>
 {% endblock %}
 

@@ -297,4 +297,55 @@
       timer = setTimeout(function () { cartBtn.classList.remove("is-adding", "is-removing"); }, 1300);
     });
   }
+
+  /* ---------- cửa sổ Chính sách giao hàng và đổi hàng (các màn trượt ngang, không chuyển trang) */
+  var pol = document.querySelector("[data-pol]");
+  var polTrigger = root.querySelector("[data-pol-trigger]");
+  if (pol && polTrigger) {
+    var views = Array.prototype.slice.call(pol.querySelectorAll("[data-pol-view]"));
+    var lastOpener = null;
+    var showView = function (name) {
+      views.forEach(function (v) {
+        var on = v.getAttribute("data-pol-view") === name;
+        v.classList.toggle("is-active", on);
+        v.classList.toggle("is-behind", !on && v.getAttribute("data-pol-view") === "menu" && name !== "menu");
+        v.setAttribute("aria-hidden", on ? "false" : "true");
+        if (on) {
+          var b = v.querySelector(".sg__body"); b.scrollTop = 0; v.classList.remove("is-scrolled");
+          window.setTimeout(function () { (v.querySelector("[data-pol-back]") || v.querySelector(".sg__close")).focus(); }, 60);
+        }
+      });
+    };
+    var openPol = function () {
+      showView("menu");
+      pol.hidden = false;
+      document.body.classList.add("is-locked");
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { pol.classList.add("is-open"); });
+      });
+    };
+    var closePol = function () {
+      if (pol.hidden) return;
+      pol.classList.remove("is-open");
+      document.body.classList.remove("is-locked");
+      window.setTimeout(function () { pol.hidden = true; }, 450);
+      polTrigger.focus();
+    };
+    polTrigger.addEventListener("click", openPol);
+    pol.querySelectorAll("[data-pol-close]").forEach(function (el) { el.addEventListener("click", closePol); });
+    pol.querySelectorAll("[data-pol-open]").forEach(function (el) {
+      el.addEventListener("click", function () { lastOpener = el; showView(el.getAttribute("data-pol-open")); });
+    });
+    pol.querySelectorAll("[data-pol-back]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        showView("menu");
+        if (lastOpener) window.setTimeout(function () { lastOpener.focus(); }, 60);
+      });
+    });
+    views.forEach(function (v) {
+      var b = v.querySelector(".sg__body");
+      b.addEventListener("scroll", function () { v.classList.toggle("is-scrolled", b.scrollTop > 4); }, { passive: true });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePol(); });
+  }
 })();

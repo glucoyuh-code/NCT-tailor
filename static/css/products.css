@@ -872,6 +872,9 @@
 }
 
 .pdp2__acc-link {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   min-height: 72px;
@@ -1316,4 +1319,159 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pdp-cart *, .pdp-cart { animation: none !important; transition: none !important; }
+}
+
+
+/* ================================================================ cửa sổ Chính sách giao hàng và đổi hàng
+   Dùng lại khung cửa sổ của Hướng dẫn kích cỡ (.sg). Các màn trượt ngang trong cùng khung. */
+.pol .sg__panel {
+  overflow: hidden;
+}
+
+.pol__view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.45s var(--ease-out), visibility 0s linear 0.45s;
+}
+
+.pol__view.is-active {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.45s var(--ease-out), visibility 0s;
+}
+
+.pol__view.is-behind {
+  transform: translateX(-25%);
+}
+
+.pol__view.is-scrolled .sg__head {
+  border-bottom-color: var(--navy);
+}
+
+.pol__head {
+  justify-content: flex-start;
+}
+
+.pol__head .sg__close {
+  margin-left: auto;
+}
+
+.pol__back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  margin-left: -12px;
+  cursor: pointer;
+}
+
+.pol__back svg,
+.pol__menu svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.3;
+}
+
+.pol__back:hover svg { opacity: 0.6; }
+
+.pol__menu {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pol__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 22px 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pol__menu button:hover .pol__item { opacity: 0.6; }
+.pol__menu button:hover svg { transform: translateX(3px); }
+.pol__menu svg { flex: none; transition: transform var(--fast) var(--ease); }
+
+.pol__item {
+  display: block;
+  font-size: var(--t-md);
+  color: var(--navy);
+  transition: opacity var(--fast) var(--ease);
+}
+
+.pol__sub {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: var(--stone);
+}
+
+.pol__content {
+  font-size: var(--t-sm);
+  line-height: 1.85;
+  color: var(--stone);
+}
+
+.pol__content > * + * {
+  margin-top: 1em;
+}
+
+.pol__content h3 {
+  margin-top: 2em;
+  font-family: var(--sans);
+  font-variation-settings: normal;
+  font-size: var(--t-lg);
+  font-weight: 400;
+  color: var(--charcoal);
+}
+
+.pol__content .pol__h-upper {
+  font-size: var(--t-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.pol__content h4 {
+  margin-top: 1.6em;
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  font-weight: 500;
+  color: var(--charcoal);
+}
+
+.pol__content ul {
+  padding-left: 2.2em;
+}
+
+.pol__content li + li {
+  margin-top: 0.7em;
+}
+
+.pol__content strong {
+  font-weight: 500;
+  color: var(--charcoal);
+}
+
+.pol__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 28px;
+  background: #f4f3f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pol__view { transition: none; }
 }

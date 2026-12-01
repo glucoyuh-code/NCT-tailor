@@ -161,3 +161,14 @@ class SizeGuidePriceStockTests(TestCase):
         for i, p in enumerate(PRODUCTS["suits"]):
             srcs = [src for src, _ in p["colors"][0]["images"]]
             self.assertTrue(any(s.endswith("-quan.webp") for s in srcs), p["slug"])
+
+
+class PolicyDrawerTests(TestCase):
+    def test_policy_drawer_on_detail_page(self):
+        html = self.client.get(reverse("suit_detail", args=["suit-navy-ke-o-chim"])).content.decode()
+        for snippet in ("data-pol-trigger", 'id="policy-drawer"', 'data-pol-open="shipping"',
+                        'data-pol-open="exchange"', 'data-pol-open="packaging"', "Trường hợp đặc biệt",
+                        "LÀM THẾ NÀO" if False else "Làm thế nào để đổi sản phẩm?", "nct-packaging.webp",
+                        "sắc xanh dương đậm đặc trưng"):
+            self.assertIn(snippet, html)
+        self.assertNotIn(f'href="{reverse("policies")}" class="pdp2__acc-link"', html)
