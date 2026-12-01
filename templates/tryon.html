@@ -20,8 +20,8 @@
            data-product-img="{% static product.colors.0.images.0.src %}" data-product-name="{{ product.name }}">
 
     <nav class="vto__crumbs" aria-label="Đường dẫn">
-      <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
-      <a href="{% url 'suit_detail' product.slug %}">{{ product.name }}</a><span aria-hidden="true">/</span>
+      <a href="{{ product.category_url }}">{{ product.category_title }}</a><span aria-hidden="true">/</span>
+      <a href="{{ product.detail_url }}">{{ product.name }}</a><span aria-hidden="true">/</span>
       <span aria-current="page">Thử đồ ảo</span>
     </nav>
 
@@ -32,7 +32,7 @@
 
     <p class="vto__demo" role="note">
       <strong>Bản demo.</strong> Hệ thống chưa xử lý ảnh bằng AI. Bạn có thể tải và cắt ảnh của mình để xem quy trình;
-      kết quả hiển thị là ảnh minh họa chuẩn bị sẵn cho bộ suit này, không được tạo từ ảnh của bạn.
+      kết quả hiển thị là ảnh minh họa chuẩn bị sẵn cho sản phẩm này, không được tạo từ ảnh của bạn.
       Ảnh của bạn chỉ nằm trên trình duyệt, không gửi lên máy chủ.
     </p>
 
@@ -113,7 +113,7 @@
           </div>
         </div>
 
-        <p class="vto__explain">Khi tính năng thử đồ bằng AI hoàn thiện, ảnh "Sau" sẽ được tạo từ ảnh của bạn. Hiện tại, cách chắc chắn nhất để biết bộ suit hợp với bạn là thử trực tiếp tại tiệm.</p>
+        <p class="vto__explain">Khi tính năng thử đồ bằng AI hoàn thiện, ảnh "Sau" sẽ được tạo từ ảnh của bạn. Hiện tại, cách chắc chắn nhất để biết trang phục hợp với bạn là thử trực tiếp tại tiệm.</p>
 
         <div class="vto__actions">
           <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch thử tại tiệm</a>
@@ -126,7 +126,7 @@
       <aside class="vto__aside" aria-label="Sản phẩm đang thử">
         <img src="{% static product.colors.0.images.0.src %}" alt="{{ product.name }}">
         <p class="vto__asidename">{{ product.name }}</p>
-        <a class="vto__link" href="{% url 'suit_detail' product.slug %}">Quay lại sản phẩm</a>
+        <a class="vto__link" href="{{ product.detail_url }}">Quay lại sản phẩm</a>
       </aside>
     </div>
   </section>

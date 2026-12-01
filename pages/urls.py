@@ -65,15 +65,11 @@ urlpatterns = [
         for p in (
             path(f"{cat}/", views.product_list, {"category": cat}, name=cat),
             path(f"{cat}/<slug:slug>/", views.product_detail, {"category": cat}, name=info["detail"]),
+            # Thử đồ ảo (demo) cho mọi sản phẩm: suit_tryon, wedding_tryon, …
+            path(f"{cat}/<slug:slug>/thu-do-ao/", views.tryon, {"category": cat},
+                 name=info["detail"].replace("_detail", "_tryon")),
         )
     ],
-
-    path(
-        "suits/<slug:slug>/thu-do-ao/",
-        views.tryon,
-        {"category": "suits"},
-        name="suit_tryon",
-    ),
 
     # Giỏ hàng
     path(

@@ -90,7 +90,13 @@ class ProductPagesTests(TestCase):
         d = self.client.get(url)
         for snippet in ("REQV0MP6A0M9000", "16.900.000 ₫", "Thông tin sản phẩm", "Vest cưới", "data-sg-size", "data-cart"):
             self.assertContains(d, snippet)
-        self.assertNotContains(d, "Thử đồ ảo (demo)")
+        tryon = reverse("wedding_tryon", args=["blazer-virgilio-trang-barathea"])
+        self.assertContains(d, f'href="{tryon}"')
+        self.assertContains(d, "Thử đồ ảo là bản minh họa")
+        t = self.client.get(tryon)
+        self.assertContains(t, "blazer-virgilio-trang-barathea-2.webp")
+        self.assertContains(t, "mau-truoc.svg")
+        self.assertContains(t, f'href="{url}"')
 
     def test_empty_category_shows_update_notice(self):
         r = self.client.get(reverse("shirts"))

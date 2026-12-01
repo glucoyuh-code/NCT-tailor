@@ -252,6 +252,10 @@ def product_list(request, category):
 
 def _product_view_data(product, category="suits"):
     info = content.CATEGORIES[category]
+    imgs = [src for src, _ in product["colors"][0]["images"] if not src.endswith("-quan.webp")]
+    model_img = imgs[1] if len(imgs) > 1 else imgs[0]   # ảnh thứ 2 thường là người mẫu mặc đồ
+    # Sản phẩm chưa có cặp ảnh minh họa riêng → dùng người mẫu chung + ảnh sản phẩm
+    tryon = product.get("tryon") or {"before": "images/tryon/mau-truoc.svg", "after": model_img}
     return {
         "name": product["name"],
         "slug": product["slug"],
@@ -260,7 +264,9 @@ def _product_view_data(product, category="suits"):
              "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
             for c in product["colors"]
         ],
-        "tryon": product.get("tryon"),
+        "tryon": tryon,
+        "tryon_url": reverse(info["detail"].replace("_detail", "_tryon"), args=[product["slug"]]),
+        "detail_url": reverse(info["detail"], args=[product["slug"]]),
         "category_title": info["title"],
         "category_url": reverse(category),
         **product_details.get_details(product["slug"]),
@@ -282,9 +288,9 @@ def tryon(request, category, slug):
     Kết quả là cặp ảnh minh họa chuẩn bị sẵn, không phải AI xử lý ảnh khách.
     """
     product = content.get_product(category, slug)
-    if product is None or not product.get("tryon"):
-        raise Http404("Sản phẩm này chưa có thử đồ ảo")
-    return render(request, "tryon.html", {"product": _product_view_data(product)})
+    if product is None:
+        raise Http404("Không tìm thấy sản phẩm")
+    return render(request, "tryon.html", {"product": _product_view_data(product, category)})
 
 
 def cart(request):

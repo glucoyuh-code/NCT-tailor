@@ -89,7 +89,7 @@
         <div class="pdp2__actions-row">
           <a class="pdp-btn" href="{% url 'appointment' %}">Đặt lịch may đo</a>
           {% if product.tryon %}
-            <a class="pdp-btn" href="{% url 'suit_tryon' product.slug %}">Thử đồ ảo (demo)</a>
+            <a class="pdp-btn" href="{{ product.tryon_url }}">Thử đồ ảo (demo)</a>
           {% endif %}
         </div>
         {% if product.tryon %}
