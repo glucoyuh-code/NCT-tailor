@@ -22,11 +22,11 @@ SUIT_SIZES = ["44", "46", "48", "50", "52", "54", "56", "58"]
 LETTER = {"44": "XS", "46": "S", "48": "M", "50": "L", "52": "XL", "54": "XXL", "56": "3XL", "58": "4XL"}
 
 SIZE_SYSTEMS = [
-    # (mã, tên hiển thị, nhãn size theo hệ đó)
-    ("VN", "VIỆT NAM", lambda eu: f"NCT {eu} / VIỆT NAM {eu} / QUỐC TẾ {LETTER[eu]}"),
-    ("EU", "ITALY / EU", lambda eu: f"NCT {eu} / ITALY {eu} / INTERNATIONAL {LETTER[eu]}"),
-    ("UK", "UK", lambda eu: f"NCT {eu} / UK {int(eu) - 10} / INTERNATIONAL {LETTER[eu]}"),
-    ("US", "USA", lambda eu: f"NCT {eu} / USA {int(eu) - 10}R / INTERNATIONAL {LETTER[eu]}"),
+    # (mã, tên hiển thị, số size theo hệ đó — từ size EU/NCT)
+    ("VN", "VIỆT NAM", lambda eu: eu),
+    ("EU", "ITALY / EU", lambda eu: eu),
+    ("UK", "UK", lambda eu: str(int(eu) - 10)),
+    ("US", "USA", lambda eu: f"{int(eu) - 10}R"),
 ]
 
 # Quốc gia đang chọn trên website → hệ size mặc định trong bảng

@@ -97,7 +97,7 @@ class ProductPagesTests(TestCase):
         r = self.client.get(reverse("suit_detail", args=["suit-do-ruou-xuong-ca"]))
         html = r.content.decode()
         for snippet in ("RA9U23OEA115100", "12.900.000 ₫", 'data-price-vnd="12900000"', "Chọn kích cỡ", 'data-size-option="48"',
-                        "Hướng dẫn đo kích cỡ", "Liên hệ với Chuyên viên tư vấn", "Xem thêm",
+                        "Hướng dẫn đo kích cỡ", 'data-cart data-slug="suit-do-ruou-xuong-ca"', "Thêm vào giỏ hàng", "Xem thêm",
                         "Hướng dẫn chăm sóc sản phẩm", "Ủi ở nhiệt độ tối đa 110°C.",
                         "Tình trạng còn hàng", "Chính sách giao hàng và đổi hàng",
                         "Thử đồ ảo (demo)", "Phom quần Theta"):
@@ -127,7 +127,7 @@ class SizeGuidePriceStockTests(TestCase):
         r = self.client.get(reverse("suit_detail", args=["suit-navy-ke-o-chim"]))
         html = r.content.decode()
         for snippet in ('role="dialog"', "Hướng dẫn về kích cỡ", "data-sg-system", "data-sg-size",
-                        "NCT 50 / VIỆT NAM 50 / QUỐC TẾ L", 'data-label-uk="NCT 50 / UK 40 / INTERNATIONAL L"',
+                        ">50</option>", 'data-label-uk="40"', 'data-label-us="40R"', "tương ứng với kích cỡ bạn chọn",
                         "Cách đo", "size-guide-figure.webp", "1. Chiều rộng vai:", "5. Chiều dài tay áo:",
                         "trả sản phẩm miễn phí", 'aria-label="Đóng hướng dẫn kích cỡ"'):
             self.assertIn(snippet, html)
@@ -153,3 +153,11 @@ class SizeGuidePriceStockTests(TestCase):
                 self.assertLessEqual(sum(stock.values()), 5)
                 rows = get_details(p["slug"])["stock_rows"]
                 self.assertEqual(sum(r["qty"] for r in rows), sum(stock.values()))
+
+
+    def test_trouser_photos_added_to_first_five_suits(self):
+        from .content import PRODUCTS
+
+        for i, p in enumerate(PRODUCTS["suits"]):
+            srcs = [src for src, _ in p["colors"][0]["images"]]
+            self.assertEqual(any(s.endswith("-quan.webp") for s in srcs), i < 5, p["slug"])

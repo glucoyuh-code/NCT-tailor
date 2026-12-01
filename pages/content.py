@@ -353,6 +353,7 @@ PRODUCTS = {
                 {"name": "Tím đậm", "hex": "#4a2c33", "group": "Tím", "images": [
                     ("images/products/suit-do-ruou-xuong-ca-1.webp", "Bộ suit tím đậm vân xương cá, hai khuy"),
                     ("images/products/suit-do-ruou-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit tím đậm"),
+                    ("images/products/suit-do-ruou-xuong-ca-quan.webp", "Quần suit tím đậm vân xương cá nhìn từ phía sau, túi sau cài khuy"),
                 ]},
             ],
         },
@@ -365,6 +366,7 @@ PRODUCTS = {
                 {"name": "Nâu sọc", "hex": "#6b5848", "group": "Nâu", "images": [
                     ("images/products/suit-nau-hai-hang-khuy-1.webp", "Bộ suit nâu sọc mảnh hai hàng khuy, ve nhọn"),
                     ("images/products/suit-nau-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit nâu sọc"),
+                    ("images/products/suit-nau-hai-hang-khuy-quan.webp", "Quần suit nâu sọc mảnh nhìn từ phía sau, gấu lật"),
                 ]},
             ],
         },
@@ -377,6 +379,7 @@ PRODUCTS = {
                 {"name": "Xanh midnight", "hex": "#262a48", "group": "Xanh dương", "images": [
                     ("images/products/suit-navy-ke-o-chim-1.webp", "Bộ suit xanh midnight kẻ Glen Plaid, hai khuy"),
                     ("images/products/suit-navy-ke-o-chim-2.webp", "Cận ve áo và túi ngực của suit xanh midnight"),
+                    ("images/products/suit-navy-ke-o-chim-quan.webp", "Quần suit xanh midnight kẻ Glen Plaid nhìn từ phía sau"),
                 ]},
             ],
         },
@@ -387,6 +390,7 @@ PRODUCTS = {
                 {"name": "Be", "hex": "#807158", "group": "Nâu", "images": [
                     ("images/products/suit-plume-be-hai-hang-khuy-1.webp", "Bộ suit màu be hai hàng khuy, ve nhọn, khuy sáng màu"),
                     ("images/products/suit-plume-be-hai-hang-khuy-2.webp", "Cận ve nhọn và hàng khuy của suit màu be"),
+                    ("images/products/suit-plume-be-hai-hang-khuy-quan.webp", "Cận cạp quần màu be: đai cài khuy, ly quần và túi chéo khâu tay"),
                 ]},
             ],
         },
@@ -397,6 +401,7 @@ PRODUCTS = {
                 {"name": "Nâu đậm", "hex": "#3c302d", "group": "Nâu", "images": [
                     ("images/products/suit-plume-nau-dam-len-lua-1.webp", "Bộ suit nâu đậm len pha lụa, hai khuy"),
                     ("images/products/suit-plume-nau-dam-len-lua-2.webp", "Cận ve áo và túi ngực của suit nâu đậm"),
+                    ("images/products/suit-plume-nau-dam-len-lua-quan.webp", "Quần suit nâu đậm len pha lụa, ly quần mở, nhìn từ phía trước"),
                 ]},
             ],
         },

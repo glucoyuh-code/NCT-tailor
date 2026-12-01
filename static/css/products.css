@@ -1035,8 +1035,15 @@
 }
 
 /* bảng: rộng gấp đôi khung, cuộn ngang; thanh cuộn dày màu navy như mẫu */
+.sg__hint {
+  margin-top: 10px;
+  font-size: var(--t-xs);
+  color: var(--stone);
+  opacity: 0.85;
+}
+
 .sg__table-wrap {
-  margin-top: 26px;
+  margin-top: 22px;
   overflow-x: auto;
   scrollbar-width: none;
   cursor: grab;
@@ -1168,4 +1175,145 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sg__backdrop, .sg__panel { transition: none; }
+}
+
+
+/* ================================================================ nút giỏ hàng (trang chi tiết)
+   Mặc định: khung bo tròn nền navy, túi viền sáng rỗng, dấu + nhỏ ở góc.
+   Đã thêm: khung trắng viền navy, túi tô đầy navy, + → ✓ → ♥.
+   Bỏ khỏi giỏ: ♥ vỡ đôi → +, màu trở lại. */
+.pdp-cart {
+  --c-bg: var(--navy);
+  --c-fg: var(--cream);
+  --c-fill: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+.pdp-cart:hover {
+  --c-bg: var(--white);
+  --c-fg: var(--navy);
+}
+
+.pdp-cart.is-added {
+  --c-bg: var(--white);
+  --c-fg: var(--navy);
+  --c-fill: var(--navy);
+}
+
+.pdp-cart.is-added:hover {
+  --c-bg: #f1f1f6;
+}
+
+.pdp-cart:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.pdp-cart__icon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+
+.pdp-cart__bag {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.pdp-cart__bag path:first-child {
+  fill: var(--c-fill);
+  transition: fill 0.35s var(--ease) 0.15s;
+}
+
+/* huy hiệu tròn ở góc túi */
+.pdp-cart__badge {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+.pdp-cart__badge svg {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.pdp-cart .pdp-cart__plus { opacity: 1; }
+.pdp-cart.is-added .pdp-cart__plus,
+.pdp-cart.is-adding .pdp-cart__plus { opacity: 0; }
+.pdp-cart.is-added .pdp-cart__heart { opacity: 1; }
+.pdp-cart__heart path { fill: currentColor; stroke: none; }
+
+.pdp-cart__check path {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+}
+
+/* + → ✓ (vẽ nét) → ♥ (bật ra) */
+.pdp-cart.is-adding .pdp-cart__check {
+  animation: cart-check 0.9s var(--ease) forwards;
+}
+
+.pdp-cart.is-adding .pdp-cart__check path {
+  animation: cart-draw 0.35s var(--ease) forwards;
+}
+
+.pdp-cart.is-adding .pdp-cart__heart {
+  animation: cart-heart 0.5s var(--ease-out) 0.75s both;
+}
+
+.pdp-cart.is-adding .pdp-cart__icon {
+  animation: cart-pop 0.45s var(--ease-out) 0.75s;
+}
+
+/* ♥ vỡ đôi rồi trở lại + */
+.pdp-cart.is-removing .pdp-cart__heart { opacity: 1; }
+.pdp-cart.is-removing .pdp-cart__heart-l { animation: cart-break-l 0.55s var(--ease) forwards; }
+.pdp-cart.is-removing .pdp-cart__heart-r { animation: cart-break-r 0.55s var(--ease) forwards; }
+.pdp-cart.is-removing .pdp-cart__plus { animation: cart-plus-in 0.35s var(--ease-out) 0.5s both; }
+
+@keyframes cart-draw { to { stroke-dashoffset: 0; } }
+@keyframes cart-check { 0% { opacity: 1; } 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.6); } }
+@keyframes cart-heart { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes cart-pop { 50% { transform: scale(1.12); } }
+@keyframes cart-break-l { 30% { transform: rotate(-12deg); } 100% { transform: translate(-4px, 3px) rotate(-35deg); opacity: 0; } }
+@keyframes cart-break-r { 30% { transform: rotate(12deg); } 100% { transform: translate(4px, 3px) rotate(35deg); opacity: 0; } }
+@keyframes cart-plus-in { from { opacity: 0; transform: scale(0.4) rotate(-90deg); } to { opacity: 1; transform: none; } }
+
+.pdp-cart__heart-l, .pdp-cart__heart-r { transform-box: fill-box; transform-origin: 50% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-cart *, .pdp-cart { animation: none !important; transition: none !important; }
 }

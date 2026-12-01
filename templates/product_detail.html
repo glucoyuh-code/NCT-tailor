@@ -73,8 +73,19 @@
       <button type="button" class="pdp2__link pdp2__link--right" data-size-guide aria-haspopup="dialog" aria-controls="size-guide">Hướng dẫn đo kích cỡ</button>
 
       <div class="pdp2__actions">
-        {# Đích đến của nút sẽ cập nhật sau; tạm thời mở trang Liên hệ #}
-        <a class="pdp-btn pdp-btn--solid" href="{% url 'contact' %}" data-contact>Liên hệ với Chuyên viên tư vấn</a>
+        {# Thêm / bỏ khỏi giỏ: + → ✓ → ♥ (thêm), ♥ vỡ → + (bỏ). Lưu trong trình duyệt: localStorage "nct.cart" #}
+        <button type="button" class="pdp-cart" data-cart data-slug="{{ product.slug }}" data-name="{{ product.name }}"
+                aria-pressed="false" aria-label="Thêm vào giỏ hàng">
+          <span class="pdp-cart__icon" aria-hidden="true">
+            <svg class="pdp-cart__bag" viewBox="0 0 24 24"><path d="M5.25 8.25h13.5l-1.1 12H6.35z"/><path class="pdp-cart__handle" d="M8.75 8.25V7a3.25 3.25 0 0 1 6.5 0v1.25"/></svg>
+            <span class="pdp-cart__badge">
+              <svg class="pdp-cart__plus" viewBox="0 0 12 12"><path d="M6 2.5v7M2.5 6h7"/></svg>
+              <svg class="pdp-cart__check" viewBox="0 0 12 12"><path d="M2.6 6.3l2.2 2.2 4.6-4.8"/></svg>
+              <svg class="pdp-cart__heart" viewBox="0 0 12 12"><path class="pdp-cart__heart-l" d="M6 10.2 2.2 6.6A2.3 2.3 0 0 1 6 3.6z"/><path class="pdp-cart__heart-r" d="M6 10.2l3.8-3.6A2.3 2.3 0 0 0 6 3.6z"/></svg>
+            </span>
+          </span>
+          <span class="pdp-cart__text" data-cart-text>Thêm vào giỏ hàng</span>
+        </button>
         <div class="pdp2__actions-row">
           <a class="pdp-btn" href="{% url 'appointment' %}">Đặt lịch may đo</a>
           {% if product.tryon %}
@@ -161,6 +172,7 @@
             {% endfor %}
           </select>
         </label>
+        <p class="sg__hint">Bảng dưới là số đo cơ thể tương ứng với kích cỡ bạn chọn.</p>
 
         <div class="sg__table-wrap" tabindex="0" aria-label="Bảng số đo, cuộn ngang để xem hết">
           <table class="sg__table">

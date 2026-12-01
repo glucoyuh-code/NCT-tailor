@@ -253,4 +253,48 @@
       s.dispatchEvent(new Event("change"));
     }
   });
+
+  /* ---------- giỏ hàng: thêm / bỏ sản phẩm (lưu trong trình duyệt) */
+  var cartBtn = root.querySelector("[data-cart]");
+  if (cartBtn) {
+    var CART_KEY = "nct.cart";
+    var readCart = function () {
+      try { return JSON.parse(window.localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
+    };
+    var writeCart = function (items) {
+      try { window.localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { /* bị chặn lưu trữ */ }
+      document.dispatchEvent(new CustomEvent("nct:cart", { detail: items }));
+    };
+    var slug = cartBtn.getAttribute("data-slug");
+    var text = cartBtn.querySelector("[data-cart-text]");
+    var render = function (added) {
+      cartBtn.classList.toggle("is-added", added);
+      cartBtn.setAttribute("aria-pressed", added ? "true" : "false");
+      var label = added ? "Đã thêm vào giỏ hàng" : "Thêm vào giỏ hàng";
+      cartBtn.setAttribute("aria-label", added ? "Bỏ khỏi giỏ hàng" : "Thêm vào giỏ hàng");
+      if (text) text.textContent = label;
+    };
+    var inCart = function () { return readCart().some(function (i) { return i.slug === slug; }); };
+    render(inCart());
+
+    var timer = null;
+    cartBtn.addEventListener("click", function () {
+      var items = readCart();
+      var adding = !items.some(function (i) { return i.slug === slug; });
+      if (adding) {
+        var picked = root.querySelector("[data-size-option][aria-selected=true]");
+        items.push({ slug: slug, name: cartBtn.getAttribute("data-name"),
+                     size: picked ? picked.getAttribute("data-size-option") : null, addedAt: Date.now() });
+      } else {
+        items = items.filter(function (i) { return i.slug !== slug; });
+      }
+      writeCart(items);
+      clearTimeout(timer);
+      cartBtn.classList.remove("is-adding", "is-removing");
+      void cartBtn.offsetWidth;  // chạy lại animation khi bấm liên tục
+      cartBtn.classList.add(adding ? "is-adding" : "is-removing");
+      render(adding);
+      timer = setTimeout(function () { cartBtn.classList.remove("is-adding", "is-removing"); }, 1300);
+    });
+  }
 })();
