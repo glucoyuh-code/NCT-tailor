@@ -109,7 +109,8 @@
         if (sw && !sw.classList.contains("is-active")) sw.click();
       }
     });
-    root.querySelector("[data-count]").textContent = shown;
+    var countEl = root.querySelector("[data-count]");
+    if (countEl) countEl.textContent = shown;
     root.querySelector("[data-none]").hidden = shown > 0;
     badge.hidden = !picked.length;
     badge.textContent = picked.length ? "(" + picked.length + ")" : "";

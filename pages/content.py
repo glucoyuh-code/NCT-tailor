@@ -391,7 +391,7 @@ PRODUCTS = {
             ],
         },
         {
-            "name": "Iride dark brown wool and silk Plume suit",
+            "name": "Suit Plume Iride Màu Nâu Đậm, Len và Lụa",
             "slug": "suit-plume-nau-dam-len-lua",
             "colors": [
                 {"name": "Nâu đậm", "hex": "#3c302d", "group": "Nâu", "images": [
@@ -420,9 +420,35 @@ PRODUCTS = {
                 ]},
             ],
         },
+        {
+            "name": "Suit Brunico Essential Màu Xanh Midnight, Vải Gabardine Len Super 160's",
+            "slug": "suit-brunico-essential-xanh-midnight",
+            "colors": [
+                {"name": "Xanh midnight", "hex": "#1c1f2e", "group": "Xanh dương", "images": [
+                    ("images/products/suit-brunico-essential-xanh-midnight-1.webp", "Bộ suit xanh midnight trơn vải gabardine, hai khuy"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico Kẻ Ô Cửa Sổ Màu Xám, Len Super 160's và Lụa",
+            "slug": "suit-brunico-xam-ke-o-cua-so",
+            "colors": [
+                {"name": "Xám kẻ ô", "hex": "#55574f", "group": "Xám", "images": [
+                    ("images/products/suit-brunico-xam-ke-o-cua-so-1.webp", "Bộ suit xám kẻ ô cửa sổ, hai khuy"),
+                ]},
+            ],
+        },
+        {
+            "name": "Suit Brunico Xanh Navy Kẻ Carô, Len Escorial",
+            "slug": "suit-brunico-navy-ke-caro",
+            "colors": [
+                {"name": "Navy kẻ carô", "hex": "#262838", "group": "Xanh dương", "images": [
+                    ("images/products/suit-brunico-navy-ke-caro-1.webp", "Bộ suit xanh navy kẻ carô, hai khuy"),
+                ]},
+            ],
+        },
     ],
 }
-
 # Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
 COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
 
