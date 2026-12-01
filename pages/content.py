@@ -412,6 +412,7 @@ PRODUCTS = {
                 {"name": "Xám", "hex": "#5a595a", "group": "Xám", "images": [
                     ("images/products/suit-brunico-xam-sharkskin-1.webp", "Bộ suit xám vân sharkskin, hai khuy"),
                     ("images/products/suit-brunico-xam-sharkskin-2.webp", "Cận ve áo và túi ngực của suit xám"),
+                    ("images/products/suit-brunico-xam-sharkskin-quan.webp", "Quần suit xám sharkskin nhìn từ phía sau, túi sau cài khuy"),
                 ]},
             ],
         },
@@ -422,6 +423,7 @@ PRODUCTS = {
                 {"name": "Xám than", "hex": "#26282c", "group": "Đen", "images": [
                     ("images/products/suit-brunico-xam-than-xuong-ca-1.webp", "Bộ suit xám than vân xương cá, hai khuy"),
                     ("images/products/suit-brunico-xam-than-xuong-ca-2.webp", "Cận ve áo và túi ngực của suit xám than"),
+                    ("images/products/suit-brunico-xam-than-xuong-ca-quan.webp", "Quần suit xám than xương cá nhìn từ phía sau"),
                 ]},
             ],
         },
@@ -431,6 +433,7 @@ PRODUCTS = {
             "colors": [
                 {"name": "Xanh midnight", "hex": "#1c1f2e", "group": "Xanh dương", "images": [
                     ("images/products/suit-brunico-essential-xanh-midnight-1.webp", "Bộ suit xanh midnight trơn vải gabardine, hai khuy"),
+                    ("images/products/suit-brunico-essential-xanh-midnight-quan.webp", "Quần suit xanh midnight trơn nhìn từ phía sau, gấu lật"),
                 ]},
             ],
         },
@@ -440,6 +443,7 @@ PRODUCTS = {
             "colors": [
                 {"name": "Xám kẻ ô", "hex": "#55574f", "group": "Xám", "images": [
                     ("images/products/suit-brunico-xam-ke-o-cua-so-1.webp", "Bộ suit xám kẻ ô cửa sổ, hai khuy"),
+                    ("images/products/suit-brunico-xam-ke-o-cua-so-quan.webp", "Quần suit xám kẻ ô cửa sổ nhìn từ phía sau"),
                 ]},
             ],
         },
@@ -449,6 +453,7 @@ PRODUCTS = {
             "colors": [
                 {"name": "Navy kẻ carô", "hex": "#262838", "group": "Xanh dương", "images": [
                     ("images/products/suit-brunico-navy-ke-caro-1.webp", "Bộ suit xanh navy kẻ carô, hai khuy"),
+                    ("images/products/suit-brunico-navy-ke-caro-quan.webp", "Quần suit xanh navy kẻ carô nhìn từ phía sau, gấu lật"),
                 ]},
             ],
         },

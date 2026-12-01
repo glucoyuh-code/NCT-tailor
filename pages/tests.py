@@ -155,9 +155,9 @@ class SizeGuidePriceStockTests(TestCase):
                 self.assertEqual(sum(r["qty"] for r in rows), sum(stock.values()))
 
 
-    def test_trouser_photos_added_to_first_five_suits(self):
+    def test_every_suit_has_trouser_photo(self):
         from .content import PRODUCTS
 
         for i, p in enumerate(PRODUCTS["suits"]):
             srcs = [src for src, _ in p["colors"][0]["images"]]
-            self.assertEqual(any(s.endswith("-quan.webp") for s in srcs), i < 5, p["slug"])
+            self.assertTrue(any(s.endswith("-quan.webp") for s in srcs), p["slug"])
