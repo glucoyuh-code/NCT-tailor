@@ -96,7 +96,7 @@ class ProductPagesTests(TestCase):
     def test_detail_page(self):
         r = self.client.get(reverse("suit_detail", args=["suit-do-ruou-xuong-ca"]))
         html = r.content.decode()
-        for snippet in ("RA9U23OEA115100", "Giá liên hệ", "Chọn kích cỡ", 'data-size-option="48"',
+        for snippet in ("RA9U23OEA115100", "12.900.000 ₫", 'data-price-vnd="12900000"', "Chọn kích cỡ", 'data-size-option="48"',
                         "Hướng dẫn đo kích cỡ", "Liên hệ với Chuyên viên tư vấn", "Xem thêm",
                         "Hướng dẫn chăm sóc sản phẩm", "Ủi ở nhiệt độ tối đa 110°C.",
                         "Tình trạng còn hàng", "Chính sách giao hàng và đổi hàng",
@@ -120,3 +120,36 @@ class ProductPagesTests(TestCase):
         self.assertEqual([b["type"] for b in blocks], ["p", "heading", "list", "label"])
         self.assertEqual(blocks[2]["items"], ["Một", "Hai"])
         self.assertEqual(format_price(59500000), "59.500.000 ₫")
+
+
+class SizeGuidePriceStockTests(TestCase):
+    def test_size_guide_dialog_on_detail_page(self):
+        r = self.client.get(reverse("suit_detail", args=["suit-navy-ke-o-chim"]))
+        html = r.content.decode()
+        for snippet in ('role="dialog"', "Hướng dẫn về kích cỡ", "data-sg-system", "data-sg-size",
+                        "NCT 50 / VIỆT NAM 50 / QUỐC TẾ L", 'data-label-uk="NCT 50 / UK 40 / INTERNATIONAL L"',
+                        "Cách đo", "size-guide-figure.webp", "1. Chiều rộng vai:", "5. Chiều dài tay áo:",
+                        "trả sản phẩm miễn phí", 'aria-label="Đóng hướng dẫn kích cỡ"'):
+            self.assertIn(snippet, html)
+        # mỗi size của ô "Kích cỡ" đều có một dòng trong bảng
+        for size in ("44", "50", "58"):
+            self.assertIn(f'data-size-option="{size}"', html)
+            self.assertIn(f'data-sg-row="{size}"', html)
+
+    def test_chart_values(self):
+        from .product_details import size_chart
+
+        row = {r["size"]: r for r in size_chart()}["50"]
+        self.assertEqual(row["values"][2], '100 cm - 39.4"')   # ngực = size × 2
+
+    def test_every_suit_has_price_and_stock_at_most_five(self):
+        from .content import PRODUCTS
+        from .product_details import PRICING, get_details
+
+        for p in PRODUCTS["suits"]:
+            with self.subTest(p["slug"]):
+                price, stock = PRICING[p["slug"]]
+                self.assertGreater(price, 0)
+                self.assertLessEqual(sum(stock.values()), 5)
+                rows = get_details(p["slug"])["stock_rows"]
+                self.assertEqual(sum(r["qty"] for r in rows), sum(stock.values()))

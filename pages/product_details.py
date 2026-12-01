@@ -15,6 +15,77 @@ TỒN KHO: CHƯA CÓ SỐ THẬT → để None, trang hiện "Vui lòng liên h
 
 SUIT_SIZES = ["44", "46", "48", "50", "52", "54", "56", "58"]
 
+# ---------------------------------------------------------------- bảng kích cỡ suit
+# Size NCT = size châu Âu/Ý (44–58) = một nửa vòng ngực cơ thể tính bằng cm.
+# UK/US: vòng ngực theo inch = size EU − 10 (50 → 40). Chữ: 46 S, 48 M, 50 L…
+# Số đo CƠ THỂ (không phải số đo áo), đã làm tròn — thợ sẽ đo lại khi may.
+LETTER = {"44": "XS", "46": "S", "48": "M", "50": "L", "52": "XL", "54": "XXL", "56": "3XL", "58": "4XL"}
+
+SIZE_SYSTEMS = [
+    # (mã, tên hiển thị, nhãn size theo hệ đó)
+    ("VN", "VIỆT NAM", lambda eu: f"NCT {eu} / VIỆT NAM {eu} / QUỐC TẾ {LETTER[eu]}"),
+    ("EU", "ITALY / EU", lambda eu: f"NCT {eu} / ITALY {eu} / INTERNATIONAL {LETTER[eu]}"),
+    ("UK", "UK", lambda eu: f"NCT {eu} / UK {int(eu) - 10} / INTERNATIONAL {LETTER[eu]}"),
+    ("US", "USA", lambda eu: f"NCT {eu} / USA {int(eu) - 10}R / INTERNATIONAL {LETTER[eu]}"),
+]
+
+# Quốc gia đang chọn trên website → hệ size mặc định trong bảng
+COUNTRY_TO_SYSTEM = {"VN": "VN", "GB": "UK", "US": "US"}
+
+
+def _cm_in(cm):
+    return f"{cm:g} cm - {cm / 2.54:.1f}\""
+
+
+def size_chart(sizes=SUIT_SIZES):
+    """Mỗi size: vai, dài tay, ngực, eo, hông (cm - inch)."""
+    rows = []
+    for eu in sizes:
+        n = int(eu)
+        chest = n * 2
+        rows.append({
+            "size": eu,
+            "labels": {code: label(eu) for code, _, label in SIZE_SYSTEMS},
+            "values": [
+                _cm_in(round(43 + (n - 44) * 0.6, 1)),   # vai
+                _cm_in(round(62 + (n - 44) * 0.5, 1)),   # dài tay
+                _cm_in(chest),                             # ngực
+                _cm_in(chest - 14),                        # eo
+                _cm_in(chest + 2),                         # hông
+            ],
+        })
+    return rows
+
+
+SIZE_COLUMNS = ["Vai", "Dài tay", "Ngực", "Eo", "Hông"]
+
+MEASURE_STEPS = [
+    ("Chiều rộng vai", "Kéo thước dây thẳng để đo khoảng cách giữa hai điểm đầu của hai bên vai, trên xương bả vai một chút."),
+    ("Ngực", "Vòng thước dây qua lưng, luồn dưới cánh tay và quanh vùng xương ức rộng nhất của bạn, lưu ý giữ thước nằm ngang. Nên giữ thước ôm sát cơ thể nhưng không quá chặt."),
+    ("Eo", "Vòng thước dây quanh vòng eo tự nhiên của bạn, tại vùng eo nhỏ nhất. Nên đặt thước sát cơ thể nhưng không nên quá chặt."),
+    ("Hông", "Vòng thước dây quanh vùng hông đầy đặn nhất của bạn."),
+    ("Chiều dài tay áo", "Giữ tay thẳng ở một bên cơ thể, đo khoảng cách từ điểm nối giữa vai và cánh tay xuống mu bàn tay, ở gốc ngón tay cái."),
+]
+
+# Dòng cuối bảng size (CHÍNH SÁCH: tiệm xác nhận lại trước khi công bố)
+SIZE_GUIDE_NOTE = "Chúng tôi cho phép trả sản phẩm miễn phí và thu hồi sản phẩm trên toàn thế giới."
+
+# ---------------------------------------------------------------- giá & tồn kho
+# GIÁ TẠM ĐỊNH (VND) theo chất liệu — tiệm điều chỉnh lại. Giá đổi tiền tệ: static/js/product.js.
+# TỒN KHO TẠM ĐỊNH: tổng mỗi sản phẩm luôn ≤ 5 bộ.
+PRICING = {
+    "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
+    "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
+    "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
+    "suit-plume-be-hai-hang-khuy":        (11_500_000, {"50": 1, "52": 1}),
+    "suit-plume-nau-dam-len-lua":         (13_900_000, {"48": 1, "50": 1}),
+    "suit-brunico-xam-sharkskin":         (14_500_000, {"48": 1, "50": 2, "54": 1}),
+    "suit-brunico-xam-than-xuong-ca":     (10_900_000, {"46": 1, "48": 1, "50": 1, "52": 1, "54": 1}),
+    "suit-brunico-essential-xanh-midnight": (9_900_000, {"48": 2, "50": 2, "52": 1}),
+    "suit-brunico-xam-ke-o-cua-so":       (13_500_000, {"50": 1, "52": 1}),
+    "suit-brunico-navy-ke-caro":          (14_900_000, {"48": 1, "50": 1, "56": 1}),
+}
+
 HEADINGS = {"Áo Jacket", "Áo blazer", "Quần", "Chất liệu & Xuất xứ"}
 
 CARE_GUIDE = {
@@ -273,7 +344,10 @@ def format_price(value):
 
 
 def get_details(slug):
-    data = DETAILS.get(slug, {})
+    data = dict(DETAILS.get(slug, {}))
+    if slug in PRICING:
+        data.setdefault("price", PRICING[slug][0])
+        data.setdefault("stock", PRICING[slug][1])
     return {
         "code": data.get("code", ""),
         "price": format_price(data.get("price")),
@@ -284,4 +358,12 @@ def get_details(slug):
         ),
         "description": parse_description(data.get("description", "")),
         "care": CARE_GUIDE,
+        "price_vnd": data.get("price"),
+        "size_guide": {
+            "systems": [(code, name) for code, name, _ in SIZE_SYSTEMS],
+            "columns": SIZE_COLUMNS,
+            "rows": size_chart(data.get("sizes", SUIT_SIZES)),
+            "steps": MEASURE_STEPS,
+            "note": SIZE_GUIDE_NOTE,
+        },
     }

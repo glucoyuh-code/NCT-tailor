@@ -207,6 +207,8 @@
       writeStore(window.localStorage, STORE_KEY, JSON.stringify(choice));
       renderSummary();
       document.documentElement.setAttribute("data-locale", choice.country + "-" + choice.language);
+      // Báo cho các trang khác (giá theo tiền tệ, hệ size…) cập nhật ngay
+      document.dispatchEvent(new CustomEvent("nct:locale", { detail: choice }));
       closeLocale();
     });
 

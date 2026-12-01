@@ -37,7 +37,7 @@
 
       {% if product.code %}<p class="pdp2__code">{{ product.code }}</p>{% endif %}
       <h1 class="pdp2__name">{{ product.name }}</h1>
-      <p class="pdp2__price">{% if product.price %}{{ product.price }}{% else %}Giá liên hệ{% endif %}</p>
+      <p class="pdp2__price"{% if product.price_vnd %} data-price-vnd="{{ product.price_vnd }}"{% endif %}>{% if product.price %}{{ product.price }}{% else %}Giá liên hệ{% endif %}</p>
 
       {# Màu: ảnh thu nhỏ từng phiên bản màu; chọn ảnh → đổi tên màu + bộ ảnh bên trái #}
       <div class="pdp2__row pdp2__row--color">
@@ -70,8 +70,7 @@
         </ul>
       </div>
 
-      {# Bảng size: sẽ làm sau (cửa sổ trên cùng trang) #}
-      <button type="button" class="pdp2__link pdp2__link--right" data-size-guide>Hướng dẫn đo kích cỡ</button>
+      <button type="button" class="pdp2__link pdp2__link--right" data-size-guide aria-haspopup="dialog" aria-controls="size-guide">Hướng dẫn đo kích cỡ</button>
 
       <div class="pdp2__actions">
         {# Đích đến của nút sẽ cập nhật sau; tạm thời mở trang Liên hệ #}
@@ -133,6 +132,71 @@
       </div>
     </div>
   </div>
+
+  {# ------------------------------------------------ cửa sổ Hướng dẫn về kích cỡ (mở ngay trên trang) #}
+  {% with g=product.size_guide %}
+  <div class="sg" id="size-guide" role="dialog" aria-modal="true" aria-labelledby="sg-title" hidden data-sg>
+    <div class="sg__backdrop" data-sg-close></div>
+    <div class="sg__panel">
+      <header class="sg__head">
+        <h2 class="sg__title" id="sg-title">Hướng dẫn về kích cỡ</h2>
+        <button type="button" class="sg__close" data-sg-close aria-label="Đóng hướng dẫn kích cỡ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>
+        </button>
+      </header>
+
+      <div class="sg__body">
+        <label class="sg__field">
+          <span class="sr-only">Chọn quốc gia</span>
+          <select data-sg-system aria-label="Chọn quốc gia">
+            {% for code, name in g.systems %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+
+        <label class="sg__field">
+          <span class="sr-only">Chọn kích cỡ/kích thước</span>
+          <select data-sg-size aria-label="Chọn kích cỡ/kích thước">
+            {% for row in g.rows %}
+              <option value="{{ row.size }}"{% for code, label in row.labels.items %} data-label-{{ code|lower }}="{{ label }}"{% endfor %}{% if row.size == "50" %} selected{% endif %}>{{ row.labels.VN }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div class="sg__table-wrap" tabindex="0" aria-label="Bảng số đo, cuộn ngang để xem hết">
+          <table class="sg__table">
+            <thead>
+              <tr><th colspan="{{ g.columns|length }}" class="sg__table-cap">Kích cỡ</th></tr>
+              <tr>{% for c in g.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+              {% for row in g.rows %}
+                <tr data-sg-row="{{ row.size }}"{% if row.size != "50" %} hidden{% endif %}>
+                  {% for v in row.values %}<td>{{ v }}</td>{% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="sg__track" aria-hidden="true" data-sg-track><span></span></div>
+
+        <h3 class="sg__h">Cách đo</h3>
+        <p class="sg__text">Để chọn đúng cỡ trang phục, bạn nên dùng thước dây để đo các chỉ số sau. Bạn có thể nhờ người khác đo giúp nếu cần thiết.</p>
+        <img class="sg__figure" src="{% static 'images/size-guide-figure.webp' %}" alt="Hình người với 5 vị trí đo: 1 vai, 2 ngực, 3 eo, 4 hông, 5 dài tay" loading="lazy" decoding="async">
+
+        <ol class="sg__steps">
+          {% for title, text in g.steps %}
+            <li><p class="sg__step-title">{{ forloop.counter }}. {{ title }}:</p><p class="sg__text">{{ text }}</p></li>
+          {% endfor %}
+        </ol>
+
+        <p class="sg__note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 7.5 12 3.75l8.25 3.75v9L12 20.25l-8.25-3.75z"/><path d="M3.75 7.5 12 11.25l8.25-3.75M12 11.25v9"/></svg>
+          <span>{{ g.note }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
 </article>
 {% endblock %}
 
