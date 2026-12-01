@@ -64,7 +64,7 @@
     toggles.forEach(function (t) {
       if (t === except) return;
       t.setAttribute("aria-expanded", "false");
-      document.getElementById(t.getAttribute("aria-controls")).hidden = true;
+      var pane = document.getElementById(t.getAttribute("aria-controls")); if (pane) pane.hidden = true;
     });
   }
   toggles.forEach(function (t) {
@@ -73,7 +73,7 @@
       closeMenus(t);
       setFilter(false);
       t.setAttribute("aria-expanded", open ? "true" : "false");
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !open;
+      var pane = document.getElementById(t.getAttribute("aria-controls")); if (pane) pane.hidden = !open;
     });
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".plp__menu")) closeMenus(); });
