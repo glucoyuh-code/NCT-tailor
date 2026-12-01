@@ -74,6 +74,7 @@ SIZE_GUIDE_NOTE = "Chúng tôi cho phép trả sản phẩm miễn phí và thu 
 # GIÁ TẠM ĐỊNH (VND) theo chất liệu — tiệm điều chỉnh lại. Giá đổi tiền tệ: static/js/product.js.
 # TỒN KHO TẠM ĐỊNH: tổng mỗi sản phẩm luôn ≤ 5 bộ.
 PRICING = {
+    "blazer-virgilio-trang-barathea":     (16_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -86,7 +87,7 @@ PRICING = {
     "suit-brunico-navy-ke-caro":          (14_900_000, {"48": 1, "50": 1, "56": 1}),
 }
 
-HEADINGS = {"Áo Jacket", "Áo blazer", "Quần", "Chất liệu & Xuất xứ"}
+HEADINGS = {"Áo Jacket", "Áo blazer", "Quần", "Chất liệu & Xuất xứ", "Thông tin sản phẩm"}
 
 CARE_GUIDE = {
     "intro": "Để duy trì phom dáng, chất liệu và độ bền của bộ suit, quý khách vui lòng lưu ý các hướng dẫn bảo quản sau:",
@@ -124,6 +125,27 @@ _BRUNICO_TROUSERS = """Quần:
 * Vòng đùi: 34,5 cm."""
 
 DETAILS = {
+    # ---- Vest cưới
+    "blazer-virgilio-trang-barathea": {
+        "code": "REQV0MP6A0M9000",
+        "description": """Áo blazer Virgilio màu trắng được chế tác từ vải len Barathea Super 160's, nổi bật với ve áo nhọn (peak lapel), túi áo và nút áo bằng lụa tương phản. Thiết kế được lót hoàn toàn bên trong, thể hiện những chi tiết đặc trưng của dòng blazer dành cho trang phục dạ tiệc. Sự kết hợp giữa nét thanh lịch cổ điển và những chi tiết hiện đại tạo nên phong cách tinh tế cho mẫu áo.
+Được đặt tên theo nhà thơ La Mã cổ đại, mẫu blazer Virgilio đánh dấu kỷ niệm 75 năm thành lập Maison, tôn vinh tay nghề chế tác và giá trị thẩm mỹ vượt thời gian.
+Thông tin sản phẩm
+* Mã sản phẩm: REQV0MP6A0M9000
+* Mã tham chiếu: 814337781
+* Ve áo nhọn (Peak lapels)
+* Ve áo, túi áo và nút áo bằng lụa tương phản
+* 1 túi ngực
+* 2 túi ngoài viền bằng lụa (jet silk pockets)
+* 2 túi dọc bên trong
+* 2 đường xẻ phía sau
+* Lót toàn bộ bên trong
+* Chiều dài áo: 76 cm
+* Khoảng cách giữa hai điểm vai: 46,4 cm, đo trên size 50
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",

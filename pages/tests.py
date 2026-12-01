@@ -82,8 +82,18 @@ class ProductPagesTests(TestCase):
         for cat in ("shirts", "weddings", "vests", "trousers", "accessories"):
             self.assertGreaterEqual(home.count(f'href="{reverse(cat)}"'), 2)
 
-    def test_empty_category_shows_update_notice(self):
+    def test_wedding_product(self):
         r = self.client.get(reverse("weddings"))
+        self.assertEqual(r.content.decode().count('class="pcard"'), 1)
+        url = reverse("wedding_detail", args=["blazer-virgilio-trang-barathea"])
+        self.assertContains(r, f'href="{url}"')
+        d = self.client.get(url)
+        for snippet in ("REQV0MP6A0M9000", "16.900.000 ₫", "Thông tin sản phẩm", "Vest cưới", "data-sg-size", "data-cart"):
+            self.assertContains(d, snippet)
+        self.assertNotContains(d, "Thử đồ ảo (demo)")
+
+    def test_empty_category_shows_update_notice(self):
+        r = self.client.get(reverse("shirts"))
         self.assertContains(r, "Bộ sưu tập đang được cập nhật")
         self.assertNotContains(r, 'class="pcard"')
 

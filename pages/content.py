@@ -459,6 +459,20 @@ PRODUCTS = {
         },
     ],
 }
+# Vest cưới: mỗi sản phẩm là một bộ (áo + quần)
+PRODUCTS["weddings"] = [
+    {
+        "name": "Áo blazer Virgilio màu trắng bằng len Barathea Super 160's",
+        "slug": "blazer-virgilio-trang-barathea",
+        "colors": [
+            {"name": "Trắng ngà", "hex": "#f1ede2", "group": "Trắng", "images": [
+                ("images/products/blazer-virgilio-trang-barathea-1.webp", "Áo blazer Virgilio trắng ngà, ve nhọn bằng lụa, một khuy"),
+                ("images/products/blazer-virgilio-trang-barathea-2.webp", "Người mẫu mặc blazer Virgilio trắng với quần đen và nơ đen"),
+            ]},
+        ],
+    },
+]
+
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
     PRODUCTS.setdefault(_cat, [])  # chưa có sản phẩm: trang danh sách hiện "đang cập nhật"
 
@@ -475,7 +489,7 @@ CATEGORIES = {
 }
 
 # Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
-COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
+COLOR_GROUPS = ["Đen", "Trắng", "Xanh dương", "Nâu", "Xám", "Tím"]
 
 # ---------------------------------------------------------------- đặt lịch
 
