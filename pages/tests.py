@@ -64,3 +64,59 @@ class PublicBookingApiTests(TestCase):
         r = self.client.get(reverse("appointment"))
         self.assertContains(r, "data-check-url")
         self.assertContains(r, reverse("services"))
+
+
+class ProductPagesTests(TestCase):
+    """Trang danh sách theo danh mục + trang chi tiết sản phẩm."""
+
+    def test_category_pages_and_header_links(self):
+        from . import content
+
+        for cat, info in content.CATEGORIES.items():
+            with self.subTest(cat):
+                r = self.client.get(reverse(cat))
+                self.assertEqual(r.status_code, 200)
+                self.assertContains(r, f"<h1 class=\"sr-only\">{info['title']}</h1>", html=False)
+        home = self.client.get(reverse("home")).content.decode()
+        # Header (Shirts/Weddings) và menu (Áo sơ mi/Vest cưới) cùng trỏ một trang
+        for cat in ("shirts", "weddings", "vests", "trousers", "accessories"):
+            self.assertGreaterEqual(home.count(f'href="{reverse(cat)}"'), 2)
+
+    def test_empty_category_shows_update_notice(self):
+        r = self.client.get(reverse("weddings"))
+        self.assertContains(r, "Bộ sưu tập đang được cập nhật")
+        self.assertNotContains(r, 'class="pcard"')
+
+    def test_suit_listing_has_ten_products_without_visible_count(self):
+        r = self.client.get(reverse("suits"))
+        self.assertEqual(r.content.decode().count('class="pcard"'), 10)
+        self.assertNotContains(r, "sản phẩm</p>")
+        self.assertContains(r, "Suit Plume Iride Màu Nâu Đậm, Len và Lụa")
+
+    def test_detail_page(self):
+        r = self.client.get(reverse("suit_detail", args=["suit-do-ruou-xuong-ca"]))
+        html = r.content.decode()
+        for snippet in ("RA9U23OEA115100", "Giá liên hệ", "Chọn kích cỡ", 'data-size-option="48"',
+                        "Hướng dẫn đo kích cỡ", "Liên hệ với Chuyên viên tư vấn", "Xem thêm",
+                        "Hướng dẫn chăm sóc sản phẩm", "Ủi ở nhiệt độ tối đa 110°C.",
+                        "Tình trạng còn hàng", "Chính sách giao hàng và đổi hàng",
+                        "Thử đồ ảo (demo)", "Phom quần Theta"):
+            self.assertIn(snippet, html)
+
+    def test_all_suits_have_code_and_description(self):
+        from .content import PRODUCTS
+
+        for p in PRODUCTS["suits"]:
+            with self.subTest(p["slug"]):
+                r = self.client.get(reverse("suit_detail", args=[p["slug"]]))
+                self.assertEqual(r.status_code, 200)
+                self.assertContains(r, "Xuất xứ")
+                self.assertContains(r, 'class="pdp2__code"')
+
+    def test_description_parser(self):
+        from .product_details import format_price, parse_description
+
+        blocks = parse_description("Đoạn.\nÁo blazer:\n* Một\n* Hai\nChất liệu: 100% len.")
+        self.assertEqual([b["type"] for b in blocks], ["p", "heading", "list", "label"])
+        self.assertEqual(blocks[2]["items"], ["Một", "Hai"])
+        self.assertEqual(format_price(59500000), "59.500.000 ₫")

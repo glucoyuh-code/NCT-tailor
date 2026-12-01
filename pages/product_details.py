@@ -1,0 +1,287 @@
+"""
+Thông tin chi tiết từng sản phẩm (trang chi tiết): mã, giá, kích cỡ, tồn kho, mô tả.
+
+Mô tả viết dạng văn bản nhiều dòng, quy ước:
+  - Dòng bắt đầu bằng "* "          → gạch đầu dòng.
+  - Dòng kết thúc bằng ":" hoặc là tiêu đề ngắn (trong HEADINGS) → tiêu đề nhóm.
+  - "Nhãn: nội dung" (Chất liệu:, Xuất xứ:, Mã sản phẩm:) → dòng có nhãn in đậm.
+  - Dòng còn lại                     → đoạn văn.
+Chỉ ~3 dòng đầu hiển thị sẵn; phần còn lại mở bằng "Xem thêm".
+
+GIÁ: chưa có → để None, trang hiện "Giá liên hệ". Điền số nguyên VND, ví dụ 59500000.
+TỒN KHO: CHƯA CÓ SỐ THẬT → để None, trang hiện "Vui lòng liên hệ để kiểm tra".
+         Điền số theo từng size, ví dụ {"48": 2, "50": 1}.
+"""
+
+SUIT_SIZES = ["44", "46", "48", "50", "52", "54", "56", "58"]
+
+HEADINGS = {"Áo Jacket", "Áo blazer", "Quần", "Chất liệu & Xuất xứ"}
+
+CARE_GUIDE = {
+    "intro": "Để duy trì phom dáng, chất liệu và độ bền của bộ suit, quý khách vui lòng lưu ý các hướng dẫn bảo quản sau:",
+    "items": [
+        "Không giặt bằng nước.",
+        "Không sử dụng chất tẩy trắng.",
+        "Không sấy bằng máy.",
+        "Ủi ở nhiệt độ tối đa 110°C.",
+        "Ưu tiên giặt khô chuyên dụng, nhẹ nhàng với dung môi Hydrocarbon.",
+        "Lộn trái trang phục trước khi giặt khô để hạn chế ảnh hưởng đến bề mặt vải.",
+        "Sử dụng túi bảo vệ chuyên dụng khi gửi giặt khô.",
+        "Khi ủi, nên ủi mặt trái trang phục và đặt một lớp vải mỏng giữa bàn ủi và vải suit để hạn chế bóng hoặc hư hại bề mặt.",
+        "Sau khi sử dụng, treo suit bằng móc chuyên dụng có phần vai rộng phù hợp, bảo quản nơi thoáng khí, tránh ẩm và ánh nắng trực tiếp.",
+    ],
+}
+
+_BRUNICO_JACKET = """Áo blazer:
+* Phom dáng tiêu chuẩn (Regular fit), với cấu trúc nách áo được thiết kế tạo sự thoải mái khi cử động.
+* Lót toàn bộ thân áo.
+* Ve chữ K (Notch lapels).
+* Hai đường xẻ phía sau.
+* Một túi ngực.
+* Hai túi nắp.
+* Hai túi trong dạng viền.
+* Một túi trong có cài khuy.
+* Đường khâu thủ công tại ve áo, túi và viền lớp lót.
+* Chiều dài áo: 76 cm.
+* Chiều rộng vai: 46,4 cm."""
+
+_BRUNICO_TROUSERS = """Quần:
+* Hai túi bên dạng xéo.
+* Hai túi sau có cài khuy.
+* Đai luồn thắt lưng.
+* Vòng eo: 44 cm.
+* Vòng đùi: 34,5 cm."""
+
+DETAILS = {
+    # 1
+    "suit-do-ruou-xuong-ca": {
+        "code": "RA9U23OEA115100",
+        "description": """Bộ suit Plume Iride màu tím đậm, được chế tác từ chất liệu len Super 160's với phom dáng regular fit. Sản phẩm sở hữu họa tiết sọc tinh tế, hai đường xẻ sau và ve áo notch lapel. Với phong cách hiện đại cùng cấu trúc nhẹ như không, Plume mang đến vẻ thanh lịch tự nhiên và sự thoải mái, linh hoạt trong từng chuyển động.
+Chất liệu Iride nổi bật với hiệu ứng phối màu tinh tế, được tạo nên từ các sợi len có sắc độ tương phản đan xen, tạo nên những sắc thái nhẹ nhàng thay đổi theo ánh sáng. Hiệu ứng thị giác này làm nổi bật vẻ đẹp của chất liệu nhưng vẫn giữ được sự tối giản, tinh tế của trang phục. Một thiết kế kinh điển được tái hiện với nét thanh lịch đương đại, cân bằng giữa hiệu năng, kiểu dáng và tính ứng dụng.
+Mã sản phẩm: RA9U23OEA115100 / 814328110
+Áo Jacket
+* Phom dáng Relaxed Fit
+* Áo jacket cấu trúc nhẹ (Deconstructed), đệm vai mỏng
+* Ve áo Notch Lapel
+* 1 túi ngực
+* 2 túi ngoài có nắp
+* Ve áo và túi được khâu thủ công
+* Nút sừng
+* 2 đường xẻ sau
+* Chiều dài áo: 75 cm
+* Chiều rộng vai: 47,5 cm (đo trên size 50)
+Quần
+* Phom quần Theta
+* Đai quần với vòng luồn thắt lưng truyền thống
+* Ly quần (Pinces)
+* Vòng eo: 45 cm
+* Vòng gối: 25 cm
+* Ống quần: 19 cm (đo trên size 50)
+Chất liệu & Xuất xứ
+* Chất liệu: 100% len
+* Xuất xứ: Việt Nam""",
+    },
+    # 2
+    "suit-nau-hai-hang-khuy": {
+        "code": "RAPZ2COEA052500",
+        "description": """Bộ suit Plume hai hàng khuy bằng vải flannel len Super 150's màu nâu nhạt kẻ sọc dọc, có phom dáng thoải mái (relaxed fit). Áo nổi bật với ve nhọn (peak lapels), hai túi nắp và một túi ngực, tất cả đều được hoàn thiện bằng đường khâu tay tinh tế ở viền. Sự kết hợp giữa họa tiết kẻ sọc cổ điển và độ rủ mềm mại, hiện đại của vải tạo nên vẻ thanh lịch đầy phóng khoáng. Đây là lớp trang phục hoàn thiện lý tưởng cho phong cách ăn mặc tinh tế, tự nhiên và không gò bó.
+Mã sản phẩm: RAPZ2COEA052500 / 814328115
+Áo blazer:
+* Áo hai hàng khuy (Double-breasted).
+* Ve nhọn (Peak lapels).
+* Một túi ngực.
+* Hai túi nắp.
+* Ve áo và túi được hoàn thiện bằng đường khâu tay.
+* Khuy bằng sừng.
+* Hai đường xẻ phía sau.
+* Chiều dài áo: 75 cm.
+* Chiều rộng vai (đo từ điểm vai này đến điểm vai kia): 47,5 cm, đo trên size 50.
+Quần:
+* Phom quần Theta.
+* Đai quần với các vòng luồn thắt lưng cổ điển.
+* Ly quần mở (Opened pinces).
+* Vòng eo: 45 cm.
+* Vòng đùi: 35,5 cm.
+* Chiều rộng ống quần: 19 cm, đo trên size 50.
+Chất liệu: 100% len.
+Xuất xứ: Việt Nam""",
+    },
+    # 3
+    "suit-navy-ke-o-chim": {
+        "code": "RA00DGOAA164100",
+        "description": """Bộ suit Brunico bằng vải len Super 160's màu xanh midnight (xanh navy đậm) họa tiết Glen plaid (kẻ ô Glen), có phom dáng tiêu chuẩn (regular fit). Áo được thiết kế với cấu trúc nách áo thoải mái (eased armhole construction), ve chữ K (notch lapels) và lớp lót hoàn chỉnh, cùng hai đường xẻ phía sau. Quần được trang bị đai luồn thắt lưng, hai túi bên và hai túi sau dạng viền có cài khuy. Ra mắt từ năm 2010, Brunico đã trở thành một thiết kế kinh điển của Brioni. Với phom dáng cổ điển và kỹ thuật hoàn thiện thủ công, bộ suit thể hiện tinh hoa nghệ thuật may đo của Brioni.
+Mã sản phẩm: RA00DGOAA164100 / 813315895
+""" + _BRUNICO_JACKET + """
+* Chiều dài tay áo: 65 cm, đo trên size 50.
+""" + _BRUNICO_TROUSERS + """
+* Chiều rộng ống quần: 20 cm, đo trên size 50.
+Chất liệu: 100% len.
+Xuất xứ: Việt Nam""",
+    },
+    # 4
+    "suit-plume-be-hai-hang-khuy": {
+        "code": "RAPZ15P3B0W3300",
+        "description": """Bộ suit Plume hai hàng khuy bằng len Iride màu be, có phom dáng thoải mái (relaxed fit). Áo blazer được thiết kế theo cấu trúc phi định hình (deconstructed), với lớp đệm vai rất nhẹ, mang lại cảm giác thoải mái và phom dáng mềm mại nhưng vẫn có độ định hình tinh tế. Các đường khâu thủ công dọc phần nách tay và viền lớp lót thể hiện sự tỉ mỉ trong kỹ thuật may đo, trong khi thiết kế hai hàng khuy tạo nên vẻ hiện đại. Quần được thiết kế trên nền phom Theta, với đai luồn thắt lưng cổ điển và ly quần mở, tạo nên đường nét gọn gàng, hiện đại, hài hòa với cấu trúc phóng khoáng của bộ suit.
+Vải Iride nổi bật với sự phối sắc tinh tế, được tạo nên từ các sợi có màu sắc tương phản đan xen, tạo ra những sắc độ nhẹ nhàng thay đổi theo ánh sáng. Hiệu ứng thị giác này làm nổi bật vẻ đẹp của chất liệu mà vẫn giữ được sự thanh lịch tối giản của trang phục. Bộ suit mang tinh thần cổ điển được tái diễn giải bằng nét thanh lịch đương đại, cân bằng giữa tính thẩm mỹ, sự thoải mái và công năng trong thiết kế.
+Mã sản phẩm: RAPZ15P3B0W3300 / 814121979
+Áo blazer:
+* Phom dáng thoải mái (Relaxed fit).
+* Áo hai hàng khuy (Double-breasted).
+* Áo blazer cấu trúc phi định hình (deconstructed), với lớp đệm vai rất nhẹ.
+* Đường khâu thủ công tại phần nách tay và viền lớp lót.
+* Một túi ngực.
+* Hai túi nắp.
+* Chiều dài áo: 75 cm.
+* Chiều rộng vai: 47,5 cm.
+Quần:
+* Phom quần Theta.
+* Đai luồn thắt lưng cổ điển.
+* Ly quần mở.
+* Vòng eo: 45 cm.
+* Vòng đùi: 35,5 cm.
+* Chiều rộng ống quần: 19 cm, đo trên size 50.
+Chất liệu: 100% len.
+Xuất xứ: Việt Nam""",
+    },
+    # 5
+    "suit-plume-nau-dam-len-lua": {
+        "code": "RA9U1WPDA372400",
+        "description": """Bộ suit Plume bằng chất liệu len và lụa Iride màu nâu sẫm, có phom dáng thoải mái (relaxed fit). Áo blazer được thiết kế theo cấu trúc phi định hình (deconstructed), hoàn toàn không có lớp lót, với phần đệm vai rất nhẹ nhằm tăng độ mềm mại, độ rủ tự nhiên và sự thoải mái khi mặc. Hai đường xẻ phía sau hỗ trợ cử động linh hoạt, trong khi các đường khâu thủ công dọc phần nách tay và viền lớp lót thể hiện kỹ thuật may đo tinh tế. Quần được thiết kế trên nền phom Theta, với đai luồn thắt lưng cổ điển và ly quần mở, tạo nên đường nét gọn gàng, hiện đại, hài hòa với cấu trúc phóng khoáng của áo blazer.
+Vải Iride nổi bật với sự phối sắc tinh tế, được tạo nên từ các sợi có màu sắc tương phản đan xen, tạo ra những sắc độ nhẹ nhàng thay đổi theo ánh sáng. Hiệu ứng thị giác này làm nổi bật vẻ đẹp của chất liệu mà vẫn giữ được sự thanh lịch tối giản của trang phục.
+Mã sản phẩm: RA9U1WPDA372400 / 814102424
+Áo blazer:
+* Phom dáng thoải mái (Relaxed fit).
+* Áo blazer cấu trúc phi định hình (deconstructed), với lớp đệm vai rất nhẹ.
+* Đường khâu thủ công tại phần nách tay và viền lớp lót.
+* Một túi ngực.
+* Hai túi nắp.
+* Hai đường xẻ phía sau.
+* Không có lớp lót (Unlined).
+* Chiều rộng vai: 47,5 cm.
+* Chiều dài áo: 75 cm, đo trên size 50.
+Quần:
+* Phom quần Theta.
+* Đai luồn thắt lưng cổ điển.
+* Ly quần mở (Open pleats).
+* Vòng eo: 45 cm.
+* Vòng đùi: 35,5 cm.
+* Chiều rộng ống quần: 19 cm, đo trên size 50.
+Chất liệu:
+* 90% len.
+* 10% lụa.
+Xuất xứ: Việt Nam""",
+    },
+    # 6
+    "suit-brunico-xam-sharkskin": {
+        "code": "RA008VO2A771300",
+        "description": """Bộ suit Brunico bằng len Escorial màu xám, họa tiết sharkskin (vân dệt xương cá mịn/hiệu ứng bề mặt đan chéo), có phom dáng tiêu chuẩn (regular fit). Áo blazer được lót toàn bộ, nổi bật với ve chữ K (notch lapels), cấu trúc nách áo được thiết kế tạo sự thoải mái khi cử động và hai đường xẻ phía sau, kết hợp giữa phom dáng chỉn chu và sự thoải mái khi mặc. Quần được thiết kế với đai luồn thắt lưng, túi bên và hai túi sau dạng viền có cài khuy.
+Ra mắt từ năm 2010, Brunico đã trở thành một thiết kế kinh điển. Với phom dáng cổ điển và kỹ thuật hoàn thiện thủ công, bộ suit thể hiện tinh hoa nghệ thuật may đo của Brioni.
+Mã sản phẩm: RA008VO2A771300 / 814138138
+""" + _BRUNICO_JACKET + """
+* Chiều dài tay áo: 65 cm, đo trên size 50.
+""" + _BRUNICO_TROUSERS + """
+* Chiều rộng ống quần: 20 cm, đo trên size 50.
+Chất liệu: 100% len Escorial.
+Xuất xứ: Việt Nam""",
+    },
+    # 7
+    "suit-brunico-xam-than-xuong-ca": {
+        "code": "RA0034PBA291100",
+        "description": """Bộ suit Brunico bằng vải len Super 150's màu xám than (charcoal grey), họa tiết xương cá (herringbone), có phom dáng tiêu chuẩn (regular fit). Áo blazer được lót toàn bộ, nổi bật với ve chữ K (notch lapels), cấu trúc nách áo được thiết kế tạo sự thoải mái khi cử động và hai đường xẻ phía sau. Quần được thiết kế với đai luồn thắt lưng, hai túi bên và hai túi sau dạng viền có cài khuy.
+Ra mắt từ năm 2010, Brunico đã trở thành một thiết kế kinh điển. Với phom dáng cổ điển và kỹ thuật hoàn thiện thủ công, bộ suit thể hiện tinh hoa nghệ thuật may đo của Brioni.
+Mã sản phẩm: RA0034PBA291100 / 813656410
+""" + _BRUNICO_JACKET + """
+* Chiều dài tay áo: 65 cm, đo trên size 50.
+""" + _BRUNICO_TROUSERS + """
+* Chiều rộng ống quần: 20 cm, đo trên size 50.
+Chất liệu: 100% len.
+Xuất xứ: Việt Nam""",
+    },
+    # 8
+    "suit-brunico-essential-xanh-midnight": {
+        "code": "RA000LP5AMJ0000",
+        "description": """Bộ suit Brunico Essential bằng vải len Super 160’s màu xanh midnight (xanh navy đậm), nổi bật với ve chữ K (notch lapels), thiết kế hai khuy, hai túi nắp và hai đường xẻ phía sau. Ra mắt từ năm 2010, Brunico đã trở thành một thiết kế kinh điển của Brioni. Với phom dáng cổ điển và kỹ thuật chế tác hoàn toàn thủ công, bộ suit thể hiện tinh hoa nghệ thuật may đo của Brioni.
+Mã sản phẩm: RA000LP5AMJ0000 / 807350588
+Áo blazer:
+* Phom dáng tiêu chuẩn (Regular fit), với cấu trúc nách áo được thiết kế tạo sự thoải mái khi cử động (eased armhole construction).
+* Lót toàn bộ thân áo.
+* Hai đường xẻ phía sau.
+* Chiều dài áo: 76 cm.
+* Chiều rộng vai: 46,4 cm.
+* Chiều dài tay áo: 65 cm, đo trên size 50.
+Chất liệu: 100% len Super 160’s.
+Xuất xứ: Việt Nam""",
+    },
+    # 9
+    "suit-brunico-xam-ke-o-cua-so": {
+        "code": "RA005UOCA391400",
+        "description": """Bộ suit Brunico bằng vải len Super 160's pha lụa, màu xám họa tiết ô cửa sổ (window pane). Áo blazer được lót toàn bộ, có phom dáng tiêu chuẩn (regular fit) với cấu trúc nách áo được thiết kế tạo sự thoải mái khi cử động, ve chữ K (notch lapels) và hai đường xẻ phía sau. Áo gồm một túi ngực, hai túi nắp, hai túi trong dạng viền và một túi trong có cài khuy, cùng các đường khâu thủ công tại ve áo, túi và viền lớp lót. Quần được thiết kế với hai túi bên dạng xéo, hai túi sau có cài khuy và đai luồn thắt lưng.
+Ra mắt từ năm 2010, Brunico đã trở thành một thiết kế kinh điển. Với phom dáng cổ điển và kỹ thuật chế tác hoàn toàn thủ công, bộ suit thể hiện tinh hoa nghệ thuật may đo của Brioni.
+Mã sản phẩm: RA005UOCA391400 / 813546846
+""" + _BRUNICO_JACKET + """
+* Chiều dài tay áo: 65 cm.
+""" + _BRUNICO_TROUSERS + """
+* Chiều rộng ống quần: 20 cm.
+Chất liệu:
+* 83% len.
+* 17% lụa.
+Xuất xứ: Việt Nam""",
+    },
+    # 10
+    "suit-brunico-navy-ke-caro": {
+        "code": "RA001CPCA094100",
+        "description": """Bộ suit Brunico bằng len Escorial màu xanh navy họa tiết kẻ ô (checked). Áo blazer được lót toàn bộ, có phom dáng tiêu chuẩn (regular fit) với cấu trúc nách áo được thiết kế tạo sự thoải mái khi cử động, ve chữ K (notch lapels) và hai đường xẻ phía sau. Áo gồm một túi ngực, hai túi nắp, hai túi trong dạng viền và một túi trong có cài khuy. Quần được thiết kế với hai túi bên dạng xéo, hai túi sau có cài khuy và đai luồn thắt lưng.
+Ra mắt từ năm 2010, Brunico đã trở thành một thiết kế kinh điển của Brioni. Với phom dáng cổ điển và kỹ thuật chế tác thủ công, bộ suit thể hiện tinh hoa nghệ thuật may đo của thương hiệu.
+Mã sản phẩm: RA001CPCA094100 / 813741984
+""" + _BRUNICO_JACKET + """
+* Chiều dài tay áo: 65 cm, đo trên size 50.
+""" + _BRUNICO_TROUSERS + """
+* Chiều rộng ống quần: 20 cm, đo trên size 50.
+Chất liệu: 100% len Escorial.
+Xuất xứ: Việt Nam.""",
+    },
+}
+
+
+def parse_description(text):
+    """Văn bản mô tả → danh sách khối {"type": "p"|"label"|"heading"|"list", ...}."""
+    blocks = []
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("* "):
+            item = line[2:].strip()
+            if blocks and blocks[-1]["type"] == "list":
+                blocks[-1]["items"].append(item)
+            else:
+                blocks.append({"type": "list", "items": [item]})
+        elif line.endswith(":") or line in HEADINGS:
+            blocks.append({"type": "heading", "text": line.rstrip(":")})
+        elif ":" in line and len(line.split(":", 1)[0]) <= 20:
+            label, value = line.split(":", 1)
+            blocks.append({"type": "label", "label": label.strip(), "text": value.strip()})
+        else:
+            blocks.append({"type": "p", "text": line})
+    return blocks
+
+
+def format_price(value):
+    if value is None:
+        return None
+    return f"{int(value):,}".replace(",", ".") + " ₫"
+
+
+def get_details(slug):
+    data = DETAILS.get(slug, {})
+    return {
+        "code": data.get("code", ""),
+        "price": format_price(data.get("price")),
+        "sizes": data.get("sizes", SUIT_SIZES),
+        "stock_rows": (
+            [{"size": sz, "qty": data["stock"].get(sz, 0)} for sz in data.get("sizes", SUIT_SIZES)]
+            if data.get("stock") else None
+        ),
+        "description": parse_description(data.get("description", "")),
+        "care": CARE_GUIDE,
+    }

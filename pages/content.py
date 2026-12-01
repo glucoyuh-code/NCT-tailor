@@ -449,6 +449,21 @@ PRODUCTS = {
         },
     ],
 }
+for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
+    PRODUCTS.setdefault(_cat, [])  # chưa có sản phẩm: trang danh sách hiện "đang cập nhật"
+
+# Danh mục sản phẩm: (url name trang danh sách, tên hiển thị, url name trang chi tiết).
+# Header (Suits / Shirts / Weddings) và menu (Vest công sở / Áo sơ mi / Vest cưới…) cùng
+# trỏ về url name trang danh sách nên luôn mở cùng một trang.
+CATEGORIES = {
+    "suits": {"title": "Suit", "detail": "suit_detail"},
+    "weddings": {"title": "Vest cưới", "detail": "wedding_detail"},
+    "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail"},
+    "vests": {"title": "Áo gile", "detail": "vest_detail"},
+    "trousers": {"title": "Quần âu", "detail": "trouser_detail"},
+    "accessories": {"title": "Phụ kiện", "detail": "accessory_detail"},
+}
+
 # Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
 COLOR_GROUPS = ["Đen", "Xanh dương", "Nâu", "Xám", "Tím"]
 

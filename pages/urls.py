@@ -3,16 +3,11 @@
 
 from django.urls import path
 
-from . import views
+from . import content, views
 from backoffice import public_views
 
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
-    ("shirts", "shirts"),
-    ("weddings", "weddings"),
-    ("vests", "vests"),
-    ("trousers", "trousers"),
-    ("accessories", "accessories"),
     ("virtual-try-on", "virtual_try_on"),
     ("atelier", "atelier"),
     ("contact", "contact"),
@@ -63,20 +58,15 @@ urlpatterns = [
         for slug, name in SERVICE_PAGES
     ],
 
-    # Sản phẩm và Virtual Try-On
-    path(
-        "suits/",
-        views.product_list,
-        {"category": "suits", "title": "Suit"},
-        name="suits",
-    ),
-
-    path(
-        "suits/<slug:slug>/",
-        views.product_detail,
-        {"category": "suits"},
-        name="suit_detail",
-    ),
+    # Sản phẩm: mỗi danh mục có trang danh sách + trang chi tiết (pages/content.py → CATEGORIES)
+    *[
+        p
+        for cat, info in content.CATEGORIES.items()
+        for p in (
+            path(f"{cat}/", views.product_list, {"category": cat}, name=cat),
+            path(f"{cat}/<slug:slug>/", views.product_detail, {"category": cat}, name=info["detail"]),
+        )
+    ],
 
     path(
         "suits/<slug:slug>/thu-do-ao/",

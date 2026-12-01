@@ -17,7 +17,7 @@
     {# Tiêu đề chỉ dành cho trình đọc màn hình; số sản phẩm không hiển thị #}
     <h1 class="sr-only">{{ title }}</h1>
 
-    <div class="plp__bar">
+    <div class="plp__bar"{% if not products %} hidden{% endif %}>
       <button class="plp__toggle plp__toggle--filter" type="button" aria-expanded="false" aria-controls="plp-colors" data-filter-toggle>Màu sắc {% include "partials/icon.html" with name="chevron-down" %}<span class="plp__badge" data-filter-count hidden></span></button>
 
       <div class="plp__right">
@@ -57,7 +57,7 @@
         <li class="pcard" data-name="{{ p.name }}" data-order="{{ forloop.counter0 }}" data-colors="{% for c in p.colors %}{{ c.group }}{% if not forloop.last %}|{% endif %}{% endfor %}">
           {% for c in p.colors %}
             <div class="pcard__gallery{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
-              <a class="pcard__link" href="{% url 'suit_detail' p.slug %}" tabindex="-1" aria-hidden="true"></a>
+              <a class="pcard__link" href="{{ p.url }}" tabindex="-1" aria-hidden="true"></a>
               <div class="pcard__track">
                 {% for img in c.images %}
                   <img class="pcard__img" src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
@@ -70,7 +70,7 @@
             </div>
           {% endfor %}
           <div class="pcard__info">
-            <h2 class="pcard__name"><a href="{% url 'suit_detail' p.slug %}">{{ p.name }}</a></h2>
+            <h2 class="pcard__name"><a href="{{ p.url }}">{{ p.name }}</a></h2>
             <div class="pcard__swatches" role="group" aria-label="Màu của {{ p.name }}">
               {% for c in p.colors %}
                 <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-group="{{ c.group }}" title="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
@@ -79,7 +79,14 @@
           </div>
         </li>
       {% empty %}
-        <li class="plp__empty">Sản phẩm đang được cập nhật.</li>
+        <li class="plp__empty">
+          <p class="plp__empty-title">{{ title }}</p>
+          <p>Bộ sưu tập đang được cập nhật. Bạn vẫn có thể đặt may theo số đo tại tiệm.</p>
+          <div class="plp__empty-actions">
+            <a class="pdp-btn pdp-btn--solid" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+            <a class="pdp-btn" href="{% url 'suits' %}">Xem Suit</a>
+          </div>
+        </li>
       {% endfor %}
     </ul>
     <p class="plp__none" data-none hidden>Không có sản phẩm ở màu này.</p>

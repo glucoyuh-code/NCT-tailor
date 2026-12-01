@@ -9,11 +9,12 @@ import datetime as dt
 
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from . import booking as booking_logic
-from . import content
+from . import content, product_details
 from .content import home_context
 from .media import slot
 
@@ -33,34 +34,6 @@ PAGES = {
             {"title": "Jackets", "text": "Notch or peak lapel, two-button or double-breasted."},
             {"title": "Trousers", "text": "Flat front or a single pleat, finished to the length you wear."},
             {"title": "Cloth", "text": "Year-round wool, warm-weather linen, and darker evening options."},
-        ],
-    },
-    "shirts": {
-        "kicker": "Collection",
-        "title": "Shirts",
-        "lead": "Shirts cut to your neck, cuff, and posture, so the collar stays put through the day.",
-        "photo": ("category-shirts", "A white made-to-measure shirt, collar detail", "draft-shirts", "shirt and collar detail, 4:5"),
-        "paragraphs": [
-            "A made-to-measure shirt starts with the collar shape and the cuff you actually button. We cut the body to your torso rather than grading up a stock size.",
-        ],
-        "points": [
-            {"title": "Collars", "text": "Classic, semi-spread, or a softer open collar."},
-            {"title": "Cuffs", "text": "Single, French, or a working button cuff."},
-            {"title": "Cloth", "text": "Crisp cotton for the office and a lighter weave for Da Nang heat."},
-        ],
-    },
-    "weddings": {
-        "kicker": "Collection",
-        "title": "Wedding Suits",
-        "lead": "Ceremony tailoring for the groom and the wedding party, cut with time to refine the fit.",
-        "photo": ("page-weddings", "A groom in a tailored wedding suit", "draft-ceremony", "groom in a wedding suit, 4:5"),
-        "paragraphs": [
-            "Tell us the hour, the place, and the formality. We propose a cloth and a silhouette, then fit the suit before the day itself.",
-        ],
-        "points": [
-            {"title": "Ceremony", "text": "Ivory, navy, or black, with a boutonniere that does not crush the lapel."},
-            {"title": "Evening", "text": "A darker jacket when the wedding continues after sunset."},
-            {"title": "Party", "text": "Coordinated cloth for groomsmen, each cut to his own measure."},
         ],
     },
     "atelier": {
@@ -121,42 +94,6 @@ PAGES = {
             {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
             {"title": "Phone and email", "text": "To be published by the atelier."},
         ],
-    },
-    "vests": {
-        "kicker": "Collection",
-        "title": "Vests",
-        "lead": "Waistcoats cut to sit cleanly under a jacket, or to stand on their own.",
-        "photo": ("category-vests", "A tailored waistcoat worn over a white shirt", "draft-vests", "waistcoat on a model, 4:5"),
-        "paragraphs": [
-            "A waistcoat is drafted with the suit so the points meet the trouser waist. It can also be made alone, in a cloth that contrasts with the jacket.",
-        ],
-        "points": [
-            {"title": "Three-piece", "text": "Cut from the same cloth as the suit."},
-            {"title": "Odd waistcoat", "text": "A contrasting cloth for weddings and evenings."},
-        ],
-    },
-    "trousers": {
-        "kicker": "Collection",
-        "title": "Trousers",
-        "lead": "A clean leg, a waist that stays put, and a hem set to the shoe you wear.",
-        "photo": ("category-trousers", "Tailored trousers with a pressed crease", "draft-trousers", "trouser leg and break, 4:5"),
-        "paragraphs": [
-            "Trousers are drafted from your seat, rise, and the break you prefer. They can be made with a suit or as a separate pair.",
-        ],
-        "points": [
-            {"title": "Front", "text": "Flat front or a single pleat."},
-            {"title": "Finish", "text": "Plain hem or turn-up, set at the fitting."},
-        ],
-    },
-    "accessories": {
-        "kicker": "Collection",
-        "title": "Accessories",
-        "lead": "Ties, pocket squares, and the small details that finish a suit.",
-        "photo": ("category-accessories", "A silk tie, pocket square and cufflinks", "draft-accessories", "accessory still life, 4:5"),
-        "paragraphs": [
-            "Ask about accessories at your fitting, so the tie and the pocket square are chosen against the cloth of the suit.",
-        ],
-        "points": [],
     },
     "virtual-try-on": {
         "kicker": "Digital",
@@ -294,8 +231,9 @@ def booking_create(request):
     return JsonResponse(result, status=201 if result.get("booked") else 200)
 
 
-def product_list(request, category, title):
-    """Trang danh sách sản phẩm của một danh mục (hiện có: suits)."""
+def product_list(request, category):
+    """Trang danh sách sản phẩm của một danh mục (pages/content.py → CATEGORIES, PRODUCTS)."""
+    info = content.CATEGORIES[category]
     products = []
     for p in content.PRODUCTS.get(category, []):
         colors = [
@@ -303,14 +241,17 @@ def product_list(request, category, title):
              "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
             for c in p["colors"]
         ]
-        products.append({"name": p["name"], "slug": p["slug"], "colors": colors})
-    color_names = content.COLOR_GROUPS
+        products.append({
+            "name": p["name"], "slug": p["slug"], "colors": colors,
+            "url": reverse(info["detail"], args=[p["slug"]]),
+        })
     return render(request, "products.html", {
-        "title": title, "products": products, "color_names": color_names,
+        "title": info["title"], "products": products, "color_names": content.COLOR_GROUPS,
     })
 
 
-def _product_view_data(product):
+def _product_view_data(product, category="suits"):
+    info = content.CATEGORIES[category]
     return {
         "name": product["name"],
         "slug": product["slug"],
@@ -320,15 +261,18 @@ def _product_view_data(product):
             for c in product["colors"]
         ],
         "tryon": product.get("tryon"),
+        "category_title": info["title"],
+        "category_url": reverse(category),
+        **product_details.get_details(product["slug"]),
     }
 
 
 def product_detail(request, category, slug):
-    """Trang chi tiết sản phẩm: ảnh, màu, nút đặt lịch và nút thử đồ ảo."""
+    """Trang chi tiết sản phẩm: ảnh bên trái, thông tin + chọn màu/kích cỡ bên phải."""
     product = content.get_product(category, slug)
     if product is None:
         raise Http404("Không tìm thấy sản phẩm")
-    return render(request, "product_detail.html", {"product": _product_view_data(product)})
+    return render(request, "product_detail.html", {"product": _product_view_data(product, category)})
 
 
 def tryon(request, category, slug):

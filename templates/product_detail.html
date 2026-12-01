@@ -2,75 +2,138 @@
 {% load static %}
 
 {% block title %}{{ product.name }} · NCT Tailor{% endblock %}
+{% block body_class %}page-pdp{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% endblock %}
 
 {% comment %}
-  Trang chi tiết sản phẩm. Luồng thử đồ ảo: trang này → "Thử đồ ảo" → tải ảnh/cắt ảnh → kết quả.
+  Trang chi tiết sản phẩm — chia đôi màn hình.
+  Trái: ảnh sản phẩm xếp dọc (điện thoại: vuốt ngang). Phải: thông tin dính theo khi cuộn.
+  Dữ liệu: pages/content.py (tên, màu, ảnh) + pages/product_details.py (mã, giá, size, tồn kho, mô tả).
+  Hành vi: static/js/product.js. Chưa nối: bảng size, nút Liên hệ chuyên viên, cửa sổ chính sách.
 {% endcomment %}
 
 {% block content %}
-  <nav class="pdp__crumbs" aria-label="Đường dẫn">
-    <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
-    <a href="{% url 'suits' %}">Suit</a><span aria-hidden="true">/</span>
-    <span aria-current="page">{{ product.name }}</span>
-  </nav>
+<article class="pdp2" data-pdp>
+  {# ------------------------------------------------ ảnh #}
+  <div class="pdp2__gallery">
+    {% for c in product.colors %}
+      <div class="pdp2__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
+        {% for img in c.images %}
+          <figure class="pdp2__shot">
+            <img src="{% static img.src %}" alt="{{ img.alt }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+          </figure>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
 
-  <article class="pdp" data-pdp>
-    <div class="pdp__gallery">
-      {% for c in product.colors %}
-        <div class="pdp__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
-          {% for img in c.images %}
-            <img src="{% static img.src %}" alt="{{ img.alt }}" decoding="async">
-          {% endfor %}
-        </div>
-      {% endfor %}
-    </div>
+  {# ------------------------------------------------ thông tin #}
+  <div class="pdp2__panel">
+    <div class="pdp2__info">
+      <nav class="pdp2__crumbs" aria-label="Đường dẫn">
+        <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="{{ product.category_url }}">{{ product.category_title }}</a>
+      </nav>
 
-    <div class="pdp__info">
-      <h1 class="pdp__name">{{ product.name }}</h1>
-      <p class="pdp__price">Giá: liên hệ tiệm (may đo theo số đo)</p>
+      {% if product.code %}<p class="pdp2__code">{{ product.code }}</p>{% endif %}
+      <h1 class="pdp2__name">{{ product.name }}</h1>
+      <p class="pdp2__price">{% if product.price %}{{ product.price }}{% else %}Giá liên hệ{% endif %}</p>
 
-      <div class="pdp__block">
-        <p class="pdp__label">Màu: <span data-colorname>{{ product.colors.0.name }}</span></p>
-        <div class="pcard__swatches" role="group" aria-label="Chọn màu">
-          {% for c in product.colors %}
-            <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
-          {% endfor %}
-        </div>
+      {# Màu: ảnh thu nhỏ từng phiên bản màu; chọn ảnh → đổi tên màu + bộ ảnh bên trái #}
+      <div class="pdp2__row pdp2__row--color">
+        <span class="pdp2__label">Màu</span>
+        <span class="pdp2__value" data-colorname>{{ product.colors.0.name }}</span>
+      </div>
+      <div class="pdp2__colors" role="group" aria-label="Chọn màu">
+        {% for c in product.colors %}
+          <button type="button" class="pdp2__color{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}"
+                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Màu {{ c.name }}">
+            <img src="{% static c.images.0.src %}" alt="" loading="lazy" decoding="async">
+          </button>
+        {% endfor %}
       </div>
 
-      <div class="pdp__actions">
-        <a class="btn btn--solid" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+      {# Kích cỡ: nút mở danh sách; chọn một size → danh sách đóng, size hiện cạnh chữ "Kích cỡ" #}
+      <div class="pdp2__size" data-size>
+        <button type="button" class="pdp2__size-btn" aria-expanded="false" aria-controls="size-list" data-size-toggle>
+          <span class="pdp2__label" data-size-label>Chọn kích cỡ</span>
+          <span class="pdp2__value" data-size-value></span>
+          <svg class="pdp2__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+        </button>
+        <ul class="pdp2__size-list" id="size-list" role="listbox" aria-label="Kích cỡ" hidden>
+          {% for s in product.sizes %}
+            <li role="option" aria-selected="false" tabindex="0" data-size-option="{{ s }}">
+              <span>{{ s }}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      {# Bảng size: sẽ làm sau (cửa sổ trên cùng trang) #}
+      <button type="button" class="pdp2__link pdp2__link--right" data-size-guide>Hướng dẫn đo kích cỡ</button>
+
+      <div class="pdp2__actions">
+        {# Đích đến của nút sẽ cập nhật sau; tạm thời mở trang Liên hệ #}
+        <a class="pdp-btn pdp-btn--solid" href="{% url 'contact' %}" data-contact>Liên hệ với Chuyên viên tư vấn</a>
+        <div class="pdp2__actions-row">
+          <a class="pdp-btn" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+          {% if product.tryon %}
+            <a class="pdp-btn" href="{% url 'suit_tryon' product.slug %}">Thử đồ ảo (demo)</a>
+          {% endif %}
+        </div>
         {% if product.tryon %}
-          <a class="btn btn--line" href="{% url 'suit_tryon' product.slug %}">Thử đồ ảo (demo)</a>
+          <p class="pdp2__note">Thử đồ ảo là bản minh họa: bạn tải và cắt ảnh của mình, sau đó xem một cặp ảnh trước/sau chuẩn bị sẵn. Ảnh của bạn không được gửi đi đâu.</p>
         {% endif %}
       </div>
-      {% if product.tryon %}
-        <p class="pdp__note">Thử đồ ảo là bản minh họa: bạn tải và cắt ảnh của mình, sau đó xem một cặp ảnh trước/sau chuẩn bị sẵn. Ảnh của bạn không được gửi đi đâu.</p>
+
+      {# Mô tả: hiện 3 dòng, mờ dần; "Xem thêm" mở toàn bộ #}
+      {% if product.description %}
+        <div class="pdp2__desc" data-desc>
+          <div class="pdp2__desc-body" id="pdp-desc">
+            {% for b in product.description %}
+              {% if b.type == "p" %}<p>{{ b.text }}</p>
+              {% elif b.type == "label" %}<p><strong>{{ b.label }}:</strong> {{ b.text }}</p>
+              {% elif b.type == "heading" %}<h2 class="pdp2__desc-h">{{ b.text }}</h2>
+              {% elif b.type == "list" %}<ul>{% for item in b.items %}<li>{{ item }}</li>{% endfor %}</ul>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <button type="button" class="pdp2__link pdp2__link--left" aria-expanded="false" aria-controls="pdp-desc" data-desc-toggle>Xem thêm</button>
+        </div>
       {% endif %}
 
-      <ul class="pdp__facts" role="list">
-        <li>May đo theo số đo của bạn tại 334 Hải Phòng, Đà Nẵng.</li>
-        <li>Chất vải, ve áo và độ dài được chọn cùng thợ may khi đến tiệm.</li>
-      </ul>
+      {# Mục mở rộng: + / − #}
+      <div class="pdp2__acc">
+        <section class="pdp2__acc-item">
+          <h2><button type="button" aria-expanded="false" aria-controls="acc-care" data-acc>Hướng dẫn chăm sóc sản phẩm<span class="pdp2__pm" aria-hidden="true"></span></button></h2>
+          <div class="pdp2__acc-panel" id="acc-care"><div>
+            <p>{{ product.care.intro }}</p>
+            <ul>{% for item in product.care.items %}<li>{{ item }}</li>{% endfor %}</ul>
+          </div></div>
+        </section>
+
+        <section class="pdp2__acc-item">
+          <h2><button type="button" aria-expanded="false" aria-controls="acc-stock" data-acc>Tình trạng còn hàng<span class="pdp2__pm" aria-hidden="true"></span></button></h2>
+          <div class="pdp2__acc-panel" id="acc-stock"><div>
+            {% if product.stock_rows %}
+              <ul class="pdp2__stock" data-stock>
+                {% for row in product.stock_rows %}
+                  <li data-stock-size="{{ row.size }}"><span>Size {{ row.size }}</span><span>{% if row.qty %}Còn {{ row.qty }} sản phẩm{% else %}Hết hàng{% endif %}</span></li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>Số lượng còn theo từng kích cỡ đang được cập nhật. Vui lòng liên hệ chuyên viên tư vấn để kiểm tra kích cỡ bạn cần.</p>
+            {% endif %}
+          </div></div>
+        </section>
+
+        {# Sẽ mở cửa sổ trên cùng trang (làm sau); tạm thời dẫn tới trang Chính sách #}
+        <a class="pdp2__acc-link" href="{% url 'policies' %}">Chính sách giao hàng và đổi hàng</a>
+      </div>
     </div>
-  </article>
+  </div>
+</article>
 {% endblock %}
 
-{% block extra_js %}
-<script>
-  // Đổi màu: chọn chấm màu để xem bộ ảnh tương ứng.
-  (function () {
-    var root = document.querySelector("[data-pdp]");
-    if (!root) return;
-    root.querySelectorAll("[data-swatch]").forEach(function (sw) {
-      sw.addEventListener("click", function () {
-        var color = sw.getAttribute("data-swatch");
-        root.querySelectorAll(".pdp__images").forEach(function (g) { g.classList.toggle("is-hidden", g.getAttribute("data-color") !== color); });
-        root.querySelectorAll("[data-swatch]").forEach(function (b) { b.classList.toggle("is-active", b === sw); b.setAttribute("aria-pressed", b === sw ? "true" : "false"); });
-        root.querySelector("[data-colorname]").textContent = color;
-      });
-    });
-  })();
-</script>
-{% endblock %}
+{% block extra_js %}<script src="{% static 'js/product.js' %}" defer></script>{% endblock %}
