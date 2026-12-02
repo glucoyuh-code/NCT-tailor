@@ -17,6 +17,13 @@
     {# Tiêu đề chỉ dành cho trình đọc màn hình; số sản phẩm không hiển thị #}
     <h1 class="sr-only">{{ title }}</h1>
 
+    {# Banner đầu trang (ảnh ngang, tràn màn hình) #}
+    {% if hero and products %}
+      <div class="plp__hero">
+        <img src="{% static hero %}" alt="" fetchpriority="high" decoding="async">
+      </div>
+    {% endif %}
+
     <div class="plp__bar"{% if not products %} hidden{% endif %}>
       <button class="plp__toggle plp__toggle--filter" type="button" aria-expanded="false" aria-controls="plp-colors" data-filter-toggle>Màu sắc {% include "partials/icon.html" with name="chevron-down" %}<span class="plp__badge" data-filter-count hidden></span></button>
 
@@ -78,6 +85,12 @@
             </div>
           </div>
         </li>
+        {% if forloop.counter == 8 and poster %}
+          {# Ảnh poster chiếm 2 ô, chen sau 2 hàng sản phẩm (JS đặt lại vị trí theo số cột) #}
+          <li class="pposter" data-poster aria-hidden="true">
+            <img src="{% static poster %}" alt="" loading="lazy" decoding="async">
+          </li>
+        {% endif %}
       {% empty %}
         <li class="plp__empty">
           <p class="plp__empty-title">{{ title }}</p>

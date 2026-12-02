@@ -146,10 +146,26 @@
     });
   });
 
+  // poster chiếm 2 ô: luôn đứng sau 2 hàng sản phẩm đang hiện (theo số cột, sau lọc/sắp xếp)
+  var poster = grid.querySelector("[data-poster]");
+  function placePoster() {
+    if (!poster) return;
+    var cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    var visible = cards.filter(function (c) { return !c.classList.contains("is-filtered"); });
+    var at = cols * 2;
+    poster.classList.toggle("is-off", visible.length < at);
+    if (visible.length > at) grid.insertBefore(poster, visible[at]);
+    else grid.appendChild(poster);
+  }
+  window.addEventListener("resize", placePoster);
+  checks.forEach(function (c) { c.addEventListener("change", placePoster); });
+  root.querySelectorAll("[data-sort]").forEach(function (b) { b.addEventListener("click", placePoster); });
+
   // số cột
   root.querySelectorAll("[data-cols]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       grid.setAttribute("data-cols", btn.getAttribute("data-cols"));
+      placePoster();
       root.querySelectorAll("[data-cols]").forEach(function (b) {
         var on = b === btn;
         b.classList.toggle("is-active", on);

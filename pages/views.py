@@ -256,6 +256,7 @@ def product_list(request, category):
         })
     return render(request, "products.html", {
         "title": info["title"], "products": products, "color_names": content.COLOR_GROUPS,
+        "hero": info.get("hero"), "poster": info.get("poster"),
     })
 
 

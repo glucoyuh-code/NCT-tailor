@@ -1013,13 +1013,27 @@ for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
 # Danh mục sản phẩm: (url name trang danh sách, tên hiển thị, url name trang chi tiết).
 # Header (Suits / Shirts / Weddings) và menu (Vest công sở / Áo sơ mi / Vest cưới…) cùng
 # trỏ về url name trang danh sách nên luôn mở cùng một trang.
+# hero: ảnh ngang đầu trang danh sách; poster: ảnh lớn chiếm 2 ô, chen sau 2 hàng sản phẩm.
+# ẢNH TẠM (lấy từ static/images/photography) — thay bằng ảnh chiến dịch khi có.
 CATEGORIES = {
-    "suits": {"title": "Suit", "detail": "suit_detail"},
-    "weddings": {"title": "Vest cưới", "detail": "wedding_detail"},
-    "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail"},
-    "vests": {"title": "Áo gile", "detail": "vest_detail"},
-    "trousers": {"title": "Quần âu", "detail": "trouser_detail"},
-    "accessories": {"title": "Phụ kiện", "detail": "accessory_detail"},
+    "suits": {"title": "Suit", "detail": "suit_detail",
+              "hero": "images/photography/story-wide-atelier.webp",
+              "poster": "images/photography/service-rental-couple.webp"},
+    "weddings": {"title": "Vest cưới", "detail": "wedding_detail",
+                 "hero": "images/photography/service-group-tweed.webp",
+                 "poster": "images/photography/service-rental-shawl-tuxedo.webp"},
+    "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail",
+               "hero": "images/photography/story-wide-cloth.webp",
+               "poster": "images/photography/collection-open-collar.webp"},
+    "vests": {"title": "Áo gile", "detail": "vest_detail",
+              "hero": "images/photography/story-wide-pattern.webp",
+              "poster": "images/photography/service-group-sand.webp"},
+    "trousers": {"title": "Quần âu", "detail": "trouser_detail",
+                 "hero": "images/photography/story-wide-cutting.webp",
+                 "poster": "images/photography/service-group-sofa.webp"},
+    "accessories": {"title": "Phụ kiện", "detail": "accessory_detail",
+                    "hero": "images/photography/service-banner.webp",
+                    "poster": "images/photography/collection-bordeaux.webp"},
 }
 
 # Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.

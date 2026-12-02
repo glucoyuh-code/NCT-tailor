@@ -113,7 +113,7 @@
   --cols: 4;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 4px;
+  gap: 0;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -125,6 +125,7 @@
 
 .pcard {
   min-width: 0;
+  background: #e6e7ec;
 }
 
 .pcard.is-filtered {
@@ -186,8 +187,8 @@
 
 .pcard__info {
   display: grid;
-  gap: 6px;
-  padding: 16px clamp(12px, 1.6vw, 24px) 32px;
+  gap: 10px;
+  padding: 4px clamp(14px, 1.8vw, 26px) 28px;
 }
 
 /* tên sản phẩm ở trang danh sách: chữ nhỏ, cùng font chữ NCT trên header */
@@ -1482,3 +1483,49 @@
 
 /* quần: bảng 2 cột vừa khung, không cuộn ngang */
 .sg__table--fit { width: 100%; }
+
+/* ---------------------------------------------------------------- banner đầu trang + poster chen giữa lưới */
+.plp__hero {
+  position: relative;
+  height: min(78vh, 760px);
+  min-height: 320px;
+  overflow: hidden;
+  background: #1a1c4e;
+}
+
+.plp__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pposter {
+  grid-column: span 2;
+  position: relative;
+  overflow: hidden;
+  background: #e6e7ec;
+  min-height: 100%;
+}
+
+.pposter img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.pposter.is-off {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .plp__hero {
+    height: 56vh;
+  }
+
+  .pposter {
+    aspect-ratio: 4 / 5;
+  }
+}
