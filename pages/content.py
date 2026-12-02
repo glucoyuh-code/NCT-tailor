@@ -842,6 +842,7 @@ PRODUCTS["accessories"] = [
             ]},
             {"name": "Xanh thép", "hex": "#4b5f78", "group": "Xanh dương", "images": [
                 ("images/products/ca-vat-tricot-xanh-thep-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh thép, đầu nhọn"),
+                ("images/products/ca-vat-tricot-xanh-thep-2.webp", "Cận mặt dệt kim Tricot màu xanh thép"),
             ]},
         ],
     },
@@ -859,6 +860,7 @@ PRODUCTS["accessories"] = [
             ]},
             {"name": "Xanh thép", "hex": "#4b5f78", "group": "Xanh dương", "images": [
                 ("images/products/ca-vat-tricot-xanh-thep-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh thép, đầu nhọn"),
+                ("images/products/ca-vat-tricot-xanh-thep-2.webp", "Cận mặt dệt kim Tricot màu xanh thép"),
             ]},
         ],
     },
@@ -868,6 +870,7 @@ PRODUCTS["accessories"] = [
         "colors": [
             {"name": "Xanh thép", "hex": "#4b5f78", "group": "Xanh dương", "images": [
                 ("images/products/ca-vat-tricot-xanh-thep-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh thép, đầu nhọn"),
+                ("images/products/ca-vat-tricot-xanh-thep-2.webp", "Cận mặt dệt kim Tricot màu xanh thép"),
             ]},
             {"name": "Nâu", "hex": "#3a2a20", "group": "Nâu", "images": [
                 ("images/products/ca-vat-tricot-nau-1.webp", "Cà vạt lụa dệt kim Tricot màu nâu, đầu nhọn"),
@@ -905,6 +908,35 @@ PRODUCTS["accessories"] = [
             {"name": "Nâu và xám", "hex": "#4a3a30", "group": "Nâu", "images": [
                 ("images/products/khan-cai-tui-det-kim-nau-xam-1.webp", "Khăn cài túi dệt kim màu nâu viền xám"),
                 ("images/products/khan-cai-tui-det-kim-nau-xam-2.webp", "Cận chất liệu dệt kim nâu và xám"),
+            ]},
+        ],
+    },
+    # Hai thắt lưng da bê vân hạt cùng dòng, mỗi sản phẩm có 2 màu
+    {
+        "name": "Thắt Lưng Nam Da Bê Vân Hạt Màu Nâu",
+        "slug": "that-lung-da-be-van-hat-nau",
+        "colors": [
+            {"name": "Nâu", "hex": "#3b2620", "group": "Nâu", "images": [
+                ("images/products/that-lung-da-be-van-hat-nau-1.webp", "Thắt lưng da bê vân hạt màu nâu, khóa lục giác"),
+                ("images/products/that-lung-da-be-van-hat-nau-2.webp", "Người mẫu đeo thắt lưng da nâu với quần âu xám"),
+            ]},
+            {"name": "Đen", "hex": "#141414", "group": "Đen", "images": [
+                ("images/products/that-lung-da-be-van-hat-den-1.webp", "Thắt lưng da bê vân hạt màu đen, khóa lục giác"),
+                ("images/products/that-lung-da-be-van-hat-den-2.webp", "Người mẫu đeo thắt lưng da đen với quần âu xám"),
+            ]},
+        ],
+    },
+    {
+        "name": "Thắt Lưng Nam Da Bê Vân Hạt Màu Đen",
+        "slug": "that-lung-da-be-van-hat-den",
+        "colors": [
+            {"name": "Đen", "hex": "#141414", "group": "Đen", "images": [
+                ("images/products/that-lung-da-be-van-hat-den-1.webp", "Thắt lưng da bê vân hạt màu đen, khóa lục giác"),
+                ("images/products/that-lung-da-be-van-hat-den-2.webp", "Người mẫu đeo thắt lưng da đen với quần âu xám"),
+            ]},
+            {"name": "Nâu", "hex": "#3b2620", "group": "Nâu", "images": [
+                ("images/products/that-lung-da-be-van-hat-nau-1.webp", "Thắt lưng da bê vân hạt màu nâu, khóa lục giác"),
+                ("images/products/that-lung-da-be-van-hat-nau-2.webp", "Người mẫu đeo thắt lưng da nâu với quần âu xám"),
             ]},
         ],
     },

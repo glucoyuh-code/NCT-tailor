@@ -183,6 +183,8 @@ PRICING = {
     "ca-vat-tricot-xanh-thep":            (2_600_000, 2),
     "khan-cai-tui-det-kim-nau-xam":       (1_900_000, 3),
     "khan-cai-tui-det-kim-navy-xam":      (1_900_000, 3),
+    "that-lung-da-be-van-hat-nau":        (3_500_000, 3),
+    "that-lung-da-be-van-hat-den":        (3_500_000, 4),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -848,6 +850,37 @@ Chất liệu: 100% lụa
 Xuất xứ: Việt Nam""",
     },
 
+    "that-lung-da-be-van-hat-nau": {
+        "kind": "accessory",
+        "care": "leather",
+        "code": "OBMM0LOE7352000",
+        "description": """Thắt lưng nam da bê vân hạt màu nâu, nổi bật với khóa lục giác phủ palladium và khắc logo Brioni. Bề mặt khóa không chứa niken, được xử lý chống trầy xước. Thiết kế dễ dàng kết hợp cùng quần âu hoặc quần denim, tạo điểm nhấn tinh tế cho trang phục hằng ngày.
+Thông tin sản phẩm
+* Mã sản phẩm: OBMM0LOE7352000
+* Mã tham chiếu: 814331831
+* Chất liệu: Da bê vân hạt
+* Mặt trong: Da bê
+* Khóa: Khóa lục giác phủ palladium
+* Chi tiết: Logo Brioni khắc trên khóa
+* Đặc điểm: Không chứa niken, chống trầy xước
+Thành phần: 100% da
+Xuất xứ: Việt Nam""",
+    },
+    "that-lung-da-be-van-hat-den": {
+        "kind": "accessory",
+        "care": "leather",
+        "code": "OBMM0LOE7351000",
+        "description": """Thắt lưng nam da bê vân hạt màu đen, thiết kế khóa lục giác hiện đại, kết hợp đầu dây nhọn tạo điểm nhấn tinh tế.
+Thông tin sản phẩm
+* Mã sản phẩm: OBMM0LOE7351000
+* Mã tham chiếu: 814318927
+* Kiểu khóa: Khóa lục giác
+* Đầu dây: Dạng nhọn
+* Bề mặt: Vân hạt
+Chất liệu: 100% da
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -1104,6 +1137,18 @@ POCKET_CARE = {
 }
 
 
+LEATHER_CARE = {
+    "intro": "Để thắt lưng da giữ được độ mềm và màu sắc, quý khách vui lòng lưu ý:",
+    "items": [
+        "Lau bằng khăn mềm, khô; không giặt nước.",
+        "Tránh để da tiếp xúc lâu với nước, mồ hôi và nhiệt độ cao.",
+        "Dưỡng da định kỳ bằng kem dưỡng chuyên dụng không màu.",
+        "Cất giữ ở dạng cuộn tròn hoặc treo thẳng, tránh gập gãy.",
+        "Bảo quản nơi khô ráo, thoáng khí, tránh ánh nắng trực tiếp.",
+    ],
+}
+
+
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
     shirt = data.get("kind") == "shirt"
@@ -1119,7 +1164,7 @@ def get_details(slug):
             "stock_rows": None,
             "stock_total": qty,
             "description": parse_description(data.get("description", "")),
-            "care": POCKET_CARE if data.get("care") == "pocket" else TIE_CARE,
+            "care": {"pocket": POCKET_CARE, "leather": LEATHER_CARE}.get(data.get("care"), TIE_CARE),
             "size_guide": None,
         }
     if shirt:
