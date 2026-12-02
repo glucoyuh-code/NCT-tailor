@@ -173,6 +173,8 @@ PRICING = {
     "quan-au-tigullio-gabardine-taupe":   (4_900_000, {"46": 1, "48": 1, "50": 1, "52": 1}),
     "quan-au-tigullio-zefiro-royal-blue": (7_900_000, {"48": 1, "50": 1, "52": 1}),
     "quan-au-tigullio-tim-dam":           (4_900_000, {"48": 1, "50": 2, "52": 1}),
+    "quan-au-elba-zefiro-petroleum":      (8_200_000, {"48": 1, "50": 1, "52": 1}),
+    "quan-au-elba-zefiro-taupe":          (8_200_000, {"48": 1, "50": 2, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -710,6 +712,41 @@ Thông tin sản phẩm
 * Vòng eo: 44 cm
 * Rộng ống quần: 20 cm (đo trên size 50)
 Chất liệu: 100% Wool (len)
+Xuất xứ: Việt Nam""",
+    },
+
+    "quan-au-elba-zefiro-petroleum": {
+        "kind": "trousers",
+        "code": "RP3I0LOA4784646",
+        "description": """Quần âu Elba màu xanh Petroleum được may từ chất liệu vải Zefiro độc quyền, kết hợp giữa lụa, cashmere và lanh, mang đến kết cấu vải nhẹ nhàng với bề mặt dệt sần tự nhiên. Thiết kế phom dáng Tailored Fit với một ly quần, đỉa quần và khuy cài phía trước. Dáng ống suông kết hợp cùng túi sau dạng túi viền có khuy cài, tạo nên vẻ ngoài gọn gàng, thanh lịch và hiện đại.
+Zefiro được đặt theo tên vị thần gió Tây trong thần thoại Hy Lạp, nổi bật với sự nhẹ nhàng và thanh thoát. Chất liệu là sự kết hợp độc quyền giữa các sợi lụa, cashmere và lanh, tạo nên bề mặt vải có kết cấu sần đặc trưng với những biến đổi tự nhiên tinh tế, góp phần tôn lên phong cách thời trang trang trọng và hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: RP3I0LOA4784646
+* Mã tham chiếu: 814295483
+* Phom dáng: Tailored Fit
+* Kiểu ống: Ống suông (Straight-leg)
+* Ly quần: Một ly
+* Cạp quần: Có đỉa quần, khuy cài phía trước
+* Túi sau: Túi viền có khuy cài
+Chất liệu: 49% Silk (lụa), 34% Cashmere, 17% Linen (lanh)
+Xuất xứ: Việt Nam""",
+    },
+    "quan-au-elba-zefiro-taupe": {
+        "kind": "trousers",
+        "code": "RP3I0LOA4782900",
+        "description": """Quần âu Elba màu taupe được may từ chất liệu vải Zefiro độc quyền, kết hợp giữa lụa, cashmere và lanh, mang đến kết cấu vải nhẹ nhàng với bề mặt dệt sần tự nhiên. Thiết kế phom dáng Relaxed Fit với hai ly quần, hai túi xéo bên, hai túi sau dạng túi viền có khuy cài và đỉa quần. Sự kết hợp giữa kiểu dáng trang trọng và tính ứng dụng giúp sản phẩm phù hợp với nhiều dịp khác nhau.
+Zefiro được đặt theo tên vị thần gió Tây trong thần thoại Hy Lạp, nổi bật với đặc tính nhẹ nhàng và thanh thoát. Chất liệu là sự kết hợp độc quyền giữa lụa, cashmere và lanh, tạo nên bề mặt vải có kết cấu sần đặc trưng với những biến đổi tự nhiên tinh tế, góp phần tạo nên phong cách thanh lịch và hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: RP3I0LOA4782900
+* Mã tham chiếu: 814122090
+* Phom dáng: Relaxed Fit
+* Ly quần: Hai ly
+* Túi trước: Hai túi xéo bên
+* Túi sau: Hai túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 45 cm
+* Rộng ống quần: 21 cm (đo trên size 50)
+Chất liệu: 49% Silk (lụa), 34% Cashmere, 17% Linen (lanh)
 Xuất xứ: Việt Nam""",
     },
 

@@ -765,6 +765,35 @@ PRODUCTS["trousers"] = [
             ]},
         ],
     },
+    # Hai sản phẩm Elba Zefiro cùng dòng (petroleum + taupe), mỗi sản phẩm có 2 màu
+    {
+        "name": "Quần Âu Nam Elba Vải Zefiro Màu Xanh Petroleum Dáng Tailored Fit",
+        "slug": "quan-au-elba-zefiro-petroleum",
+        "colors": [
+            {"name": "Xanh Petroleum", "hex": "#3d7f8a", "group": "Xanh dương", "images": [
+                ("images/products/quan-au-elba-zefiro-petroleum-1.webp", "Quần âu Elba vải Zefiro xanh Petroleum, mặt trước"),
+                ("images/products/quan-au-elba-zefiro-petroleum-2.webp", "Cận cạp và ly quần Elba Zefiro xanh Petroleum"),
+            ]},
+            {"name": "Taupe", "hex": "#8c8578", "group": "Nâu", "images": [
+                ("images/products/quan-au-elba-zefiro-taupe-1.webp", "Quần âu Elba vải Zefiro màu taupe hai ly, mặt trước"),
+                ("images/products/quan-au-elba-zefiro-taupe-2.webp", "Cận cạp và hai ly quần Elba Zefiro màu taupe"),
+            ]},
+        ],
+    },
+    {
+        "name": "Quần Âu Nam Elba Vải Zefiro Màu Taupe Dáng Relaxed Fit",
+        "slug": "quan-au-elba-zefiro-taupe",
+        "colors": [
+            {"name": "Taupe", "hex": "#8c8578", "group": "Nâu", "images": [
+                ("images/products/quan-au-elba-zefiro-taupe-1.webp", "Quần âu Elba vải Zefiro màu taupe hai ly, mặt trước"),
+                ("images/products/quan-au-elba-zefiro-taupe-2.webp", "Cận cạp và hai ly quần Elba Zefiro màu taupe"),
+            ]},
+            {"name": "Xanh Petroleum", "hex": "#3d7f8a", "group": "Xanh dương", "images": [
+                ("images/products/quan-au-elba-zefiro-petroleum-1.webp", "Quần âu Elba vải Zefiro xanh Petroleum, mặt trước"),
+                ("images/products/quan-au-elba-zefiro-petroleum-2.webp", "Cận cạp và ly quần Elba Zefiro xanh Petroleum"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

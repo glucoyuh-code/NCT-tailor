@@ -146,7 +146,7 @@ class ProductPagesTests(TestCase):
 
         r = self.client.get(reverse("trousers"))
         self.assertContains(r, "Quần âu")
-        self.assertEqual(r.content.decode().count('class="pcard"'), 7)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 9)
         d = self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-taupe"]))
         self.assertContains(d, "size-guide-trousers.webp")
         self.assertContains(d, ">1. Eo:</p>")
@@ -157,7 +157,8 @@ class ProductPagesTests(TestCase):
             self.assertContains(d, snippet)
         self.assertNotContains(d, "size-guide-figure.webp")
         self.assertContains(self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-navy"])), "RPC60NOCA614100")
-        for slug, code in (("quan-au-tigullio-zefiro-royal-blue", "RPC60MOA4784300"), ("quan-au-tigullio-tim-dam", "RPC60MODA615100")):
+        for slug, code in (("quan-au-tigullio-zefiro-royal-blue", "RPC60MOA4784300"), ("quan-au-tigullio-tim-dam", "RPC60MODA615100"),
+                           ("quan-au-elba-zefiro-petroleum", "RP3I0LOA4784646"), ("quan-au-elba-zefiro-taupe", "RP3I0LOA4782900")):
             self.assertContains(self.client.get(reverse("trouser_detail", args=[slug])), code)
         self.assertNotContains(self.client.get(reverse("suit_detail", args=["suit-navy-ke-o-chim"])), "size-guide-trousers.webp")
         for slug, code in (("quan-au-elba-trang-nga", "RP3I0LPC0249100"), ("quan-au-tigullio-sharkskin-taupe", "RPC60NO4A7R9700"),
