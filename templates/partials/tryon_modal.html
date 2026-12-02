@@ -1,0 +1,104 @@
+{% load static %}
+{% comment %}
+  Popup thử đồ ảo bằng AI (Gemini). JS: static/js/tryon-ai.js · CSS: static/css/tryon-ai.css
+  Backend: pages/views.py → tryon_generate / tryon_result / tryon_delete, logic: pages/tryon_ai.py
+  Ảnh trang phục luôn là ảnh sản phẩm phía máy chủ; khách chỉ gửi ảnh của mình.
+{% endcomment %}
+<dialog class="tai" id="thu-do-ao" data-tryon
+        data-endpoint="{% url 'product_tryon_generate' product.category.slug product.slug %}"
+        data-max-mb="{{ tryon_max_mb }}"
+        aria-labelledby="tai-title">
+  <form method="dialog" class="tai__close-form">
+    <button class="tai__close" aria-label="Đóng">{% include "partials/icon.html" with name="close" %}</button>
+  </form>
+
+  <header class="tai__head">
+    <p class="tai__kicker">Thử đồ ảo · AI</p>
+    <h2 class="tai__title" id="tai-title">{{ product.name }}</h2>
+  </header>
+
+  <!-- BƯỚC 1: TẢI ẢNH + ĐỒNG Ý -->
+  <form class="tai__panel" data-step="upload" novalidate>
+    {% csrf_token %}
+    <div class="tai__grid">
+      <div>
+        <label class="tai__drop" data-drop>
+          <input type="file" name="photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="sr-only" data-file>
+          <span class="tai__dropicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>
+          </span>
+          <span class="tai__droptitle">Chọn ảnh toàn thân của bạn</span>
+          <span class="tai__dropsub">JPG hoặc PNG · tối đa {{ tryon_max_mb }}MB</span>
+        </label>
+        <div class="tai__preview" data-preview hidden>
+          <img alt="Ảnh bạn vừa chọn" data-preview-img>
+          <button type="button" class="tai__remove" data-clear>Xóa ảnh này</button>
+        </div>
+      </div>
+
+      <div class="tai__garment">
+        <span class="tai__label">Sản phẩm sẽ thử</span>
+        {% for c in product.colors %}{% if c.images %}
+          <img src="{{ c.images.0.src }}" alt="{{ c.images.0.alt }}" data-garment="{{ c.pk|default:'' }}" data-garment-label="{{ c.name }}"{% if not forloop.first %} hidden{% endif %}>
+        {% endif %}{% endfor %}
+        <span class="tai__garmentname" data-garment-name>{{ product.colors.0.name }}</span>
+      </div>
+    </div>
+
+    <ul class="tai__tips" role="list">
+      <li>Ảnh đứng thẳng, thấy rõ từ đầu đến chân, chỉ một người.</li>
+      <li>Đủ sáng, không bị che khuất, mặc đồ gọn để AI nhận rõ vóc dáng.</li>
+    </ul>
+
+    <label class="tai__consent">
+      <input type="checkbox" name="consent" value="yes" data-consent>
+      <span>Tôi đồng ý để NCT Tailor gửi ảnh này tới dịch vụ Google Gemini AI để tạo ảnh thử đồ.
+        Ảnh tải lên không được lưu lại; ảnh kết quả chỉ lưu tạm và tự xóa sau {{ tryon_ttl_minutes }} phút, bạn có thể xóa ngay bất cứ lúc nào.</span>
+    </label>
+
+    <p class="tai__error" data-error role="alert" hidden></p>
+
+    <div class="tai__actions">
+      <button type="submit" class="btn btn--solid" data-submit disabled>Tạo ảnh thử đồ</button>
+    </div>
+  </form>
+
+  <!-- BƯỚC 2: ĐANG XỬ LÝ -->
+  <div class="tai__panel tai__loading" data-step="loading" hidden aria-live="polite">
+    <span class="tai__spinner" aria-hidden="true"></span>
+    <p class="tai__loadingtitle">Đang mặc thử sản phẩm lên ảnh của bạn…</p>
+    <p class="tai__loadingsub" data-loading-sub>Thường mất 15–60 giây. Vui lòng không đóng cửa sổ.</p>
+  </div>
+
+  <!-- BƯỚC 3: KẾT QUẢ -->
+  <div class="tai__panel" data-step="result" hidden>
+    <div class="tai__pair">
+      <figure class="tai__shot">
+        <img alt="Ảnh gốc của bạn" data-before>
+        <figcaption>Trước</figcaption>
+      </figure>
+      <figure class="tai__shot">
+        <img alt="Ảnh thử đồ do AI tạo: bạn mặc {{ product.name }}" data-after>
+        <figcaption>Sau · AI</figcaption>
+      </figure>
+    </div>
+    <p class="tai__disclaimer">Ảnh do AI tạo, chỉ mang tính tham khảo. Khuôn mặt, vóc dáng và độ vừa của trang phục có thể khác thực tế —
+      hãy đến tiệm để thử và lấy số đo chính xác. Ảnh kết quả tự xóa sau <span data-expires>{{ tryon_ttl_minutes }}</span> phút.</p>
+    <div class="tai__actions">
+      <a class="btn btn--solid" data-download download>Tải ảnh về</a>
+      <a class="btn btn--line" href="{% url 'appointment' %}">Đặt lịch thử tại tiệm</a>
+    </div>
+    <div class="tai__links">
+      <button type="button" class="tai__link" data-restart>Thử với ảnh khác</button>
+      <button type="button" class="tai__link" data-delete>Xóa ảnh của tôi</button>
+    </div>
+    <p class="tai__error" data-result-error role="alert" hidden></p>
+  </div>
+
+  <!-- ĐÃ XÓA -->
+  <div class="tai__panel tai__loading" data-step="deleted" hidden>
+    <p class="tai__loadingtitle">Đã xóa ảnh của bạn.</p>
+    <p class="tai__loadingsub">Ảnh kết quả đã bị xóa khỏi máy chủ.</p>
+    <div class="tai__actions"><button type="button" class="btn btn--line" data-restart>Thử lại</button></div>
+  </div>
+</dialog>

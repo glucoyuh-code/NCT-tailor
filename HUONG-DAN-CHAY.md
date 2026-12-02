@@ -78,3 +78,24 @@ hãy sao lưu riêng. Khung giờ nhận khách sửa trong `pages/content.py` �
 
 Đặt ảnh vào `static/images/photography/` với đúng tên file (xem `static/images/README.txt`),
 rồi tải lại trang. Lời nhận xét khách hàng: `pages/content.py` → `FEEDBACK_TEXT`.
+
+## Thử đồ ảo bằng AI (Gemini)
+
+Nút **Thử đồ ảo** nằm trên trang chi tiết từng bộ suit. Cần API key của Google Gemini
+(tạo tại https://aistudio.google.com/apikey). Không ghi key vào code; đặt biến môi trường
+trong cửa sổ lệnh **trước khi** chạy `runserver`:
+
+Windows (cmd):
+
+    set GEMINI_API_KEY=key_cua_ban
+    py manage.py runserver
+
+macOS:
+
+    export GEMINI_API_KEY=key_cua_ban
+    python3 manage.py runserver
+
+Không có key: nút vẫn hiện nhưng khách sẽ nhận thông báo "tạm thời chưa sẵn sàng".
+Đổi model (nếu cần): đặt thêm `GEMINI_TRYON_MODEL`. Các giới hạn khác nằm cuối `config/settings.py`.
+Ảnh kết quả lưu tạm ở thư mục `var/tryon/` và tự xóa sau 30 phút; trên máy chủ thật nên chạy
+`python3 manage.py cleanup_tryon` định kỳ (cron 10–15 phút một lần).

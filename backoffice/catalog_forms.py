@@ -34,7 +34,7 @@ class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
         fields = ["name", "category", "slug", "price", "description", "is_visible", "sell_online",
-                  "sort_order", "tryon_before", "tryon_after"]
+                  "sort_order"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
             "price": forms.NumberInput(attrs={"min": "0", "step": "1000", "placeholder": "Để trống = liên hệ"}),

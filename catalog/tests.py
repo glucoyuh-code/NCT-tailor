@@ -41,7 +41,6 @@ class ImportedProductsTests(TestCase):
         self.assertEqual(p.name, "Suit Plume tím đậm vân xương cá Super 160's")
         self.assertIsNone(p.price)
         self.assertFalse(p.sell_online)
-        self.assertTrue(p.has_tryon)
         self.assertEqual(p.colors.get().hex, "#4a2c33")
         self.assertEqual(p.images.count(), 2)
         self.assertEqual(p.images.first().url, "/static/images/products/suit-do-ruou-xuong-ca-1.webp")
@@ -57,9 +56,12 @@ class ImportedProductsTests(TestCase):
         self.assertContains(r, 'href="/suits/suit-do-ruou-xuong-ca/"')
         d = self.client.get("/suits/suit-do-ruou-xuong-ca/")
         self.assertContains(d, "Giá: liên hệ tiệm")
-        self.assertContains(d, 'href="/suits/suit-do-ruou-xuong-ca/thu-do-ao/"')
-        self.assertEqual(self.client.get("/suits/suit-do-ruou-xuong-ca/thu-do-ao/").status_code, 200)
-        self.assertEqual(self.client.get("/suits/suit-plume-be-hai-hang-khuy/thu-do-ao/").status_code, 404)
+        # Thử đồ ảo AI là popup trên trang chi tiết; địa chỉ demo cũ chuyển về đó.
+        self.assertContains(d, "data-tryon-open")
+        self.assertRedirects(self.client.get("/suits/suit-do-ruou-xuong-ca/thu-do-ao/"),
+                             "/suits/suit-do-ruou-xuong-ca/#thu-do-ao", fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/suits/suit-plume-be-hai-hang-khuy/thu-do-ao/"),
+                             "/suits/suit-plume-be-hai-hang-khuy/#thu-do-ao", fetch_redirect_response=False)
         self.assertEqual(self.client.get("/suits/khong-ton-tai/").status_code, 404)
 
 
@@ -109,7 +111,7 @@ class ProductAdminTests(TestCase):
     def payload(self, **extra):
         data = {
             "name": "Sơ mi Oxford", "category": self.shirts.pk, "slug": "", "price": "",
-            "description": "", "is_visible": "on", "sort_order": "0", "tryon_before": "", "tryon_after": "",
+            "description": "", "is_visible": "on", "sort_order": "0",
             "colors-TOTAL_FORMS": "1", "colors-INITIAL_FORMS": "0", "colors-MIN_NUM_FORMS": "0", "colors-MAX_NUM_FORMS": "1000",
             "colors-0-name": "Trắng", "colors-0-hex": "#ffffff", "colors-0-group": "Trắng", "colors-0-sort_order": "0",
             "images-TOTAL_FORMS": "1", "images-INITIAL_FORMS": "0", "images-MIN_NUM_FORMS": "0", "images-MAX_NUM_FORMS": "1000",
@@ -147,7 +149,6 @@ class ProductAdminTests(TestCase):
             "bad hex": ({"colors-0-hex": "red"}, "Mã màu dạng #RRGGBB."),
             "no category": ({"category": ""}, "This field is required"),
             "visible without image": ({"images-0-image": "", "images-0-alt": ""}, "phải có ít nhất một ảnh"),
-            "tryon half": ({"tryon_before": "images/x.webp"}, "Cần cả ảnh trước và ảnh sau"),
         }
         for label, (extra, message) in cases.items():
             with self.subTest(label):
@@ -183,8 +184,7 @@ class ProductAdminTests(TestCase):
         images = r.context["images"]
         colors = r.context["colors"]
         data = {"name": p.name, "category": p.category_id, "slug": p.slug, "price": "12000000",
-                "description": "Len Super 160's", "is_visible": "on", "sort_order": "0",
-                "tryon_before": p.tryon_before, "tryon_after": p.tryon_after}
+                "description": "Len Super 160's", "is_visible": "on", "sort_order": "0"}
         for fs, prefix in ((colors, "colors"), (images, "images")):
             n = fs.initial_form_count()      # chỉ gửi các dòng đã có, bỏ dòng trống
             data.update({f"{prefix}-TOTAL_FORMS": str(n), f"{prefix}-INITIAL_FORMS": str(n),

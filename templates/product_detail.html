@@ -2,10 +2,10 @@
 {% load static %}
 
 {% block title %}{{ product.name }} · NCT Tailor{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% if tryon_ai %}<link rel="stylesheet" href="{% static 'css/tryon-ai.css' %}">{% endif %}{% endblock %}
 
 {% comment %}
-  Trang chi tiết sản phẩm. Luồng thử đồ ảo: trang này → "Thử đồ ảo" → tải ảnh/cắt ảnh → kết quả.
+  Trang chi tiết sản phẩm. Thử đồ ảo AI: nút "Thử đồ ảo" mở popup (partials/tryon_modal.html).
 {% endcomment %}
 
 {% block content %}
@@ -52,12 +52,12 @@
       {% endif %}
       <div class="pdp__actions">
         <a class="btn {% if product.can_buy %}btn--line{% else %}btn--solid{% endif %}" href="{% url 'appointment' %}">Đặt lịch may đo</a>
-        {% if product.tryon %}
-          <a class="btn btn--line" href="{{ product.tryon_url }}">Thử đồ ảo (demo)</a>
+        {% if tryon_ai %}
+          <button type="button" class="btn btn--line" data-tryon-open aria-haspopup="dialog">Thử đồ ảo</button>
         {% endif %}
       </div>
-      {% if product.tryon %}
-        <p class="pdp__note">Thử đồ ảo là bản minh họa: bạn tải và cắt ảnh của mình, sau đó xem một cặp ảnh trước/sau chuẩn bị sẵn. Ảnh của bạn không được gửi đi đâu.</p>
+      {% if tryon_ai %}
+        <p class="pdp__note">Thử đồ ảo bằng AI: tải ảnh toàn thân để xem bạn mặc sản phẩm này. Kết quả chỉ mang tính tham khảo.</p>
       {% endif %}
 
       <ul class="pdp__facts" role="list">
@@ -66,6 +66,8 @@
       </ul>
     </div>
   </article>
+
+  {% if tryon_ai %}{% include "partials/tryon_modal.html" %}{% endif %}
 {% endblock %}
 
 {% block extra_js %}
@@ -82,8 +84,10 @@
         root.querySelector("[data-colorname]").textContent = color;
         var input = root.querySelector("[data-color-input]");
         if (input) input.value = sw.getAttribute("data-color-id") || "";
+        root.setAttribute("data-current-color", sw.getAttribute("data-color-id") || "");
       });
     });
   })();
 </script>
+{% if tryon_ai %}<script src="{% static 'js/tryon-ai.js' %}" defer></script>{% endif %}
 {% endblock %}

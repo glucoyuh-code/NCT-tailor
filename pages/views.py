@@ -7,13 +7,15 @@ Chưa có model, nên chưa ghi gì vào database.
 
 import datetime as dt
 
-from django.http import Http404, JsonResponse
-from django.shortcuts import render
+from django.http import FileResponse, Http404, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from . import booking as booking_logic
 from . import content
+from . import tryon_ai
 from .content import home_context
 from .media import slot
 
@@ -161,11 +163,12 @@ PAGES = {
     "virtual-try-on": {
         "kicker": "Digital",
         "title": "Thử đồ ảo",
-        "lead": "Bản demo: tải và cắt ảnh của bạn, rồi xem cặp ảnh minh họa trước/sau chuẩn bị sẵn cho 3 mẫu suit.",
+        "lead": "Tải một ảnh toàn thân để xem bạn mặc sản phẩm của NCT Tailor, do AI tạo trong khoảng một phút.",
         "photo": ("page-try-on", "A suit shown on a phone screen", "draft-measure", "virtual try-on interface, 4:5"),
         "paragraphs": [
-            "Thử đồ bằng AI đang được phát triển. Bản demo hiện có cho 3 mẫu suit: Suit hai hàng khuy nâu sọc, Suit đỏ rượu dệt xương cá và Suit navy kẻ ô chìm. Vào trang sản phẩm và chọn \"Thử đồ ảo (demo)\".",
-            "Kết quả trong bản demo là ảnh minh họa chuẩn bị sẵn, không được tạo từ ảnh của bạn. Ảnh bạn tải lên chỉ nằm trên trình duyệt.",
+            "Vào trang của bất kỳ sản phẩm nào và bấm \"Thử đồ ảo\". Bạn tải ảnh toàn thân, đồng ý cho phép xử lý, và AI (Google Gemini) sẽ mặc sản phẩm lên ảnh của bạn theo đúng màu và kiểu dáng.",
+            "Ảnh bạn tải lên không được lưu lại. Ảnh kết quả chỉ lưu tạm và tự xóa sau 30 phút; bạn có thể tải về hoặc xóa ngay.",
+            "Kết quả do AI tạo chỉ mang tính tham khảo: khuôn mặt, vóc dáng và độ vừa có thể khác thực tế. Để có bộ đồ vừa vặn, hãy đặt lịch đến tiệm lấy số đo.",
         ],
         "points": [],
     },
@@ -305,10 +308,9 @@ def _product_card(product):
         "price": product.price,
         "can_buy": product.can_buy_online,
         "description": product.description,
-        "category": {"name": product.category.name, "url": product.category.get_absolute_url()},
+        "category": {"name": product.category.name, "slug": product.category.slug,
+                     "url": product.category.get_absolute_url()},
         "colors": groups,
-        "tryon": {"before": product.tryon_before, "after": product.tryon_after} if product.has_tryon else None,
-        "tryon_url": product.get_tryon_url() if product.has_tryon else "",
     }
 
 
@@ -344,19 +346,83 @@ def product_list(request, category, title=None):
 
 def product_detail(request, category, slug):
     """Trang chi tiết sản phẩm: ảnh, màu, giá, nút đặt lịch / thêm vào giỏ, thử đồ ảo."""
-    return render(request, "product_detail.html", {"product": _product_card(_published_product(category, slug))})
+    return render(request, "product_detail.html", {
+        "product": _product_card(_published_product(category, slug)),
+        # Thử đồ ảo AI (popup): có trên mọi trang sản phẩm.
+        "tryon_ai": True,
+        "tryon_max_mb": tryon_ai.max_upload_bytes() // (1024 * 1024),
+        "tryon_ttl_minutes": tryon_ai.ttl_seconds() // 60,
+    })
 
 
 def tryon(request, category, slug):
     """
-    Thử đồ ảo (bản demo): tải ảnh → cắt ảnh → xem kết quả.
-    Ảnh của khách chỉ xử lý trong trình duyệt, không gửi lên máy chủ.
-    Kết quả là cặp ảnh minh họa chuẩn bị sẵn, không phải AI xử lý ảnh khách.
+    Địa chỉ cũ của trang thử đồ riêng (bản demo đã gỡ). Thử đồ ảo giờ là popup
+    trên trang chi tiết sản phẩm: chuyển về đó và tự mở popup (#thu-do-ao).
     """
-    product = _product_card(_published_product(category, slug))
-    if not product["tryon"]:
-        raise Http404("Sản phẩm này chưa có thử đồ ảo")
-    return render(request, "tryon.html", {"product": product})
+    return redirect(_published_product(category, slug).get_absolute_url() + "#thu-do-ao")
+
+
+# ------------------------------------------------ Thử đồ ảo bằng AI (Gemini)
+
+def _tryon_error(err):
+    return JsonResponse({"ok": False, "code": err.code, "error": err.message}, status=err.status)
+
+
+@require_POST
+def tryon_generate(request, category, slug):
+    """
+    Nhận ảnh toàn thân của khách, ghép với ảnh sản phẩm trong database và gửi
+    cho Gemini. Trả JSON: {ok, result_url, download_url, delete_url, expires_minutes}.
+    """
+    product = _published_product(category, slug)
+
+    tryon_ai.cleanup_expired()
+    try:
+        if request.POST.get("consent") != "yes":
+            raise tryon_ai.TryOnError(
+                "Vui lòng đồng ý cho phép gửi ảnh tới Google AI để xử lý.", code="no_consent",
+            )
+        person = tryon_ai.validate_person_image(request.FILES.get("photo"))
+        garment, color_name = tryon_ai.product_image(product, request.POST.get("color"))
+        tryon_ai.check_rate_limit(request)
+        prompt = tryon_ai.build_prompt(product.name, color_name, category)
+        image_bytes, _mime = tryon_ai.generate(person, garment, prompt)
+        result_id = tryon_ai.save_result(request, image_bytes)
+    except tryon_ai.TryOnError as err:
+        return _tryon_error(err)
+
+    result_url = reverse("tryon_result", args=[result_id])
+    return JsonResponse({
+        "ok": True,
+        "result_url": result_url,
+        "download_url": result_url + "?download=1",
+        "delete_url": reverse("tryon_delete", args=[result_id]),
+        "expires_minutes": tryon_ai.ttl_seconds() // 60,
+    })
+
+
+def tryon_result(request, result_id):
+    """Trả ảnh kết quả — chỉ cho đúng phiên đã tạo ra nó, khi còn hạn."""
+    path = tryon_ai.owned_result_path(request, result_id)
+    if path is None:
+        raise Http404("Ảnh không tồn tại hoặc đã hết hạn")
+    response = FileResponse(
+        open(path, "rb"),
+        content_type="image/png",
+        as_attachment=request.GET.get("download") == "1",
+        filename="nct-tailor-thu-do-ao.png",
+    )
+    response["Cache-Control"] = "private, no-store"
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@require_POST
+def tryon_delete(request, result_id):
+    """Khách chủ động xóa ảnh kết quả."""
+    deleted = tryon_ai.delete_result(request, result_id)
+    return JsonResponse({"ok": True, "deleted": deleted})
 
 
 def search(request):

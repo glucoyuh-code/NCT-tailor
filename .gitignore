@@ -5,3 +5,5 @@ venv/
 db.sqlite3
 .env
 media/
+# Ảnh thử đồ ảo lưu tạm
+var/

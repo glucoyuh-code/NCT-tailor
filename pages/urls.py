@@ -102,6 +102,25 @@ urlpatterns = [
         name="suit_tryon",
     ),
 
+    # Thử đồ ảo AI (popup trên trang chi tiết mọi sản phẩm)
+    path(
+        "products/<slug:category>/<slug:slug>/thu-do-ao/tao-anh/",
+        views.tryon_generate,
+        name="product_tryon_generate",
+    ),
+
+    path(
+        "thu-do-ao/ket-qua/<str:result_id>/",
+        views.tryon_result,
+        name="tryon_result",
+    ),
+
+    path(
+        "thu-do-ao/ket-qua/<str:result_id>/xoa/",
+        views.tryon_delete,
+        name="tryon_delete",
+    ),
+
     # Danh mục sản phẩm khác (Admin → Sản phẩm & CMS). /suits/ giữ đường dẫn cũ.
     path("products/<slug:category>/", views.product_list, name="product_category"),
     path("products/<slug:category>/<slug:slug>/", views.product_detail, name="product_detail"),

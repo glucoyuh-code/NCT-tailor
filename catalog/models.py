@@ -73,9 +73,6 @@ class Product(models.Model):
     )
     is_visible = models.BooleanField("Hiển thị trên website", default=True)
     sort_order = models.PositiveIntegerField("Thứ tự", default=0)
-    tryon_before = models.CharField("Ảnh thử đồ ảo — trước", max_length=255, blank=True,
-                                    help_text="Đường dẫn trong static/, ví dụ images/tryon/x-truoc.webp")
-    tryon_after = models.CharField("Ảnh thử đồ ảo — sau", max_length=255, blank=True)
     created_at = models.DateTimeField("Ngày tạo", auto_now_add=True)
     updated_at = models.DateTimeField("Cập nhật lần cuối", auto_now=True)
 
@@ -99,8 +96,6 @@ class Product(models.Model):
         super().clean()
         if self.sell_online and not self.price:
             raise ValidationError({"sell_online": "Cần nhập giá trước khi cho phép mua online."})
-        if (self.tryon_before and not self.tryon_after) or (self.tryon_after and not self.tryon_before):
-            raise ValidationError({"tryon_after": "Cần cả ảnh trước và ảnh sau cho thử đồ ảo."})
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -119,19 +114,10 @@ class Product(models.Model):
     def can_buy_online(self):
         return self.is_published and self.sell_online and bool(self.price)
 
-    @property
-    def has_tryon(self):
-        return bool(self.tryon_before and self.tryon_after)
-
     def get_absolute_url(self):
         if self.category.slug == "suits":
             return reverse("suit_detail", args=[self.slug])
         return reverse("product_detail", args=[self.category.slug, self.slug])
-
-    def get_tryon_url(self):
-        if self.category.slug == "suits":
-            return reverse("suit_tryon", args=[self.slug])
-        return reverse("product_tryon", args=[self.category.slug, self.slug])
 
     @property
     def cover(self):
