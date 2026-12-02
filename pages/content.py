@@ -794,6 +794,16 @@ PRODUCTS["trousers"] = [
             ]},
         ],
     },
+    {
+        "name": "Quần Âu Nam Elba Bằng Len Iride Màu Xanh Thép",
+        "slug": "quan-au-elba-iride-xanh-thep",
+        "colors": [
+            {"name": "Xanh thép", "hex": "#6d7a8a", "group": "Xám", "images": [
+                ("images/products/quan-au-elba-iride-xanh-thep-1.webp", "Quần âu Elba len Iride xanh thép hai ly, mặt trước"),
+                ("images/products/quan-au-elba-iride-xanh-thep-2.webp", "Cận cạp nối dài có khuy và ly quần Elba xanh thép"),
+            ]},
+        ],
+    },
 ]
 
 # Phụ kiện: không có kích cỡ (pages/product_details.py → kind "accessory")

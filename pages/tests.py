@@ -146,7 +146,8 @@ class ProductPagesTests(TestCase):
 
         r = self.client.get(reverse("trousers"))
         self.assertContains(r, "Quần âu")
-        self.assertEqual(r.content.decode().count('class="pcard"'), 9)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 10)
+        self.assertContains(self.client.get(reverse("trouser_detail", args=["quan-au-elba-iride-xanh-thep"])), "RP3I0LOAA1F4545")
         for slug, code in (("that-lung-nubuck-duc-lo-be", "OBLS0LPD7319600"), ("that-lung-nubuck-duc-lo-midnight", "OBLS0LPD7314000"),
                            ("that-lung-nubuck-duc-lo-nau", "OBLS0LPD7312000")):
             b3 = self.client.get(reverse("accessory_detail", args=[slug]))

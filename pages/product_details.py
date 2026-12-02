@@ -175,6 +175,7 @@ PRICING = {
     "quan-au-tigullio-tim-dam":           (4_900_000, {"48": 1, "50": 2, "52": 1}),
     "quan-au-elba-zefiro-petroleum":      (8_200_000, {"48": 1, "50": 1, "52": 1}),
     "quan-au-elba-zefiro-taupe":          (8_200_000, {"48": 1, "50": 2, "52": 1}),
+    "quan-au-elba-iride-xanh-thep":       (6_900_000, {"48": 1, "50": 1, "52": 1}),
     # phụ kiện: số lượng còn (không theo size)
     "ca-vat-lua-xep-ly-xam-hong":         (2_900_000, 4),
     "ca-vat-lua-xep-ly-xanh-ngoc-navy":   (2_900_000, 3),
@@ -927,6 +928,23 @@ Thông tin sản phẩm
 * Chi tiết: Logo chữ B
 * Chiều rộng: 35 mm
 Chất liệu: 100% da
+Xuất xứ: Việt Nam""",
+    },
+
+    "quan-au-elba-iride-xanh-thep": {
+        "kind": "trousers",
+        "code": "RP3I0LOAA1F4545",
+        "description": """Quần âu nam Elba bằng len Iride màu xanh thép, phom dáng relaxed fit thoải mái. Thiết kế cạp nối dài với khuy cài, khóa kéo phía trước và hai ly đôi tạo độ rủ tự nhiên. Hai túi xéo bên hông cùng đỉa thắt lưng hoàn thiện kiểu dáng. Chất vải có sự kết hợp tinh tế giữa các sợi len khác màu, tạo hiệu ứng sắc độ thay đổi nhẹ theo ánh sáng. Dễ dàng kết hợp cùng áo khoác may đo hoặc áo len.
+Thông tin sản phẩm
+* Mã sản phẩm: RP3I0LOAA1F4545
+* Mã tham chiếu: 814121765
+* Phom dáng: Relaxed fit
+* Thiết kế: Hai ly đôi
+* Cạp quần: Cạp nối dài, khuy cài
+* Chiều rộng cạp: 45 cm
+* Ống quần: 21 cm (đo trên size 50)
+* Nguồn gốc len: 100% len từ các nguồn được xác minh, đáp ứng tiêu chuẩn môi trường và xã hội cao hơn.
+Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },
 
