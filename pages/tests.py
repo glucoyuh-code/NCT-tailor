@@ -147,6 +147,11 @@ class ProductPagesTests(TestCase):
         r = self.client.get(reverse("trousers"))
         self.assertContains(r, "Quần âu")
         self.assertEqual(r.content.decode().count('class="pcard"'), 9)
+        for slug, code in (("that-lung-nubuck-duc-lo-be", "OBLS0LPD7319600"), ("that-lung-nubuck-duc-lo-midnight", "OBLS0LPD7314000"),
+                           ("that-lung-nubuck-duc-lo-nau", "OBLS0LPD7312000")):
+            b3 = self.client.get(reverse("accessory_detail", args=[slug]))
+            self.assertContains(b3, code)
+            self.assertEqual(b3.content.decode().count("data-swatch="), 3)
         d = self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-taupe"]))
         self.assertContains(d, "size-guide-trousers.webp")
         self.assertContains(d, ">1. Eo:</p>")
@@ -179,7 +184,12 @@ class ProductPagesTests(TestCase):
 
     def test_accessories_ties(self):
         r = self.client.get(reverse("accessories"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 9)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 12)
+        for slug, code in (("that-lung-nubuck-duc-lo-be", "OBLS0LPD7319600"), ("that-lung-nubuck-duc-lo-midnight", "OBLS0LPD7314000"),
+                           ("that-lung-nubuck-duc-lo-nau", "OBLS0LPD7312000")):
+            b3 = self.client.get(reverse("accessory_detail", args=[slug]))
+            self.assertContains(b3, code)
+            self.assertEqual(b3.content.decode().count("data-swatch="), 3)
         self.assertContains(r, "ca-vat-tricot-xanh-thep-2.webp")
         belt = self.client.get(reverse("accessory_detail", args=["that-lung-da-be-van-hat-nau"]))
         for snippet in ("OBMM0LOE7352000", "Dưỡng da định kỳ", "that-lung-da-be-van-hat-den-1.webp"):

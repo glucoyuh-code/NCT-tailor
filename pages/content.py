@@ -940,6 +940,58 @@ PRODUCTS["accessories"] = [
             ]},
         ],
     },
+    # Ba thắt lưng nubuck đục lỗ cùng dòng, mỗi sản phẩm có 3 màu
+    {
+        "name": "Thắt Lưng Nam Da Nubuck Đục Lỗ Màu Be",
+        "slug": "that-lung-nubuck-duc-lo-be",
+        "colors": [
+            {"name": "Be", "hex": "#c19a6b", "group": "Nâu", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-be-1.webp", "Thắt lưng da nubuck đục lỗ màu be, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-be-2.webp", "Đầu dây và khóa thắt lưng nubuck màu be"),
+            ]},
+            {"name": "Xanh midnight", "hex": "#1c2130", "group": "Xanh dương", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-midnight-1.webp", "Thắt lưng da nubuck đục lỗ màu xanh midnight, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-midnight-2.webp", "Đầu dây và khóa thắt lưng nubuck xanh midnight"),
+            ]},
+            {"name": "Nâu", "hex": "#4a2e24", "group": "Nâu", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-nau-1.webp", "Thắt lưng da nubuck đục lỗ màu nâu, khóa bo góc"),
+            ]},
+        ],
+    },
+    {
+        "name": "Thắt Lưng Nam Da Nubuck Đục Lỗ Màu Xanh Midnight",
+        "slug": "that-lung-nubuck-duc-lo-midnight",
+        "colors": [
+            {"name": "Xanh midnight", "hex": "#1c2130", "group": "Xanh dương", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-midnight-1.webp", "Thắt lưng da nubuck đục lỗ màu xanh midnight, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-midnight-2.webp", "Đầu dây và khóa thắt lưng nubuck xanh midnight"),
+            ]},
+            {"name": "Be", "hex": "#c19a6b", "group": "Nâu", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-be-1.webp", "Thắt lưng da nubuck đục lỗ màu be, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-be-2.webp", "Đầu dây và khóa thắt lưng nubuck màu be"),
+            ]},
+            {"name": "Nâu", "hex": "#4a2e24", "group": "Nâu", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-nau-1.webp", "Thắt lưng da nubuck đục lỗ màu nâu, khóa bo góc"),
+            ]},
+        ],
+    },
+    {
+        "name": "Thắt Lưng Nam Da Nubuck Đục Lỗ Màu Nâu",
+        "slug": "that-lung-nubuck-duc-lo-nau",
+        "colors": [
+            {"name": "Nâu", "hex": "#4a2e24", "group": "Nâu", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-nau-1.webp", "Thắt lưng da nubuck đục lỗ màu nâu, khóa bo góc"),
+            ]},
+            {"name": "Be", "hex": "#c19a6b", "group": "Nâu", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-be-1.webp", "Thắt lưng da nubuck đục lỗ màu be, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-be-2.webp", "Đầu dây và khóa thắt lưng nubuck màu be"),
+            ]},
+            {"name": "Xanh midnight", "hex": "#1c2130", "group": "Xanh dương", "images": [
+                ("images/products/that-lung-nubuck-duc-lo-midnight-1.webp", "Thắt lưng da nubuck đục lỗ màu xanh midnight, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-midnight-2.webp", "Đầu dây và khóa thắt lưng nubuck xanh midnight"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

@@ -185,6 +185,9 @@ PRICING = {
     "khan-cai-tui-det-kim-navy-xam":      (1_900_000, 3),
     "that-lung-da-be-van-hat-nau":        (3_500_000, 3),
     "that-lung-da-be-van-hat-den":        (3_500_000, 4),
+    "that-lung-nubuck-duc-lo-be":         (3_200_000, 3),
+    "that-lung-nubuck-duc-lo-midnight":   (3_200_000, 3),
+    "that-lung-nubuck-duc-lo-nau":        (3_200_000, 2),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -877,6 +880,52 @@ Thông tin sản phẩm
 * Kiểu khóa: Khóa lục giác
 * Đầu dây: Dạng nhọn
 * Bề mặt: Vân hạt
+Chất liệu: 100% da
+Xuất xứ: Việt Nam""",
+    },
+
+    "that-lung-nubuck-duc-lo-be": {
+        "kind": "accessory",
+        "care": "leather",
+        "code": "OBLS0LPD7319600",
+        "description": """Thắt lưng nam làm từ da bê nubuck màu be, bề mặt đục lỗ li ti tạo kết cấu độc đáo. Thiết kế khóa bo góc phủ palladium sáng bóng, kết hợp chi tiết logo chữ B trên chốt khóa. Phù hợp phối cùng trang phục công sở và thường ngày.
+Thông tin sản phẩm
+* Mã sản phẩm: OBLS0LPD7319600
+* Mã tham chiếu: 814119612
+* Bề mặt: Da đục lỗ li ti
+* Khóa: Phủ palladium sáng bóng, bo góc tròn
+* Chi tiết: Logo chữ B
+* Chiều rộng: 35 mm
+Chất liệu: 100% da
+Xuất xứ: Việt Nam""",
+    },
+    "that-lung-nubuck-duc-lo-midnight": {
+        "kind": "accessory",
+        "care": "leather",
+        "code": "OBLS0LPD7314000",
+        "description": """Thắt lưng nam làm từ da bê nubuck màu xanh midnight, bề mặt đục lỗ li ti tạo điểm nhấn hiện đại. Thiết kế khóa bo góc phủ palladium sáng bóng, kết hợp chi tiết logo chữ B trên chốt khóa. Dễ dàng kết hợp cùng trang phục công sở và thường ngày.
+Thông tin sản phẩm
+* Mã sản phẩm: OBLS0LPD7314000
+* Mã tham chiếu: 814121748
+* Bề mặt: Da đục lỗ li ti
+* Khóa: Phủ palladium sáng bóng, bo góc tròn
+* Chi tiết: Logo chữ B
+* Chiều rộng: 35 mm
+Chất liệu: 100% da
+Xuất xứ: Việt Nam""",
+    },
+    "that-lung-nubuck-duc-lo-nau": {
+        "kind": "accessory",
+        "care": "leather",
+        "code": "OBLS0LPD7312000",
+        "description": """Thắt lưng nam làm từ da bê nubuck màu nâu, bề mặt đục lỗ li ti tạo kết cấu khác biệt. Thiết kế khóa bo góc phủ palladium sáng bóng, kết hợp chi tiết logo chữ B trên chốt khóa. Phù hợp với cả trang phục thanh lịch và thường ngày.
+Thông tin sản phẩm
+* Mã sản phẩm: OBLS0LPD7312000
+* Mã tham chiếu: 814121394
+* Bề mặt: Da đục lỗ li ti
+* Khóa: Phủ palladium sáng bóng, bo góc tròn
+* Chi tiết: Logo chữ B
+* Chiều rộng: 35 mm
 Chất liệu: 100% da
 Xuất xứ: Việt Nam""",
     },
