@@ -1063,6 +1063,22 @@ for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
 # Danh mục sản phẩm: (url name trang danh sách, tên hiển thị, url name trang chi tiết).
 # Header (Suits / Shirts / Weddings) và menu (Vest công sở / Áo sơ mi / Vest cưới…) cùng
 # trỏ về url name trang danh sách nên luôn mở cùng một trang.
+# Phụ kiện: bộ lọc theo loại sản phẩm (không theo màu). Loại suy ra từ đầu slug.
+ACCESSORY_TYPES = [
+    ("ca-vat-", "Cà vạt"),
+    ("khan-", "Khăn cài túi"),
+    ("that-lung-", "Thắt lưng"),
+    ("kinh-", "Kính mát"),
+]
+
+
+def accessory_type(slug):
+    for prefix, name in ACCESSORY_TYPES:
+        if slug.startswith(prefix):
+            return name
+    return "Khác"
+
+
 # hero: ảnh ngang đầu trang danh sách; poster: ảnh lớn chiếm 2 ô, chen sau 2 hàng sản phẩm.
 # ẢNH TẠM (lấy từ static/images/photography) — thay bằng ảnh chiến dịch khi có.
 CATEGORIES = {

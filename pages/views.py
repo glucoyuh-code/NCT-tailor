@@ -250,12 +250,18 @@ def product_list(request, category):
                 "images": [{"src": src, "alt": alt} for src, alt in c["images"]],
                 "title": o["name"], "url": reverse(info["detail"], args=[o["slug"]]), "slug": o["slug"],
             })
+        by_type = category == "accessories"
         products.append({
             "name": p["name"], "slug": p["slug"], "colors": colors,
+            # giá trị dùng cho bộ lọc: nhóm màu, hoặc loại sản phẩm ở trang Phụ kiện
+            "filter_keys": [content.accessory_type(p["slug"])] if by_type else [c["group"] for c in colors],
             "url": reverse(info["detail"], args=[p["slug"]]),
         })
     return render(request, "products.html", {
-        "title": info["title"], "products": products, "color_names": content.COLOR_GROUPS,
+        "title": info["title"], "products": products, "color_names": ([n for _, n in content.ACCESSORY_TYPES
+                         if any(n in p["filter_keys"] for p in products)]
+                        if category == "accessories" else content.COLOR_GROUPS),
+        "filter_label": "Loại sản phẩm" if category == "accessories" else "Màu sắc",
         "hero": info.get("hero"), "hero_pos": info.get("hero_pos", "center top"), "header_overlay": bool(info.get("hero") and products), "poster": info.get("poster"), "poster_pos": info.get("poster_pos", "center 30%"),
     })
 

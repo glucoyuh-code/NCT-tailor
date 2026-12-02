@@ -9,7 +9,7 @@
   Trang danh sách sản phẩm. Dữ liệu: pages/content.py → PRODUCTS.
   - Rê chuột vào ảnh: ảnh tiếp theo hiện dần (crossfade). Mũi tên < > để xem từng ảnh.
   - Chấm màu (viền đen) dưới tên: bấm để xem sản phẩm ở màu đó, ngay tại trang này.
-  - Lọc theo màu, sắp xếp theo tên, đổi số cột. Logic: static/js/products.js.
+  - Lọc theo màu (Phụ kiện: theo loại sản phẩm), sắp xếp theo tên, đổi số cột. Logic: static/js/products.js.
 {% endcomment %}
 
 {% block content %}
@@ -31,7 +31,7 @@
     {% endif %}
 
     <div class="plp__bar"{% if not products %} hidden{% endif %}>
-      <button class="plp__toggle plp__toggle--filter" type="button" aria-expanded="false" aria-controls="plp-colors" data-filter-toggle>Màu sắc {% include "partials/icon.html" with name="chevron-down" %}<span class="plp__badge" data-filter-count hidden></span></button>
+      <button class="plp__toggle plp__toggle--filter" type="button" aria-expanded="false" aria-controls="plp-colors" data-filter-toggle>{{ filter_label }} {% include "partials/icon.html" with name="chevron-down" %}<span class="plp__badge" data-filter-count hidden></span></button>
 
       <div class="plp__right">
         <div class="plp__density" role="group" aria-label="Số cột">
@@ -53,7 +53,7 @@
     {% comment %} Bảng lọc màu: phủ lên lưới sản phẩm. Tích là lọc ngay, không cần nút xác nhận. {% endcomment %}
     <div class="plp__filter" id="plp-colors" data-filter-panel hidden>
       <fieldset class="plp__checks">
-        <legend class="sr-only">Lọc theo màu</legend>
+        <legend class="sr-only">Lọc theo {{ filter_label|lower }}</legend>
         {% for c in color_names %}
           <label class="check">
             <input type="checkbox" value="{{ c }}" data-color-check>
@@ -62,12 +62,12 @@
           </label>
         {% endfor %}
       </fieldset>
-      <button type="button" class="plp__filterclose" data-filter-close aria-label="Đóng bộ lọc màu">{% include "partials/icon.html" with name="close" %}</button>
+      <button type="button" class="plp__filterclose" data-filter-close aria-label="Đóng bộ lọc">{% include "partials/icon.html" with name="close" %}</button>
     </div>
 
     <ul class="plp__grid" role="list" data-grid>
       {% for p in products %}
-        <li class="pcard" data-name="{{ p.name }}" data-order="{{ forloop.counter0 }}" data-colors="{% for c in p.colors %}{{ c.group }}{% if not forloop.last %}|{% endif %}{% endfor %}">
+        <li class="pcard" data-name="{{ p.name }}" data-order="{{ forloop.counter0 }}" data-colors="{{ p.filter_keys|join:'|' }}">
           {% for c in p.colors %}
             <div class="pcard__gallery{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
               <a class="pcard__link" href="{{ c.url }}" tabindex="-1" aria-hidden="true"></a>
@@ -113,7 +113,7 @@
         </li>
       {% endfor %}
     </ul>
-    <p class="plp__none" data-none hidden>Không có sản phẩm ở màu này.</p>
+    <p class="plp__none" data-none hidden>Không có sản phẩm phù hợp.</p>
     </div>
   </section>
 {% endblock %}
