@@ -253,7 +253,8 @@ def product_list(request, category):
 def _product_view_data(product, category="suits"):
     info = content.CATEGORIES[category]
     imgs = [src for src, _ in product["colors"][0]["images"] if not src.endswith("-quan.webp")]
-    model_img = imgs[1] if len(imgs) > 1 else imgs[0]   # ảnh thứ 2 thường là người mẫu mặc đồ
+    # ảnh thứ 2 thường là người mẫu mặc đồ; phụ kiện thì ảnh 2 là cận chất liệu → dùng ảnh sản phẩm
+    model_img = imgs[1] if len(imgs) > 1 and category != "accessories" else imgs[0]
     # Sản phẩm chưa có cặp ảnh minh họa riêng → dùng người mẫu chung + ảnh sản phẩm
     tryon = product.get("tryon") or {"before": "images/tryon/mau-truoc.svg", "after": model_img}
     return {

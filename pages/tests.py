@@ -191,8 +191,14 @@ class ProductPagesTests(TestCase):
         for snippet in ("OY1D00OD4175814", "2.900.000 ₫", "Còn 4 sản phẩm.", "8 × 150 cm", "data-cart",
                         "ca-vat-lua-xep-ly-xanh-ngoc-navy-1.webp", "giữ được nếp ly"):
             self.assertContains(d, snippet)
-        for absent in ("data-size-option", "data-size-guide", 'id="size-guide"', "Thử đồ ảo (demo)"):
+        for absent in ("data-size-option", "data-size-guide", 'id="size-guide"'):
             self.assertNotContains(d, absent)
+        tryon = reverse("accessory_tryon", args=["ca-vat-lua-xep-ly-xam-hong"])
+        self.assertContains(d, f'href="{tryon}"')
+        t = self.client.get(tryon)
+        self.assertEqual(t.status_code, 200)
+        self.assertContains(t, "ca-vat-lua-xep-ly-xam-hong-1.webp")
+        self.assertContains(t, "Phụ kiện")
         self.assertContains(self.client.get(reverse("accessory_detail", args=["ca-vat-lua-xep-ly-xanh-ngoc-navy"])), "OY1D00OD4174641")
 
     def test_empty_category_shows_update_notice(self):
