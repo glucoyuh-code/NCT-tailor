@@ -181,6 +181,8 @@ PRICING = {
     "ca-vat-tricot-nau":                  (2_600_000, 3),
     "ca-vat-tricot-navy":                 (2_600_000, 4),
     "ca-vat-tricot-xanh-thep":            (2_600_000, 2),
+    "khan-cai-tui-det-kim-nau-xam":       (1_900_000, 3),
+    "khan-cai-tui-det-kim-navy-xam":      (1_900_000, 3),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -819,6 +821,33 @@ Chất liệu: 100% Silk (lụa)
 Xuất xứ: Việt Nam""",
     },
 
+    "khan-cai-tui-det-kim-nau-xam": {
+        "kind": "accessory",
+        "care": "pocket",
+        "code": "O71B00PD40J2011",
+        "description": """Khăn cài túi áo vest dệt kim phối màu nâu và xám đậm, được làm từ chất liệu cashmere và lụa. Lấy cảm hứng từ những mẫu cà vạt trứ danh của thương hiệu, chiếc khăn sở hữu kết cấu đặc biệt được tạo nên bằng máy dệt ống, giúp các sợi tơ tằm duy trì độ mềm mại vượt trội và màu sắc sống động. Được xem là phụ kiện mang phong cách khác biệt, sản phẩm tạo điểm nhấn độc đáo và hiện đại cho những bộ suit hoặc áo khoác trang trọng.
+Thông tin sản phẩm
+* Mã sản phẩm: O71B00PD40J2011
+* Mã tham chiếu: 814121563
+* Kiểu dệt: Dệt kim
+* Kích thước: 33 × 33 cm
+Chất liệu: 100% lụa
+Xuất xứ: Việt Nam""",
+    },
+    "khan-cai-tui-det-kim-navy-xam": {
+        "kind": "accessory",
+        "care": "pocket",
+        "code": "O71B00PD40J4114",
+        "description": """Khăn cài túi áo vest nam dệt kim phối màu xanh navy và xám. Lấy cảm hứng từ những mẫu cà vạt đặc trưng của thương hiệu, khăn có kết cấu dệt ống độc đáo, mang lại độ mềm mại và màu sắc sống động. Phụ kiện tạo điểm nhấn hiện đại, khác biệt cho bộ suit hoặc áo khoác trang trọng.
+Thông tin sản phẩm
+* Mã sản phẩm: O71B00PD40J4114
+* Mã tham chiếu: 814121564
+* Kiểu dệt: Dệt kim
+* Kích thước: 33 × 33 cm
+Chất liệu: 100% lụa
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -1063,6 +1092,18 @@ TIE_CARE = {
 }
 
 
+POCKET_CARE = {
+    "intro": "Để khăn cài túi dệt kim giữ được độ mềm và màu sắc, quý khách vui lòng lưu ý:",
+    "items": [
+        "Chỉ giặt khô chuyên dụng; không giặt nước.",
+        "Không sử dụng chất tẩy trắng.",
+        "Không vắt xoắn; gấp nhẹ khi cất giữ.",
+        "Ủi hơi nước ở nhiệt độ thấp, không ép trực tiếp lên mặt dệt.",
+        "Bảo quản nơi khô ráo, tránh ánh nắng trực tiếp.",
+    ],
+}
+
+
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
     shirt = data.get("kind") == "shirt"
@@ -1078,7 +1119,7 @@ def get_details(slug):
             "stock_rows": None,
             "stock_total": qty,
             "description": parse_description(data.get("description", "")),
-            "care": TIE_CARE,
+            "care": POCKET_CARE if data.get("care") == "pocket" else TIE_CARE,
             "size_guide": None,
         }
     if shirt:

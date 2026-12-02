@@ -179,7 +179,13 @@ class ProductPagesTests(TestCase):
 
     def test_accessories_ties(self):
         r = self.client.get(reverse("accessories"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 5)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 7)
+        # bấm ô màu của sản phẩm cùng dòng → thẻ đổi tên + liên kết sang sản phẩm đó
+        navy_url = reverse("accessory_detail", args=["ca-vat-tricot-navy"])
+        self.assertContains(r, f'data-title="Cà Vạt Lụa Dệt Kim Tricot Màu Xanh Navy" data-url="{navy_url}"')
+        k = self.client.get(reverse("accessory_detail", args=["khan-cai-tui-det-kim-nau-xam"]))
+        for snippet in ("O71B00PD40J2011", "33 × 33 cm", "khăn cài túi dệt kim", "khan-cai-tui-det-kim-navy-xam-1.webp"):
+            self.assertContains(k, snippet)
         for slug, code in (("ca-vat-tricot-nau", "O90A00PD40I2000"), ("ca-vat-tricot-navy", "O90A00PD40I4000"),
                            ("ca-vat-tricot-xanh-thep", "O90A00PD40I4800")):
             t = self.client.get(reverse("accessory_detail", args=[slug]))

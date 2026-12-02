@@ -234,13 +234,22 @@ def booking_create(request):
 def product_list(request, category):
     """Trang danh sách sản phẩm của một danh mục (pages/content.py → CATEGORIES, PRODUCTS)."""
     info = content.CATEGORIES[category]
+    items = content.PRODUCTS.get(category, [])
+    # Màu dùng chung giữa các sản phẩm cùng dòng: ảnh đầu của màu → sản phẩm "chủ" của màu đó,
+    # để bấm ô màu ở thẻ thì tên + liên kết đổi sang đúng sản phẩm.
+    owner = {}
+    for p in items:
+        owner.setdefault(p["colors"][0]["images"][0][0], p)
     products = []
-    for p in content.PRODUCTS.get(category, []):
-        colors = [
-            {"name": c["name"], "hex": c["hex"], "group": c["group"],
-             "images": [{"src": src, "alt": alt} for src, alt in c["images"]]}
-            for c in p["colors"]
-        ]
+    for p in items:
+        colors = []
+        for c in p["colors"]:
+            o = owner.get(c["images"][0][0], p)
+            colors.append({
+                "name": c["name"], "hex": c["hex"], "group": c["group"],
+                "images": [{"src": src, "alt": alt} for src, alt in c["images"]],
+                "title": o["name"], "url": reverse(info["detail"], args=[o["slug"]]),
+            })
         products.append({
             "name": p["name"], "slug": p["slug"], "colors": colors,
             "url": reverse(info["detail"], args=[p["slug"]]),

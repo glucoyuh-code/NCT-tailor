@@ -54,6 +54,12 @@
         });
         var cn = card.querySelector("[data-colorname]");
         if (cn) cn.textContent = color;
+        // màu thuộc sản phẩm khác cùng dòng → tên + liên kết đổi theo
+        var nameLink = card.querySelector("[data-card-name]");
+        if (nameLink && sw.getAttribute("data-title")) {
+          nameLink.textContent = sw.getAttribute("data-title");
+          nameLink.setAttribute("href", sw.getAttribute("data-url"));
+        }
       });
     });
   });

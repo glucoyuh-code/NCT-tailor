@@ -879,6 +879,35 @@ PRODUCTS["accessories"] = [
             ]},
         ],
     },
+    # Hai khăn cài túi dệt kim cùng dòng, mỗi sản phẩm có 2 màu
+    {
+        "name": "Khăn Cài Túi Áo Vest Nam Màu Nâu Xám Dệt Kim",
+        "slug": "khan-cai-tui-det-kim-nau-xam",
+        "colors": [
+            {"name": "Nâu và xám", "hex": "#4a3a30", "group": "Nâu", "images": [
+                ("images/products/khan-cai-tui-det-kim-nau-xam-1.webp", "Khăn cài túi dệt kim màu nâu viền xám"),
+                ("images/products/khan-cai-tui-det-kim-nau-xam-2.webp", "Cận chất liệu dệt kim nâu và xám"),
+            ]},
+            {"name": "Xanh navy và xám", "hex": "#262d3d", "group": "Xanh dương", "images": [
+                ("images/products/khan-cai-tui-det-kim-navy-xam-1.webp", "Khăn cài túi dệt kim xanh navy viền xám"),
+                ("images/products/khan-cai-tui-det-kim-navy-xam-2.webp", "Cận chất liệu dệt kim xanh navy và xám"),
+            ]},
+        ],
+    },
+    {
+        "name": "Khăn Cài Túi Áo Vest Nam Dệt Kim Màu Xanh Navy Và Xám",
+        "slug": "khan-cai-tui-det-kim-navy-xam",
+        "colors": [
+            {"name": "Xanh navy và xám", "hex": "#262d3d", "group": "Xanh dương", "images": [
+                ("images/products/khan-cai-tui-det-kim-navy-xam-1.webp", "Khăn cài túi dệt kim xanh navy viền xám"),
+                ("images/products/khan-cai-tui-det-kim-navy-xam-2.webp", "Cận chất liệu dệt kim xanh navy và xám"),
+            ]},
+            {"name": "Nâu và xám", "hex": "#4a3a30", "group": "Nâu", "images": [
+                ("images/products/khan-cai-tui-det-kim-nau-xam-1.webp", "Khăn cài túi dệt kim màu nâu viền xám"),
+                ("images/products/khan-cai-tui-det-kim-nau-xam-2.webp", "Cận chất liệu dệt kim nâu và xám"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
