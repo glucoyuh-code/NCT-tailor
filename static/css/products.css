@@ -1536,18 +1536,30 @@
   }
 }
 
-/* ---------------------------------------------------------------- nút giỏ hàng nhỏ trên thẻ sản phẩm */
-.pcard__info {
+/* ---------------------------------------------------------------- thẻ sản phẩm: nền chuyển sắc + giỏ hàng góc trên phải */
+/* Nền xám ấm nhạt dần xuống dưới. Ảnh sản phẩm có nền xám riêng: làm sáng nhẹ + multiply để nền ảnh
+   tan vào nền thẻ, chỉ còn sản phẩm. */
+.pcard {
   position: relative;
-  padding-right: calc(clamp(14px, 1.8vw, 26px) + 44px);
+  background: linear-gradient(172deg, #dcdbda 0%, #e9e8e7 32%, #f3f3f2 62%, #f8f8f7 100%);
+}
+
+.pcard__gallery {
+  background: transparent;
+}
+
+.pcard__img {
+  mix-blend-mode: multiply;
+  filter: url(#pcard-neutral);
 }
 
 .pdp-cart--bare {
-  --c-bg: #e6e7ec;          /* trùng nền thẻ: huy hiệu "khoét" vào túi */
+  --c-bg: #e4e3e2;          /* gần màu nền góc trên: huy hiệu "khoét" vào túi */
   --c-fg: #000;
   position: absolute;
-  top: 0;
-  right: clamp(6px, 1vw, 14px);
+  top: clamp(8px, 1vw, 14px);
+  right: clamp(8px, 1vw, 14px);
+  z-index: 3;
   width: 44px;
   min-height: 44px;
   padding: 0;
@@ -1560,7 +1572,7 @@
 .pdp-cart--bare:hover,
 .pdp-cart--bare.is-added,
 .pdp-cart--bare.is-added:hover {
-  --c-bg: #e6e7ec;
+  --c-bg: #e4e3e2;
   --c-fg: #000;
   background: transparent;
 }
@@ -1578,4 +1590,15 @@
 .pdp-cart--bare:focus-visible {
   outline: 2px solid #000;
   outline-offset: -4px;
+}
+
+/* tên sản phẩm: chữ không chân, thường, giống ảnh mẫu */
+.pcard__name {
+  font-family: var(--sans);
+  font-variation-settings: normal;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  color: #111;
 }

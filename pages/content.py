@@ -477,6 +477,16 @@ PRODUCTS = {
                 ]},
             ],
         },
+        {
+            "name": "Bộ Suit Nam Brunico Len Super 150's Họa Tiết Xương Cá Màu Xanh Navy",
+            "slug": "suit-brunico-navy-xuong-ca-150",
+            "colors": [
+                {"name": "Xanh navy", "hex": "#25335c", "group": "Xanh dương", "images": [
+                    ("images/products/suit-brunico-navy-xuong-ca-150-1.webp", "Bộ suit Brunico xanh navy họa tiết xương cá, ve chữ K, hai khuy"),
+                    ("images/products/suit-brunico-navy-xuong-ca-150-quan.webp", "Quần suit xanh navy xương cá nhìn từ phía sau, túi sau cài khuy"),
+                ]},
+            ],
+        },
     ],
 }
 # Vest cưới: mỗi sản phẩm là một bộ (áo + quần)

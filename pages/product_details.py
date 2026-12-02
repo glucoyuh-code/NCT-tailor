@@ -146,6 +146,7 @@ SIZE_GUIDE_NOTE = "Chúng tôi cho phép trả sản phẩm miễn phí và thu 
 # GIÁ TẠM ĐỊNH (VND) theo chất liệu — tiệm điều chỉnh lại. Giá đổi tiền tệ: static/js/product.js.
 # TỒN KHO TẠM ĐỊNH: tổng mỗi sản phẩm luôn ≤ 5 bộ.
 PRICING = {
+    "suit-brunico-navy-xuong-ca-150":     (15_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-brunico-navy-soc-doc-210":      (19_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-brunico-den-160":               (14_900_000, {"46": 1, "48": 1, "50": 2, "52": 1}),
     "blazer-virgilio-trang-barathea":     (16_900_000, {"48": 1, "50": 2, "52": 1}),
@@ -1007,6 +1008,23 @@ Thông tin sản phẩm
 * Chiều dài áo: 76 cm
 * Vai áo: 46,4 cm
 * Chiều dài tay áo: 65 cm (đo trên size 50)
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+
+    "suit-brunico-navy-xuong-ca-150": {
+        "code": "RA005DPBA294100",
+        "description": """Bộ suit nam Brunico bằng len Super 150's màu xanh navy, họa tiết xương cá. Thiết kế ve áo chữ K, hai khuy cài, túi nắp hai bên và hai đường xẻ phía sau. Ra mắt năm 2010, dòng Brunico đã trở thành thiết kế đặc trưng của Brioni. Sở hữu phom dáng cổ điển cùng kỹ thuật may hoàn toàn thủ công, sản phẩm thể hiện tinh hoa nghệ thuật may đo của thương hiệu.
+Thông tin sản phẩm
+* Mã sản phẩm: RA005DPBA294100
+* Mã tham chiếu: 813307020
+* Phom dáng: Brioni Iconic Fit, Regular Fit
+* Cấu trúc nách áo: Tạo độ thoải mái khi vận động
+* Lớp lót: Toàn phần
+* Đường xẻ: Hai đường xẻ phía sau
+* Chiều dài áo: 76 cm
+* Ống quần: 20 cm (đo trên size 50)
+* Nguồn gốc len: 100% len từ các nguồn được xác minh, đáp ứng tiêu chuẩn môi trường và xã hội cao hơn.
 Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },

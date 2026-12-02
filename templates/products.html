@@ -16,6 +16,12 @@
   <section class="plp" data-plp>
     {# Tiêu đề chỉ dành cho trình đọc màn hình; số sản phẩm không hiển thị #}
     <h1 class="sr-only">{{ title }}</h1>
+    {# Bộ lọc màu: đưa nền xám-xanh của ảnh sản phẩm (231,233,237) về trắng trung tính để multiply tan vào nền thẻ #}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="pcard-neutral" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1.104 0 0 0 0  0 1.094 0 0 0  0 0 1.076 0 0  0 0 0 1 0"/>
+      </filter>
+    </svg>
 
     {# Banner đầu trang (ảnh ngang, tràn màn hình) #}
     {% if hero and products %}
@@ -76,13 +82,13 @@
               {% endif %}
             </div>
           {% endfor %}
-          <div class="pcard__info">
-            <h2 class="pcard__name"><a href="{{ p.url }}" data-card-name>{{ p.name }}</a></h2>
-            {# Thêm nhanh vào giỏ từ trang danh sách (cùng hiệu ứng với trang chi tiết, không viền) #}
+  {# Thêm nhanh vào giỏ từ trang danh sách (cùng hiệu ứng với trang chi tiết, góc trên bên phải ảnh, không viền) #}
             <button type="button" class="pdp-cart pdp-cart--bare pcard__cart" data-card-cart data-slug="{{ p.slug }}" data-name="{{ p.name }}"
                     aria-pressed="false" aria-label="Thêm {{ p.name }} vào giỏ hàng">
               {% include "partials/cart_icon.html" %}
             </button>
+          <div class="pcard__info">
+            <h2 class="pcard__name"><a href="{{ p.url }}" data-card-name>{{ p.name }}</a></h2>
             <div class="pcard__swatches" role="group" aria-label="Màu của {{ p.name }}">
               {% for c in p.colors %}
                 <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-group="{{ c.group }}" data-title="{{ c.title }}" data-url="{{ c.url }}" data-slug="{{ c.slug }}" title="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>

@@ -235,7 +235,7 @@ class ProductPagesTests(TestCase):
 
     def test_suit_listing_has_ten_products_without_visible_count(self):
         r = self.client.get(reverse("suits"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 12)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 13)
         self.assertNotContains(r, "sản phẩm</p>")
         self.assertContains(r, "site-header--overlay")
         self.assertContains(self.client.get(reverse("suit_detail", args=["suit-brunico-den-160"])), "RA000MP5ANA0000")
