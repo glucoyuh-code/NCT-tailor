@@ -715,6 +715,36 @@ PRODUCTS["trousers"] = [
             ]},
         ],
     },
+    {
+        "name": "Quần Âu Nam Elba Cotton Sea Island Và Len Màu Trắng Ngà",
+        "slug": "quan-au-elba-trang-nga",
+        "colors": [
+            {"name": "Trắng ngà", "hex": "#efeadc", "group": "Trắng", "images": [
+                ("images/products/quan-au-elba-trang-nga-1.webp", "Quần âu Elba trắng ngà hai ly, mặt trước"),
+                ("images/products/quan-au-elba-trang-nga-2.webp", "Cận cạp và hai ly quần Elba trắng ngà"),
+            ]},
+        ],
+    },
+    {
+        "name": "Quần Âu Nam Tigullio Len Super 130's Sharkskin Màu Taupe",
+        "slug": "quan-au-tigullio-sharkskin-taupe",
+        "colors": [
+            {"name": "Taupe", "hex": "#8f8274", "group": "Nâu", "images": [
+                ("images/products/quan-au-tigullio-sharkskin-taupe-1.webp", "Quần âu Tigullio Sharkskin màu taupe, mặt trước"),
+                ("images/products/quan-au-tigullio-sharkskin-taupe-2.webp", "Cận cạp quần Tigullio Sharkskin màu taupe"),
+            ]},
+        ],
+    },
+    {
+        "name": "Quần Âu Nam Tigullio Len Gabardine Mélange Màu Taupe Dáng Regular Fit",
+        "slug": "quan-au-tigullio-gabardine-taupe",
+        "colors": [
+            {"name": "Taupe nhạt", "hex": "#b3a796", "group": "Nâu", "images": [
+                ("images/products/quan-au-tigullio-gabardine-taupe-1.webp", "Quần âu Tigullio Gabardine Mélange màu taupe, mặt trước"),
+                ("images/products/quan-au-tigullio-gabardine-taupe-2.webp", "Cận túi sau có khuy cài của quần Tigullio Gabardine"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

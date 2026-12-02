@@ -175,7 +175,7 @@
         <p class="sg__hint">Bảng dưới là số đo cơ thể tương ứng với kích cỡ bạn chọn.</p>
 
         <div class="sg__table-wrap" tabindex="0" aria-label="Bảng số đo, cuộn ngang để xem hết">
-          <table class="sg__table">
+          <table class="sg__table{% if not g.scroll %} sg__table--fit{% endif %}">
             <thead>
               <tr><th colspan="{{ g.columns|length }}" class="sg__table-cap">Kích cỡ</th></tr>
               <tr>{% for c in g.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr>
@@ -189,7 +189,7 @@
             </tbody>
           </table>
         </div>
-        <div class="sg__track" aria-hidden="true" data-sg-track><span></span></div>
+        {% if g.scroll %}<div class="sg__track" aria-hidden="true" data-sg-track><span></span></div>{% endif %}
 
         <h3 class="sg__h">Cách đo</h3>
         <p class="sg__text">Để chọn đúng cỡ trang phục, bạn nên dùng thước dây để đo các chỉ số sau. Bạn có thể nhờ người khác đo giúp nếu cần thiết.</p>
@@ -197,7 +197,7 @@
 
         <ol class="sg__steps">
           {% for title, text in g.steps %}
-            <li><p class="sg__step-title">{{ forloop.counter }}. {{ title }}:</p><p class="sg__text">{{ text }}</p></li>
+            <li><p class="sg__step-title">{% if g.numbered %}{{ forloop.counter }}. {% endif %}{{ title }}:</p><p class="sg__text">{{ text }}</p></li>
           {% endfor %}
         </ol>
 

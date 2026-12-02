@@ -99,7 +99,7 @@ TROUSER_SYSTEMS = [
     ("UK", "UK", lambda eu: str(int(eu) - 16)),
     ("US", "USA", lambda eu: str(int(eu) - 16)),
 ]
-TROUSER_COLUMNS = ["Eo", "Hông", "Đùi", "Dài trong"]
+TROUSER_COLUMNS = ["Eo", "Hông"]
 
 
 def trouser_chart(sizes=SUIT_SIZES):
@@ -109,16 +109,14 @@ def trouser_chart(sizes=SUIT_SIZES):
         rows.append({
             "size": eu,
             "labels": {code: label(eu) for code, _, label in TROUSER_SYSTEMS},
-            "values": [_cm_in(n * 2 - 14), _cm_in(n * 2 + 2), _cm_in(round(56 + (n - 44) * 1.5, 1)), _cm_in(82)],
+            "values": [_cm_in(n * 2 - 14), _cm_in(n * 2 + 3)],   # 44 → 74 cm / 91 cm
         })
     return rows
 
 
 TROUSER_STEPS = [
-    ("Eo", "Vòng thước dây quanh vị trí bạn thường mặc cạp quần, giữ thước nằm ngang và vừa sát."),
-    ("Hông", "Vòng thước dây quanh vùng hông đầy đặn nhất."),
-    ("Đùi", "Vòng thước dây quanh phần rộng nhất của đùi, ngay dưới đáy quần."),
-    ("Dài trong", "Đo từ đáy quần thẳng xuống mắt cá chân, mặt trong của chân."),
+    ("Eo", "Vòng thước dây quanh vòng eo tự nhiên của bạn, tại vùng eo nhỏ nhất. Nên đặt thước sát cơ thể nhưng không nên quá chặt."),
+    ("Hông", "Vòng thước dây quanh vùng hông đầy đặn nhất của bạn."),
 ]
 
 SHIRT_CARE = {
@@ -170,6 +168,9 @@ PRICING = {
     "so-mi-fil-a-fil-xanh-nhat":          (4_500_000, {"40": 2, "41": 1, "42": 1}),
     "quan-au-tigullio-taupe":             (4_900_000, {"48": 1, "50": 2, "52": 1}),
     "quan-au-tigullio-navy":              (4_900_000, {"48": 1, "50": 1, "52": 2}),
+    "quan-au-elba-trang-nga":             (5_900_000, {"48": 1, "50": 1, "52": 1}),
+    "quan-au-tigullio-sharkskin-taupe":   (5_200_000, {"48": 1, "50": 2, "52": 1}),
+    "quan-au-tigullio-gabardine-taupe":   (4_900_000, {"46": 1, "48": 1, "50": 1, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -624,6 +625,57 @@ Chất liệu: 100% Wool (len)
 Xuất xứ: Việt Nam""",
     },
 
+    "quan-au-elba-trang-nga": {
+        "kind": "trousers",
+        "code": "RP3I0LPC0249100",
+        "description": """Quần âu Elba màu trắng ngà được kết hợp từ chất liệu 52% Cotton Sea Island và 48% len cao cấp, mang đến sự cân bằng giữa vẻ thanh lịch và cảm giác thoải mái khi mặc. Sở hữu phom dáng Relaxed Fit với thiết kế cạp quần mở rộng, khuy cài, khóa kéo và móc kim loại phía trước. Hai ly quần mở tạo độ rủ tự nhiên, kết hợp cùng hệ thống túi được hoàn thiện tỉ mỉ, phù hợp với nhiều dịp từ trang trọng đến thường ngày.
+Sea Island là một trong những loại cotton cao cấp và quý hiếm nhất thế giới, được trồng với số lượng giới hạn tại vùng Caribe. Sợi bông dài đặc trưng giúp tạo nên chất vải bền chắc, mềm mượt như lụa và mang lại cảm giác êm ái trên da.
+Thông tin sản phẩm
+* Mã sản phẩm: RP3I0LPC0249100
+* Mã tham chiếu: 813743308
+* Phom dáng: Relaxed Fit
+* Cạp quần: Cạp mở rộng, khuy cài và đầu cạp vát
+* Khóa quần: Khóa kéo kết hợp móc kim loại phía trước
+* Ly quần: Hai ly mở
+* Túi trước: Hai túi xéo, chi tiết đường may nổi
+* Túi sau: Hai túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 45 cm
+* Rộng ống quần: 21 cm (đo trên size 50)
+Chất liệu: 52% Cotton Sea Island, 48% Wool (len)
+Xuất xứ: Việt Nam""",
+    },
+    "quan-au-tigullio-sharkskin-taupe": {
+        "kind": "trousers",
+        "code": "RPC60NO4A7R9700",
+        "description": """Quần âu Tigullio màu taupe được may từ chất liệu len Super 130's Sharkskin 100% cao cấp, sở hữu bề mặt vải với hiệu ứng dệt đan xen tinh tế, tạo chiều sâu màu sắc và vẻ ngoài sang trọng. Phom dáng Regular Fit mang đến sự thoải mái và thanh lịch. Thiết kế gồm hai túi bên, hai túi sau dạng túi viền có khuy cài và đỉa quần. Dễ dàng kết hợp cùng giày Derby, Loafer hoặc sneaker để hoàn thiện phong cách lịch lãm, hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: RPC60NO4A7R9700
+* Mã tham chiếu: 813742134
+* Phom dáng: Regular Fit
+* Thiết kế: Hai túi bên, hai túi sau dạng túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 44 cm
+* Rộng ống quần: 20 cm (đo trên size 50)
+Chất liệu: 100% Wool Super 130's (len cao cấp)
+Xuất xứ: Việt Nam""",
+    },
+    "quan-au-tigullio-gabardine-taupe": {
+        "kind": "trousers",
+        "code": "RPC60LOEA369500",
+        "description": """Quần âu Tigullio màu taupe được may từ chất liệu len Gabardine Mélange 100%, sở hữu bề mặt vải với hiệu ứng pha trộn sắc độ tinh tế. Thiết kế mang phong cách cổ điển với phần cạp quần hơi cao, kết hợp phom dáng Regular Fit tạo cảm giác thoải mái và thanh lịch. Quần được hoàn thiện với hai túi bên, hai túi sau dạng túi viền có khuy cài và đỉa quần, phù hợp với phong cách thời trang công sở và trang trọng.
+Thông tin sản phẩm
+* Mã sản phẩm: RPC60LOEA369500
+* Mã tham chiếu: 814328160
+* Phom dáng: Regular Fit
+* Thiết kế: Cạp quần hơi cao, hai túi bên, hai túi sau dạng túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 44 cm
+* Rộng ống quần: 20 cm (đo trên size 50)
+Chất liệu: 100% Wool (len)
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -886,6 +938,8 @@ def get_details(slug):
             "steps": SHIRT_STEPS if shirt else TROUSER_STEPS if trousers else MEASURE_STEPS,
             "default": "40" if shirt else "50",
             "figure": not (shirt or trousers),   # hình minh họa 5 vị trí đo chỉ đúng cho suit
+            "numbered": not trousers,            # quần: bước đo không đánh số (chưa có hình minh họa)
+            "scroll": not trousers,              # quần chỉ 2 cột → không cần thanh trượt ngang
             "note": SIZE_GUIDE_NOTE,
         },
     }

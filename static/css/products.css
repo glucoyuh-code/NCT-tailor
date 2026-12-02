@@ -1479,3 +1479,6 @@
 
 /* sơ mi: không có hình minh họa → chừa khoảng trước các bước đo */
 .sg__text + .sg__steps { margin-top: 24px; }
+
+/* quần: bảng 2 cột vừa khung, không cuộn ngang */
+.sg__table--fit { width: 100%; }

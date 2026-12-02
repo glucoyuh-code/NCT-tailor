@@ -146,20 +146,29 @@ class ProductPagesTests(TestCase):
 
         r = self.client.get(reverse("trousers"))
         self.assertContains(r, "Quần âu")
-        self.assertEqual(r.content.decode().count('class="pcard"'), 2)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 5)
         d = self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-taupe"]))
-        for snippet in ("RPC60NOCA619696", "4.900.000 ₫", "<th scope=\"col\">Dài trong</th>",
+        self.assertNotContains(d, "data-sg-track")
+        self.assertNotContains(d, "Dài trong")
+        for snippet in ("RPC60NOCA619696", "4.900.000 ₫", "<th scope=\"col\">Hông</th>", ">Eo:</p>",
                         'data-label-uk="34"', "quan-au-tigullio-navy-1.webp"):
             self.assertContains(d, snippet)
         self.assertNotContains(d, "size-guide-figure.webp")
         self.assertContains(self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-navy"])), "RPC60NOCA614100")
+        for slug, code in (("quan-au-elba-trang-nga", "RP3I0LPC0249100"), ("quan-au-tigullio-sharkskin-taupe", "RPC60NO4A7R9700"),
+                           ("quan-au-tigullio-gabardine-taupe", "RPC60LOEA369500")):
+            self.assertContains(self.client.get(reverse("trouser_detail", args=[slug])), code)
+        # suit vẫn giữ bảng 5 cột, đánh số và thanh trượt
+        suit = self.client.get(reverse("suit_detail", args=["suit-navy-ke-o-chim"]))
+        self.assertContains(suit, "data-sg-track")
+        self.assertContains(suit, "1. Chiều rộng vai:")
         with mock.patch.dict(pd.DETAILS, {"x": {"kind": "trousers"}}):
             g = pd.get_details("x")["size_guide"]
-        self.assertEqual(g["columns"], ["Eo", "Hông", "Đùi", "Dài trong"])
-        self.assertFalse(g["figure"])
-        row50 = {row["size"]: row for row in g["rows"]}["50"]
-        self.assertEqual(row50["labels"]["UK"], "34")
-        self.assertEqual(row50["values"][0], '86 cm - 33.9"')
+        self.assertEqual(g["columns"], ["Eo", "Hông"])
+        self.assertFalse(g["figure"] or g["scroll"] or g["numbered"])
+        row44 = {row["size"]: row for row in g["rows"]}["44"]
+        self.assertEqual(row44["values"], ['74 cm - 29.1"', '91 cm - 35.8"'])
+        self.assertEqual({row["size"]: row for row in g["rows"]}["50"]["labels"]["UK"], "34")
 
     def test_empty_category_shows_update_notice(self):
         r = self.client.get(reverse("vests"))
