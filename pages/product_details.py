@@ -77,6 +77,8 @@ PRICING = {
     "blazer-virgilio-trang-barathea":     (16_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-brunico-navy-glen-plaid":       (14_500_000, {"48": 1, "50": 2, "52": 1}),
     "blazer-virgilio-bordeaux-nhung":     (13_900_000, {"48": 1, "50": 1, "52": 1}),
+    "tuxedo-den-barathea-ve-sam":         (18_500_000, {"48": 1, "50": 2, "52": 1}),
+    "tuxedo-policleto-den":               (17_500_000, {"46": 1, "48": 1, "50": 2, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -171,15 +173,58 @@ Quần (Trousers)
 Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },
-    # Chưa có mô tả/mã từ cửa hàng: mô tả ngắn dựa trên ảnh, cần thay khi có thông tin chính thức
     "blazer-virgilio-bordeaux-nhung": {
-        "description": """Blazer Virgilio màu Bordeaux bằng nhung cotton, sắc đỏ rượu trầm ấm dành cho tiệc cưới và dạ tiệc buổi tối. Ve áo nhọn (peak lapel), một khuy bọc nhung cùng màu, mặt nhung mềm bắt sáng nhẹ theo từng chuyển động.
-Áo khoác (Jacket)
-* Ve áo nhọn (Peak lapel)
-* 1 khuy bọc nhung
+        "code": "RGGB1COA0256100",
+        "description": """Áo blazer Virgilio màu đỏ Bordeaux bằng nhung cotton. Thiết kế blazer một hàng khuy với ve áo nhọn (peak lapels), 1 túi ngực, 2 túi ngoài dạng viền và 2 túi bên trong, trong đó 1 túi có khóa cài nút. Hai đường xẻ phía sau tạo sự thoải mái khi vận động. Các nút bọc vải tinh tế ở thân áo và cổ tay, cùng đường chỉ may trang trí trên viền lớp lót, ve áo và cổ tay, hoàn thiện vẻ thanh lịch và sang trọng của thiết kế. Mẫu blazer lý tưởng khi kết hợp cùng áo sơ mi và nơ cổ (bow tie) trong những dịp trang trọng.
+Mã sản phẩm: RGGB1COA0256100
+Mã tham chiếu: 813588463
+Thông tin sản phẩm
+* Dòng Virgilio Base
+* Blazer một hàng khuy (Single-breasted)
+* Ve áo nhọn (Peak lapels)
+* Nút bọc vải ở thân trước và cổ tay
 * 1 túi ngực
-* 2 túi ngoài viền
-Chất liệu: Nhung cotton
+* 2 túi ngoài dạng viền (jet pockets)
+* 2 túi bên trong, trong đó 1 túi có khóa cài nút
+* 2 đường xẻ phía sau
+* Đường chỉ may trang trí trên viền lớp lót, ve áo và cổ tay
+* Chiều dài áo: 76 cm
+* Ngang vai: 46,4 cm
+* Nửa vòng eo: 50,5 cm, đo trên size 50
+Chất liệu: 100% cotton
+Xuất xứ: Việt Nam""",
+    },
+    "tuxedo-den-barathea-ve-sam": {
+        "code": "RT051SP6A0M0000",
+        "description": """Bộ tuxedo màu đen bằng len Barathea Super 160's, là biểu tượng của phong cách trang phục dạ tiệc thanh lịch và tinh tế. Áo blazer nổi bật với thiết kế ve cổ sam (shawl lapel) bằng lụa, kết hợp cùng các nút bọc vải đồng điệu ở thân trước và cổ tay. Thiết kế hoàn thiện với 1 túi ngực và 2 túi ngoài dạng viền. Quần có thiết kế mặt trước phẳng, gồm 2 túi bên và 2 túi sau dạng viền có nút cài, kết hợp dải satin chạy dọc hai bên ống quần, tôn lên nét trang trọng đặc trưng của tuxedo. Mang tinh thần vượt thời gian của phong cách Black Tie, bộ trang phục thể hiện những chuẩn mực tinh hoa trong nghệ thuật may đo trang phục dạ tiệc của Brioni.
+Mã sản phẩm: RT051SP6A0M0000
+Mã tham chiếu: 810289485
+Áo blazer (Blazer)
+* Ve cổ sam bằng lụa (Shawl lapels)
+* Thiết kế một hàng khuy (Single-breasted)
+* 1 túi ngực
+* 2 túi ngoài dạng viền (Jet pockets)
+* Nút bọc vải ở thân trước và cổ tay
+Quần (Trousers)
+* Thiết kế mặt trước phẳng (Flat front)
+* Dải satin chạy dọc hai bên ống quần (Satin band)
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+    "tuxedo-policleto-den": {
+        "code": "RT030LP6A0M0000",
+        "description": """Bộ tuxedo Policleto màu đen bằng len Super 160's, thuộc bộ sưu tập Brioni Essential Wardrobe, mang phong cách trang phục dạ tiệc cổ điển và thanh lịch. Áo khoác thiết kế một hàng hai khuy, nổi bật với ve áo nhọn (peak lapel) phủ satin sang trọng. Quần đi kèm có phom dáng regular fit, được thiết kế với dải satin chạy dọc hai bên ống quần và lớp lót bên trong phần cạp, mang lại sự thoải mái khi mặc. Sự kết hợp giữa kỹ thuật may đo truyền thống và chất liệu len cao cấp tạo nên vẻ ngoài chỉn chu, phù hợp với những dịp trang trọng.
+Mã sản phẩm: RT030LP6A0M0000
+Mã tham chiếu: 807718800
+Thông tin sản phẩm
+* Phom dáng Regular fit
+* Áo khoác một hàng hai khuy (Single-breasted, two-button)
+* Ve áo nhọn phủ satin (Satin peak lapels)
+* Quần có dải satin chạy dọc hai bên ống
+* Lót toàn bộ bên trong
+* Phần cạp quần có lớp lót tăng sự thoải mái
+* Chiều dài áo: 76 cm, đo trên size 50
+Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },
 

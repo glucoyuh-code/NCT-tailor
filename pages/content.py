@@ -491,6 +491,26 @@ PRODUCTS["weddings"] = [
             ]},
         ],
     },
+    {
+        "name": "Tuxedo màu đen bằng len Barathea Super 160's",
+        "slug": "tuxedo-den-barathea-ve-sam",
+        "colors": [
+            {"name": "Đen", "hex": "#1b1b1d", "group": "Đen", "images": [
+                ("images/products/tuxedo-den-barathea-ve-sam-1.webp", "Tuxedo đen ve cổ sam bằng lụa, một khuy bọc vải"),
+                ("images/products/tuxedo-den-barathea-ve-sam-2.webp", "Quần tuxedo đen nhìn từ phía sau, dải satin dọc ống"),
+            ]},
+        ],
+    },
+    {
+        "name": "Tuxedo Policleto màu đen bằng len Super 160's",
+        "slug": "tuxedo-policleto-den",
+        "colors": [
+            {"name": "Đen", "hex": "#111113", "group": "Đen", "images": [
+                ("images/products/tuxedo-policleto-den-1.webp", "Tuxedo Policleto đen, ve nhọn phủ satin"),
+                ("images/products/tuxedo-policleto-den-2.webp", "Quần tuxedo Policleto nhìn từ phía sau, dải satin dọc ống"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
