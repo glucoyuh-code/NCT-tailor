@@ -678,6 +678,7 @@ PRODUCTS["shirts"] = [
         "colors": [
             {"name": "Xanh nhạt", "hex": "#5f7fb8", "group": "Xanh dương", "images": [
                 ("images/products/so-mi-fil-a-fil-xanh-nhat-1.webp", "Áo sơ mi Fil-à-Fil xanh nhạt gấp gọn, cổ Spread, khuy xà cừ"),
+                ("images/products/so-mi-fil-a-fil-xanh-nhat-2.webp", "Người mẫu mặc áo sơ mi Fil-à-Fil xanh nhạt nhìn từ phía sau"),
             ]},
         ],
     },

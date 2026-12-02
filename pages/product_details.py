@@ -91,6 +91,36 @@ SHIRT_STEPS = [
     ("Chiều dài tay áo", "Giữ tay thẳng ở một bên cơ thể, đo từ điểm nối giữa vai và cánh tay đến cổ tay."),
 ]
 
+# ---------------------------------------------------------------- bảng kích cỡ quần âu
+# Size quần = size châu Âu/Ý (44–58), cùng hệ với suit. UK/US: vòng eo theo inch.
+TROUSER_SYSTEMS = [
+    ("VN", "VIỆT NAM", lambda eu: eu),
+    ("EU", "ITALY / EU", lambda eu: eu),
+    ("UK", "UK", lambda eu: str(int(eu) - 16)),
+    ("US", "USA", lambda eu: str(int(eu) - 16)),
+]
+TROUSER_COLUMNS = ["Eo", "Hông", "Đùi", "Dài trong"]
+
+
+def trouser_chart(sizes=SUIT_SIZES):
+    rows = []
+    for eu in sizes:
+        n = int(eu)
+        rows.append({
+            "size": eu,
+            "labels": {code: label(eu) for code, _, label in TROUSER_SYSTEMS},
+            "values": [_cm_in(n * 2 - 14), _cm_in(n * 2 + 2), _cm_in(round(56 + (n - 44) * 1.5, 1)), _cm_in(82)],
+        })
+    return rows
+
+
+TROUSER_STEPS = [
+    ("Eo", "Vòng thước dây quanh vị trí bạn thường mặc cạp quần, giữ thước nằm ngang và vừa sát."),
+    ("Hông", "Vòng thước dây quanh vùng hông đầy đặn nhất."),
+    ("Đùi", "Vòng thước dây quanh phần rộng nhất của đùi, ngay dưới đáy quần."),
+    ("Dài trong", "Đo từ đáy quần thẳng xuống mắt cá chân, mặt trong của chân."),
+]
+
 SHIRT_CARE = {
     "intro": "Để áo sơ mi luôn phẳng, trắng sáng và bền màu, quý khách vui lòng lưu ý các hướng dẫn bảo quản sau:",
     "items": [
@@ -795,6 +825,7 @@ SILK_CARE = {
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
     shirt = data.get("kind") == "shirt"
+    trousers = data.get("kind") == "trousers"
     if shirt:
         data.setdefault("sizes", SHIRT_SIZES)
     if slug in PRICING:
@@ -812,12 +843,15 @@ def get_details(slug):
         "care": SILK_CARE if data.get("care") == "silk" else (SHIRT_CARE if shirt else CARE_GUIDE),
         "price_vnd": data.get("price"),
         "size_guide": {
-            "systems": [(code, name) for code, name, _ in (SHIRT_SYSTEMS if shirt else SIZE_SYSTEMS)],
-            "columns": SHIRT_COLUMNS if shirt else SIZE_COLUMNS,
-            "rows": shirt_chart(data["sizes"]) if shirt else size_chart(data.get("sizes", SUIT_SIZES)),
-            "steps": SHIRT_STEPS if shirt else MEASURE_STEPS,
+            "systems": [(code, name) for code, name, _ in
+                        (SHIRT_SYSTEMS if shirt else TROUSER_SYSTEMS if trousers else SIZE_SYSTEMS)],
+            "columns": SHIRT_COLUMNS if shirt else TROUSER_COLUMNS if trousers else SIZE_COLUMNS,
+            "rows": (shirt_chart(data["sizes"]) if shirt
+                     else trouser_chart(data.get("sizes", SUIT_SIZES)) if trousers
+                     else size_chart(data.get("sizes", SUIT_SIZES))),
+            "steps": SHIRT_STEPS if shirt else TROUSER_STEPS if trousers else MEASURE_STEPS,
             "default": "40" if shirt else "50",
-            "figure": not shirt,   # hình minh họa 5 vị trí đo chỉ đúng cho suit
+            "figure": not (shirt or trousers),   # hình minh họa 5 vị trí đo chỉ đúng cho suit
             "note": SIZE_GUIDE_NOTE,
         },
     }

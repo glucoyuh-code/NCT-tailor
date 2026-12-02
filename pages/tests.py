@@ -140,6 +140,20 @@ class ProductPagesTests(TestCase):
         self.assertNotContains(d, "size-guide-figure.webp")
         self.assertNotContains(d, 'data-size-option="50"')
 
+    def test_trousers_page_and_size_guide_ready(self):
+        from unittest import mock
+        from . import product_details as pd
+
+        r = self.client.get(reverse("trousers"))
+        self.assertContains(r, "Quần âu")
+        with mock.patch.dict(pd.DETAILS, {"x": {"kind": "trousers"}}):
+            g = pd.get_details("x")["size_guide"]
+        self.assertEqual(g["columns"], ["Eo", "Hông", "Đùi", "Dài trong"])
+        self.assertFalse(g["figure"])
+        row50 = {row["size"]: row for row in g["rows"]}["50"]
+        self.assertEqual(row50["labels"]["UK"], "34")
+        self.assertEqual(row50["values"][0], '86 cm - 33.9"')
+
     def test_empty_category_shows_update_notice(self):
         r = self.client.get(reverse("vests"))
         self.assertContains(r, "Bộ sưu tập đang được cập nhật")
