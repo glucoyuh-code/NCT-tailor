@@ -955,6 +955,7 @@ PRODUCTS["accessories"] = [
             ]},
             {"name": "Nâu", "hex": "#4a2e24", "group": "Nâu", "images": [
                 ("images/products/that-lung-nubuck-duc-lo-nau-1.webp", "Thắt lưng da nubuck đục lỗ màu nâu, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-nau-2.webp", "Đầu dây và khóa thắt lưng nubuck màu nâu"),
             ]},
         ],
     },
@@ -972,6 +973,7 @@ PRODUCTS["accessories"] = [
             ]},
             {"name": "Nâu", "hex": "#4a2e24", "group": "Nâu", "images": [
                 ("images/products/that-lung-nubuck-duc-lo-nau-1.webp", "Thắt lưng da nubuck đục lỗ màu nâu, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-nau-2.webp", "Đầu dây và khóa thắt lưng nubuck màu nâu"),
             ]},
         ],
     },
@@ -981,6 +983,7 @@ PRODUCTS["accessories"] = [
         "colors": [
             {"name": "Nâu", "hex": "#4a2e24", "group": "Nâu", "images": [
                 ("images/products/that-lung-nubuck-duc-lo-nau-1.webp", "Thắt lưng da nubuck đục lỗ màu nâu, khóa bo góc"),
+                ("images/products/that-lung-nubuck-duc-lo-nau-2.webp", "Đầu dây và khóa thắt lưng nubuck màu nâu"),
             ]},
             {"name": "Be", "hex": "#c19a6b", "group": "Nâu", "images": [
                 ("images/products/that-lung-nubuck-duc-lo-be-1.webp", "Thắt lưng da nubuck đục lỗ màu be, khóa bo góc"),

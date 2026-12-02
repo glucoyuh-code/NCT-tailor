@@ -191,6 +191,7 @@ class ProductPagesTests(TestCase):
             self.assertContains(b3, code)
             self.assertEqual(b3.content.decode().count("data-swatch="), 3)
         self.assertContains(r, "ca-vat-tricot-xanh-thep-2.webp")
+        self.assertContains(r, "that-lung-nubuck-duc-lo-nau-2.webp")
         belt = self.client.get(reverse("accessory_detail", args=["that-lung-da-be-van-hat-nau"]))
         for snippet in ("OBMM0LOE7352000", "Dưỡng da định kỳ", "that-lung-da-be-van-hat-den-1.webp"):
             self.assertContains(belt, snippet)
