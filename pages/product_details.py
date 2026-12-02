@@ -175,6 +175,9 @@ PRICING = {
     "quan-au-tigullio-tim-dam":           (4_900_000, {"48": 1, "50": 2, "52": 1}),
     "quan-au-elba-zefiro-petroleum":      (8_200_000, {"48": 1, "50": 1, "52": 1}),
     "quan-au-elba-zefiro-taupe":          (8_200_000, {"48": 1, "50": 2, "52": 1}),
+    # phụ kiện: số lượng còn (không theo size)
+    "ca-vat-lua-xep-ly-xam-hong":         (2_900_000, 4),
+    "ca-vat-lua-xep-ly-xanh-ngoc-navy":   (2_900_000, 3),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -750,6 +753,32 @@ Chất liệu: 49% Silk (lụa), 34% Cashmere, 17% Linen (lanh)
 Xuất xứ: Việt Nam""",
     },
 
+    # ---- Phụ kiện
+    "ca-vat-lua-xep-ly-xam-hong": {
+        "kind": "accessory",
+        "code": "OY1D00OD4175814",
+        "description": """Cà vạt được chế tác từ chất liệu lụa 100%, nổi bật với thiết kế xếp ly xen kẽ, tạo hiệu ứng kết cấu tinh tế và làm nổi bật sự tương phản giữa hai gam màu xám chì và hồng. Sản phẩm dễ dàng kết hợp cùng áo sơ mi và áo khoác vest, mang đến phong cách thanh lịch, hiện đại và đầy cuốn hút.
+Thông tin sản phẩm
+* Mã sản phẩm: OY1D00OD4175814
+* Mã tham chiếu: 813950193
+* Thiết kế: Xếp ly xen kẽ
+* Kích thước: 8 × 150 cm
+Chất liệu: 100% Silk (lụa)
+Xuất xứ: Việt Nam""",
+    },
+    "ca-vat-lua-xep-ly-xanh-ngoc-navy": {
+        "kind": "accessory",
+        "code": "OY1D00OD4174641",
+        "description": """Cà vạt được chế tác từ chất liệu lụa 100%, nổi bật với thiết kế xếp ly xen kẽ, tạo hiệu ứng kết cấu tinh tế và làm nổi bật sự kết hợp hài hòa giữa hai gam màu xanh ngọc và xanh navy. Sản phẩm dễ dàng kết hợp cùng áo sơ mi và áo khoác vest, mang đến phong cách thanh lịch, hiện đại và đầy cuốn hút.
+Thông tin sản phẩm
+* Mã sản phẩm: OY1D00OD4174641
+* Mã tham chiếu: 813950192
+* Thiết kế: Xếp ly xen kẽ
+* Kích thước: 8 × 150 cm
+Chất liệu: 100% Silk (lụa)
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -982,10 +1011,36 @@ SILK_CARE = {
 }
 
 
+TIE_CARE = {
+    "intro": "Để cà vạt lụa giữ được nếp ly và độ bóng, quý khách vui lòng lưu ý:",
+    "items": [
+        "Chỉ giặt khô chuyên dụng; không giặt nước.",
+        "Không sử dụng chất tẩy trắng.",
+        "Tháo nút thắt sau mỗi lần sử dụng, treo hoặc cuộn tròn nhẹ để giữ nếp ly.",
+        "Không ủi trực tiếp lên phần xếp ly.",
+        "Bảo quản nơi khô ráo, tránh ánh nắng trực tiếp.",
+    ],
+}
+
+
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
     shirt = data.get("kind") == "shirt"
     trousers = data.get("kind") == "trousers"
+    if data.get("kind") == "accessory":   # phụ kiện: một kích cỡ, không có bảng size
+        price, qty = PRICING.get(slug, (None, None))
+        return {
+            "code": data.get("code", ""),
+            "price": format_price(price),
+            "price_vnd": price,
+            "one_size": True,
+            "sizes": [],
+            "stock_rows": None,
+            "stock_total": qty,
+            "description": parse_description(data.get("description", "")),
+            "care": TIE_CARE,
+            "size_guide": None,
+        }
     if shirt:
         data.setdefault("sizes", SHIRT_SIZES)
     if slug in PRICING:

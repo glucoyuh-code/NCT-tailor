@@ -53,6 +53,7 @@
         {% endfor %}
       </div>
 
+      {% if not product.one_size %}
       {# Kích cỡ: nút mở danh sách; chọn một size → danh sách đóng, size hiện cạnh chữ "Kích cỡ" #}
       <div class="pdp2__size" data-size>
         <button type="button" class="pdp2__size-btn" aria-expanded="false" aria-controls="size-list" data-size-toggle>
@@ -72,6 +73,8 @@
 
       <button type="button" class="pdp2__link pdp2__link--right" data-size-guide aria-haspopup="dialog" aria-controls="size-guide">Hướng dẫn đo kích cỡ</button>
 
+      {% endif %}
+
       <div class="pdp2__actions">
         {# Thêm / bỏ khỏi giỏ: + → ✓ → ♥ (thêm), ♥ vỡ → + (bỏ). Lưu trong trình duyệt: localStorage "nct.cart" #}
         <button type="button" class="pdp-cart" data-cart data-slug="{{ product.slug }}" data-name="{{ product.name }}"
@@ -88,11 +91,11 @@
         </button>
         <div class="pdp2__actions-row">
           <a class="pdp-btn" href="{% url 'appointment' %}">Đặt lịch may đo</a>
-          {% if product.tryon %}
+          {% if product.tryon and not product.one_size %}
             <a class="pdp-btn" href="{{ product.tryon_url }}">Thử đồ ảo (demo)</a>
           {% endif %}
         </div>
-        {% if product.tryon %}
+        {% if product.tryon and not product.one_size %}
           <p class="pdp2__note">Thử đồ ảo là bản minh họa: bạn tải và cắt ảnh của mình, sau đó xem một cặp ảnh trước/sau chuẩn bị sẵn. Ảnh của bạn không được gửi đi đâu.</p>
         {% endif %}
       </div>
@@ -126,7 +129,9 @@
         <section class="pdp2__acc-item">
           <h2><button type="button" aria-expanded="false" aria-controls="acc-stock" data-acc>Tình trạng còn hàng<span class="pdp2__pm" aria-hidden="true"></span></button></h2>
           <div class="pdp2__acc-panel" id="acc-stock"><div>
-            {% if product.stock_rows %}
+            {% if product.one_size %}
+              <p>{% if product.stock_total %}Còn {{ product.stock_total }} sản phẩm.{% else %}Vui lòng liên hệ chuyên viên tư vấn để kiểm tra tình trạng còn hàng.{% endif %}</p>
+            {% elif product.stock_rows %}
               <ul class="pdp2__stock" data-stock>
                 {% for row in product.stock_rows %}
                   <li data-stock-size="{{ row.size }}"><span>Size {{ row.size }}</span><span>{% if row.qty %}Còn {{ row.qty }} sản phẩm{% else %}Hết hàng{% endif %}</span></li>
@@ -145,6 +150,7 @@
   </div>
 
   {# ------------------------------------------------ cửa sổ Hướng dẫn về kích cỡ (mở ngay trên trang) #}
+  {% if product.size_guide %}
   {% with g=product.size_guide %}
   <div class="sg" id="size-guide" role="dialog" aria-modal="true" aria-labelledby="sg-title" hidden data-sg>
     <div class="sg__backdrop" data-sg-close></div>
@@ -209,6 +215,7 @@
     </div>
   </div>
   {% endwith %}
+  {% endif %}
 
   {% include "partials/policy_drawer.html" %}
 </article>

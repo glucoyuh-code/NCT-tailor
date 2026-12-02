@@ -796,6 +796,39 @@ PRODUCTS["trousers"] = [
     },
 ]
 
+# Phụ kiện: không có kích cỡ (pages/product_details.py → kind "accessory")
+# Hai cà vạt lụa xếp ly cùng dòng, mỗi sản phẩm có 2 màu
+PRODUCTS["accessories"] = [
+    {
+        "name": "Cà Vạt Lụa Xếp Ly Màu Xám Chì Và Hồng",
+        "slug": "ca-vat-lua-xep-ly-xam-hong",
+        "colors": [
+            {"name": "Xám chì và hồng", "hex": "#6b6577", "group": "Tím", "images": [
+                ("images/products/ca-vat-lua-xep-ly-xam-hong-1.webp", "Cà vạt lụa xếp ly sọc chéo xám chì và hồng"),
+                ("images/products/ca-vat-lua-xep-ly-xam-hong-2.webp", "Cận mặt lụa xếp ly xám chì và hồng"),
+            ]},
+            {"name": "Xanh ngọc và xanh navy", "hex": "#3e6f86", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-lua-xep-ly-xanh-ngoc-navy-1.webp", "Cà vạt lụa xếp ly sọc chéo xanh ngọc và xanh navy"),
+                ("images/products/ca-vat-lua-xep-ly-xanh-ngoc-navy-2.webp", "Cận mặt lụa xếp ly xanh ngọc và xanh navy"),
+            ]},
+        ],
+    },
+    {
+        "name": "Cà Vạt Lụa Xếp Ly Màu Xanh Ngọc Và Xanh Navy",
+        "slug": "ca-vat-lua-xep-ly-xanh-ngoc-navy",
+        "colors": [
+            {"name": "Xanh ngọc và xanh navy", "hex": "#3e6f86", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-lua-xep-ly-xanh-ngoc-navy-1.webp", "Cà vạt lụa xếp ly sọc chéo xanh ngọc và xanh navy"),
+                ("images/products/ca-vat-lua-xep-ly-xanh-ngoc-navy-2.webp", "Cận mặt lụa xếp ly xanh ngọc và xanh navy"),
+            ]},
+            {"name": "Xám chì và hồng", "hex": "#6b6577", "group": "Tím", "images": [
+                ("images/products/ca-vat-lua-xep-ly-xam-hong-1.webp", "Cà vạt lụa xếp ly sọc chéo xám chì và hồng"),
+                ("images/products/ca-vat-lua-xep-ly-xam-hong-2.webp", "Cận mặt lụa xếp ly xám chì và hồng"),
+            ]},
+        ],
+    },
+]
+
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
     PRODUCTS.setdefault(_cat, [])  # chưa có sản phẩm: trang danh sách hiện "đang cập nhật"
 

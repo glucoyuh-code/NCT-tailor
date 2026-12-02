@@ -177,6 +177,17 @@ class ProductPagesTests(TestCase):
         self.assertEqual(row44["values"], ['74 cm - 29.1"', '91 cm - 35.8"'])
         self.assertEqual({row["size"]: row for row in g["rows"]}["50"]["labels"]["UK"], "34")
 
+    def test_accessories_ties(self):
+        r = self.client.get(reverse("accessories"))
+        self.assertEqual(r.content.decode().count('class="pcard"'), 2)
+        d = self.client.get(reverse("accessory_detail", args=["ca-vat-lua-xep-ly-xam-hong"]))
+        for snippet in ("OY1D00OD4175814", "2.900.000 ₫", "Còn 4 sản phẩm.", "8 × 150 cm", "data-cart",
+                        "ca-vat-lua-xep-ly-xanh-ngoc-navy-1.webp", "giữ được nếp ly"):
+            self.assertContains(d, snippet)
+        for absent in ("data-size-option", "data-size-guide", 'id="size-guide"', "Thử đồ ảo (demo)"):
+            self.assertNotContains(d, absent)
+        self.assertContains(self.client.get(reverse("accessory_detail", args=["ca-vat-lua-xep-ly-xanh-ngoc-navy"])), "OY1D00OD4174641")
+
     def test_empty_category_shows_update_notice(self):
         r = self.client.get(reverse("vests"))
         self.assertContains(r, "Bộ sưu tập đang được cập nhật")
