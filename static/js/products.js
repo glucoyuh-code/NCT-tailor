@@ -62,7 +62,47 @@
           nameLink.textContent = sw.getAttribute("data-title");
           nameLink.setAttribute("href", sw.getAttribute("data-url"));
         }
+        var cartBtn = card.querySelector("[data-card-cart]");
+        if (cartBtn && sw.getAttribute("data-slug")) {
+          cartBtn.setAttribute("data-slug", sw.getAttribute("data-slug"));
+          cartBtn.setAttribute("data-name", sw.getAttribute("data-title"));
+          if (cartBtn._render) cartBtn._render();
+        }
       });
+    });
+  });
+
+  // thêm nhanh vào giỏ (cùng localStorage "nct.cart" và hiệu ứng với trang chi tiết)
+  var CART_KEY = "nct.cart";
+  function readCart() { try { return JSON.parse(window.localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } }
+  function writeCart(items) {
+    try { window.localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { /* bị chặn lưu trữ */ }
+    document.dispatchEvent(new CustomEvent("nct:cart", { detail: items }));
+  }
+  root.querySelectorAll("[data-card-cart]").forEach(function (btn) {
+    var timer = null;
+    function slug() { return btn.getAttribute("data-slug"); }
+    function render() {
+      var added = readCart().some(function (i) { return i.slug === slug(); });
+      var name = btn.getAttribute("data-name");
+      btn.classList.toggle("is-added", added);
+      btn.setAttribute("aria-pressed", added ? "true" : "false");
+      btn.setAttribute("aria-label", (added ? "Bỏ " + name + " khỏi giỏ hàng" : "Thêm " + name + " vào giỏ hàng"));
+    }
+    btn._render = render;
+    render();
+    btn.addEventListener("click", function () {
+      var items = readCart();
+      var adding = !items.some(function (i) { return i.slug === slug(); });
+      if (adding) items.push({ slug: slug(), name: btn.getAttribute("data-name"), size: null, addedAt: Date.now() });
+      else items = items.filter(function (i) { return i.slug !== slug(); });
+      writeCart(items);
+      clearTimeout(timer);
+      btn.classList.remove("is-adding", "is-removing");
+      void btn.offsetWidth;
+      btn.classList.add(adding ? "is-adding" : "is-removing");
+      render();
+      timer = setTimeout(function () { btn.classList.remove("is-adding", "is-removing"); }, 1300);
     });
   });
 

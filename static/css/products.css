@@ -1534,3 +1534,47 @@
     aspect-ratio: 4 / 5;
   }
 }
+
+/* ---------------------------------------------------------------- nút giỏ hàng nhỏ trên thẻ sản phẩm */
+.pcard__info {
+  position: relative;
+  padding-right: calc(clamp(14px, 1.8vw, 26px) + 44px);
+}
+
+.pdp-cart--bare {
+  --c-bg: #e6e7ec;          /* trùng nền thẻ: huy hiệu "khoét" vào túi */
+  --c-fg: #000;
+  position: absolute;
+  top: 0;
+  right: clamp(6px, 1vw, 14px);
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pdp-cart--bare:hover,
+.pdp-cart--bare.is-added,
+.pdp-cart--bare.is-added:hover {
+  --c-bg: #e6e7ec;
+  --c-fg: #000;
+  background: transparent;
+}
+
+.pdp-cart--bare.is-added {
+  --c-fill: #000;
+}
+
+.pdp-cart--bare .pdp-cart__icon,
+.pdp-cart--bare .pdp-cart__bag {
+  width: 22px;
+  height: 22px;
+}
+
+.pdp-cart--bare:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: -4px;
+}

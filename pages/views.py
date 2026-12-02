@@ -248,7 +248,7 @@ def product_list(request, category):
             colors.append({
                 "name": c["name"], "hex": c["hex"], "group": c["group"],
                 "images": [{"src": src, "alt": alt} for src, alt in c["images"]],
-                "title": o["name"], "url": reverse(info["detail"], args=[o["slug"]]),
+                "title": o["name"], "url": reverse(info["detail"], args=[o["slug"]]), "slug": o["slug"],
             })
         products.append({
             "name": p["name"], "slug": p["slug"], "colors": colors,

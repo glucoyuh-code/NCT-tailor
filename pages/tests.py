@@ -202,7 +202,8 @@ class ProductPagesTests(TestCase):
             self.assertContains(belt, snippet)
         # bấm ô màu của sản phẩm cùng dòng → thẻ đổi tên + liên kết sang sản phẩm đó
         navy_url = reverse("accessory_detail", args=["ca-vat-tricot-navy"])
-        self.assertContains(r, f'data-title="Cà Vạt Lụa Dệt Kim Tricot Màu Xanh Navy" data-url="{navy_url}"')
+        self.assertContains(r, f'data-title="Cà Vạt Lụa Dệt Kim Tricot Màu Xanh Navy" data-url="{navy_url}" data-slug="ca-vat-tricot-navy"')
+        self.assertContains(r, 'data-card-cart data-slug="ca-vat-tricot-nau"')
         k = self.client.get(reverse("accessory_detail", args=["khan-cai-tui-det-kim-nau-xam"]))
         for snippet in ("O71B00PD40J2011", "33 × 33 cm", "khăn cài túi dệt kim", "khan-cai-tui-det-kim-navy-xam-1.webp"):
             self.assertContains(k, snippet)

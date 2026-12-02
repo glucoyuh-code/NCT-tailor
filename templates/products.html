@@ -78,9 +78,14 @@
           {% endfor %}
           <div class="pcard__info">
             <h2 class="pcard__name"><a href="{{ p.url }}" data-card-name>{{ p.name }}</a></h2>
+            {# Thêm nhanh vào giỏ từ trang danh sách (cùng hiệu ứng với trang chi tiết, không viền) #}
+            <button type="button" class="pdp-cart pdp-cart--bare pcard__cart" data-card-cart data-slug="{{ p.slug }}" data-name="{{ p.name }}"
+                    aria-pressed="false" aria-label="Thêm {{ p.name }} vào giỏ hàng">
+              {% include "partials/cart_icon.html" %}
+            </button>
             <div class="pcard__swatches" role="group" aria-label="Màu của {{ p.name }}">
               {% for c in p.colors %}
-                <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-group="{{ c.group }}" data-title="{{ c.title }}" data-url="{{ c.url }}" title="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+                <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-group="{{ c.group }}" data-title="{{ c.title }}" data-url="{{ c.url }}" data-slug="{{ c.slug }}" title="{{ c.name }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
               {% endfor %}
             </div>
           </div>
