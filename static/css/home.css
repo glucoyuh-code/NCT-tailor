@@ -2082,6 +2082,14 @@
   top: calc(-1 * (var(--dial-y) + var(--win-inset)));
 }
 
+/* quỹ đạo của thấu kính: xoay quanh tâm ô cửa, ngược chiều vòng lớn (--turn do home.js đặt) */
+.story__orbit {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(var(--turn, 0deg) * -1.6));
+  will-change: transform;
+}
+
 /* vòng "thấu kính" nhỏ bên trong như ảnh mẫu */
 .story__lens {
   position: absolute;
@@ -2095,13 +2103,40 @@
   background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%);
 }
 
-/* viền mảnh quanh ô cửa (không vạch số) */
+/* chấm sáng trên mép thấu kính */
+.story__lens::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* viền mảnh quanh ô cửa (không vạch số); quay theo chiều cuộn, chấm vàng cho thấy chuyển động */
 .story__ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   border: 1px solid rgba(245, 242, 235, 0.55);
   pointer-events: none;
+  transform: rotate(var(--turn, 0deg));
+  will-change: transform;
+}
+
+.story__ring::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--story-gold);
+  box-shadow: 0 0 0 4px rgba(194, 168, 118, 0.18);
 }
 
 .story__ring::after {

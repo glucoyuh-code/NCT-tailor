@@ -276,8 +276,8 @@
       var rect = story.getBoundingClientRect();
       var vh = window.innerHeight;
       var progress = Math.min(1, Math.max(0, (vh - rect.top) / (rect.height + vh)));
-      // Thước dây quay khoảng 1/3 vòng qua toàn section
-      tape.style.setProperty("--turn", (-130 * progress).toFixed(2) + "deg");
+      // Vòng lớn quay ~1 vòng qua toàn section; thấu kính (CSS) quay ngược chiều
+      tape.parentElement.style.setProperty("--turn", (360 * progress).toFixed(2) + "deg");
       media.forEach(function (el) {
         var r = el.getBoundingClientRect();
         var center = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));

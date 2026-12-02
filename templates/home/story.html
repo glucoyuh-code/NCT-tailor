@@ -33,7 +33,8 @@
             <img class="story__window-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
                  src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
           {% endfor %}
-          <span class="story__lens"></span>
+          {# Thấu kính nhỏ: quay quanh tâm ô cửa NGƯỢC chiều với vòng lớn khi cuộn #}
+          <span class="story__orbit" aria-hidden="true"><span class="story__lens"></span></span>
         </div>
         <span class="story__ring" data-tape></span>
         <div class="story__dial-center">
