@@ -84,7 +84,7 @@ class ProductPagesTests(TestCase):
 
     def test_wedding_product(self):
         r = self.client.get(reverse("weddings"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 7)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 10)
         url = reverse("wedding_detail", args=["blazer-virgilio-trang-barathea"])
         self.assertContains(r, f'href="{url}"')
         d = self.client.get(url)
@@ -106,7 +106,9 @@ class ProductPagesTests(TestCase):
         self.assertContains(d, "RGGB1COA0256100")
         self.assertContains(d, "Nửa vòng eo: 50,5 cm")
         for slug, code in (("tuxedo-den-barathea-ve-sam", "RT051SP6A0M0000"), ("tuxedo-policleto-den", "RT030LP6A0M0000"),
-                           ("tuxedo-policleto-midnight", "RT030LO5E0K0000"), ("suit-ba-manh-brunico-navy-windowpane", "Windowpane")):
+                           ("tuxedo-policleto-midnight", "RT030LO5E0K0000"), ("suit-ba-manh-brunico-navy-windowpane", "Windowpane"),
+                           ("suit-lipari-nau-hai-hang-khuy", "RA010RODA092500"), ("suit-lipari-navy-twill", "RA010LP5AMJ0000"),
+                           ("suit-brunico-navy-windowpane-210", "RA000RODA064100")):
             self.assertContains(self.client.get(reverse("wedding_detail", args=[slug])), code)
 
     def test_empty_category_shows_update_notice(self):

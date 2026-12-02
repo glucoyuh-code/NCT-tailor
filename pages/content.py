@@ -531,6 +531,35 @@ PRODUCTS["weddings"] = [
             ]},
         ],
     },
+    {
+        "name": "Suit Lipari màu nâu bằng len Super 160's (Double-breasted)",
+        "slug": "suit-lipari-nau-hai-hang-khuy",
+        "colors": [
+            {"name": "Nâu", "hex": "#3b2a24", "group": "Nâu", "images": [
+                ("images/products/suit-lipari-nau-hai-hang-khuy-1.webp", "Suit Lipari nâu hai hàng khuy, ve nhọn"),
+                ("images/products/suit-lipari-nau-hai-hang-khuy-2.webp", "Quần suit Lipari nâu nhìn nghiêng phía trước, có ly"),
+            ]},
+        ],
+    },
+    {
+        "name": "Suit Lipari màu xanh navy bằng len dệt Twill (Double-breasted)",
+        "slug": "suit-lipari-navy-twill",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#24263a", "group": "Xanh dương", "images": [
+                ("images/products/suit-lipari-navy-twill-1.webp", "Suit Lipari xanh navy hai hàng khuy, ve nhọn"),
+                ("images/products/suit-lipari-navy-twill-2.webp", "Quần suit Lipari xanh navy nhìn từ phía sau, túi sau cài khuy"),
+            ]},
+        ],
+    },
+    {
+        "name": "Suit Nam Brunico Len Super 210's Màu Xanh Navy Họa Tiết Kẻ Ô Windowpane",
+        "slug": "suit-brunico-navy-windowpane-210",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#262a3a", "group": "Xanh dương", "images": [
+                ("images/products/suit-brunico-navy-windowpane-210-1.webp", "Suit Brunico xanh navy kẻ ô Windowpane, ve chữ K, hai khuy"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

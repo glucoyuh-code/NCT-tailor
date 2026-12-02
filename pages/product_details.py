@@ -81,6 +81,9 @@ PRICING = {
     "tuxedo-policleto-den":               (17_500_000, {"46": 1, "48": 1, "50": 2, "52": 1}),
     "tuxedo-policleto-midnight":          (17_500_000, {"48": 1, "50": 2, "52": 1}),
     "suit-ba-manh-brunico-navy-windowpane": (16_500_000, {"48": 1, "50": 1, "52": 1}),
+    "suit-lipari-nau-hai-hang-khuy":      (15_900_000, {"48": 1, "50": 2, "52": 1}),
+    "suit-lipari-navy-twill":             (15_500_000, {"48": 1, "50": 1, "52": 1}),
+    "suit-brunico-navy-windowpane-210":   (19_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -259,6 +262,85 @@ Xuất xứ: Việt Nam""",
 Quần (Trousers)
 * Đai luồn thắt lưng
 * 2 túi sau viền có nút cài
+Xuất xứ: Việt Nam""",
+    },
+
+    "suit-lipari-nau-hai-hang-khuy": {
+        "code": "RA010RODA092500",
+        "description": """Bộ suit Lipari màu nâu bằng len Super 160's, thiết kế hai hàng khuy với họa tiết Glen Plaid đồng tông tinh tế. Sở hữu gam màu nâu trầm mang sắc thái thanh lịch, bộ suit được lót hoàn toàn bên trong, kết hợp phom dáng regular fit cùng cấu trúc vòng nách được điều chỉnh nhằm tăng sự thoải mái và linh hoạt khi vận động.
+Áo khoác nổi bật với thiết kế hai hàng khuy, ve áo nhọn (peak lapel), hai túi đắp phía trước, một túi ngực và hai đường xẻ bên hông. Quần đi kèm có hai túi xéo hai bên, hai túi sau có nút cài và đai luồn thắt lưng. Sự kết hợp giữa kỹ thuật may đo cổ điển và những đường nét hiện đại tạo nên tổng thể vượt thời gian nhưng vẫn mang tinh thần đương đại.
+Mã sản phẩm: RA010RODA092500
+Mã tham chiếu: 813950262
+Áo khoác (Jacket)
+* Thiết kế hai hàng khuy (Double-breasted)
+* Phom dáng Regular fit với cấu trúc vòng nách được điều chỉnh tăng sự thoải mái
+* 2 túi đắp phía trước (Patch pockets)
+* Ve áo nhọn (Peak lapels)
+* 1 túi ngực
+* 2 đường xẻ bên hông
+* Lót toàn bộ bên trong
+* Khoảng cách giữa hai điểm vai: 46,4 cm
+* Chiều dài tay áo: 65 cm
+* Chiều dài áo: 76 cm, đo trên size 50
+Quần (Trousers)
+* Đai luồn thắt lưng
+* 2 túi bên hông
+* 2 túi sau có nút cài
+* Rộng ống: 20 cm
+* Vòng đùi: 34,5 cm
+* Vòng eo: 44 cm, đo trên size 50
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+    "suit-lipari-navy-twill": {
+        "code": "RA010LP5AMJ0000",
+        "description": """Bộ suit Lipari màu xanh navy bằng len dệt Twill, thiết kế hai hàng khuy. Bộ suit được lót hoàn toàn bên trong, sở hữu phom dáng regular fit mang lại vẻ ngoài chỉn chu và thoải mái. Áo khoác nổi bật với ve áo nhọn (peak lapel), cấu trúc vòng nách được điều chỉnh nhằm tăng sự linh hoạt khi vận động và hai đường xẻ phía sau. Quần đi kèm được hoàn thiện với đai luồn thắt lưng và các túi xéo hai bên. Sự kết hợp giữa kỹ thuật may đo cổ điển và chất liệu len dệt Twill tạo nên phong cách thanh lịch, phù hợp với nhiều dịp trang trọng.
+Mã sản phẩm: RA010LP5AMJ0000
+Mã tham chiếu: 814159496
+Áo khoác (Blazer)
+* Phom dáng Regular fit
+* Thiết kế hai hàng khuy (Double-breasted)
+* Ve áo nhọn (Peak lapels)
+* 1 túi ngực
+* 2 túi ngoài có nắp (Flap pockets)
+* 2 đường xẻ phía sau
+* Lót toàn bộ bên trong
+Quần (Trousers)
+* Phần cạp kéo dài, đóng bằng nút cài (Extended waistband with button closure)
+* Đai luồn thắt lưng
+* 2 túi bên hông
+* 2 túi sau dạng viền có nút cài
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+    "suit-brunico-navy-windowpane-210": {
+        "code": "RA000RODA064100",
+        "description": """Suit Brunico xanh navy họa tiết kẻ ô Windowpane bằng len Super 210's. Bộ suit được lót toàn bộ bên trong, sở hữu phom dáng regular fit cùng cấu trúc vòng nách được điều chỉnh để tăng sự thoải mái khi vận động. Áo khoác nổi bật với ve áo chữ K (notch lapel), hai đường xẻ phía sau và hệ thống túi được bố trí tinh tế. Quần đi kèm có hai túi xéo bên hông, hai túi sau đóng bằng nút cài và đai luồn thắt lưng.
+Ra mắt từ năm 2010, Brunico đã trở thành một trong những thiết kế suit đặc trưng của Brioni. Với phom dáng cổ điển và kỹ thuật hoàn thiện hoàn toàn bằng tay, Brunico thể hiện rõ nét sự tinh xảo trong nghệ thuật may đo của thương hiệu.
+Mã sản phẩm: RA000RODA064100
+Mã tham chiếu: 813905846
+Áo khoác (Jacket)
+* Phom dáng Regular fit, cấu trúc vòng nách được điều chỉnh để tăng sự thoải mái
+* Lót toàn bộ bên trong
+* Ve áo chữ K (Notch lapels)
+* 2 đường xẻ phía sau
+* 1 túi ngực
+* 2 túi ngoài có nắp (Flap pockets)
+* 2 túi trong dạng viền (Internal jet pockets)
+* 1 túi trong có nút cài
+* Đường khâu thủ công tại ve áo, các túi và mép lớp lót
+* Chiều dài áo: 76 cm
+* Ngang vai: 46,4 cm
+* Chiều dài tay áo: 65 cm
+Quần (Trousers)
+* 2 túi xéo hai bên
+* 2 túi sau có nút cài
+* Đai luồn thắt lưng
+* Vòng eo: 44 cm
+* Vòng đùi: 34,5 cm
+* Rộng ống: 20 cm
+Các số đo được cung cấp cho sản phẩm size 50.
+Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },
 
