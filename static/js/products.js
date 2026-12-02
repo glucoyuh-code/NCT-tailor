@@ -1,6 +1,6 @@
 /*
   Trang danh sách sản phẩm.
-  - Rê chuột vào ảnh: lướt sang trái tới ảnh tiếp theo; rời chuột: về ảnh đầu.
+  - Rê chuột vào ảnh: ảnh tiếp theo hiện dần (crossfade); rời chuột: về ảnh đầu.
   - Mũi tên < >: xem từng ảnh (bàn phím và điện thoại).
   - Chấm màu: đổi bộ ảnh theo màu ngay trên trang.
   - Lọc màu, sắp xếp theo tên, đổi số cột.
@@ -21,7 +21,9 @@
     var n = gallery.querySelectorAll(".pcard__img").length;
     var idx = ((i % n) + n) % n;
     gallery.dataset.index = idx;
-    gallery.style.setProperty("--i", idx);
+    gallery.querySelectorAll(".pcard__img").forEach(function (img, k) {
+      img.classList.toggle("is-current", k === idx);
+    });
   }
 
   cards.forEach(function (card) {
