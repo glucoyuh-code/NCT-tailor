@@ -471,6 +471,26 @@ PRODUCTS["weddings"] = [
             ]},
         ],
     },
+    {
+        "name": "Suit Brunico màu xanh navy bằng len họa tiết Glen Plaid",
+        "slug": "suit-brunico-navy-glen-plaid",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#2c3e5c", "group": "Xanh dương", "images": [
+                ("images/products/suit-brunico-navy-glen-plaid-1.webp", "Bộ suit Brunico xanh navy họa tiết Glen Plaid, ve chữ V, hai khuy"),
+                ("images/products/suit-brunico-navy-glen-plaid-2.webp", "Quần suit xanh navy nhìn từ phía sau, túi sau cài khuy"),
+            ]},
+        ],
+    },
+    {
+        "name": "Blazer Virgilio màu Bordeaux bằng nhung cotton",
+        "slug": "blazer-virgilio-bordeaux-nhung",
+        "colors": [
+            {"name": "Bordeaux", "hex": "#4a1820", "group": "Tím", "images": [
+                ("images/products/blazer-virgilio-bordeaux-nhung-1.webp", "Blazer Virgilio nhung cotton màu Bordeaux, ve nhọn, một khuy"),
+                ("images/products/blazer-virgilio-bordeaux-nhung-2.webp", "Cận khuy bọc nhung và ve áo của blazer Bordeaux"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

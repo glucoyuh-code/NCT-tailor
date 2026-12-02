@@ -75,6 +75,8 @@ SIZE_GUIDE_NOTE = "Chúng tôi cho phép trả sản phẩm miễn phí và thu 
 # TỒN KHO TẠM ĐỊNH: tổng mỗi sản phẩm luôn ≤ 5 bộ.
 PRICING = {
     "blazer-virgilio-trang-barathea":     (16_900_000, {"48": 1, "50": 2, "52": 1}),
+    "suit-brunico-navy-glen-plaid":       (14_500_000, {"48": 1, "50": 2, "52": 1}),
+    "blazer-virgilio-bordeaux-nhung":     (13_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -143,6 +145,41 @@ Thông tin sản phẩm
 * Chiều dài áo: 76 cm
 * Khoảng cách giữa hai điểm vai: 46,4 cm, đo trên size 50
 Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+
+    "suit-brunico-navy-glen-plaid": {
+        "code": "RA000MOEA514100",
+        "description": """Bộ suit Brunico màu xanh navy họa tiết Glen Plaid bằng len, với phom dáng regular fit. Áo khoác được lót toàn bộ bên trong, thiết kế ve áo notch lapel và hai đường xẻ phía sau. Quần có thiết kế mặt trước phẳng, kết hợp phom ống thẳng. Sự kết hợp giữa kỹ thuật may đo cổ điển và họa tiết Glen Plaid tinh tế tạo nên vẻ thanh lịch, chỉn chu cho trang phục formal.
+Mã sản phẩm: RA000MOEA514100
+Mã tham chiếu: 814295515
+Áo khoác (Jacket)
+* Phom Brioni Iconic
+* Ve áo notch lapel (ve chữ V)
+* 1 túi ngực
+* 2 túi ngoài có nắp
+* Lót toàn bộ bên trong
+* 2 đường xẻ phía sau
+* Chiều dài áo: 76 cm
+* Khoảng cách giữa hai điểm vai: 46,4 cm, đo trên size 50
+Quần (Trousers)
+* Đai luồn thắt lưng
+* Ly quần mở (Opened pinces)
+* Vòng eo: 44 cm
+* Vòng đùi: 34,5 cm
+* Rộng ống: 20 cm, đo trên size 50
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+    # Chưa có mô tả/mã từ cửa hàng: mô tả ngắn dựa trên ảnh, cần thay khi có thông tin chính thức
+    "blazer-virgilio-bordeaux-nhung": {
+        "description": """Blazer Virgilio màu Bordeaux bằng nhung cotton, sắc đỏ rượu trầm ấm dành cho tiệc cưới và dạ tiệc buổi tối. Ve áo nhọn (peak lapel), một khuy bọc nhung cùng màu, mặt nhung mềm bắt sáng nhẹ theo từng chuyển động.
+Áo khoác (Jacket)
+* Ve áo nhọn (Peak lapel)
+* 1 khuy bọc nhung
+* 1 túi ngực
+* 2 túi ngoài viền
+Chất liệu: Nhung cotton
 Xuất xứ: Việt Nam""",
     },
 
