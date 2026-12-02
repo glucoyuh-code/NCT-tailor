@@ -99,3 +99,18 @@ Không có key: nút vẫn hiện nhưng khách sẽ nhận thông báo "tạm t
 Đổi model (nếu cần): đặt thêm `GEMINI_TRYON_MODEL`. Các giới hạn khác nằm cuối `config/settings.py`.
 Ảnh kết quả lưu tạm ở thư mục `var/tryon/` và tự xóa sau 30 phút; trên máy chủ thật nên chạy
 `python3 manage.py cleanup_tryon` định kỳ (cron 10–15 phút một lần).
+
+## Chatbot "Hỏi NCT" dùng Gemini
+
+- Dùng chung biến môi trường `GEMINI_API_KEY` với thử đồ ảo. Mô hình văn bản Flash có hạn mức **miễn phí**.
+- Câu hỏi quen thuộc (dịch vụ, đặt lịch, địa chỉ, giá theo tên sản phẩm, tra cứu đơn OD…, gặp nhân viên) vẫn do bộ luật trả lời.
+  Câu hỏi khác (tư vấn phối đồ, chọn kiểu, chọn sản phẩm theo dịp…) được gửi cho Gemini kèm dữ liệu thật của website.
+- Số điện thoại, email trong tin nhắn được che trước khi gửi cho Google. Không ghi nội dung chat hay API key vào log.
+- Chưa có key, hết hạn mức hoặc lỗi mạng → chatbot tự quay về câu trả lời theo luật, web không bị lỗi.
+- Đổi mô hình: biến môi trường `GEMINI_CHAT_MODEL` (mặc định `gemini-flash-latest`). Tắt AI: `CHAT_AI_ENABLED=0`.
+- Giới hạn mặc định 20 câu trả lời AI mỗi IP / 10 phút (`CHAT_AI_RATE_LIMIT` trong `config/settings.py`).
+- Kiểm tra nhanh key và mô hình:
+
+```
+py manage.py chat_ai_test "Đi đám cưới buổi tối nên mặc suit màu gì?"
+```

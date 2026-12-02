@@ -1,5 +1,7 @@
 """
-Trợ lý tự động NCT Tailor (chatbot theo luật, không dùng AI bên ngoài).
+Trợ lý tự động NCT Tailor (chatbot theo luật).
+
+Câu hỏi bộ luật không hiểu được chuyển cho Gemini (support/ai_chat.py) nếu đã cấu hình GEMINI_API_KEY.
 
 Chỉ trả lời từ dữ liệu thật của website: 3 dịch vụ, địa chỉ cửa hàng,
 sản phẩm & giá đang hiển thị, trạng thái đơn mua online (mã OD + SĐT).
@@ -178,5 +180,7 @@ def reply_to(message, state):
     if _has(text, "cam on", "thanks", "thank"):
         return _answer("Cảm ơn bạn đã liên hệ NCT Tailor!")
 
-    return _answer("Mình chưa hiểu rõ câu hỏi này. Bạn chọn một chủ đề bên dưới, hoặc để lại thông tin để nhân viên hỗ trợ trực tiếp.",
-                   suggestions=SUGGESTIONS)
+    answer = _answer("Mình chưa hiểu rõ câu hỏi này. Bạn chọn một chủ đề bên dưới, hoặc để lại thông tin để nhân viên hỗ trợ trực tiếp.",
+                     suggestions=SUGGESTIONS)
+    answer["fallback"] = True  # views.chat_api có thể nhờ Gemini trả lời thay (support/ai_chat.py)
+    return answer

@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.utils import current_account
 
+from . import ai_chat
 from .chatbot import MAX_MESSAGE, MAX_TURNS, SESSION_KEY, reply_to
 from .forms import HandoffForm, SupportForm
 from .models import SupportTicket
@@ -55,6 +56,8 @@ def chat_api(request):
         return JsonResponse({"reply": "Cuộc trò chuyện đã khá dài. Bạn để lại thông tin để nhân viên hỗ trợ trực tiếp nhé.",
                              "links": [], "suggestions": [], "handoff": True})
     answer = reply_to(message, state)
+    if answer.pop("fallback", False) and message and ai_chat.enabled() and ai_chat.check_rate_limit(request):
+        answer = ai_chat.ask(message, state.get("log", [])) or answer
     now = timezone.localtime().strftime("%H:%M")
     state["log"] = (state.get("log", []) + [{"from": "khach", "text": message, "at": now},
                                             {"from": "bot", "text": answer["reply"], "at": now}])[-40:]

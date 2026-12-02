@@ -1561,6 +1561,7 @@ main:focus {
 .chatbot__form[hidden] { display: none; }
 .chatbot__msg { max-width: 88%; padding: 10px 12px; line-height: 1.5; color: var(--navy); background: var(--cream); }
 .chatbot__msg--user { justify-self: end; background: var(--navy); color: var(--cream); }
+.chatbot__msg--note { font-size: var(--t-xs); color: var(--muted); background: transparent; padding: 0 2px; }
 .chatbot__link { display: block; margin-top: 6px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .chatbot__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
 .chatbot__chip { border: 1px solid var(--line); background: #fff; color: var(--navy); padding: 6px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: var(--t-xs); }
