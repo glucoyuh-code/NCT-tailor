@@ -193,7 +193,7 @@
 
         <h3 class="sg__h">Cách đo</h3>
         <p class="sg__text">Để chọn đúng cỡ trang phục, bạn nên dùng thước dây để đo các chỉ số sau. Bạn có thể nhờ người khác đo giúp nếu cần thiết.</p>
-        {% if g.figure %}<img class="sg__figure" src="{% static 'images/size-guide-figure.webp' %}" alt="Hình người với 5 vị trí đo: 1 vai, 2 ngực, 3 eo, 4 hông, 5 dài tay" loading="lazy" decoding="async">{% endif %}
+        {% if g.figure %}<img class="sg__figure" src="{% static g.figure %}" alt="{{ g.figure_alt }}" loading="lazy" decoding="async">{% endif %}
 
         <ol class="sg__steps">
           {% for title, text in g.steps %}

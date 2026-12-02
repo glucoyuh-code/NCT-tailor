@@ -171,6 +171,8 @@ PRICING = {
     "quan-au-elba-trang-nga":             (5_900_000, {"48": 1, "50": 1, "52": 1}),
     "quan-au-tigullio-sharkskin-taupe":   (5_200_000, {"48": 1, "50": 2, "52": 1}),
     "quan-au-tigullio-gabardine-taupe":   (4_900_000, {"46": 1, "48": 1, "50": 1, "52": 1}),
+    "quan-au-tigullio-zefiro-royal-blue": (7_900_000, {"48": 1, "50": 1, "52": 1}),
+    "quan-au-tigullio-tim-dam":           (4_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -676,6 +678,41 @@ Chất liệu: 100% Wool (len)
 Xuất xứ: Việt Nam""",
     },
 
+    "quan-au-tigullio-zefiro-royal-blue": {
+        "kind": "trousers",
+        "code": "RPC60MOA4784300",
+        "description": """Quần âu Tigullio màu xanh Royal Blue được may từ chất liệu vải Zefiro độc quyền, kết hợp giữa lụa, cashmere và lanh, mang đến kết cấu vải nhẹ nhàng cùng bề mặt dệt có độ sần tự nhiên. Thiết kế nổi bật với sự kết hợp giữa vẻ thanh lịch và tính ứng dụng, dễ dàng phối cùng giày Loafer, sneaker hoặc Derby để tạo nên phong cách tinh tế, hiện đại.
+Zefiro được đặt theo tên vị thần gió Tây trong thần thoại Hy Lạp, đại diện cho sự nhẹ nhàng và thanh thoát. Chất vải là sự kết hợp của các sợi tự nhiên cao cấp với những biến đổi kết cấu tinh tế, tạo nên nét đặc trưng riêng. Phiên bản Zefiro Tech được xử lý hoàn thiện đặc biệt nhằm tăng khả năng chống thấm nước và độ bền, đồng thời duy trì vẻ thanh lịch vốn có.
+Thông tin sản phẩm
+* Mã sản phẩm: RPC60MOA4784300
+* Mã tham chiếu: 813306605
+* Phom dáng: Regular Fit
+* Thiết kế: Hai túi bên, hai túi sau dạng túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 44 cm
+* Rộng ống quần: 20 cm (đo trên size 50)
+Chất liệu: 49% Silk (lụa), 34% Cashmere, 17% Linen (lanh)
+Xuất xứ: Việt Nam""",
+    },
+    "quan-au-tigullio-tim-dam": {
+        "kind": "trousers",
+        "code": "RPC60MODA615100",
+        "description": """Quần âu Tigullio màu tím đậm được may từ chất liệu len 100%, sở hữu phom dáng Regular Fit cùng thiết kế mặt trước phẳng, không ly, mang đến vẻ ngoài chỉn chu và thanh lịch. Phần cạp quần được thiết kế với đai điều chỉnh hai bên, kết hợp đỉa quần giúp linh hoạt khi mặc. Hai túi bên, một túi phụ có khuy cài và hai túi sau dạng túi viền hoàn thiện tổng thể thiết kế cổ điển, tinh tế.
+Thông tin sản phẩm
+* Mã sản phẩm: RPC60MODA615100
+* Mã tham chiếu: 814328166
+* Phom dáng: Regular Fit
+* Thiết kế: Mặt trước phẳng, không ly
+* Cạp quần: Đai điều chỉnh hai bên
+* Túi trước: Hai túi bên và một túi phụ có khuy cài
+* Túi sau: Hai túi dạng túi viền
+* Đỉa quần: Có
+* Vòng eo: 44 cm
+* Rộng ống quần: 20 cm (đo trên size 50)
+Chất liệu: 100% Wool (len)
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -937,8 +974,12 @@ def get_details(slug):
                      else size_chart(data.get("sizes", SUIT_SIZES))),
             "steps": SHIRT_STEPS if shirt else TROUSER_STEPS if trousers else MEASURE_STEPS,
             "default": "40" if shirt else "50",
-            "figure": not (shirt or trousers),   # hình minh họa 5 vị trí đo chỉ đúng cho suit
-            "numbered": not trousers,            # quần: bước đo không đánh số (chưa có hình minh họa)
+            # hình minh họa vị trí đo: suit 5 điểm, quần 2 điểm (eo, hông); sơ mi chưa có hình
+            "figure": (None if shirt else "images/size-guide-trousers.webp" if trousers
+                       else "images/size-guide-figure.webp"),
+            "figure_alt": ("Hình người với 2 vị trí đo: 1 eo, 2 hông" if trousers
+                           else "Hình người với 5 vị trí đo: 1 vai, 2 ngực, 3 eo, 4 hông, 5 dài tay"),
+            "numbered": True,
             "scroll": not trousers,              # quần chỉ 2 cột → không cần thanh trượt ngang
             "note": SIZE_GUIDE_NOTE,
         },

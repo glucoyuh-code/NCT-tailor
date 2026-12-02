@@ -745,6 +745,26 @@ PRODUCTS["trousers"] = [
             ]},
         ],
     },
+    {
+        "name": "Quần Âu Nam Tigullio Vải Zefiro Màu Xanh Royal Blue Dáng Regular Fit",
+        "slug": "quan-au-tigullio-zefiro-royal-blue",
+        "colors": [
+            {"name": "Xanh Royal Blue", "hex": "#2d4373", "group": "Xanh dương", "images": [
+                ("images/products/quan-au-tigullio-zefiro-royal-blue-1.webp", "Quần âu Tigullio vải Zefiro xanh Royal Blue, mặt trước"),
+                ("images/products/quan-au-tigullio-zefiro-royal-blue-2.webp", "Cận cạp và túi quần Tigullio Zefiro xanh Royal Blue"),
+            ]},
+        ],
+    },
+    {
+        "name": "Quần Âu Nam Tigullio Len Màu Tím Đậm Dáng Regular Fit",
+        "slug": "quan-au-tigullio-tim-dam",
+        "colors": [
+            {"name": "Tím đậm", "hex": "#3e2329", "group": "Tím", "images": [
+                ("images/products/quan-au-tigullio-tim-dam-1.webp", "Quần âu Tigullio len tím đậm, mặt trước"),
+                ("images/products/quan-au-tigullio-tim-dam-2.webp", "Cận đai điều chỉnh và túi phụ có khuy của quần Tigullio tím đậm"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

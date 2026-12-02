@@ -146,15 +146,20 @@ class ProductPagesTests(TestCase):
 
         r = self.client.get(reverse("trousers"))
         self.assertContains(r, "Quần âu")
-        self.assertEqual(r.content.decode().count('class="pcard"'), 5)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 7)
         d = self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-taupe"]))
+        self.assertContains(d, "size-guide-trousers.webp")
+        self.assertContains(d, ">1. Eo:</p>")
         self.assertNotContains(d, "data-sg-track")
         self.assertNotContains(d, "Dài trong")
-        for snippet in ("RPC60NOCA619696", "4.900.000 ₫", "<th scope=\"col\">Hông</th>", ">Eo:</p>",
+        for snippet in ("RPC60NOCA619696", "4.900.000 ₫", "<th scope=\"col\">Hông</th>",
                         'data-label-uk="34"', "quan-au-tigullio-navy-1.webp"):
             self.assertContains(d, snippet)
         self.assertNotContains(d, "size-guide-figure.webp")
         self.assertContains(self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-navy"])), "RPC60NOCA614100")
+        for slug, code in (("quan-au-tigullio-zefiro-royal-blue", "RPC60MOA4784300"), ("quan-au-tigullio-tim-dam", "RPC60MODA615100")):
+            self.assertContains(self.client.get(reverse("trouser_detail", args=[slug])), code)
+        self.assertNotContains(self.client.get(reverse("suit_detail", args=["suit-navy-ke-o-chim"])), "size-guide-trousers.webp")
         for slug, code in (("quan-au-elba-trang-nga", "RP3I0LPC0249100"), ("quan-au-tigullio-sharkskin-taupe", "RPC60NO4A7R9700"),
                            ("quan-au-tigullio-gabardine-taupe", "RPC60LOEA369500")):
             self.assertContains(self.client.get(reverse("trouser_detail", args=[slug])), code)
@@ -165,7 +170,8 @@ class ProductPagesTests(TestCase):
         with mock.patch.dict(pd.DETAILS, {"x": {"kind": "trousers"}}):
             g = pd.get_details("x")["size_guide"]
         self.assertEqual(g["columns"], ["Eo", "Hông"])
-        self.assertFalse(g["figure"] or g["scroll"] or g["numbered"])
+        self.assertEqual(g["figure"], "images/size-guide-trousers.webp")
+        self.assertFalse(g["scroll"])
         row44 = {row["size"]: row for row in g["rows"]}["44"]
         self.assertEqual(row44["values"], ['74 cm - 29.1"', '91 cm - 35.8"'])
         self.assertEqual({row["size"]: row for row in g["rows"]}["50"]["labels"]["UK"], "34")
