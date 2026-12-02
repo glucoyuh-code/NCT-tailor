@@ -28,7 +28,7 @@
         </form>
         <aside class="shop-summary" aria-label="Đơn hàng của bạn">
           {% for line in lines %}
-          <div class="shop-summary__row"><span>{{ line.product.name }}{% if line.color %} · {{ line.color.name }}{% endif %} × {{ line.quantity }}</span><span>{{ line.line_total|vnd }}</span></div>
+          <div class="shop-summary__row"><span>{{ line.product.name }}{% if line.color %} · {{ line.color.name }}{% endif %}{% if line.size %} · Size {{ line.size }}{% endif %} × {{ line.quantity }}</span><span>{{ line.line_total|vnd }}</span></div>
           {% endfor %}
           <div class="shop-summary__row shop-summary__total"><span>Tạm tính</span><strong>{{ subtotal|vnd }}</strong></div>
           <a class="shop-link" href="{% url 'cart' %}">Sửa giỏ hàng</a>

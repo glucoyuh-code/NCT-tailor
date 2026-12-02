@@ -11,7 +11,7 @@
       <p class="lead">Nhân viên NCT Tailor sẽ gọi số {{ order.phone }} để xác nhận đơn, báo phí giao hàng (nếu có) và hướng dẫn thanh toán.</p>
       <div class="notice" style="margin-top:24px">
         {% for item in order.items.all %}
-        <div class="shop-summary__row"><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %} × {{ item.quantity }}</span><span>{{ item.line_total|vnd }}</span></div>
+        <div class="shop-summary__row"><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %}{% if item.size %} · Size {{ item.size }}{% endif %} × {{ item.quantity }}</span><span>{{ item.line_total|vnd }}</span></div>
         {% endfor %}
         <div class="shop-summary__row shop-summary__total"><span>Tạm tính</span><strong>{{ order.subtotal|vnd }}</strong></div>
         <p class="fine-print">{{ order.get_delivery_method_display }} · {{ order.get_payment_method_display }}</p>

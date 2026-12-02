@@ -42,6 +42,7 @@ class ShopFlowTests(TestCase):
     def test_buy_button_only_for_online_products(self):
         self.assertContains(self.client.get(self.product.get_absolute_url()), "Thêm vào giỏ")
         other = Product.objects.get(slug="suit-nau-hai-hang-khuy")
+        Product.objects.filter(pk=other.pk).update(sell_online=False)
         self.assertNotContains(self.client.get(other.get_absolute_url()), "Thêm vào giỏ")
         r = self.client.post(reverse("cart_add"), {"product": other.pk, "quantity": "1"}, follow=True)
         self.assertContains(r, "chưa mở bán online")

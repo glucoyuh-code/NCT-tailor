@@ -172,3 +172,11 @@ TRYON_MAX_UPLOAD_MB = 8
 TRYON_TIMEOUT_SECONDS = 120
 TRYON_RATE_LIMIT = 5             # số lượt tạo ảnh tối đa mỗi IP ...
 TRYON_RATE_WINDOW_MINUTES = 10   # ... trong khoảng thời gian này
+
+# Chatbot: câu hỏi bộ luật không hiểu được trả lời bằng Gemini (support/ai_chat.py).
+# Dùng chung GEMINI_API_KEY; mô hình văn bản Flash có hạn mức miễn phí.
+GEMINI_CHAT_MODEL = os.environ.get("GEMINI_CHAT_MODEL", "gemini-flash-latest")
+CHAT_AI_ENABLED = os.environ.get("CHAT_AI_ENABLED", "1") != "0"
+CHAT_AI_TIMEOUT_SECONDS = 20
+CHAT_AI_RATE_LIMIT = 20            # số câu trả lời AI tối đa mỗi IP ...
+CHAT_AI_RATE_WINDOW_MINUTES = 10   # ... trong khoảng thời gian này

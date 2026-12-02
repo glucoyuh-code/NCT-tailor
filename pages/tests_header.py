@@ -27,10 +27,14 @@ class SearchTests(TestCase):
         products, _ = self.results("plume tím")
         self.assertEqual(products, ["Suit Plume tím đậm vân xương cá Super 160's"])
         self.assertIn("Suit Brunico xám vân sharkskin len Escorial", self.results("xam")[0])
-        self.assertEqual(len(self.results("suit")[0]), 7)
+        found = self.results("suit")[0]
+        suits = list(Product.objects.filter(category__slug="suits").values_list("name", flat=True))
+        self.assertEqual(len(suits), 13)
+        for name in suits:  # mọi suit đều tìm thấy (kèm vest cưới có chữ "suit")
+            self.assertIn(name, found)
         r = self.client.get(reverse("search"), {"q": "xuong ca"})
         self.assertContains(r, "/suits/suit-do-ruou-xuong-ca/")
-        self.assertContains(r, "Giá liên hệ")
+        self.assertContains(r, "12.900.000 ₫")
 
     def test_new_product_found_and_hidden_product_not(self):
         shirts = Category.objects.get(slug="shirts")

@@ -1,5 +1,6 @@
 """
-Giỏ hàng lưu trong session: {"<product_id>:<color_id|0>": số lượng}.
+Giỏ hàng lưu trong session: {"<product_id>:<color_id|0>[:<size>]": số lượng}.
+Size để trống khi khách thêm nhanh từ trang danh sách (tiệm xác nhận khi gọi lại).
 Giá luôn lấy lại từ database khi hiển thị và khi đặt hàng — không tin dữ liệu
 từ trình duyệt.
 """
@@ -23,9 +24,14 @@ def _save(request, data):
     request.session.modified = True
 
 
-def add(request, product, color=None, quantity=1):
-    data = _raw(request)
+def _key(product, color, size):
     key = f"{product.pk}:{color.pk if color else 0}"
+    return f"{key}:{size}" if size else key
+
+
+def add(request, product, color=None, quantity=1, size=""):
+    data = _raw(request)
+    key = _key(product, color, size)
     if key not in data and len(data) >= MAX_LINES:
         return False
     data[key] = min(int(data.get(key, 0)) + quantity, MAX_QTY)
@@ -41,6 +47,24 @@ def update(request, key, quantity):
         else:
             data[key] = min(quantity, MAX_QTY)
         _save(request, data)
+
+
+def remove_product(request, product_id):
+    """Bỏ mọi dòng của một sản phẩm (mọi màu, mọi size) khỏi giỏ."""
+    data = _raw(request)
+    keep = {k: v for k, v in data.items() if k.split(":")[0] != str(product_id)}
+    if keep != data:
+        _save(request, keep)
+
+
+def product_ids(request):
+    """Id các sản phẩm đang có trong giỏ (để hiện trạng thái nút giỏ trên trang sản phẩm)."""
+    ids = set()
+    for key in _raw(request):
+        head = key.split(":")[0]
+        if head.isdigit():
+            ids.add(int(head))
+    return ids
 
 
 def clear(request):
@@ -60,19 +84,23 @@ def lines(request):
     parsed = {}
     for key, qty in data.items():
         try:
-            pid, cid = (int(x) for x in key.split(":"))
+            parts = key.split(":")
+            pid, cid = int(parts[0]), int(parts[1])
+            size = parts[2] if len(parts) > 2 else ""
             qty = int(qty)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             continue
         if qty > 0:
-            parsed[key] = (pid, cid, min(qty, MAX_QTY))
+            parsed[key] = (pid, cid, size, min(qty, MAX_QTY))
     products = {
         p.pk: p for p in Product.objects.filter(pk__in={v[0] for v in parsed.values()})
         .select_related("category").prefetch_related("colors", "images")
     }
     result, removed, keep = [], [], {}
-    for key, (pid, cid, qty) in parsed.items():
+    for key, (pid, cid, size, qty) in parsed.items():
         product = products.get(pid)
+        if product is not None and size and size not in product.sizes:
+            continue  # size không còn hợp lệ (tiệm đổi kiểu size) → bỏ dòng
         if product is None or not product.can_buy_online:
             if product is not None:
                 removed.append(product.name)
@@ -81,7 +109,7 @@ def lines(request):
         image = next((i for i in product.images.all() if color and i.color_id == color.pk), None) \
             or next(iter(product.images.all()), None)
         result.append({
-            "key": key, "product": product, "color": color, "quantity": qty,
+            "key": key, "product": product, "color": color, "size": size, "quantity": qty,
             "unit_price": product.price, "line_total": product.price * qty,
             "image": image.url if image else "",
         })

@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from . import booking as booking_logic
-from . import content
+from . import content, product_details
 from . import tryon_ai
 from .content import home_context
 from .media import slot
@@ -35,34 +35,6 @@ PAGES = {
             {"title": "Jackets", "text": "Notch or peak lapel, two-button or double-breasted."},
             {"title": "Trousers", "text": "Flat front or a single pleat, finished to the length you wear."},
             {"title": "Cloth", "text": "Year-round wool, warm-weather linen, and darker evening options."},
-        ],
-    },
-    "shirts": {
-        "kicker": "Collection",
-        "title": "Shirts",
-        "lead": "Shirts cut to your neck, cuff, and posture, so the collar stays put through the day.",
-        "photo": ("category-shirts", "A white made-to-measure shirt, collar detail", "draft-shirts", "shirt and collar detail, 4:5"),
-        "paragraphs": [
-            "A made-to-measure shirt starts with the collar shape and the cuff you actually button. We cut the body to your torso rather than grading up a stock size.",
-        ],
-        "points": [
-            {"title": "Collars", "text": "Classic, semi-spread, or a softer open collar."},
-            {"title": "Cuffs", "text": "Single, French, or a working button cuff."},
-            {"title": "Cloth", "text": "Crisp cotton for the office and a lighter weave for Da Nang heat."},
-        ],
-    },
-    "weddings": {
-        "kicker": "Collection",
-        "title": "Wedding Suits",
-        "lead": "Ceremony tailoring for the groom and the wedding party, cut with time to refine the fit.",
-        "photo": ("page-weddings", "A groom in a tailored wedding suit", "draft-ceremony", "groom in a wedding suit, 4:5"),
-        "paragraphs": [
-            "Tell us the hour, the place, and the formality. We propose a cloth and a silhouette, then fit the suit before the day itself.",
-        ],
-        "points": [
-            {"title": "Ceremony", "text": "Ivory, navy, or black, with a boutonniere that does not crush the lapel."},
-            {"title": "Evening", "text": "A darker jacket when the wedding continues after sunset."},
-            {"title": "Party", "text": "Coordinated cloth for groomsmen, each cut to his own measure."},
         ],
     },
     "atelier": {
@@ -123,42 +95,6 @@ PAGES = {
             {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
             {"title": "Phone and email", "text": "To be published by the atelier."},
         ],
-    },
-    "vests": {
-        "kicker": "Collection",
-        "title": "Vests",
-        "lead": "Waistcoats cut to sit cleanly under a jacket, or to stand on their own.",
-        "photo": ("category-vests", "A tailored waistcoat worn over a white shirt", "draft-vests", "waistcoat on a model, 4:5"),
-        "paragraphs": [
-            "A waistcoat is drafted with the suit so the points meet the trouser waist. It can also be made alone, in a cloth that contrasts with the jacket.",
-        ],
-        "points": [
-            {"title": "Three-piece", "text": "Cut from the same cloth as the suit."},
-            {"title": "Odd waistcoat", "text": "A contrasting cloth for weddings and evenings."},
-        ],
-    },
-    "trousers": {
-        "kicker": "Collection",
-        "title": "Trousers",
-        "lead": "A clean leg, a waist that stays put, and a hem set to the shoe you wear.",
-        "photo": ("category-trousers", "Tailored trousers with a pressed crease", "draft-trousers", "trouser leg and break, 4:5"),
-        "paragraphs": [
-            "Trousers are drafted from your seat, rise, and the break you prefer. They can be made with a suit or as a separate pair.",
-        ],
-        "points": [
-            {"title": "Front", "text": "Flat front or a single pleat."},
-            {"title": "Finish", "text": "Plain hem or turn-up, set at the fitting."},
-        ],
-    },
-    "accessories": {
-        "kicker": "Collection",
-        "title": "Accessories",
-        "lead": "Ties, pocket squares, and the small details that finish a suit.",
-        "photo": ("category-accessories", "A silk tie, pocket square and cufflinks", "draft-accessories", "accessory still life, 4:5"),
-        "paragraphs": [
-            "Ask about accessories at your fitting, so the tie and the pocket square are chosen against the cloth of the suit.",
-        ],
-        "points": [],
     },
     "virtual-try-on": {
         "kicker": "Digital",
@@ -283,7 +219,7 @@ def booking_create(request):
 
 
 def _product_card(product):
-    """Dữ liệu một sản phẩm cho template (giữ nguyên cấu trúc cũ của PRODUCTS)."""
+    """Dữ liệu một sản phẩm cho template: màu, ảnh theo màu (ảnh là URL đầy đủ, static/ hoặc media/)."""
     colors = list(product.colors.all())
     images = list(product.images.all())
     groups = []
@@ -295,7 +231,7 @@ def _product_card(product):
         })
     loose = [{"src": i.url, "alt": i.alt} for i in images if i.color_id is None]
     if not groups:
-        groups.append({"name": "Mặc định", "hex": "#1a1c4e", "group": "", "images": loose})
+        groups.append({"pk": "", "name": "Mặc định", "hex": "#1a1c4e", "group": "", "images": loose})
     elif loose:
         groups[0]["images"] += loose
     # Màu chưa có ảnh thì không hiện (tránh khung trống).
@@ -305,9 +241,7 @@ def _product_card(product):
         "name": product.name,
         "slug": product.slug,
         "url": product.get_absolute_url(),
-        "price": product.price,
         "can_buy": product.can_buy_online,
-        "description": product.description,
         "category": {"name": product.category.name, "slug": product.category.slug,
                      "url": product.category.get_absolute_url()},
         "colors": groups,
@@ -326,28 +260,72 @@ def _published_product(category, slug):
     return product
 
 
-def product_list(request, category, title=None):
+def _cart_product_ids(request):
+    from shop import cart as cart_store
+
+    return cart_store.product_ids(request)
+
+
+def product_list(request, category):
     """Trang danh sách sản phẩm của một danh mục. Dữ liệu: Admin → Sản phẩm & CMS."""
     from catalog.models import COLOR_GROUPS, Category
 
     cat = Category.objects.filter(slug=category, is_visible=True).first()
     if cat is None:
         raise Http404("Không tìm thấy danh mục")
-    products = [
+    info = content.CATEGORIES.get(category, {})
+    in_cart = _cart_product_ids(request)
+    cards = [
         _product_card(p)
         for p in cat.products.filter(is_visible=True).prefetch_related("colors", "images").select_related("category")
     ]
-    present = {c["group"] for p in products for c in p["colors"]}
+    # Màu dùng chung giữa các sản phẩm cùng dòng: ảnh đầu của màu → sản phẩm "chủ" của màu đó,
+    # để bấm ô màu ở thẻ thì tên + liên kết + nút giỏ đổi sang đúng sản phẩm.
+    owner = {}
+    for card in cards:
+        owner.setdefault(card["colors"][0]["images"][0]["src"] if card["colors"][0]["images"] else None, card)
+    by_type = category == "accessories"
+    for card in cards:
+        for color in card["colors"]:
+            first = color["images"][0]["src"] if color["images"] else None
+            o = owner.get(first, card)
+            own_color = next((c for c in o["colors"] if c["name"] == color["name"]), o["colors"][0])
+            color.update({
+                "title": o["name"], "url": o["url"], "slug": o["slug"],
+                "product_pk": o["pk"], "color_pk": own_color["pk"],
+                "can_buy": o["can_buy"], "in_cart": o["pk"] in in_cart,
+            })
+        card["filter_keys"] = (
+            [content.accessory_type(card["slug"])] if by_type else [c["group"] for c in card["colors"]]
+        )
+    if by_type:
+        names = [n for _, n in content.ACCESSORY_TYPES] + ["Khác"]
+        filters = [n for n in names if any(n in c["filter_keys"] for c in cards)]
+    else:
+        present = {c["group"] for card in cards for c in card["colors"]}
+        filters = [g for g in COLOR_GROUPS if g in present]
     return render(request, "products.html", {
-        "title": title or cat.name, "category": cat, "products": products,
-        "color_names": [g for g in COLOR_GROUPS if g in present],
+        "title": cat.name, "category": cat, "products": cards,
+        "color_names": filters,
+        "filter_label": "Loại sản phẩm" if by_type else "Màu sắc",
+        "hero": info.get("hero"), "hero_pos": info.get("hero_pos", "center top"),
+        "header_overlay": bool(info.get("hero") and cards),
+        "poster": info.get("poster"), "poster_pos": info.get("poster_pos", "center 30%"),
     })
 
 
 def product_detail(request, category, slug):
-    """Trang chi tiết sản phẩm: ảnh, màu, giá, nút đặt lịch / thêm vào giỏ, thử đồ ảo."""
+    """Trang chi tiết sản phẩm: ảnh bên trái, thông tin + chọn màu/kích cỡ bên phải, thử đồ ảo AI."""
+    obj = _published_product(category, slug)
+    product = {
+        **_product_card(obj),
+        **product_details.get_details(obj),
+        "category_title": obj.category.name,
+        "category_url": obj.category.get_absolute_url(),
+        "in_cart": obj.pk in _cart_product_ids(request),
+    }
     return render(request, "product_detail.html", {
-        "product": _product_card(_published_product(category, slug)),
+        "product": product,
         # Thử đồ ảo AI (popup): có trên mọi trang sản phẩm.
         "tryon_ai": True,
         "tryon_max_mb": tryon_ai.max_upload_bytes() // (1024 * 1024),

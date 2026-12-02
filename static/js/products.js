@@ -1,6 +1,6 @@
 /*
   Trang danh sách sản phẩm.
-  - Rê chuột vào ảnh: lướt sang trái tới ảnh tiếp theo; rời chuột: về ảnh đầu.
+  - Rê chuột vào ảnh: ảnh tiếp theo hiện dần (crossfade); rời chuột: về ảnh đầu.
   - Mũi tên < >: xem từng ảnh (bàn phím và điện thoại).
   - Chấm màu: đổi bộ ảnh theo màu ngay trên trang.
   - Lọc màu, sắp xếp theo tên, đổi số cột.
@@ -21,7 +21,9 @@
     var n = gallery.querySelectorAll(".pcard__img").length;
     var idx = ((i % n) + n) % n;
     gallery.dataset.index = idx;
-    gallery.style.setProperty("--i", idx);
+    gallery.querySelectorAll(".pcard__img").forEach(function (img, k) {
+      img.classList.toggle("is-current", k === idx);
+    });
   }
 
   cards.forEach(function (card) {
@@ -54,7 +56,85 @@
         });
         var cn = card.querySelector("[data-colorname]");
         if (cn) cn.textContent = color;
+        // màu thuộc sản phẩm khác cùng dòng → tên + liên kết đổi theo
+        var nameLink = card.querySelector("[data-card-name]");
+        if (nameLink && sw.getAttribute("data-title")) {
+          nameLink.textContent = sw.getAttribute("data-title");
+          nameLink.setAttribute("href", sw.getAttribute("data-url"));
+        }
+        var cartBtn = card.querySelector("[data-card-cart]");
+        if (cartBtn && sw.getAttribute("data-product")) {
+          var pid = sw.getAttribute("data-product");
+          cartBtn.setAttribute("data-product", pid);
+          cartBtn.setAttribute("data-color", sw.getAttribute("data-color-id") || "");
+          cartBtn.setAttribute("data-name", sw.getAttribute("data-title"));
+          cartBtn.hidden = !sw.getAttribute("data-can-buy");
+          if (!(pid in inCart)) inCart[pid] = !!sw.getAttribute("data-in-cart");
+          if (cartBtn._render) cartBtn._render();
+        }
       });
+    });
+  });
+
+  // thêm nhanh vào giỏ (giỏ trên máy chủ — shop/cart.py; cùng hiệu ứng với trang chi tiết)
+  var grid = root.querySelector("[data-grid]");
+  var csrf = root.querySelector('input[name="csrfmiddlewaretoken"]');
+  var inCart = {};   // id sản phẩm → đang có trong giỏ (cập nhật sau mỗi lần bấm)
+  root.querySelectorAll("[data-swatch][data-product]").forEach(function (sw) {
+    var pid = sw.getAttribute("data-product");
+    if (!(pid in inCart)) inCart[pid] = !!sw.getAttribute("data-in-cart");
+  });
+  function updateBadge(count) {
+    var tool = document.querySelector(".tool--cart");
+    if (!tool) return;
+    var badge = tool.querySelector(".tool__badge");
+    if (!count) { if (badge) badge.remove(); return; }
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "tool__badge";
+      badge.setAttribute("aria-hidden", "true");
+      tool.appendChild(badge);
+    }
+    badge.textContent = count > 9 ? "9+" : String(count);
+  }
+  root.querySelectorAll("[data-card-cart]").forEach(function (btn) {
+    var timer = null;
+    var busy = false;
+    function render() {
+      var added = !!inCart[btn.getAttribute("data-product")];
+      var name = btn.getAttribute("data-name");
+      btn.classList.toggle("is-added", added);
+      btn.setAttribute("aria-pressed", added ? "true" : "false");
+      btn.setAttribute("aria-label", (added ? "Bỏ " + name + " khỏi giỏ hàng" : "Thêm " + name + " vào giỏ hàng"));
+    }
+    btn._render = render;
+    render();
+    btn.addEventListener("click", function () {
+      if (busy) return;
+      var pid = btn.getAttribute("data-product");
+      var adding = !inCart[pid];
+      var body = new FormData();
+      body.append("product", pid);
+      if (adding) { body.append("color", btn.getAttribute("data-color") || ""); body.append("quantity", "1"); }
+      busy = true;
+      fetch(grid.getAttribute(adding ? "data-add-url" : "data-remove-url"), {
+        method: "POST", body: body, credentials: "same-origin",
+        headers: { "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "XMLHttpRequest" },
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+          if (!json.ok) throw new Error(json.error);
+          inCart[pid] = adding;
+          updateBadge(json.count);
+          clearTimeout(timer);
+          btn.classList.remove("is-adding", "is-removing");
+          void btn.offsetWidth;
+          btn.classList.add(adding ? "is-adding" : "is-removing");
+          render();
+          timer = setTimeout(function () { btn.classList.remove("is-adding", "is-removing"); }, 1300);
+        })
+        .catch(function () { /* giữ nguyên trạng thái nút */ })
+        .finally(function () { busy = false; });
     });
   });
 
@@ -64,7 +144,7 @@
     toggles.forEach(function (t) {
       if (t === except) return;
       t.setAttribute("aria-expanded", "false");
-      document.getElementById(t.getAttribute("aria-controls")).hidden = true;
+      var pane = document.getElementById(t.getAttribute("aria-controls")); if (pane) pane.hidden = true;
     });
   }
   toggles.forEach(function (t) {
@@ -73,7 +153,7 @@
       closeMenus(t);
       setFilter(false);
       t.setAttribute("aria-expanded", open ? "true" : "false");
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !open;
+      var pane = document.getElementById(t.getAttribute("aria-controls")); if (pane) pane.hidden = !open;
     });
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".plp__menu")) closeMenus(); });
@@ -109,7 +189,8 @@
         if (sw && !sw.classList.contains("is-active")) sw.click();
       }
     });
-    root.querySelector("[data-count]").textContent = shown;
+    var countEl = root.querySelector("[data-count]");
+    if (countEl) countEl.textContent = shown;
     root.querySelector("[data-none]").hidden = shown > 0;
     badge.hidden = !picked.length;
     badge.textContent = picked.length ? "(" + picked.length + ")" : "";
@@ -139,10 +220,26 @@
     });
   });
 
+  // poster chiếm 2 ô: luôn đứng sau 2 hàng sản phẩm đang hiện (theo số cột, sau lọc/sắp xếp)
+  var poster = grid.querySelector("[data-poster]");
+  function placePoster() {
+    if (!poster) return;
+    var cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    var visible = cards.filter(function (c) { return !c.classList.contains("is-filtered"); });
+    var at = cols * 2;
+    poster.classList.toggle("is-off", visible.length < at);
+    if (visible.length > at) grid.insertBefore(poster, visible[at]);
+    else grid.appendChild(poster);
+  }
+  window.addEventListener("resize", placePoster);
+  checks.forEach(function (c) { c.addEventListener("change", placePoster); });
+  root.querySelectorAll("[data-sort]").forEach(function (b) { b.addEventListener("click", placePoster); });
+
   // số cột
   root.querySelectorAll("[data-cols]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       grid.setAttribute("data-cols", btn.getAttribute("data-cols"));
+      placePoster();
       root.querySelectorAll("[data-cols]").forEach(function (b) {
         var on = b === btn;
         b.classList.toggle("is-active", on);

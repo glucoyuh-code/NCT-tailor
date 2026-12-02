@@ -39,6 +39,7 @@ def place_order(cart_lines, data, account=None):
         OnlineOrderItem.objects.create(
             order=order, product=line["product"], product_name=line["product"].name,
             color_name=line["color"].name if line["color"] else "",
+            size=line.get("size", ""),
             unit_price=line["unit_price"], quantity=line["quantity"],
         )
     log(order, "Khách đặt đơn trên website")

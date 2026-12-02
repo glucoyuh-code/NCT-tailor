@@ -329,6 +329,52 @@ def _feedback(n):
 # ---------------------------------------------------------------- đặt lịch
 
 # Khung giờ nhận khách (sửa theo giờ mở cửa thật của tiệm). Mỗi khung nhận 1 lượt đặt.
+
+# ------------------------------------------------------------ danh mục sản phẩm
+# Dữ liệu sản phẩm nằm trong database (app catalog, Admin → Sản phẩm & CMS).
+# Ở đây chỉ là phần trình bày của các danh mục có sẵn: đường dẫn ngắn
+# (/suits/, /shirts/…), tên route trang chi tiết, ảnh banner và ảnh poster.
+# Danh mục tạo mới trong Admin dùng /products/<slug>/ và không có banner.
+# "title" chỉ là tên dự phòng — tên hiển thị lấy từ database.
+ACCESSORY_TYPES = [
+    ("ca-vat-", "Cà vạt"),
+    ("khan-", "Khăn cài túi"),
+    ("that-lung-", "Thắt lưng"),
+    ("kinh-", "Kính mát"),
+]
+
+
+def accessory_type(slug):
+    for prefix, name in ACCESSORY_TYPES:
+        if slug.startswith(prefix):
+            return name
+    return "Khác"
+
+
+# hero: ảnh ngang đầu trang danh sách; poster: ảnh lớn chiếm 2 ô, chen sau 2 hàng sản phẩm.
+# ẢNH TẠM (lấy từ static/images/photography) — thay bằng ảnh chiến dịch khi có.
+CATEGORIES = {
+    "suits": {"title": "Suit", "detail": "suit_detail",
+              "hero": "images/photography/hero-suits.webp",
+              "poster": "images/photography/poster-suits.webp"},
+    "weddings": {"title": "Vest cưới", "detail": "wedding_detail",
+                 "hero": "images/photography/hero-weddings.webp", "hero_pos": "42% top",
+                 "poster": "images/photography/poster-weddings.webp"},
+    "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail",
+               "hero": "images/photography/hero-shirts.webp", "hero_pos": "25% top",
+               "poster": "images/photography/poster-shirts.webp", "poster_pos": "center 15%"},
+    "vests": {"title": "Áo gile", "detail": "vest_detail",
+              "hero": "images/photography/story-wide-pattern.webp",
+              "poster": "images/photography/service-group-sand.webp"},
+    "trousers": {"title": "Quần âu", "detail": "trouser_detail",
+                 "hero": "images/photography/hero-trousers.webp", "hero_pos": "58% top",
+                 "poster": "images/photography/poster-trousers.webp", "poster_pos": "center 62%"},
+    "accessories": {"title": "Phụ kiện", "detail": "accessory_detail",
+                    "hero": "images/photography/hero-accessories.webp", "hero_pos": "64% top",
+                    "poster": "images/photography/poster-accessories.webp"},
+}
+
+
 BOOKING_SLOTS = ["09:00", "10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30"]
 BOOKING_SERVICES = [
     ("bespoke", "May đo vest (cá nhân / Bespoke)"),

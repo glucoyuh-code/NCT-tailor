@@ -2,92 +2,227 @@
 {% load static %}
 
 {% block title %}{{ product.name }} · NCT Tailor{% endblock %}
+{% block body_class %}page-pdp{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/products.css' %}">{% if tryon_ai %}<link rel="stylesheet" href="{% static 'css/tryon-ai.css' %}">{% endif %}{% endblock %}
 
 {% comment %}
-  Trang chi tiết sản phẩm. Thử đồ ảo AI: nút "Thử đồ ảo" mở popup (partials/tryon_modal.html).
+  Trang chi tiết sản phẩm — chia đôi màn hình.
+  Trái: ảnh sản phẩm xếp dọc (điện thoại: vuốt ngang). Phải: thông tin dính theo khi cuộn.
+  Dữ liệu: database (Admin → Sản phẩm & CMS) + pages/product_details.py (bảng size, bảo quản).
+  Hành vi: static/js/product.js. Thử đồ ảo AI: partials/tryon_modal.html + static/js/tryon-ai.js.
 {% endcomment %}
 
 {% block content %}
-  <nav class="pdp__crumbs" aria-label="Đường dẫn">
-    <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
-    <a href="{{ product.category.url }}">{{ product.category.name }}</a><span aria-hidden="true">/</span>
-    <span aria-current="page">{{ product.name }}</span>
-  </nav>
+<article class="pdp2" data-pdp data-current-color="{{ product.colors.0.pk }}"
+         data-product-slug="{{ product.slug }}" data-product-name="{{ product.name }}" data-product-url="{{ product.url }}">
+  {# ------------------------------------------------ ảnh #}
+  <div class="pdp2__gallery">
+    {% for c in product.colors %}
+      <div class="pdp2__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
+        {% for img in c.images %}
+          <figure class="pdp2__shot">
+            <img src="{{ img.src }}" alt="{{ img.alt }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+          </figure>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
 
-  <article class="pdp" data-pdp>
-    <div class="pdp__gallery">
-      {% for c in product.colors %}
-        <div class="pdp__images{% if not forloop.first %} is-hidden{% endif %}" data-color="{{ c.name }}">
-          {% for img in c.images %}
-            <img src="{{ img.src }}" alt="{{ img.alt }}" decoding="async">
-          {% endfor %}
-        </div>
-      {% endfor %}
-    </div>
+  {# ------------------------------------------------ thông tin #}
+  <div class="pdp2__panel">
+    <div class="pdp2__info">
+      <nav class="pdp2__crumbs" aria-label="Đường dẫn">
+        <a href="{% url 'home' %}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a href="{{ product.category_url }}">{{ product.category_title }}</a>
+      </nav>
 
-    <div class="pdp__info">
-      <h1 class="pdp__name">{{ product.name }}</h1>
-      {% load humanize_vnd %}
-      <p class="pdp__price">{% if product.price %}Giá: {{ product.price|vnd }}{% else %}Giá: liên hệ tiệm (may đo theo số đo){% endif %}</p>
+      {% if product.code %}<p class="pdp2__code">{{ product.code }}</p>{% endif %}
+      <h1 class="pdp2__name">{{ product.name }}</h1>
+      <p class="pdp2__price"{% if product.price_vnd %} data-price-vnd="{{ product.price_vnd }}"{% endif %}>{% if product.price %}{{ product.price }}{% else %}Giá liên hệ{% endif %}</p>
 
-      <div class="pdp__block">
-        <p class="pdp__label">Màu: <span data-colorname>{{ product.colors.0.name }}</span></p>
-        <div class="pcard__swatches" role="group" aria-label="Chọn màu">
-          {% for c in product.colors %}
-            <button type="button" class="swatch{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-color-id="{{ c.pk|default:'' }}" style="--swatch: {{ c.hex }}" aria-label="Màu {{ c.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
-          {% endfor %}
-        </div>
+      {# Màu: ảnh thu nhỏ từng phiên bản màu; chọn ảnh → đổi tên màu + bộ ảnh bên trái #}
+      <div class="pdp2__row pdp2__row--color">
+        <span class="pdp2__label">Màu</span>
+        <span class="pdp2__value" data-colorname>{{ product.colors.0.name }}</span>
+      </div>
+      <div class="pdp2__colors" role="group" aria-label="Chọn màu">
+        {% for c in product.colors %}
+          <button type="button" class="pdp2__color{% if forloop.first %} is-active{% endif %}" data-swatch="{{ c.name }}" data-color-id="{{ c.pk }}"
+                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Màu {{ c.name }}">
+            <img src="{{ c.images.0.src }}" alt="" loading="lazy" decoding="async">
+          </button>
+        {% endfor %}
       </div>
 
-      {% if product.can_buy %}
-      <form class="pdp__buy" method="post" action="{% url 'cart_add' %}" data-buy>
-        {% csrf_token %}
-        <input type="hidden" name="product" value="{{ product.pk }}">
-        <input type="hidden" name="color" value="{{ product.colors.0.pk|default:'' }}" data-color-input>
-        <label class="sr-only" for="buy-qty">Số lượng</label>
-        <input id="buy-qty" type="number" name="quantity" value="1" min="1" max="10">
-        <button class="btn btn--solid" type="submit">Thêm vào giỏ</button>
-      </form>
+      {% if not product.one_size %}
+      {# Kích cỡ: nút mở danh sách; chọn một size → danh sách đóng, size hiện cạnh chữ "Kích cỡ" #}
+      <div class="pdp2__size" data-size>
+        <button type="button" class="pdp2__size-btn" aria-expanded="false" aria-controls="size-list" data-size-toggle>
+          <span class="pdp2__label" data-size-label>Chọn kích cỡ</span>
+          <span class="pdp2__value" data-size-value></span>
+          <svg class="pdp2__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+        </button>
+        <ul class="pdp2__size-list" id="size-list" role="listbox" aria-label="Kích cỡ" hidden>
+          {% for s in product.sizes %}
+            <li role="option" aria-selected="false" tabindex="0" data-size-option="{{ s }}">
+              <span>{{ s }}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <button type="button" class="pdp2__link pdp2__link--right" data-size-guide aria-haspopup="dialog" aria-controls="size-guide">Hướng dẫn đo kích cỡ</button>
+
       {% endif %}
-      <div class="pdp__actions">
-        <a class="btn {% if product.can_buy %}btn--line{% else %}btn--solid{% endif %}" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+
+      <div class="pdp2__actions">
+        {% if product.can_buy %}
+        {# Thêm / bỏ khỏi giỏ: + → ✓ → ♥ (thêm), ♥ vỡ → + (bỏ). Giỏ lưu trên máy chủ (app shop). #}
+        <button type="button" class="pdp-cart{% if product.in_cart %} is-added{% endif %}" data-cart
+                data-product="{{ product.pk }}" data-name="{{ product.name }}"
+                data-add-url="{% url 'cart_add' %}" data-remove-url="{% url 'cart_remove_product' %}"
+                data-needs-size="{% if product.sizes %}1{% endif %}"
+                aria-pressed="{% if product.in_cart %}true{% else %}false{% endif %}"
+                aria-label="{% if product.in_cart %}Bỏ khỏi giỏ hàng{% else %}Thêm vào giỏ hàng{% endif %}">
+          {% include "partials/cart_icon.html" %}
+          <span class="pdp-cart__text" data-cart-text>{% if product.in_cart %}Đã thêm vào giỏ hàng{% else %}Thêm vào giỏ hàng{% endif %}</span>
+        </button>
+        <p class="pdp2__cart-msg" data-cart-msg role="status" hidden></p>
+        {% endif %}
+        <div class="pdp2__actions-row">
+          <a class="pdp-btn" href="{% url 'appointment' %}">Đặt lịch may đo</a>
+          {% if tryon_ai %}
+            <button type="button" class="pdp-btn" data-tryon-open aria-haspopup="dialog">Thử đồ ảo</button>
+          {% endif %}
+        </div>
         {% if tryon_ai %}
-          <button type="button" class="btn btn--line" data-tryon-open aria-haspopup="dialog">Thử đồ ảo</button>
+          <p class="pdp2__note">Thử đồ ảo bằng AI: tải ảnh toàn thân để xem bạn mặc sản phẩm này. Kết quả chỉ mang tính tham khảo.</p>
         {% endif %}
       </div>
-      {% if tryon_ai %}
-        <p class="pdp__note">Thử đồ ảo bằng AI: tải ảnh toàn thân để xem bạn mặc sản phẩm này. Kết quả chỉ mang tính tham khảo.</p>
+
+      {# Mô tả: hiện 3 dòng, mờ dần; "Xem thêm" mở toàn bộ #}
+      {% if product.description %}
+        <div class="pdp2__desc" data-desc>
+          <div class="pdp2__desc-body" id="pdp-desc">
+            {% for b in product.description %}
+              {% if b.type == "p" %}<p>{{ b.text }}</p>
+              {% elif b.type == "label" %}<p><strong>{{ b.label }}:</strong> {{ b.text }}</p>
+              {% elif b.type == "heading" %}<h2 class="pdp2__desc-h">{{ b.text }}</h2>
+              {% elif b.type == "list" %}<ul>{% for item in b.items %}<li>{{ item }}</li>{% endfor %}</ul>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <button type="button" class="pdp2__link pdp2__link--left" aria-expanded="false" aria-controls="pdp-desc" data-desc-toggle>Xem thêm</button>
+        </div>
       {% endif %}
 
-      <ul class="pdp__facts" role="list">
-        <li>May đo theo số đo của bạn tại 334 Hải Phòng, Đà Nẵng.</li>
-        <li>Chất vải, ve áo và độ dài được chọn cùng thợ may khi đến tiệm.</li>
-      </ul>
+      {# Mục mở rộng: + / − #}
+      <div class="pdp2__acc">
+        <section class="pdp2__acc-item">
+          <h2><button type="button" aria-expanded="false" aria-controls="acc-care" data-acc>Hướng dẫn chăm sóc sản phẩm<span class="pdp2__pm" aria-hidden="true"></span></button></h2>
+          <div class="pdp2__acc-panel" id="acc-care"><div>
+            <p>{{ product.care.intro }}</p>
+            <ul>{% for item in product.care.items %}<li>{{ item }}</li>{% endfor %}</ul>
+          </div></div>
+        </section>
+
+        <section class="pdp2__acc-item">
+          <h2><button type="button" aria-expanded="false" aria-controls="acc-stock" data-acc>Tình trạng còn hàng<span class="pdp2__pm" aria-hidden="true"></span></button></h2>
+          <div class="pdp2__acc-panel" id="acc-stock"><div>
+            {% if product.one_size %}
+              <p>{% if product.stock_total %}Còn {{ product.stock_total }} sản phẩm.{% else %}Vui lòng liên hệ chuyên viên tư vấn để kiểm tra tình trạng còn hàng.{% endif %}</p>
+            {% elif product.stock_rows %}
+              <ul class="pdp2__stock" data-stock>
+                {% for row in product.stock_rows %}
+                  <li data-stock-size="{{ row.size }}"><span>Size {{ row.size }}</span><span>{% if row.qty %}Còn {{ row.qty }} sản phẩm{% else %}Hết hàng{% endif %}</span></li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>Số lượng còn theo từng kích cỡ đang được cập nhật. Vui lòng liên hệ chuyên viên tư vấn để kiểm tra kích cỡ bạn cần.</p>
+            {% endif %}
+          </div></div>
+        </section>
+
+        {# Sẽ mở cửa sổ trên cùng trang (làm sau); tạm thời dẫn tới trang Chính sách #}
+        <button type="button" class="pdp2__acc-link" data-pol-trigger aria-haspopup="dialog" aria-controls="policy-drawer">Chính sách giao hàng và đổi hàng</button>
+      </div>
     </div>
-  </article>
+  </div>
 
-  {% if tryon_ai %}{% include "partials/tryon_modal.html" %}{% endif %}
+  {# ------------------------------------------------ cửa sổ Hướng dẫn về kích cỡ (mở ngay trên trang) #}
+  {% if product.size_guide %}
+  {% with g=product.size_guide %}
+  <div class="sg" id="size-guide" role="dialog" aria-modal="true" aria-labelledby="sg-title" hidden data-sg>
+    <div class="sg__backdrop" data-sg-close></div>
+    <div class="sg__panel">
+      <header class="sg__head">
+        <h2 class="sg__title" id="sg-title">Hướng dẫn về kích cỡ</h2>
+        <button type="button" class="sg__close" data-sg-close aria-label="Đóng hướng dẫn kích cỡ">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>
+        </button>
+      </header>
+
+      <div class="sg__body">
+        <label class="sg__field">
+          <span class="sr-only">Chọn quốc gia</span>
+          <select data-sg-system aria-label="Chọn quốc gia">
+            {% for code, name in g.systems %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+
+        <label class="sg__field">
+          <span class="sr-only">Chọn kích cỡ/kích thước</span>
+          <select data-sg-size aria-label="Chọn kích cỡ/kích thước">
+            {% for row in g.rows %}
+              <option value="{{ row.size }}"{% for code, label in row.labels.items %} data-label-{{ code|lower }}="{{ label }}"{% endfor %}{% if row.size == g.default %} selected{% endif %}>{{ row.labels.VN }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <p class="sg__hint">Bảng dưới là số đo cơ thể tương ứng với kích cỡ bạn chọn.</p>
+
+        <div class="sg__table-wrap" tabindex="0" aria-label="Bảng số đo, cuộn ngang để xem hết">
+          <table class="sg__table{% if not g.scroll %} sg__table--fit{% endif %}">
+            <thead>
+              <tr><th colspan="{{ g.columns|length }}" class="sg__table-cap">Kích cỡ</th></tr>
+              <tr>{% for c in g.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+              {% for row in g.rows %}
+                <tr data-sg-row="{{ row.size }}"{% if row.size != g.default %} hidden{% endif %}>
+                  {% for v in row.values %}<td>{{ v }}</td>{% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if g.scroll %}<div class="sg__track" aria-hidden="true" data-sg-track><span></span></div>{% endif %}
+
+        <h3 class="sg__h">Cách đo</h3>
+        <p class="sg__text">Để chọn đúng cỡ trang phục, bạn nên dùng thước dây để đo các chỉ số sau. Bạn có thể nhờ người khác đo giúp nếu cần thiết.</p>
+        {% if g.figure %}<img class="sg__figure" src="{% static g.figure %}" alt="{{ g.figure_alt }}" loading="lazy" decoding="async">{% endif %}
+
+        <ol class="sg__steps">
+          {% for title, text in g.steps %}
+            <li><p class="sg__step-title">{% if g.numbered %}{{ forloop.counter }}. {% endif %}{{ title }}:</p><p class="sg__text">{{ text }}</p></li>
+          {% endfor %}
+        </ol>
+
+        <p class="sg__note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 7.5 12 3.75l8.25 3.75v9L12 20.25l-8.25-3.75z"/><path d="M3.75 7.5 12 11.25l8.25-3.75M12 11.25v9"/></svg>
+          <span>{{ g.note }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+  {% endif %}
+
+  {% include "partials/policy_drawer.html" %}
+</article>
+
+{% if tryon_ai %}{% include "partials/tryon_modal.html" %}{% endif %}
+{% csrf_token %}
 {% endblock %}
 
-{% block extra_js %}
-<script>
-  // Đổi màu: chọn chấm màu để xem bộ ảnh tương ứng.
-  (function () {
-    var root = document.querySelector("[data-pdp]");
-    if (!root) return;
-    root.querySelectorAll("[data-swatch]").forEach(function (sw) {
-      sw.addEventListener("click", function () {
-        var color = sw.getAttribute("data-swatch");
-        root.querySelectorAll(".pdp__images").forEach(function (g) { g.classList.toggle("is-hidden", g.getAttribute("data-color") !== color); });
-        root.querySelectorAll("[data-swatch]").forEach(function (b) { b.classList.toggle("is-active", b === sw); b.setAttribute("aria-pressed", b === sw ? "true" : "false"); });
-        root.querySelector("[data-colorname]").textContent = color;
-        var input = root.querySelector("[data-color-input]");
-        if (input) input.value = sw.getAttribute("data-color-id") || "";
-        root.setAttribute("data-current-color", sw.getAttribute("data-color-id") || "");
-      });
-    });
-  })();
-</script>
-{% if tryon_ai %}<script src="{% static 'js/tryon-ai.js' %}" defer></script>{% endif %}
-{% endblock %}
+{% block extra_js %}<script src="{% static 'js/product.js' %}" defer></script>{% if tryon_ai %}<script src="{% static 'js/tryon-ai.js' %}" defer></script>{% endif %}{% endblock %}

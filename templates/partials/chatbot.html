@@ -1,4 +1,4 @@
-{% comment %} Trợ lý tự động NCT (chatbot theo luật). Logic: static/js/chatbot.js · máy chủ: support/chatbot.py {% endcomment %}
+{% comment %} Trợ lý tự động NCT (bộ luật + Gemini cho câu hỏi khác). Logic: static/js/chatbot.js · máy chủ: support/chatbot.py, support/ai_chat.py {% endcomment %}
 <div class="chatbot" data-chatbot data-api="{% url 'chat_api' %}" data-handoff="{% url 'chat_handoff' %}">
   <button class="chatbot__toggle" type="button" aria-expanded="false" aria-controls="chatbot-panel" data-chat-toggle>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/></svg>
@@ -8,12 +8,13 @@
     <header class="chatbot__head">
       <div>
         <h2 class="chatbot__title" id="chatbot-title">Trợ lý NCT Tailor</h2>
-        <p class="chatbot__sub">Trợ lý tự động · trả lời từ thông tin trên website</p>
+        <p class="chatbot__sub">Trợ lý tự động · có dùng AI (Google Gemini)</p>
       </div>
       <button class="icon-btn" type="button" data-chat-close aria-label="Đóng trợ lý">{% include "partials/icon.html" with name="close" %}</button>
     </header>
     <div class="chatbot__log" role="log" aria-live="polite" data-chat-log>
       <p class="chatbot__msg chatbot__msg--bot">Xin chào! Mình có thể giới thiệu dịch vụ, hướng dẫn đặt lịch, tra cứu đơn mua online (mã OD…) hoặc chuyển bạn tới nhân viên.</p>
+      <p class="chatbot__msg chatbot__msg--bot chatbot__msg--note">Một số câu trả lời do AI tạo, có thể chưa chính xác. Vui lòng không gửi thông tin cá nhân nhạy cảm trong khung chat.</p>
     </div>
     <div class="chatbot__chips" data-chat-chips></div>
     <form class="chatbot__handoff" data-chat-handoff-form hidden novalidate>

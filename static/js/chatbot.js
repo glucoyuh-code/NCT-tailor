@@ -1,7 +1,8 @@
 /*
   Trợ lý tự động NCT Tailor. Gửi tin nhắn tới /api/chat/ (máy chủ trả lời
-  theo luật từ dữ liệu website), hiện liên kết và gợi ý; "Gặp nhân viên"
+  theo luật, câu khác nhờ Gemini), hiện liên kết và gợi ý; "Gặp nhân viên"
   mở form ngắn để tạo yêu cầu hỗ trợ kèm đoạn chat.
+  Trên trang chi tiết sản phẩm: gửi kèm slug sản phẩm đang xem.
 */
 (function () {
   "use strict";
@@ -18,10 +19,33 @@
   var token = root.querySelector("input[name=csrfmiddlewaretoken]").value;
   var busy = false;
 
+  // Mở từ trang chi tiết sản phẩm → gửi kèm sản phẩm đang xem để trợ lý (và nhân viên) biết khách hỏi món nào.
+  var pdp = document.querySelector("[data-pdp][data-product-slug]");
+  var viewing = pdp ? {
+    slug: pdp.getAttribute("data-product-slug"),
+    name: pdp.getAttribute("data-product-name"),
+    url: pdp.getAttribute("data-product-url")
+  } : null;
+  var startChips = viewing
+    ? ["Giá sản phẩm này?", "Còn size nào?", "Phối đồ thế nào?", "Gặp nhân viên"]
+    : ["Dịch vụ của NCT", "Đặt lịch hẹn", "Tra cứu đơn hàng", "Gặp nhân viên"];
+  if (viewing) {
+    var card = document.createElement("div");
+    card.className = "chatbot__viewing";
+    var label = document.createElement("span");
+    label.textContent = "Bạn đang xem";
+    var a = document.createElement("a");
+    a.href = viewing.url; a.textContent = viewing.name;
+    var hint = document.createElement("small");
+    hint.textContent = "Trợ lý sẽ trả lời về sản phẩm này; nếu cần nhân viên, link sản phẩm được gửi kèm.";
+    card.appendChild(label); card.appendChild(a); card.appendChild(hint);
+    log.parentNode.insertBefore(card, log);  // cố định dưới tiêu đề, không trôi theo tin nhắn
+  }
+
   function open(show) {
     panel.hidden = !show;
     toggle.setAttribute("aria-expanded", show ? "true" : "false");
-    if (show) { input.focus(); if (!chips.children.length) setChips(["Dịch vụ của NCT", "Đặt lịch hẹn", "Tra cứu đơn hàng", "Gặp nhân viên"]); }
+    if (show) { input.focus(); if (!chips.children.length) setChips(startChips); }
     else toggle.focus();
   }
 
@@ -68,7 +92,7 @@
     fetch(root.getAttribute("data-api"), {
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-CSRFToken": token },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, product: viewing ? viewing.slug : "" })
     }).then(function (r) { return r.json(); }).then(function (data) {
       addMessage(data.reply || data.error || "Xin lỗi, có lỗi xảy ra.", "bot", data.links);
       setChips(data.suggestions || []);

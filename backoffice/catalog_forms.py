@@ -30,13 +30,18 @@ class CategoryForm(forms.ModelForm):
         return slug
 
 
+# Kiểu kích cỡ mặc định theo danh mục có sẵn
+CATEGORY_SIZE_TYPE = {"shirts": "shirt", "trousers": "trousers", "accessories": "one_size"}
+
+
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ["name", "category", "slug", "price", "description", "is_visible", "sell_online",
-                  "sort_order"]
+        fields = ["name", "category", "slug", "code", "price", "size_type", "stock", "care_guide",
+                  "description", "is_visible", "sell_online", "sort_order"]
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 3}),
+            "description": forms.Textarea(attrs={"rows": 10}),
+            "stock": forms.TextInput(attrs={"placeholder": "48:1, 50:2"}),
             "price": forms.NumberInput(attrs={"min": "0", "step": "1000", "placeholder": "Để trống = liên hệ"}),
         }
 
@@ -44,12 +49,26 @@ class ProductForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["slug"].required = False
         self.fields["category"].empty_label = "— Chọn danh mục —"
+        self.fields["size_type"].required = False
+        self.fields["size_type"].help_text = "Để trống = theo danh mục (sơ mi, quần âu, phụ kiện, còn lại là suit)."
+        self.fields["description"].help_text = (
+            "Hiện ở trang chi tiết. Dòng bắt đầu bằng “* ” là gạch đầu dòng; dòng kết thúc bằng “:” là tiêu đề; "
+            "“Chất liệu: 100% len” là dòng có nhãn in đậm. Ba dòng đầu hiện sẵn, phần còn lại mở bằng “Xem thêm”."
+        )
 
     def clean_slug(self):
         slug = (self.cleaned_data.get("slug") or "").strip()
         if slug and Product.objects.filter(slug=slug).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("Đường dẫn đã được dùng cho sản phẩm khác.")
         return slug
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("size_type"):
+            category = data.get("category")
+            data["size_type"] = CATEGORY_SIZE_TYPE.get(category.slug if category else "", "suit")
+            self.instance.size_type = data["size_type"]
+        return data
 
     def clean_price(self):
         price = self.cleaned_data.get("price")

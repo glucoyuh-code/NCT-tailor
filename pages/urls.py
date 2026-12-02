@@ -4,7 +4,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import content, views
 from backoffice import public_views
 from accounts import views as account_views
 from shop import views as shop_views
@@ -12,11 +12,6 @@ from support import views as support_views
 
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
-    ("shirts", "shirts"),
-    ("weddings", "weddings"),
-    ("vests", "vests"),
-    ("trousers", "trousers"),
-    ("accessories", "accessories"),
     ("virtual-try-on", "virtual_try_on"),
     ("atelier", "atelier"),
     ("contact", "contact"),
@@ -80,27 +75,19 @@ urlpatterns = [
         for slug, target in LEGACY_SERVICE_REDIRECTS
     ],
 
-    # Sản phẩm và Virtual Try-On
-    path(
-        "suits/",
-        views.product_list,
-        {"category": "suits", "title": "Suit"},
-        name="suits",
-    ),
-
-    path(
-        "suits/<slug:slug>/",
-        views.product_detail,
-        {"category": "suits"},
-        name="suit_detail",
-    ),
-
-    path(
-        "suits/<slug:slug>/thu-do-ao/",
-        views.tryon,
-        {"category": "suits"},
-        name="suit_tryon",
-    ),
+    # Sản phẩm: danh mục có sẵn có đường dẫn ngắn (/suits/, /shirts/…) — pages/content.py → CATEGORIES.
+    # Dữ liệu sản phẩm: database (Admin → Sản phẩm & CMS).
+    *[
+        p
+        for cat, info in content.CATEGORIES.items()
+        for p in (
+            path(f"{cat}/", views.product_list, {"category": cat}, name=cat),
+            path(f"{cat}/<slug:slug>/", views.product_detail, {"category": cat}, name=info["detail"]),
+            # Địa chỉ cũ của trang thử đồ riêng → chuyển về popup trên trang chi tiết
+            path(f"{cat}/<slug:slug>/thu-do-ao/", views.tryon, {"category": cat},
+                 name=info["detail"].replace("_detail", "_tryon")),
+        )
+    ],
 
     # Thử đồ ảo AI (popup trên trang chi tiết mọi sản phẩm)
     path(
@@ -130,6 +117,7 @@ urlpatterns = [
     path("cart/", shop_views.cart, name="cart"),
     path("cart/add/", shop_views.cart_add, name="cart_add"),
     path("cart/update/", shop_views.cart_update, name="cart_update"),
+    path("cart/remove-product/", shop_views.cart_remove_product, name="cart_remove_product"),
     path("checkout/", shop_views.checkout, name="checkout"),
     path("checkout/success/", shop_views.checkout_success, name="checkout_success"),
 
