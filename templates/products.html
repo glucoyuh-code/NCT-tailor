@@ -20,7 +20,7 @@
     {# Banner đầu trang (ảnh ngang, tràn màn hình) #}
     {% if hero and products %}
       <div class="plp__hero">
-        <img src="{% static hero %}" alt="" fetchpriority="high" decoding="async">
+        <img src="{% static hero %}" alt="" fetchpriority="high" decoding="async" style="object-position: {{ hero_pos }}">
       </div>
     {% endif %}
 

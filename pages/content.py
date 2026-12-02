@@ -1017,22 +1017,22 @@ for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
 # ẢNH TẠM (lấy từ static/images/photography) — thay bằng ảnh chiến dịch khi có.
 CATEGORIES = {
     "suits": {"title": "Suit", "detail": "suit_detail",
-              "hero": "images/photography/story-wide-atelier.webp",
+              "hero": "images/photography/hero-suits.webp",
               "poster": "images/photography/poster-suits.webp"},
     "weddings": {"title": "Vest cưới", "detail": "wedding_detail",
-                 "hero": "images/photography/service-group-tweed.webp",
+                 "hero": "images/photography/hero-weddings.webp", "hero_pos": "42% center",
                  "poster": "images/photography/poster-weddings.webp"},
     "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail",
-               "hero": "images/photography/story-wide-cloth.webp",
+               "hero": "images/photography/hero-shirts.webp", "hero_pos": "25% center",
                "poster": "images/photography/poster-shirts.webp", "poster_pos": "center 15%"},
     "vests": {"title": "Áo gile", "detail": "vest_detail",
               "hero": "images/photography/story-wide-pattern.webp",
               "poster": "images/photography/service-group-sand.webp"},
     "trousers": {"title": "Quần âu", "detail": "trouser_detail",
-                 "hero": "images/photography/story-wide-cutting.webp",
+                 "hero": "images/photography/hero-trousers.webp", "hero_pos": "58% center",
                  "poster": "images/photography/poster-trousers.webp", "poster_pos": "center 62%"},
     "accessories": {"title": "Phụ kiện", "detail": "accessory_detail",
-                    "hero": "images/photography/service-banner.webp",
+                    "hero": "images/photography/hero-accessories.webp", "hero_pos": "64% center",
                     "poster": "images/photography/poster-accessories.webp"},
 }
 
