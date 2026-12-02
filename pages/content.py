@@ -582,6 +582,10 @@ PRODUCTS["shirts"] = [
                 ("images/products/so-mi-evening-den-french-cuff-1.webp", "Áo sơ mi đen gấp gọn, nẹp che khuy, cổ tay French Cuff"),
                 ("images/products/so-mi-evening-den-french-cuff-2.webp", "Người mẫu mặc áo sơ mi đen nhìn từ phía sau, cài khuy măng sét"),
             ]},
+            {"name": "Xanh navy", "hex": "#1f2638", "group": "Xanh dương", "images": [
+                ("images/products/so-mi-xanh-navy-1.webp", "Áo sơ mi xanh navy gấp gọn, cổ nhọn, khuy xà cừ"),
+                ("images/products/so-mi-xanh-navy-2.webp", "Người mẫu mặc áo sơ mi xanh navy nhìn từ phía sau"),
+            ]},
         ],
     },
     {
@@ -610,6 +614,32 @@ PRODUCTS["shirts"] = [
         "colors": [
             {"name": "Xanh da trời", "hex": "#c9d8f0", "group": "Xanh dương", "images": [
                 ("images/products/so-mi-formal-xanh-da-troi-french-cuff-1.webp", "Áo sơ mi xanh da trời gấp gọn, cổ nhọn, cổ tay French Cuff"),
+                ("images/products/so-mi-formal-xanh-da-troi-french-cuff-2.webp", "Người mẫu mặc áo sơ mi xanh da trời nhìn từ phía sau, cài khuy măng sét"),
+            ]},
+        ],
+    },
+    {
+        "name": "Áo Sơ Mi Nam Formal Essential Cotton Màu Trắng Cao Cấp",
+        "slug": "so-mi-formal-trang",
+        "colors": [
+            {"name": "Trắng", "hex": "#f7f7f5", "group": "Trắng", "images": [
+                ("images/products/so-mi-formal-trang-1.webp", "Áo sơ mi trắng gấp gọn, cổ nhọn, cổ tay bo tròn"),
+                ("images/products/so-mi-formal-trang-2.webp", "Người mẫu mặc áo sơ mi trắng nhìn từ phía sau"),
+            ]},
+        ],
+    },
+    # Cùng dòng với áo sơ mi đen ở trên: hai sản phẩm đều có 2 màu (navy + đen)
+    {
+        "name": "Áo Sơ Mi Nam Essential Cotton Màu Xanh Navy",
+        "slug": "so-mi-xanh-navy",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#1f2638", "group": "Xanh dương", "images": [
+                ("images/products/so-mi-xanh-navy-1.webp", "Áo sơ mi xanh navy gấp gọn, cổ nhọn, khuy xà cừ"),
+                ("images/products/so-mi-xanh-navy-2.webp", "Người mẫu mặc áo sơ mi xanh navy nhìn từ phía sau"),
+            ]},
+            {"name": "Đen", "hex": "#151515", "group": "Đen", "images": [
+                ("images/products/so-mi-evening-den-french-cuff-1.webp", "Áo sơ mi đen gấp gọn, nẹp che khuy, cổ tay French Cuff"),
+                ("images/products/so-mi-evening-den-french-cuff-2.webp", "Người mẫu mặc áo sơ mi đen nhìn từ phía sau, cài khuy măng sét"),
             ]},
         ],
     },

@@ -133,6 +133,8 @@ PRICING = {
     "so-mi-evening-lua-nau-dam":          (6_900_000, {"39": 1, "40": 1, "41": 1}),
     "so-mi-evening-twill-nau-dam":        (4_200_000, {"40": 2, "41": 1, "42": 1}),
     "so-mi-formal-xanh-da-troi-french-cuff": (3_900_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
+    "so-mi-formal-trang":                 (3_600_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
+    "so-mi-xanh-navy":                    (3_900_000, {"39": 1, "40": 1, "41": 2}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -464,6 +466,36 @@ Thông tin sản phẩm
 * Chiều cao cổ áo: 4 cm
 * Độ dài đầu cổ: 8 cm
 * Độ rộng cổ: 12,5 cm (đo trên size 50)
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+
+    "so-mi-formal-trang": {
+        "kind": "shirt",
+        "code": "RCL8JSPZ0249000",
+        "description": """Áo sơ mi formal Essential màu trắng được may từ chất liệu cotton poplin cao cấp, thiết kế cổ nhọn (Point Collar) kết hợp cổ tay bo tròn (Rounded Cuffs). Phom dáng Regular Fit mang đến cảm giác mềm mại, thoáng mát và nhẹ nhàng trên da, phù hợp với phong cách thanh lịch và chỉn chu.
+Thông tin sản phẩm
+* Mã sản phẩm: RCL8JSPZ0249000
+* Mã tham chiếu: 809013906
+* Phom dáng: Regular Fit
+* Kiểu cổ: Cổ nhọn (Point Collar)
+* Kiểu cổ tay: Cổ tay bo tròn (Rounded Cuffs)
+* Đường may viền: 3 mm
+* Chiều cao cổ áo: 4 cm
+* Độ dài đầu cổ: 8 cm
+* Độ rộng cổ: 12,5 cm (đo trên size 50)
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+    # Chưa có mô tả/mã từ cửa hàng: mô tả ngắn dựa trên ảnh, cần thay khi có thông tin chính thức
+    "so-mi-xanh-navy": {
+        "kind": "shirt",
+        "description": """Áo sơ mi Essential màu xanh navy bằng cotton, cổ nhọn (Point Collar), hàng khuy xà cừ phía trước và cổ tay bo tròn cài khuy. Phom dáng Regular Fit, sắc navy trầm dễ phối cùng suit và quần âu tối màu.
+Thông tin sản phẩm
+* Phom dáng: Regular Fit
+* Kiểu cổ: Cổ nhọn (Point Collar)
+* Khuy xà cừ
+* Kiểu cổ tay: Cổ tay bo tròn (Rounded Cuffs)
 Chất liệu: 100% Cotton
 Xuất xứ: Việt Nam""",
     },
