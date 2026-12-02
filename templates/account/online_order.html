@@ -1,0 +1,23 @@
+{% extends "account/_layout.html" %}
+{% load humanize_vnd %}
+{% block account_title %}{{ order.code }}{% endblock %}
+{% block account_content %}
+  <p class="fine-print"><a href="{% url 'account_orders' %}">← Đơn hàng của tôi</a></p>
+  <h1>{{ order.code }}</h1>
+  <p class="lead">{{ order.get_status_display }} · {{ order.get_payment_status_display }} · đặt ngày {{ order.created_at|date:"d/m/Y H:i" }}</p>
+  {% if order.status == 'cancelled' and order.cancel_reason %}<p class="form-error">Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
+  <ul class="account-list" role="list" style="margin-top:24px">
+    {% for item in order.items.all %}
+    <li><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %} × {{ item.quantity }}</span><strong>{{ item.line_total|vnd }}</strong></li>
+    {% endfor %}
+    <li><span>Phí giao hàng</span><strong>{% if order.shipping_fee %}{{ order.shipping_fee|vnd }}{% elif order.status == 'pending' %}Báo khi xác nhận{% else %}0 ₫{% endif %}</strong></li>
+    <li><span><strong>Tổng cộng</strong></span><strong>{{ order.total|vnd }}</strong></li>
+  </ul>
+  <h2 style="margin-top:32px">Giao nhận</h2>
+  <ul class="account-list" role="list">
+    <li><span>Hình thức</span><strong>{{ order.get_delivery_method_display }}</strong></li>
+    {% if order.address %}<li><span>Địa chỉ</span><strong>{{ order.address }}</strong></li>{% endif %}
+    <li><span>Thanh toán</span><strong>{{ order.get_payment_method_display }}</strong></li>
+    <li><span>Người nhận</span><strong>{{ order.full_name }} · {{ order.phone }}</strong></li>
+  </ul>
+{% endblock %}

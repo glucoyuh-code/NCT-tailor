@@ -1,0 +1,44 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Tài khoản website | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Khách hàng / Tài khoản website</p>
+        <h1>Tài khoản website</h1>
+        <p class="muted">Khách tự đăng ký bằng số điện thoại. Liên kết với hồ sơ khách (sau khi gọi xác minh) ở trang chi tiết khách hàng.</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'backoffice:customer_list' %}">← Khách hàng</a>
+</div>
+<div class="panel">
+    <form method="get" class="inv-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Số điện thoại, tên"></label>
+        <label style="flex:0;min-width:auto;display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" name="unlinked" value="1" {% if unlinked %}checked{% endif %} style="width:auto"> Chưa liên kết hồ sơ</label>
+        <button class="btn" type="submit">Lọc</button>
+        {% if keyword or unlinked %}<a class="btn btn-secondary" href="{% url 'backoffice:account_list' %}">Xóa lọc</a>{% endif %}
+    </form>
+    <p class="muted" style="margin-top:0">{{ total }} tài khoản.</p>
+    <div class="inv-table-wrap"><table class="inv-table">
+        <thead><tr><th>Số điện thoại</th><th>Họ tên</th><th>Đăng ký</th><th>Trạng thái</th><th>Hồ sơ đã liên kết</th><th>Hồ sơ cùng số (chưa liên kết)</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+        <tr class="{% if not row.account.user.is_active %}inv-row--muted{% endif %}">
+            <td><strong>{{ row.account.phone }}</strong></td>
+            <td>{{ row.account.display_name }}</td>
+            <td>{{ row.account.created_at|date:'d/m/Y' }}</td>
+            <td>{% if not row.account.user.is_active %}<span class="inv-pill inv-pill--off">Đã khóa</span>{% elif row.account.must_change_password %}<span class="inv-pill">Chờ đổi mật khẩu</span>{% else %}<span class="stock-badge stock-badge--ok">Hoạt động</span>{% endif %}</td>
+            <td>{% for c in row.customers %}<a href="{% url 'backoffice:customer_detail' c.pk %}#tai-khoan">{{ c.customer_code }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>
+            <td>{% for c in row.suggest %}<a href="{% url 'backoffice:customer_detail' c.pk %}#tai-khoan">{{ c.customer_code }} · {{ c.full_name }}</a>{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="inv-empty">Chưa có tài khoản khách hàng{% if keyword or unlinked %} phù hợp{% endif %}.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="inv-pagination">
+        {% if page_obj.has_previous %}<a href="?q={{ keyword|urlencode }}{% if unlinked %}&unlinked=1{% endif %}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?q={{ keyword|urlencode }}{% if unlinked %}&unlinked=1{% endif %}&page={{ page_obj.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

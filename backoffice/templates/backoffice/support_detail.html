@@ -1,0 +1,89 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}{{ ticket.code }} | Hỗ trợ khách hàng | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}
+<style>
+.sp-chat { display:grid; gap:8px; max-height:420px; overflow-y:auto; padding:4px }
+.sp-msg { max-width:85%; padding:9px 12px; border-radius:10px; font-size:13px; background:#F1F2F8; white-space:pre-line }
+.sp-msg--khach { justify-self:end; background:var(--navy); color:#fff }
+.sp-msg small { display:block; opacity:.65; font-size:10px; margin-top:3px }
+.sp-note { padding:10px 0; border-bottom:1px solid var(--border); font-size:13px }
+.sp-note small { color:var(--muted) }
+</style>{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Hỗ trợ khách hàng / Chi tiết</p>
+        <h1>{{ ticket.code }} · {{ ticket.full_name }}</h1>
+        <p class="muted"><span class="inv-pill">{{ ticket.get_status_display }}</span> &nbsp;{{ ticket.get_source_display }} · {{ ticket.created_at|date:'d/m/Y H:i' }}</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'backoffice:support_list' %}">← Danh sách</a>
+</div>
+<div class="inv-grid">
+    <div>
+        <section class="panel inv-section">
+            <h2>Yêu cầu</h2>
+            <div class="inv-pairs">
+                <div class="inv-pair"><small>Điện thoại</small><strong>{{ ticket.phone }}</strong></div>
+                <div class="inv-pair"><small>Email</small><strong>{{ ticket.email|default:'—' }}</strong></div>
+                <div class="inv-pair"><small>Chủ đề</small><strong>{{ ticket.get_topic_display }}</strong></div>
+                <div class="inv-pair"><small>Mã đơn liên quan</small><strong>{{ ticket.reference|default:'—' }}</strong></div>
+                <div class="inv-pair" style="grid-column:1/-1"><small>Nội dung</small><strong style="font-weight:400">{{ ticket.message|linebreaksbr }}</strong></div>
+            </div>
+        </section>
+        {% if ticket.transcript %}
+        <section class="panel inv-section">
+            <h2>Đoạn chat với chatbot</h2>
+            <div class="sp-chat">
+                {% for m in ticket.transcript %}<div class="sp-msg sp-msg--{{ m.from }}">{{ m.text }}<small>{% if m.from == 'khach' %}Khách{% else %}Trợ lý tự động{% endif %} · {{ m.at }}</small></div>{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        <section class="panel inv-section">
+            <h2>Liên hệ & ghi chú</h2>
+            {% for n in ticket.notes.all %}
+            <div class="sp-note"><strong>{% if n.kind == 'contact' %}☎ Đã liên hệ ({{ n.channel }}){% elif n.kind == 'internal' %}Ghi chú nội bộ{% else %}Hệ thống{% endif %}</strong> — {{ n.text|linebreaksbr }}<br><small>{{ n.created_by_name }} · {{ n.created_at|date:'d/m/Y H:i' }}</small></div>
+            {% empty %}<p class="muted" style="margin-top:0">Chưa có ghi chú.</p>{% endfor %}
+            {% if ticket.is_open %}
+            <form method="post" style="margin-top:16px">{% csrf_token %}<input type="hidden" name="action" value="note">
+                <div class="inv-form-grid">
+                    <div class="inv-field"><label for="kind">Loại</label><select id="kind" name="kind"><option value="contact">Đã liên hệ khách</option><option value="internal">Ghi chú nội bộ</option></select></div>
+                    <div class="inv-field"><label for="ch">Kênh (khi liên hệ)</label><select id="ch" name="channel">{% for c in channels %}<option>{{ c }}</option>{% endfor %}</select></div>
+                </div>
+                <div class="inv-field"><label for="tx">Nội dung</label><textarea id="tx" name="text" rows="3" placeholder="VD: Đã gọi, khách hẹn đến thử đồ thứ Bảy"></textarea></div>
+                <button class="btn btn-secondary" type="submit">Lưu</button>
+            </form>
+            <p class="inv-note">Hệ thống chưa gửi tin nhắn / email tự động — nhân viên liên hệ khách rồi ghi lại tại đây.</p>
+            {% endif %}
+        </section>
+    </div>
+    <div>
+        <section class="panel inv-section">
+            <h2>Trạng thái</h2>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="status">
+                <div class="inv-field"><select name="status" aria-label="Trạng thái">{% for v, l in status_choices %}<option value="{{ v }}" {% if ticket.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+                <button class="btn" type="submit" style="width:100%">Cập nhật</button>
+            </form>
+            <p class="inv-note">Cần ít nhất một lần “Đã liên hệ khách” trước khi đánh dấu Đã giải quyết / Đã đóng.</p>
+        </section>
+        <section class="panel inv-section">
+            <h2>Phân công</h2>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="assign">
+                <div class="inv-field"><select name="assigned_to" aria-label="Nhân viên phụ trách"><option value="">— Chưa phân công —</option>{% for u in staff_users %}<option value="{{ u.pk }}" {% if ticket.assigned_to_id == u.pk %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select></div>
+                <button class="btn btn-secondary" type="submit" style="width:100%">Lưu phân công</button>
+            </form>
+        </section>
+        <section class="panel inv-section">
+            <h2>Hồ sơ khách</h2>
+            {% if ticket.customer %}
+            <p style="margin:0"><a href="{% url 'backoffice:customer_detail' ticket.customer_id %}">{{ ticket.customer.customer_code }} · {{ ticket.customer.full_name }}</a></p>
+            {% elif matches %}
+            <p class="muted" style="margin-top:0">Có hồ sơ cùng số điện thoại. Kiểm tra rồi ghép thủ công:</p>
+            {% for c in matches %}
+            <form method="post" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0">{% csrf_token %}<input type="hidden" name="action" value="link_customer"><input type="hidden" name="customer_id" value="{{ c.pk }}">
+                <span style="font-size:13px">{{ c.customer_code }} · {{ c.full_name }}</span><button class="btn btn-secondary" style="padding:6px 10px" type="submit">Ghép</button></form>
+            {% endfor %}
+            {% else %}<p class="muted" style="margin:0">Chưa có hồ sơ khách trùng số điện thoại.</p>{% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

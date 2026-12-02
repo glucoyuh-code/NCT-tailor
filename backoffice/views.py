@@ -1,6 +1,5 @@
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.utils import timezone
 from django.db.models import Q
@@ -10,6 +9,8 @@ from django.shortcuts import (
     render,
 )
 
+from .account_views import account_suggestions
+from .permissions import role_required
 from .forms import (
     CustomerForm,
     ServiceRequestForm,
@@ -17,44 +18,57 @@ from .forms import (
 )
 from .customer_matching import is_empty_intake, same_phone_customers
 from .models import Customer, ServiceRequest
+from inventory.models import Fabric
+from orders.models import TailoringOrder
 from pages.models import Booking
+
+from .inventory_views import inventory_summary
 
 
 # =========================================
 # TRANG 1 - DASHBOARD
 # =========================================
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("dashboard")
 def dashboard(request):
+    """Tổng quan theo vai trò: nhân viên kho chỉ thấy phần kho."""
+    from aftercare.models import AlterationTicket
+    from shop.models import OnlineOrder
+    from support.models import SupportTicket
+
+    from .permissions import can
+
     today = timezone.localdate()
-    active = Booking.objects.exclude(status="cancelled")
-
     context = {
-        "total_customers": Customer.objects.count(),
-        "total_requests": ServiceRequest.objects.count(),
-        "pending_requests": ServiceRequest.objects.filter(
-            status="pending"
-        ).count(),
-        "today_appointments": active.filter(date=today).count(),
-        "upcoming_appointments": active.filter(date__gte=today)
-        .select_related("service_request")[:6],
-        "latest_requests": ServiceRequest.objects.select_related(
-            "customer"
-        )[:6],
+        **inventory_summary(),
+        "fabric_alerts": Fabric.objects.needs_attention()[:8],
     }
-
-    return render(
-        request,
-        "backoffice/dashboard.html",
-        context,
-    )
+    if can(request.user, "store"):
+        active = Booking.objects.exclude(status="cancelled")
+        open_after = AlterationTicket.objects.exclude(status__in=["delivered", "cancelled"])
+        context.update({
+            "total_customers": Customer.objects.count(),
+            "pending_requests": ServiceRequest.objects.filter(status="pending").count(),
+            "today_appointments": active.filter(date=today).count(),
+            "upcoming_appointments": active.filter(date__gte=today).select_related("service_request")[:6],
+            "latest_requests": ServiceRequest.objects.select_related("customer")[:6],
+            "active_orders": TailoringOrder.objects.filter(status="active").count(),
+            "overdue_orders": TailoringOrder.objects.filter(status="active", expected_delivery_date__lt=today).count(),
+            "pending_online": OnlineOrder.objects.filter(status="pending").count(),
+            "online_to_handle": OnlineOrder.objects.filter(status__in=["pending", "confirmed"]).order_by("created_at")[:6],
+            "aftercare_open": open_after.count(),
+            "aftercare_fee_pending": open_after.filter(fee_type="pending").count(),
+            "aftercare_overdue": open_after.filter(due_date__lt=today).select_related("customer")[:6],
+            "support_new": SupportTicket.objects.filter(status="new").count(),
+        })
+    return render(request, "backoffice/dashboard.html", context)
 
 
 # =========================================
 # TRANG 2 - KHÁCH HÀNG
 # =========================================
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_list(request):
     keyword = request.GET.get("q", "").strip()
     customers = Customer.objects.all()
@@ -84,7 +98,7 @@ def customer_list(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_create(request):
     if request.method == "POST":
         form = CustomerForm(request.POST)
@@ -110,7 +124,7 @@ def customer_create(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_detail(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
 
@@ -123,11 +137,15 @@ def customer_detail(request, pk):
             "appointments": customer.appointments.select_related(
                 "service_request"
             ).order_by("-date", "-time"),
+            "account_suggestions": [] if customer.account_id else account_suggestions(
+                customer, request.GET.get("account_phone", "")
+            ),
+            "account_phone": request.GET.get("account_phone", ""),
         },
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def customer_edit(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
 
@@ -162,7 +180,7 @@ def customer_edit(request, pk):
 # YÊU CẦU DỊCH VỤ
 # =========================================
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def service_request_list(request):
     keyword = request.GET.get("q", "").strip()
     status = request.GET.get("status", "").strip()
@@ -217,7 +235,7 @@ def service_request_list(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def service_request_create(request):
     if request.method == "POST":
         form = ServiceRequestForm(request.POST)
@@ -254,7 +272,7 @@ def service_request_create(request):
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@role_required("store")
 def service_request_detail(request, pk):
     service_request = get_object_or_404(
         ServiceRequest.objects.select_related("customer"),

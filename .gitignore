@@ -3,5 +3,7 @@ __pycache__/
 .venv/
 venv/
 db.sqlite3
-.env# Ảnh thử đồ ảo lưu tạm
+.env
+media/
+# Ảnh thử đồ ảo lưu tạm
 var/

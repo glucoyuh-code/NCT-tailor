@@ -48,15 +48,15 @@
     <div class="bk__grid">
       <label class="bk__field">
         <span>Họ tên</span>
-        <input type="text" name="name" autocomplete="name" required>
+        <input type="text" name="name" autocomplete="name" required value="{{ my_account.user.first_name|default:'' }}">
       </label>
       <label class="bk__field">
         <span>Số điện thoại</span>
-        <input type="tel" name="phone" autocomplete="tel" required>
+        <input type="tel" name="phone" autocomplete="tel" required value="{{ my_account.phone|default:'' }}">
       </label>
       <label class="bk__field bk__field--wide">
         <span>Email (không bắt buộc)</span>
-        <input type="email" name="email" autocomplete="email">
+        <input type="email" name="email" autocomplete="email" value="{{ my_account.user.email|default:'' }}">
       </label>
       <label class="bk__field bk__field--wide">
         <span>Ghi chú (không bắt buộc)</span>

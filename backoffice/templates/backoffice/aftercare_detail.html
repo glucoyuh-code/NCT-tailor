@@ -1,0 +1,71 @@
+{% extends 'backoffice/base.html' %}
+{% load humanize_vnd %}
+{% block title %}{{ ticket.code }} | Chỉnh sửa & hậu mãi | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Chỉnh sửa & hậu mãi / Chi tiết phiếu</p>
+        <h1>{{ ticket.code }} · {{ ticket.garment }}</h1>
+        <p class="muted"><span class="inv-pill{% if ticket.status == 'cancelled' %} inv-pill--off{% endif %}">{{ ticket.get_status_display }}</span> &nbsp;Tạo {{ ticket.created_at|date:'d/m/Y H:i' }}{% if ticket.created_by_name %} bởi {{ ticket.created_by_name }}{% endif %}</p>
+    </div>
+    <div class="inv-actions">
+        <a class="btn btn-secondary" href="{% url 'backoffice:aftercare_list' %}">← Danh sách</a>
+        {% if ticket.is_open %}<a class="btn btn-secondary" href="{% url 'backoffice:aftercare_edit' ticket.pk %}">Sửa phiếu</a>{% endif %}
+    </div>
+</div>
+{% if ticket.fee_type == 'pending' and ticket.is_open %}
+<div class="inv-alert" role="alert"><div><strong>Chưa xác nhận phí</strong>Chọn Miễn phí hoặc Có phí trước khi trả đồ cho khách.</div></div>
+{% endif %}
+<div class="inv-grid">
+    <div>
+        <section class="panel inv-section">
+            <h2>Thông tin phiếu</h2>
+            <div class="inv-pairs">
+                <div class="inv-pair"><small>Khách hàng</small><strong><a href="{% url 'backoffice:customer_detail' ticket.customer_id %}">{{ ticket.customer.full_name }}</a> · {{ ticket.customer.phone }}</strong></div>
+                <div class="inv-pair"><small>Đơn may gốc</small><strong>{% if ticket.tailoring_order %}<a href="{% url 'backoffice:tailoring_order_detail' ticket.tailoring_order_id %}">{{ ticket.tailoring_order.order_code }}</a>{% else %}Không có{% endif %}</strong></div>
+                <div class="inv-pair"><small>Yêu cầu dịch vụ</small><strong>{% if ticket.service_request %}<a href="{% url 'backoffice:service_request_detail' ticket.service_request_id %}">{{ ticket.service_request.request_code }}</a>{% else %}Không có{% endif %}</strong></div>
+                <div class="inv-pair"><small>Số món</small><strong>{{ ticket.item_count }}</strong></div>
+                <div class="inv-pair"><small>Ngày nhận đồ</small><strong>{{ ticket.received_date|date:'d/m/Y' }}</strong></div>
+                <div class="inv-pair"><small>Ngày hẹn trả</small><strong>{{ ticket.due_date|date:'d/m/Y'|default:'Chưa hẹn' }}</strong></div>
+                <div class="inv-pair" style="grid-column:1/-1"><small>Nội dung chỉnh sửa</small><strong style="font-weight:400">{{ ticket.work|linebreaksbr }}</strong></div>
+                {% if ticket.staff_notes %}<div class="inv-pair" style="grid-column:1/-1"><small>Ghi chú nội bộ</small><strong style="font-weight:400">{{ ticket.staff_notes|linebreaksbr }}</strong></div>{% endif %}
+                {% if ticket.delivered_at %}<div class="inv-pair"><small>Đã trả khách lúc</small><strong>{{ ticket.delivered_at|date:'d/m/Y H:i' }}</strong></div>{% endif %}
+            </div>
+        </section>
+    </div>
+    <div>
+        <section class="panel inv-section">
+            <h2>Phí</h2>
+            <p style="margin-top:0">
+                {% if ticket.fee_type == 'pending' %}<span class="stock-badge stock-badge--low">Chờ xác nhận phí</span>
+                {% elif ticket.fee_type == 'free' %}<span class="stock-badge stock-badge--ok">Miễn phí</span>
+                {% else %}<strong style="font-size:22px;color:var(--navy)">{{ ticket.fee_amount|vnd }}</strong>{% endif %}
+            </p>
+            {% if ticket.fee_confirmed_at %}<p class="inv-note">Xác nhận bởi {{ ticket.fee_confirmed_by_name }} lúc {{ ticket.fee_confirmed_at|date:'d/m/Y H:i' }}{% if ticket.fee_note %} — {{ ticket.fee_note }}{% endif %}</p>{% endif %}
+            {% if ticket.is_open %}
+            <form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="fee">
+                <div class="inv-field"><span class="inv-label">Xác nhận phí</span>
+                    <div class="inv-types">
+                        <label><input type="radio" name="fee_type" value="free" {% if ticket.fee_type == 'free' %}checked{% endif %}> Miễn phí</label>
+                        <label><input type="radio" name="fee_type" value="paid" {% if ticket.fee_type == 'paid' %}checked{% endif %}> Có phí</label>
+                    </div>
+                </div>
+                <div class="inv-field"><label for="fa">Số tiền (VNĐ, khi có phí)</label><input id="fa" name="fee_amount" inputmode="numeric" value="{% if ticket.fee_amount %}{{ ticket.fee_amount|floatformat:0 }}{% endif %}"></div>
+                <div class="inv-field"><label for="fn">Ghi chú phí</label><input id="fn" name="fee_note" maxlength="255" value="{{ ticket.fee_note }}" placeholder="VD: bảo hành đơn DH… / khách đồng ý giá"></div>
+                <button class="btn btn-secondary" type="submit" style="width:100%">Xác nhận phí</button>
+            </form>
+            {% endif %}
+        </section>
+        <section class="panel inv-section">
+            <h2>Trạng thái</h2>
+            {% if next_statuses %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="status">
+                <div class="inv-field"><label for="st">Chuyển sang</label><select id="st" name="status">{% for v, l in next_statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+                <button class="btn" type="submit" style="width:100%">Cập nhật trạng thái</button>
+            </form>
+            {% else %}<p class="muted" style="margin:0">Phiếu đã đóng.</p>{% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

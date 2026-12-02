@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Hỗ trợ khách hàng · NCT Tailor{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kicker">Hỗ trợ</p>
+      <h1>Hỗ trợ khách hàng</h1>
+      <p class="lead">Gửi câu hỏi về đơn hàng, lịch hẹn, may đo hay chỉnh sửa. Nhân viên NCT Tailor sẽ liên hệ lại. Bạn cũng có thể hỏi nhanh trợ lý tự động ở góc phải màn hình.</p>
+
+      {% if receipt %}
+      <div class="notice" role="status" style="margin-top:24px">
+        <h2>Đã nhận yêu cầu {{ receipt }}</h2>
+        <p>Cảm ơn bạn. Nhân viên sẽ liên hệ theo số điện thoại bạn để lại. Hãy giữ mã {{ receipt }} khi trao đổi với tiệm.</p>
+      </div>
+      {% endif %}
+
+      <form class="stack-form" method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <label class="field"><span>{{ form.full_name.label }} *</span>{{ form.full_name }}{% for e in form.full_name.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+          <label class="field"><span>{{ form.phone.label }} *</span>{{ form.phone }}{% for e in form.phone.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        </div>
+        <div class="form-row">
+          <label class="field"><span>{{ form.email.label }}</span>{{ form.email }}{% for e in form.email.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+          <label class="field"><span>{{ form.reference.label }}</span>{{ form.reference }}{% for e in form.reference.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        </div>
+        <label class="field field--select"><span>{{ form.topic.label }}</span>{{ form.topic }}{% for e in form.topic.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        <label class="field"><span>{{ form.message.label }} *</span>{{ form.message }}{% for e in form.message.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        <div class="shop-choices"><label>{{ form.consent }} {{ form.consent.label }}</label>{% for e in form.consent.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</div>
+        <div class="sr-only" aria-hidden="true">{{ form.website }}</div>
+        <button class="btn btn--solid" type="submit">Gửi yêu cầu hỗ trợ</button>
+      </form>
+      <p class="fine-print" style="margin-top:24px">Xem thêm <a href="{% url 'faqs' %}">câu hỏi thường gặp</a> · <a href="{% url 'track_order' %}">theo dõi đơn hàng</a>.</p>
+    </div>
+  </section>
+{% endblock %}

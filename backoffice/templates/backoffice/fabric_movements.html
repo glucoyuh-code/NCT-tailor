@@ -1,0 +1,35 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Lịch sử kho vải | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Kho vải / Lịch sử</p>
+        <h1>Lịch sử kho vải</h1>
+        <p class="muted">Toàn bộ phiếu nhập, xuất và điều chỉnh — mới nhất ở trên.</p>
+    </div>
+    <div class="inv-actions">
+        <a class="btn btn-secondary" href="{% url 'backoffice:fabric_list' %}">← Kho vải</a>
+        {% if nct_can.inventory_stock %}<a class="btn" href="{% url 'backoffice:fabric_movement_create' %}">+ Lập phiếu kho</a>{% endif %}
+    </div>
+</div>
+<div class="panel">
+    <form method="get" class="inv-filters">
+        <label>Tìm kiếm<input type="search" name="q" value="{{ keyword }}" placeholder="Mã vải, tên vải, lý do, nhân viên, DH…, PK…"></label>
+        <label>Loại giao dịch<select name="type"><option value="">Tất cả</option>{% for value, label in type_choices %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button class="btn" type="submit">Lọc</button>
+        {% if keyword or selected_type %}<a class="btn btn-secondary" href="{% url 'backoffice:fabric_movement_list' %}">Xóa lọc</a>{% endif %}
+    </form>
+    <div class="inv-table-wrap"><table class="inv-table" style="min-width:960px">
+        <thead><tr><th>Thời gian</th><th>Vải</th><th>Loại</th><th class="num">Thay đổi</th><th class="num">Tồn</th><th>Lý do</th><th>Đơn may</th><th>Nhân viên</th></tr></thead>
+        <tbody>{% include 'backoffice/_movement_rows.html' with show_fabric=True %}</tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <div class="inv-pagination">
+        {% if page_obj.has_previous %}<a href="?{{ filter_query }}&page={{ page_obj.previous_page_number }}">← Mới hơn</a>{% endif %}
+        <span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{{ filter_query }}&page={{ page_obj.next_page_number }}">Cũ hơn →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Lập phiếu kho | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Kho vải / Phiếu kho</p>
+        <h1>Nhập, xuất hoặc điều chỉnh tồn</h1>
+        <p class="muted">Mỗi phiếu được lưu vào lịch sử cùng thời gian và nhân viên thực hiện; không sửa hoặc xóa được.</p>
+    </div>
+    <a class="btn btn-secondary" href="{% if order %}{% url 'backoffice:tailoring_order_detail' order.pk %}{% else %}{% url 'backoffice:fabric_list' %}{% endif %}">← Quay lại</a>
+</div>
+
+<div class="inv-grid">
+    <form method="post" class="panel" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if form.non_field_errors %}<div class="inv-alert" role="alert"><div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+
+        <div class="inv-field">
+            <span class="inv-label">Loại giao dịch *</span>
+            <div class="inv-types">{% for radio in form.movement_type %}<label>{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div>
+            {{ form.movement_type.errors }}
+        </div>
+        <div class="inv-field">
+            <label for="{{ form.fabric.id_for_label }}">{{ form.fabric.label }} *</label>
+            {{ form.fabric }}
+            {{ form.fabric.errors }}
+        </div>
+        <div class="inv-form-grid">
+            <div class="inv-field">
+                <label for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }} *</label>
+                {{ form.quantity }}
+                <small>{{ form.quantity.help_text }}</small>
+                {{ form.quantity.errors }}
+            </div>
+            <div class="inv-field">
+                <label for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
+                {{ form.order }}
+                <small>{{ form.order.help_text }}</small>
+                {{ form.order.errors }}
+            </div>
+        </div>
+        <div class="inv-field">
+            <label for="{{ form.reason.id_for_label }}">{{ form.reason.label }} *</label>
+            {{ form.reason }}
+            {{ form.reason.errors }}
+        </div>
+        {% if form.confirm_duplicate.errors or form.data.confirm_duplicate %}
+        <div class="inv-field">
+            <div class="inv-alert" role="alert"><div>{% for e in form.confirm_duplicate.errors %}{{ e }}{% endfor %}</div></div>
+            <label class="inv-check">{{ form.confirm_duplicate }} {{ form.confirm_duplicate.label }}</label>
+        </div>
+        {% endif %}
+        <div class="inv-actions" style="justify-content:flex-end;margin-top:8px">
+            <button class="btn" type="submit">Ghi phiếu kho</button>
+        </div>
+    </form>
+
+    <div>
+        {% if order %}
+        <section class="panel inv-section">
+            <h2>Đơn {{ order.order_code }}</h2>
+            <p class="muted" style="margin-top:0">{{ order.customer.full_name }} · {{ order.get_status_display }}</p>
+            {% for item in order.items.all %}
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+                <span>{{ item.get_product_type_display }} × {{ item.quantity }}</span>
+                <span class="muted">{% if item.fabric %}{{ item.fabric.code }} · {{ item.fabric.stock_quantity }} m{% else %}{{ item.fabric_name|default:'Chưa chọn vải' }}{% endif %}</span>
+            </div>
+            {% endfor %}
+            <p class="inv-note">Vải đã xuất cho đơn được liệt kê ở trang chi tiết đơn. Sửa đơn không làm thay đổi kho.</p>
+        </section>
+        {% endif %}
+        <section class="panel inv-section">
+            <h2>Cách ghi phiếu</h2>
+            <p class="inv-note" style="margin-top:0"><strong>Nhập kho:</strong> số mét nhận thêm (lô mới, khách trả lại vải thừa…).</p>
+            <p class="inv-note"><strong>Xuất kho:</strong> số mét lấy ra để cắt may; không được vượt số tồn. Chọn đơn may nếu dùng cho một đơn.</p>
+            <p class="inv-note"><strong>Điều chỉnh tồn:</strong> nhập <em>số tồn thực tế</em> sau kiểm kê (vải hỏng, đo lại…); hệ thống tự tính chênh lệch.</p>
+            <p class="inv-note">Sắp hết: trên 0 đến 3 m · Hết hàng: 0 m.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

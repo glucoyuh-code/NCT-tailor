@@ -201,6 +201,16 @@ class TailoringOrderItem(models.Model):
         blank=True,
     )
 
+    # Vải trong kho dự kiến dùng (không tự trừ kho — xuất kho thủ công có gắn đơn).
+    fabric = models.ForeignKey(
+        "inventory.Fabric",
+        on_delete=models.PROTECT,
+        related_name="order_items",
+        verbose_name="Vải trong kho",
+        null=True,
+        blank=True,
+    )
+
     quantity = models.PositiveIntegerField(
         "Số lượng",
         default=1,

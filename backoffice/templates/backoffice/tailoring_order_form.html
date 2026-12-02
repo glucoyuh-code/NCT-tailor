@@ -48,10 +48,11 @@
     <section class="panel order-section">
         <h2>02. Danh sách trang phục</h2>
         <p class="muted">Thêm ít nhất một trang phục vào đơn. Tổng tiền sẽ được tính từ số lượng × đơn giá, trừ giảm giá.</p>
+        <p class="muted">“Vải trong kho” chỉ để theo dõi, <strong>không tự trừ tồn</strong> — sửa đơn bao nhiêu lần kho cũng không đổi. Khi cắt vải, dùng nút “Xuất vải cho đơn” ở trang chi tiết đơn.</p>
         {{ formset.management_form }}
         {% if formset.non_form_errors %}<div class="order-error">{{ formset.non_form_errors }}</div>{% endif %}
         <div style="overflow-x:auto"><table class="order-items">
-            <thead><tr><th>Loại</th><th>Mô tả</th><th>Vải</th><th>SL</th><th>Đơn giá (VNĐ)</th><th>Ghi chú</th><th>Xóa</th></tr></thead>
+            <thead><tr><th>Loại</th><th>Mô tả</th><th>Tên vải</th><th>Vải trong kho</th><th>SL</th><th>Đơn giá (VNĐ)</th><th>Ghi chú</th><th>Xóa</th></tr></thead>
             <tbody id="order-items-body">
                 {% for item_form in formset %}
                 <tr>

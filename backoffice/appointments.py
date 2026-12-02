@@ -11,7 +11,6 @@ Quản lý lịch hẹn tư vấn tại cửa hàng (Admin).
 import datetime as dt
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -23,6 +22,7 @@ from pages import booking as booking_logic
 from pages import content
 from pages.models import Booking
 
+from .permissions import role_required
 from .appointment_forms import (
     SERVICE_TO_BOOKING,
     AppointmentCreateForm,
@@ -32,7 +32,7 @@ from .appointment_forms import (
 from .customer_matching import same_phone_customers
 from .models import Customer, ServiceRequest
 
-STAFF = staff_member_required(login_url="/admin/login/")
+STAFF = role_required("store")
 
 SCOPES = [
     ("upcoming", "Sắp tới"),
@@ -126,7 +126,7 @@ def _prefill(service_request, customer):
     if service_request:
         initial["service"] = SERVICE_TO_BOOKING.get(service_request.service_type, "consult")
         details = {d.get("key"): d.get("value") for d in service_request.service_details or []}
-        for key in ("headcount", "quantity"):
+        for key in ("headcount",):
             if str(details.get(key, "")).isdigit():
                 initial["people"] = min(int(details[key]), content.BOOKING_MAX_PEOPLE)
         day = service_request.preferred_date

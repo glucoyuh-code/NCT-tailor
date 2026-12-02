@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load humanize_vnd %}
+
+{% block title %}Đã nhận đơn {{ order.code }} · NCT Tailor{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kicker">Cảm ơn bạn</p>
+      <h1>Đã nhận đơn {{ order.code }}</h1>
+      <p class="lead">Nhân viên NCT Tailor sẽ gọi số {{ order.phone }} để xác nhận đơn, báo phí giao hàng (nếu có) và hướng dẫn thanh toán.</p>
+      <div class="notice" style="margin-top:24px">
+        {% for item in order.items.all %}
+        <div class="shop-summary__row"><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %} × {{ item.quantity }}</span><span>{{ item.line_total|vnd }}</span></div>
+        {% endfor %}
+        <div class="shop-summary__row shop-summary__total"><span>Tạm tính</span><strong>{{ order.subtotal|vnd }}</strong></div>
+        <p class="fine-print">{{ order.get_delivery_method_display }} · {{ order.get_payment_method_display }}</p>
+      </div>
+      <p class="fine-print" style="margin-top:20px">Lưu lại mã <strong>{{ order.code }}</strong> để tra cứu tại trang Theo dõi đơn hàng.</p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn--solid" href="{% url 'track_order' %}">Theo dõi đơn hàng</a>
+        <a class="btn btn--line" href="{% url 'home' %}">Về trang chủ</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

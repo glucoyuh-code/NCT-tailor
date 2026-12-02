@@ -1,0 +1,36 @@
+{% extends 'backoffice/base.html' %}
+{% block title %}Cài đặt | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Hệ thống / Cài đặt</p>
+        <h1>Cài đặt cửa hàng</h1>
+        <p class="muted">Thông tin hiển thị ở menu, footer và chatbot của website.{% if settings_obj.updated_by_name %} Cập nhật lần cuối bởi {{ settings_obj.updated_by_name }}, {{ settings_obj.updated_at|date:'d/m/Y H:i' }}.{% endif %}</p>
+    </div>
+</div>
+<form method="post" class="panel inv-section" novalidate>
+    {% csrf_token %}
+    <div class="inv-form-grid">
+        {% for field in form %}
+        <div class="inv-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+    </div>
+    <p class="inv-note">Mạng xã hội để trống sẽ hiện biểu tượng mờ “sắp cập nhật”. Số điện thoại / email để trống thì chatbot trả lời “sẽ được cập nhật”.</p>
+    <div class="inv-actions" style="justify-content:flex-end;margin-top:8px"><button class="btn" type="submit">Lưu cài đặt</button></div>
+</form>
+<section class="panel">
+    <h2 style="margin-top:0;font-size:18px">Quy tắc cố định của hệ thống</h2>
+    <ul class="muted" style="font-size:13px;line-height:1.8;margin:0;padding-left:18px">
+        <li>Cảnh báo kho: trên 0 đến {{ threshold }} m là “Sắp hết”, 0 m là “Hết hàng”.</li>
+        <li>Sửa đơn may không bao giờ trừ kho; vải chỉ thay đổi qua phiếu nhập / xuất / điều chỉnh.</li>
+        <li>Chỉ Quản lý và Nhân viên kho được nhập, xuất, điều chỉnh tồn kho.</li>
+        <li>Dịch vụ: May đo cá nhân (gồm Bespoke), May đo theo nhóm, Chỉnh sửa & hậu mãi. Không cho thuê trang phục.</li>
+    </ul>
+</section>
+{% endblock %}

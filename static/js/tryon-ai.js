@@ -57,7 +57,7 @@
       img.hidden = match ? img.getAttribute("data-garment") !== color : i !== 0;
     });
     var shown = dialog.querySelector("[data-garment]:not([hidden])");
-    if (shown) dialog.querySelector("[data-garment-name]").textContent = shown.getAttribute("data-garment");
+    if (shown) dialog.querySelector("[data-garment-name]").textContent = shown.getAttribute("data-garment-label");
   }
 
   function updateSubmit() {

@@ -1,0 +1,11 @@
+{% extends "account/_layout.html" %}
+{% block account_title %}Tài khoản của tôi{% endblock %}
+{% block account_content %}
+  <h1>Xin chào, {{ account.display_name }}</h1>
+  <p class="lead">Theo dõi đơn hàng, lịch hẹn và cập nhật thông tin của bạn.</p>
+  <div class="btn-row" style="margin-top:24px">
+    <a class="btn btn--solid" href="{% url 'account_orders' %}">Đơn hàng của tôi</a>
+    <a class="btn btn--line" href="{% url 'account_profile' %}">Hồ sơ & số đo</a>
+    <a class="btn btn--line" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+  </div>
+{% endblock %}

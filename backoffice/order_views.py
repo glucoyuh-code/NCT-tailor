@@ -1,17 +1,18 @@
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from backoffice.models import Customer, ServiceRequest
+from inventory.services import order_fabric_usage
 from orders.models import TailoringOrder
 
+from .permissions import role_required
 from .order_forms import TailoringItemFormSet, TailoringOrderForm, TailoringProgressForm
 
 
-@staff_member_required(login_url='/admin/login/')
+@role_required("store")
 def tailoring_order_list(request):
     keyword = request.GET.get('q', '').strip()
     stage = request.GET.get('stage', '').strip()
@@ -61,7 +62,7 @@ def _order_form_context(form, formset, order=None):
             'is_edit': bool(order and order.pk)}
 
 
-@staff_member_required(login_url='/admin/login/')
+@role_required("store")
 def tailoring_order_create(request):
     if request.method == 'POST':
         form = TailoringOrderForm(request.POST)
@@ -96,7 +97,7 @@ def tailoring_order_create(request):
                   _order_form_context(form, formset))
 
 
-@staff_member_required(login_url='/admin/login/')
+@role_required("store")
 def tailoring_order_edit(request, pk):
     order = get_object_or_404(TailoringOrder, pk=pk)
     if request.method == 'POST':
@@ -116,10 +117,10 @@ def tailoring_order_edit(request, pk):
                   _order_form_context(form, formset, order))
 
 
-@staff_member_required(login_url='/admin/login/')
+@role_required("store")
 def tailoring_order_detail(request, pk):
     order = get_object_or_404(
-        TailoringOrder.objects.select_related('customer', 'service_request').prefetch_related('items'),
+        TailoringOrder.objects.select_related('customer', 'service_request').prefetch_related('items__fabric'),
         pk=pk,
     )
     if request.method == 'POST':
@@ -144,4 +145,6 @@ def tailoring_order_detail(request, pk):
         'form': form,
         'measurements': measurements,
         'stages': TailoringOrder.STAGE_CHOICES,
+        'fabric_usage': order_fabric_usage(order),
+        'fabric_movements': order.fabric_movements.select_related('fabric')[:20],
     })

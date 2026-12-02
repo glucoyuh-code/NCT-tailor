@@ -38,9 +38,9 @@
 
       <div class="tai__garment">
         <span class="tai__label">Bộ suit sẽ thử</span>
-        {% for c in product.colors %}
-          <img src="{% static c.images.0.src %}" alt="{{ c.images.0.alt }}" data-garment="{{ c.name }}"{% if not forloop.first %} hidden{% endif %}>
-        {% endfor %}
+        {% for c in product.colors %}{% if c.images %}
+          <img src="{{ c.images.0.src }}" alt="{{ c.images.0.alt }}" data-garment="{{ c.pk|default:'' }}" data-garment-label="{{ c.name }}"{% if not forloop.first %} hidden{% endif %}>
+        {% endif %}{% endfor %}
         <span class="tai__garmentname" data-garment-name>{{ product.colors.0.name }}</span>
       </div>
     </div>

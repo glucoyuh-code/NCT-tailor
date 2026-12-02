@@ -25,14 +25,15 @@
       <a class="tool" id="search-toggle" href="{% url 'search' %}" aria-expanded="false" aria-controls="search-panel" aria-label="Tìm kiếm" data-tip="Tìm kiếm">
         {% include "partials/icon.html" with name="search" %}
       </a>
-      <a class="tool tool--account" href="{% url 'account' %}" aria-label="Tài khoản" data-tip="Tài khoản"{% if current == 'account' %} aria-current="page"{% endif %}>
+      <a class="tool tool--account" href="{% url 'account' %}" aria-label="{% if my_account %}Tài khoản của tôi ({{ my_account.display_name }}){% else %}Đăng nhập / Đăng ký{% endif %}" data-tip="{% if my_account %}Tài khoản của tôi{% else %}Đăng nhập{% endif %}"{% if current == 'account' %} aria-current="page"{% endif %}>
         {% include "partials/icon.html" with name="account" %}
       </a>
       <a class="tool tool--book" href="{% url 'appointment' %}" aria-label="Đặt lịch hẹn" data-tip="Đặt lịch"{% if current == 'appointment' %} aria-current="page"{% endif %}>
         {% include "partials/icon.html" with name="calendar" %}
       </a>
-      <a class="tool tool--cart" href="{% url 'cart' %}" aria-label="Giỏ hàng" data-tip="Giỏ hàng"{% if current == 'cart' %} aria-current="page"{% endif %}>
+      <a class="tool tool--cart" href="{% url 'cart' %}" aria-label="Giỏ hàng{% if cart_count %} ({{ cart_count }} sản phẩm){% else %} (trống){% endif %}" data-tip="Giỏ hàng"{% if current == 'cart' %} aria-current="page"{% endif %}>
         {% include "partials/icon.html" with name="bag" %}
+        {% if cart_count %}<span class="tool__badge" aria-hidden="true">{% if cart_count > 9 %}9+{% else %}{{ cart_count }}{% endif %}</span>{% endif %}
       </a>
     </div>
   </div>
@@ -40,7 +41,7 @@
   <div class="search-panel" id="search-panel" hidden>
     <form class="search-panel__form" action="{% url 'search' %}" method="get" role="search">
       <label class="sr-only" for="site-search">Tìm kiếm trên NCT Tailor</label>
-      <input id="site-search" type="search" name="q" placeholder="Tìm vest, sơ mi, vest cưới" value="{{ request.GET.q }}" autocomplete="off">
+      <input id="site-search" type="search" name="q" maxlength="100" placeholder="Tìm suit, vest cưới, sửa đồ, đặt lịch…" value="{{ request.GET.q }}" autocomplete="off">
       <button class="btn btn--solid" type="submit">Tìm</button>
     </form>
   </div>

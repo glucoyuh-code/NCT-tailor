@@ -1,122 +1,128 @@
-
 {% extends "backoffice/base.html" %}
 
 {% block title %}Dashboard | NCT Admin{% endblock %}
 
 {% block extra_css %}
 {% include "backoffice/_appointment_styles.html" %}
+{% include "backoffice/_inventory_styles.html" %}
 <style>
-    .cards {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-    }
-
-    .stat-title {
-        color: #777a90;
-        font-size: 14px;
-    }
-
-    .number {
-        margin: 16px 0 8px;
-        font-size: 30px;
-        font-weight: bold;
-    }
-
-    .sections {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 20px;
-        margin-top: 25px;
-    }
-
-    .empty {
-        padding: 45px 12px;
-        text-align: center;
-        background: #f8f9fc;
-        color: #777a90;
-        border-radius: 8px;
-    }
-
-    @media (max-width: 1050px) {
-        .cards {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .sections {
-            grid-template-columns: 1fr;
-        }
-    }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .cards .panel { display: block; text-decoration: none; padding: 22px; }
+    .cards a.panel:hover { border-color: #C9CDE3; }
+    .stat-title { color: #777a90; font-size: 13px; }
+    .number { margin: 12px 0 6px; font-size: 28px; font-weight: bold; color: var(--navy); }
+    .number--alert { color: #B12D43; }
+    .sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 25px; }
+    .empty { padding: 32px 12px; text-align: center; background: #f8f9fc; color: #777a90; border-radius: 8px; font-size: 13px; }
+    .dash-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+    @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sections { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
 
 {% block content %}
-
-<div class="header">
+<div class="dash-head">
     <div>
         <h1>Dashboard</h1>
-        <p class="muted">Tổng quan hoạt động cửa hàng</p>
+        <p class="muted" style="margin:0">Xin chào {{ request.user.get_full_name|default:request.user.username }} · {% now "d/m/Y" %}</p>
     </div>
-
-    <span>Xin chào, {{ request.user.username }}</span>
+    {% if nct_can.reports %}<a class="btn btn-secondary" href="{% url 'backoffice:reports' %}">Xem báo cáo ›</a>{% endif %}
 </div>
 
 <div class="cards">
-
-    <div class="panel">
-        <div class="stat-title">Đơn may đang xử lý</div>
-        <div class="number">—</div>
-        <div class="muted">Chưa kết nối dữ liệu</div>
-    </div>
-
-    <div class="panel">
+    {% if nct_can.store %}
+    <a class="panel" href="{% url 'backoffice:tailoring_order_list' %}?status=active">
+        <div class="stat-title">Đơn may đang thực hiện</div>
+        <div class="number">{{ active_orders }}</div>
+        <div class="muted">{% if overdue_orders %}<span class="stock-qty--low">{{ overdue_orders }} đơn quá ngày giao dự kiến</span>{% else %}Không có đơn quá hạn{% endif %}</div>
+    </a>
+    <a class="panel" href="{% url 'backoffice:appointment_list' %}?scope=today">
         <div class="stat-title">Lịch hẹn hôm nay</div>
         <div class="number">{{ today_appointments }}</div>
-        <div class="muted"><a href="{% url 'backoffice:appointment_list' %}?scope=today">Xem lịch hôm nay ›</a></div>
-    </div>
-
-    <div class="panel">
-        <div class="stat-title">Tổng khách hàng</div>
-        <div class="number">{{ total_customers|default:0 }}</div>
-        <div class="muted">Hồ sơ đã lưu</div>
-    </div>
-
-    <div class="panel">
-        <div class="stat-title">Vải sắp hết</div>
-        <div class="number">—</div>
-        <div class="muted">Cảnh báo dưới 3 m</div>
-    </div>
-
+        <div class="muted">Xem lịch hôm nay ›</div>
+    </a>
+    <a class="panel{% if pending_requests %} inv-metric--alert{% endif %}" href="{% url 'backoffice:service_request_list' %}?status=pending">
+        <div class="stat-title">Yêu cầu dịch vụ chờ xác nhận</div>
+        <div class="number{% if pending_requests %} number--alert{% endif %}">{{ pending_requests }}</div>
+        <div class="muted">{{ total_customers }} hồ sơ khách hàng</div>
+    </a>
+    <a class="panel{% if pending_online %} inv-metric--alert{% endif %}" href="{% url 'backoffice:online_order_list' %}?status=pending">
+        <div class="stat-title">Đơn online chờ xác nhận</div>
+        <div class="number{% if pending_online %} number--alert{% endif %}">{{ pending_online }}</div>
+        <div class="muted">Gọi khách xác nhận ›</div>
+    </a>
+    <a class="panel{% if aftercare_fee_pending %} inv-metric--alert{% endif %}" href="{% url 'backoffice:aftercare_list' %}?status=open">
+        <div class="stat-title">Phiếu chỉnh sửa đang mở</div>
+        <div class="number">{{ aftercare_open }}</div>
+        <div class="muted">{% if aftercare_fee_pending %}<span class="stock-qty--low">{{ aftercare_fee_pending }} chờ xác nhận phí</span>{% else %}Phí đã xác nhận đủ{% endif %}</div>
+    </a>
+    <a class="panel{% if support_new %} inv-metric--alert{% endif %}" href="{% url 'backoffice:support_list' %}?status=new">
+        <div class="stat-title">Hỗ trợ khách hàng mới</div>
+        <div class="number{% if support_new %} number--alert{% endif %}">{{ support_new }}</div>
+        <div class="muted">Từ form & chatbot ›</div>
+    </a>
+    {% endif %}
+    <a class="panel{% if fabric_low or fabric_out %} inv-metric--alert{% endif %}" href="{% url 'backoffice:fabric_list' %}?status=active">
+        <div class="stat-title">Vải sắp hết / hết hàng</div>
+        <div class="number{% if fabric_low or fabric_out %} number--alert{% endif %}">{{ fabric_low }} / {{ fabric_out }}</div>
+        <div class="muted">Sắp hết (≤ 3 m) / Hết hàng · {{ fabric_total }} loại vải</div>
+    </a>
 </div>
 
+{% if fabric_alerts %}
+<div class="panel inv-section" style="margin-top:25px;border-color:#F1C4CA" role="region" aria-label="Cảnh báo kho vải">
+    <div class="ap-panel-head">
+        <h2 style="color:#B12D43">Cảnh báo kho vải</h2>
+        <a class="ap-link" href="{% url 'backoffice:fabric_list' %}?status=active">Kho vải ›</a>
+    </div>
+    {% for fabric in fabric_alerts %}
+    <div class="ap-row">
+        <span><a href="{% url 'backoffice:fabric_detail' fabric.pk %}">{{ fabric.code }} — {{ fabric.name }}</a></span>
+        <span><span class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</span> &nbsp;{% include 'backoffice/_stock_badge.html' %}</span>
+    </div>
+    {% endfor %}
+    {% if fabric_low|add:fabric_out > fabric_alerts|length %}<p class="muted" style="margin:10px 0 0">Còn {{ fabric_low|add:fabric_out|add:"-8" }} loại khác — xem trong Kho vải.</p>{% endif %}
+</div>
+{% endif %}
+
+{% if nct_can.store %}
 <div class="sections">
     <div class="panel">
-        <div class="ap-panel-head">
-            <h2>Lịch hẹn sắp tới</h2>
-            <a class="ap-link" href="{% url 'backoffice:appointment_list' %}">Tất cả ›</a>
-        </div>
+        <div class="ap-panel-head"><h2>Lịch hẹn sắp tới</h2><a class="ap-link" href="{% url 'backoffice:appointment_list' %}">Tất cả ›</a></div>
         {% for a in upcoming_appointments %}
         <div class="ap-row">
             <span><a href="{% url 'backoffice:appointment_detail' a.pk %}">{{ a.time }} · {{ a.date|date:"d/m" }} — {{ a.name }}</a></span>
             <span><span class="ap-badge {{ a.status }}">{{ a.get_status_display }}</span></span>
         </div>
-        {% empty %}
-        <div class="empty">Chưa có lịch hẹn sắp tới.</div>
-        {% endfor %}
+        {% empty %}<div class="empty">Chưa có lịch hẹn sắp tới.</div>{% endfor %}
     </div>
     <div class="panel">
-        <div class="ap-panel-head">
-            <h2>Yêu cầu dịch vụ mới</h2>
-            <a class="ap-link" href="{% url 'backoffice:service_request_list' %}">Tất cả ›</a>
-        </div>
+        <div class="ap-panel-head"><h2>Yêu cầu dịch vụ mới</h2><a class="ap-link" href="{% url 'backoffice:service_request_list' %}">Tất cả ›</a></div>
         {% for r in latest_requests %}
         <div class="ap-row">
             <span><a href="{% url 'backoffice:service_request_detail' r.pk %}">{{ r.request_code }} — {{ r.customer.full_name }}</a></span>
             <span>{{ r.get_service_type_display }} · {{ r.get_status_display }}</span>
         </div>
-        {% empty %}
-        <div class="empty">Chưa có yêu cầu dịch vụ.</div>
-        {% endfor %}
+        {% empty %}<div class="empty">Chưa có yêu cầu dịch vụ.</div>{% endfor %}
+    </div>
+    <div class="panel">
+        <div class="ap-panel-head"><h2>Đơn online cần xử lý</h2><a class="ap-link" href="{% url 'backoffice:online_order_list' %}">Tất cả ›</a></div>
+        {% for o in online_to_handle %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:online_order_detail' o.pk %}">{{ o.code }} — {{ o.full_name }}</a></span>
+            <span>{{ o.get_status_display }}</span>
+        </div>
+        {% empty %}<div class="empty">Không có đơn online chờ xử lý.</div>{% endfor %}
+    </div>
+    <div class="panel">
+        <div class="ap-panel-head"><h2>Phiếu chỉnh sửa quá hẹn trả</h2><a class="ap-link" href="{% url 'backoffice:aftercare_list' %}?status=open">Tất cả ›</a></div>
+        {% for t in aftercare_overdue %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:aftercare_detail' t.pk %}">{{ t.code }} — {{ t.customer.full_name }}</a></span>
+            <span class="stock-qty--low">Hẹn {{ t.due_date|date:"d/m" }} · {{ t.get_status_display }}</span>
+        </div>
+        {% empty %}<div class="empty">Không có phiếu quá hẹn.</div>{% endfor %}
     </div>
 </div>
+{% endif %}
 {% endblock %}

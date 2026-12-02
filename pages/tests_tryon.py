@@ -92,6 +92,32 @@ class TryOnTests(TestCase):
             r = self.post()
         self.assertEqual((r.status_code, r.json()["code"]), (503, "not_configured"))
 
+    def test_garment_from_uploaded_media_image(self):
+        """Ảnh sản phẩm tải lên qua Admin (media/) cũng dùng được để thử đồ."""
+        from catalog.models import Product, ProductImage
+
+        product = Product.objects.get(slug=SLUG)
+        media = tempfile.mkdtemp(prefix="tryon-media-")
+        self.addCleanup(shutil.rmtree, media, True)
+        with self.settings(MEDIA_ROOT=media):
+            product.images.all().delete()
+            ProductImage.objects.create(
+                product=product, alt="Ảnh tải lên",
+                image=SimpleUploadedFile("suit.png", png_bytes(), content_type="image/png"),
+            )
+            garment, color_name = tryon_ai.product_image(Product.objects.get(slug=SLUG))
+        self.assertTrue(garment.startswith(b"\xff\xd8"))
+        self.assertEqual(color_name, "")
+
+    def test_product_without_images(self):
+        from catalog.models import Product
+
+        product = Product.objects.get(slug=SLUG)
+        product.images.all().delete()
+        with self.assertRaises(tryon_ai.TryOnError) as ctx:
+            tryon_ai.product_image(product)
+        self.assertEqual(ctx.exception.code, "no_product_image")
+
     def test_unknown_product_404(self):
         r = self.client.post(reverse("suit_tryon_generate", args=["khong-co"]), {"consent": "yes"})
         self.assertEqual(r.status_code, 404)
@@ -99,7 +125,10 @@ class TryOnTests(TestCase):
     # --- thành công, xem, tải, xóa
     @mock.patch.object(tryon_ai, "generate", return_value=(png_bytes(), "image/png"))
     def test_success_flow(self, gen):
-        r = self.post(color="Xanh midnight")
+        from catalog.models import ProductColor
+
+        color = ProductColor.objects.get(product__slug=SLUG, name="Xanh midnight")
+        r = self.post(color=str(color.pk))
         self.assertEqual(r.status_code, 200, r.content)
         data = r.json()
         person, garment, prompt = gen.call_args.args

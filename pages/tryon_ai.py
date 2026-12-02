@@ -2,7 +2,7 @@
 Thử đồ ảo bằng AI (Gemini) — bản MVP.
 
 Luồng: trang chi tiết suit → popup → khách tải ảnh toàn thân + đồng ý →
-máy chủ kiểm tra ảnh, lấy ảnh sản phẩm từ danh mục (pages/content.py),
+máy chủ kiểm tra ảnh, lấy ảnh sản phẩm từ database (catalog.ProductImage),
 gửi cả hai ảnh + prompt cho Gemini → lưu tạm ảnh kết quả → trả đường dẫn.
 
 Nguyên tắc dữ liệu:
@@ -36,11 +36,13 @@ ALLOWED_PIL_FORMATS = {"JPEG", "PNG"}
 MIN_SIDE = 256          # ảnh nhỏ hơn thì AI không đủ chi tiết
 SEND_MAX_SIDE = 2048    # thu nhỏ trước khi gửi để nhanh và rẻ hơn
 SESSION_KEY = "tryon_results"
+# Danh mục sản phẩm (slug) có nút thử đồ ảo AI.
+CATEGORIES = {"suits"}
 
 PROMPT = """You are a professional fashion photo editor for NCT Tailor, a bespoke tailoring house.
 
 IMAGE 1 is a full-body photo of a real customer.
-IMAGE 2 is a product photo of an NCT Tailor suit ("{product_name}", colour: {color_name}).
+IMAGE 2 is a product photo of an NCT Tailor suit ("{product_name}"{color_note}).
 
 Task: edit IMAGE 1 so the customer is wearing the suit from IMAGE 2.
 
@@ -163,26 +165,51 @@ def validate_person_image(upload):
     return _to_jpeg_bytes(img)
 
 
-def product_image(product, color_name=None):
+def _image_file(product_image):
+    """Đường dẫn file của một catalog.ProductImage (ảnh tải lên trong media/ hoặc ảnh static/)."""
+    if product_image.image:
+        try:
+            path = product_image.image.path
+        except (NotImplementedError, ValueError):
+            return None
+        return path if Path(path).exists() else None
+    if product_image.static_path:
+        return finders.find(product_image.static_path)
+    return None
+
+
+def product_image(product, color_id=None):
     """
-    Ảnh sản phẩm lấy từ danh mục phía máy chủ (ảnh đầu tiên của màu được chọn,
-    mặc định màu đầu tiên). Trả về (jpeg_bytes, tên màu).
+    Ảnh trang phục lấy từ sản phẩm trong database (catalog.Product), không bao
+    giờ từ khách. Ưu tiên ảnh đầu tiên của màu đang chọn; không có thì ảnh
+    chung, rồi ảnh bất kỳ. Trả về (jpeg_bytes, tên màu).
     """
-    colors = product["colors"]
-    color = next((c for c in colors if c["name"] == color_name), colors[0])
-    rel_path = color["images"][0][0]
-    path = finders.find(rel_path)
-    if not path:
-        raise TryOnError("Sản phẩm này chưa có ảnh để thử đồ.", status=404, code="no_product_image")
-    with Image.open(path) as img:
-        img.load()
-        return _to_jpeg_bytes(img, max_side=1536), color["name"]
+    colors = list(product.colors.all())
+    images = list(product.images.all())
+    color = next((c for c in colors if str(c.pk) == str(color_id or "")), None)
+    if color is None:
+        # Màu đầu tiên có ảnh (giống trang chi tiết hiển thị mặc định).
+        color = next((c for c in colors if any(i.color_id == c.pk for i in images)), None)
+
+    candidates = (
+        [i for i in images if color and i.color_id == color.pk]
+        + [i for i in images if i.color_id is None]
+        + images
+    )
+    for candidate in candidates:
+        path = _image_file(candidate)
+        if path:
+            with Image.open(path) as img:
+                img.load()
+                return _to_jpeg_bytes(img, max_side=1536), (color.name if color else "")
+    raise TryOnError("Sản phẩm này chưa có ảnh để thử đồ.", status=404, code="no_product_image")
 
 
 # ------------------------------------------------------------ gọi Gemini
 
 def build_prompt(product_name, color_name):
-    return PROMPT.format(product_name=product_name, color_name=color_name)
+    color_note = f", colour: {color_name}" if color_name else ""
+    return PROMPT.format(product_name=product_name, color_note=color_note)
 
 
 def generate(person_jpeg, garment_jpeg, prompt):

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% comment %} Khung trang tài khoản khách hàng: menu bên trái, nội dung bên phải. {% endcomment %}
+{% block title %}{% block account_title %}Tài khoản{% endblock %} · NCT Tailor{% endblock %}
+{% block content %}
+  <section class="section">
+    <div class="wrap account">
+      <aside class="account__nav" aria-label="Tài khoản của tôi">
+        <p class="kicker">Tài khoản</p>
+        <p class="account__name">{{ account.display_name }}</p>
+        <p class="fine-print">{{ account.phone }}</p>
+        {% with name=request.resolver_match.url_name %}
+        <nav>
+          <a href="{% url 'account' %}"{% if name == 'account' %} aria-current="page"{% endif %}>Tổng quan</a>
+          <a href="{% url 'account_orders' %}"{% if name|slice:':13' == 'account_order' %} aria-current="page"{% endif %}>Đơn hàng của tôi</a>
+          <a href="{% url 'account_profile' %}"{% if name == 'account_profile' %} aria-current="page"{% endif %}>Hồ sơ & số đo</a>
+          <a href="{% url 'account_password' %}"{% if name == 'account_password' %} aria-current="page"{% endif %}>Đổi mật khẩu</a>
+        </nav>
+        {% endwith %}
+        <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="shop-link" type="submit">Đăng xuất</button></form>
+      </aside>
+      <div class="account__main">{% block account_content %}{% endblock %}</div>
+    </div>
+  </section>
+{% endblock %}

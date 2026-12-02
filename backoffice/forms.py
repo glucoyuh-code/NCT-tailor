@@ -75,6 +75,11 @@ class ServiceRequestForm(forms.ModelForm):
             Customer.objects.order_by("full_name", "pk")
         )
 
+        # Nhân viên chỉ tạo yêu cầu cho 3 dịch vụ hiện có (không còn cho thuê).
+        self.fields["service_type"].choices = [("", "---------")] + list(
+            ServiceRequest.ACTIVE_SERVICE_CHOICES
+        )
+
         self.fields["customer"].empty_label = (
             "-- Chọn khách hàng --"
         )

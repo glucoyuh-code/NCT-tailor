@@ -1,39 +1,55 @@
 {% extends "base.html" %}
+{% load humanize_vnd %}
 
-{% block title %}Search · NCT Tailor{% endblock %}
+{% block title %}{% if query %}Tìm “{{ query }}”{% else %}Tìm kiếm{% endif %} · NCT Tailor{% endblock %}
 
 {% block content %}
   <section class="section">
-    <div class="wrap narrow">
-      <p class="kicker">Search</p>
-      <h1>Search the house</h1>
-      <form class="stack-form" action="{% url 'search' %}" method="get" role="search">
-        <label class="field">
-          <span>Keyword</span>
-          <input type="search" name="q" value="{{ query }}" placeholder="Suits, shirts, wedding">
-        </label>
-        <button class="btn btn--solid" type="submit">Search</button>
+    <div class="wrap">
+      <p class="kicker">Tìm kiếm</p>
+      <h1>Tìm trên NCT Tailor</h1>
+      <form class="search-page__form" action="{% url 'search' %}" method="get" role="search">
+        <label class="sr-only" for="search-page-input">Từ khóa</label>
+        <input id="search-page-input" type="search" name="q" value="{{ query }}" placeholder="Tìm suit, vest cưới, sửa đồ, đặt lịch…" maxlength="100" autocomplete="off">
+        <button class="btn btn--solid" type="submit">Tìm</button>
       </form>
 
       {% if query %}
-        <h2 class="results-title">Results for “{{ query }}”</h2>
-        {% if results %}
-          <ul class="result-list">
-            {% for item in results %}
-              <li>
-                <a href="{% url item.url_name %}">
-                  <strong>{{ item.name }}</strong>
-                  <span>{{ item.blurb }}</span>
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>Nothing matches that word. Try suits, shirts, or wedding.</p>
+        <p class="search-page__count" role="status">{% if total %}{{ total }} kết quả cho “{{ query }}”{% else %}Không tìm thấy kết quả cho “{{ query }}”.{% endif %}</p>
+
+        {% if products %}
+        <h2 class="search-page__heading">Sản phẩm</h2>
+        <ul class="search-products" role="list">
+          {% for p in products %}
+          <li>
+            <a href="{{ p.url }}">
+              {% if p.image %}<img src="{{ p.image }}" alt="{{ p.alt }}" loading="lazy" decoding="async">{% endif %}
+              <span class="search-products__name">{{ p.name }}</span>
+              <span class="search-products__meta">{{ p.category }} · {% if p.price %}{{ p.price|vnd }}{% else %}Giá liên hệ{% endif %}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
         {% endif %}
-      {% else %}
-        <p>Try “wedding”, “shirt”, or “fitting”.</p>
+
+        {% if pages %}
+        <h2 class="search-page__heading">Dịch vụ & trang</h2>
+        <ul class="result-list">
+          {% for item in pages %}
+          <li><a href="{{ item.url }}"><strong>{{ item.name }}</strong><span>{{ item.blurb }}</span></a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if not total %}
+        <p class="lead" style="margin-top:12px">Thử từ khóa ngắn hơn, hoặc hỏi nhanh trợ lý “Hỏi NCT” ở góc màn hình.</p>
+        {% endif %}
       {% endif %}
+
+      <div class="search-page__chips">
+        <span class="fine-print">Gợi ý:</span>
+        {% for s in suggestions %}<a class="chatbot__chip" href="?q={{ s|urlencode }}">{{ s }}</a>{% endfor %}
+      </div>
     </div>
   </section>
 {% endblock %}

@@ -159,13 +159,13 @@ def book(values, contact, **extra):
         return None
 
 
-def create(data):
+def create(data, account=None):
     values, errors = validate_request(data)
     contact = validate_contact(data, errors)
     if errors:
         return {"ok": False, "errors": errors}
     day, time_str = values["date"], values["time"]
-    booking = book(values, contact)
+    booking = book(values, contact, account=account)
     if booking is None:
         return {"ok": True, "booked": False, "reason": "Khung giờ này vừa có người đặt.",
                 "suggestions": nearest_free(day, time_str)}

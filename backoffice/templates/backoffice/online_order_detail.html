@@ -1,0 +1,91 @@
+{% extends 'backoffice/base.html' %}
+{% load humanize_vnd %}
+{% block title %}{{ order.code }} | Đơn mua online | NCT Admin{% endblock %}
+{% block extra_css %}{% include 'backoffice/_inventory_styles.html' %}{% endblock %}
+{% block content %}
+<div class="inv-head">
+    <div>
+        <p class="eyebrow">Đơn mua online / Chi tiết</p>
+        <h1>{{ order.code }}</h1>
+        <p class="muted">Đặt ngày {{ order.created_at|date:'d/m/Y H:i' }} · <strong>{{ order.get_status_display }}</strong> · {{ order.get_payment_status_display }}</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'backoffice:online_order_list' %}">← Danh sách</a>
+</div>
+<div class="inv-grid">
+    <div>
+        <section class="panel inv-section">
+            <h2>Khách hàng & giao nhận</h2>
+            <div class="inv-pairs">
+                <div class="inv-pair"><small>Người nhận</small><strong>{{ order.full_name }}</strong></div>
+                <div class="inv-pair"><small>Điện thoại</small><strong>{{ order.phone }}</strong></div>
+                <div class="inv-pair"><small>Email</small><strong>{{ order.email|default:'—' }}</strong></div>
+                <div class="inv-pair"><small>Hồ sơ khách</small><strong><a href="{% url 'backoffice:customer_detail' order.customer_id %}">{{ order.customer.customer_code }}</a></strong></div>
+                <div class="inv-pair"><small>Hình thức nhận</small><strong>{{ order.get_delivery_method_display }}</strong></div>
+                <div class="inv-pair"><small>Thanh toán</small><strong>{{ order.get_payment_method_display }}</strong></div>
+                {% if order.address %}<div class="inv-pair" style="grid-column:1/-1"><small>Địa chỉ</small><strong>{{ order.address }}</strong></div>{% endif %}
+                {% if order.note %}<div class="inv-pair" style="grid-column:1/-1"><small>Ghi chú của khách</small><strong style="font-weight:400">{{ order.note|linebreaksbr }}</strong></div>{% endif %}
+                {% if order.cancel_reason %}<div class="inv-pair" style="grid-column:1/-1"><small>Lý do hủy</small><strong>{{ order.cancel_reason }}</strong></div>{% endif %}
+            </div>
+        </section>
+        <section class="panel inv-section">
+            <h2>Sản phẩm</h2>
+            <div class="inv-table-wrap"><table class="inv-table" style="min-width:560px">
+                <thead><tr><th>Sản phẩm</th><th>Màu</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr></thead>
+                <tbody>
+                {% for item in order.items.all %}
+                <tr><td><a href="{% url 'backoffice:product_edit' item.product_id %}">{{ item.product_name }}</a></td><td>{{ item.color_name|default:'—' }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.unit_price|vnd }}</td><td class="num">{{ item.line_total|vnd }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+            <div style="text-align:right;margin-top:14px;font-size:14px">
+                Tiền hàng: {{ order.subtotal|vnd }} · Phí giao: {{ order.shipping_fee|vnd }}
+                <div style="font-size:22px;font-weight:700;color:var(--navy);margin-top:6px">Tổng: {{ order.total|vnd }}</div>
+            </div>
+            <p class="inv-note">Giá được chốt tại thời điểm khách đặt; đổi giá sản phẩm sau đó không làm thay đổi đơn này.</p>
+        </section>
+        <section class="panel inv-section">
+            <h2>Nhật ký đơn</h2>
+            {% for e in order.events.all %}
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px"><span>{{ e.message }}</span><span class="muted" style="white-space:nowrap">{{ e.created_by_name }} · {{ e.created_at|date:'d/m/Y H:i' }}</span></div>
+            {% endfor %}
+        </section>
+    </div>
+    <div>
+        <section class="panel inv-section">
+            <h2>Trạng thái đơn</h2>
+            {% if next_statuses %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="status">
+                <div class="inv-field"><label for="st">Chuyển sang</label><select id="st" name="status">{% for v, l in next_statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+                <div class="inv-field"><label for="cr">Lý do hủy (bắt buộc khi hủy)</label><input id="cr" name="cancel_reason" maxlength="255"></div>
+                <button class="btn" type="submit" style="width:100%">Cập nhật trạng thái</button>
+            </form>
+            <p class="inv-note">Đơn chỉ chuyển sang Hoàn tất khi đã ghi nhận thanh toán.</p>
+            {% else %}<p class="muted" style="margin:0">Đơn đã {{ order.get_status_display|lower }}, không đổi trạng thái được nữa.</p>{% endif %}
+        </section>
+        <section class="panel inv-section">
+            <h2>Thanh toán</h2>
+            <p style="margin-top:0"><span class="inv-pill">{{ order.get_payment_status_display }}</span></p>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="payment">
+                <div class="inv-field"><select name="payment_status" aria-label="Trạng thái thanh toán">{% for v, l in payment_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+                <button class="btn btn-secondary" type="submit" style="width:100%">Cập nhật thanh toán</button>
+            </form>
+        </section>
+        {% if order.status == 'pending' or order.status == 'confirmed' %}
+        <section class="panel inv-section">
+            <h2>Phí giao hàng</h2>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="shipping_fee">
+                <div class="inv-field"><label for="fee">Phí (VNĐ)</label><input id="fee" name="shipping_fee" inputmode="numeric" value="{{ order.shipping_fee|floatformat:0 }}"></div>
+                <button class="btn btn-secondary" type="submit" style="width:100%">Lưu phí giao</button>
+            </form>
+        </section>
+        {% endif %}
+        <section class="panel inv-section">
+            <h2>Ghi chú nội bộ</h2>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="notes">
+                <div class="inv-field"><textarea name="staff_notes" rows="4" aria-label="Ghi chú nội bộ">{{ order.staff_notes }}</textarea></div>
+                <button class="btn btn-secondary" type="submit" style="width:100%">Lưu ghi chú</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
