@@ -102,3 +102,54 @@ class ChatAITests(TestCase):
 
     def test_mask_keeps_prices(self):
         self.assertEqual(ai_chat.mask_personal("suit dưới 10.000.000, size 48 50"), "suit dưới 10.000.000, size 48 50")
+
+
+class ViewedProductTests(TestCase):
+    """Chatbot mở từ trang chi tiết: biết sản phẩm khách đang xem, gửi kèm link cho nhân viên."""
+
+    def setUp(self):
+        cache.clear()
+        from catalog.models import Product
+        self.product = Product.objects.get(slug="suit-do-ruou-xuong-ca")
+
+    def ask(self, message, product="suit-do-ruou-xuong-ca"):
+        r = self.client.post(reverse("chat_api"), json.dumps({"message": message, "product": product}),
+                             content_type="application/json")
+        return r.json()
+
+    def test_pdp_exposes_product_for_chatbot(self):
+        r = self.client.get(self.product.get_absolute_url())
+        self.assertContains(r, 'data-product-slug="suit-do-ruou-xuong-ca"')
+
+    def test_rules_use_viewed_product(self):
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
+            a = self.ask("giá bao nhiêu")
+            self.assertIn("12.900.000 ₫", a["reply"])
+            self.assertIn("Giá sản phẩm này?", a["suggestions"])
+            self.assertIn("48 (còn 1), 50 (còn 2), 52 (còn 1)", self.ask("còn size nào")["reply"])
+            # không có sản phẩm → như cũ
+            self.assertIn("Bạn nhắn tên sản phẩm", self.ask("giá bao nhiêu", product="")["reply"])
+            self.assertIn("Bạn nhắn tên sản phẩm", self.ask("giá bao nhiêu", product="khong-co")["reply"])
+
+    def test_handoff_ticket_contains_product_link_once(self):
+        from .models import SupportTicket
+        self.ask("giá bao nhiêu")
+        self.ask("gặp nhân viên")
+        r = self.client.post(reverse("chat_handoff"), {"full_name": "An", "phone": "0905123456", "consent": "on"})
+        self.assertTrue(r.json()["ok"])
+        log = SupportTicket.objects.get().transcript
+        system = [m for m in log if m["from"] == "he_thong"]
+        self.assertEqual(len(system), 1)
+        self.assertIn("http://testserver/suits/suit-do-ruou-xuong-ca/", system[0]["text"])
+
+    @override_settings(CHAT_AI_ENABLED=True)
+    def test_gemini_gets_viewed_product_details(self):
+        patcher, calls = fake_client({"reply": "Bộ này hợp sơ mi trắng."})
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "k"}), patcher:
+            a = self.ask("bộ này phối với áo sơ mi màu gì")
+        self.assertEqual(a["reply"], "Bộ này hợp sơ mi trắng.")
+        system = calls[0]["config"].system_instruction
+        self.assertIn("SẢN PHẨM KHÁCH ĐANG XEM", system)
+        self.assertIn("Tồn kho theo size: 44: 0", system)
+        self.assertNotIn("he_thong", json.dumps(calls[0]["contents"]))
+        self.assertNotIn("testserver", json.dumps(calls[0]["contents"]))

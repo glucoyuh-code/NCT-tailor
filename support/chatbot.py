@@ -19,6 +19,8 @@ MAX_TURNS = 60          # số tin nhắn tối đa mỗi phiên trò chuyện
 SESSION_KEY = "nct_chat"
 
 SUGGESTIONS = ["Dịch vụ của NCT", "Đặt lịch hẹn", "Tra cứu đơn hàng", "Gặp nhân viên"]
+# Gợi ý khi khách mở chatbot từ trang chi tiết sản phẩm
+PRODUCT_SUGGESTIONS = ["Giá sản phẩm này?", "Còn size nào?", "Phối đồ thế nào?", "Gặp nhân viên"]
 
 
 def normalize(text):
@@ -65,7 +67,6 @@ def _order_status(code_digits, phone_digits):
 
 def _product_answer(text):
     from catalog.models import Product
-    from pages.templatetags.humanize_vnd import vnd
 
     words = {w for w in text.split() if len(w) >= 3} - {"gia", "bao", "nhieu", "suit", "vest", "tien", "mau", "cua"}
     if not words:
@@ -78,16 +79,42 @@ def _product_answer(text):
             best, best_score = product, score
     if best is None or best_score < 2:
         return None
-    if best.price:
-        reply = f"{best.name}: {vnd(best.price)}."
-        reply += " Sản phẩm này đặt mua online được." if best.can_buy_online else " Vui lòng đặt lịch để thử và may đo tại tiệm."
+    return _price_answer(best)
+
+
+def _price_answer(product):
+    from pages.templatetags.humanize_vnd import vnd
+
+    if product.price:
+        reply = f"{product.name}: {vnd(product.price)}."
+        reply += " Sản phẩm này đặt mua online được." if product.can_buy_online else " Vui lòng đặt lịch để thử và may đo tại tiệm."
     else:
-        reply = f"{best.name}: giá được tư vấn trực tiếp tại tiệm (may đo theo số đo)."
-    return _answer(reply, [{"label": "Xem sản phẩm", "url": best.get_absolute_url()}, _link("Đặt lịch hẹn", "appointment")])
+        reply = f"{product.name}: giá được tư vấn trực tiếp tại tiệm (may đo theo số đo)."
+    return _answer(reply, [{"label": "Xem sản phẩm", "url": product.get_absolute_url()}, _link("Đặt lịch hẹn", "appointment")])
 
 
-def reply_to(message, state):
-    """Trả lời một tin nhắn. state: dict lưu trong session (ví dụ mã đơn đang chờ SĐT)."""
+def _stock_answer(product):
+    stock = product.stock_data
+    if product.size_type == "one_size":
+        if isinstance(stock, int):
+            reply = f"{product.name}: còn {stock} sản phẩm." if stock else f"{product.name}: hiện đã hết hàng."
+        else:
+            reply = f"{product.name}: tình trạng hàng sẽ được nhân viên xác nhận khi bạn đặt."
+    elif isinstance(stock, dict):
+        sizes = [f"{sz} (còn {stock[sz]})" for sz in product.sizes if stock.get(sz)]
+        reply = (f"{product.name} hiện còn size: {', '.join(sizes)}." if sizes else f"{product.name}: các size may sẵn đã hết.")
+        reply += " Bạn cũng có thể đặt may đo theo số đo riêng tại tiệm."
+    else:
+        reply = (f"{product.name} có các size {', '.join(product.sizes)}. Tình trạng còn hàng được nhân viên xác nhận khi đặt; "
+                 "bạn cũng có thể may đo theo số đo riêng.")
+    return _answer(reply, [_link("Đặt lịch hẹn", "appointment")], PRODUCT_SUGGESTIONS)
+
+
+def reply_to(message, state, product=None):
+    """
+    Trả lời một tin nhắn. state: dict lưu trong session (ví dụ mã đơn đang chờ SĐT).
+    product: catalog.Product khách đang xem (khi mở chatbot từ trang chi tiết), hoặc None.
+    """
     text = normalize(message)
     order_match = re.search(r"\bod\s*0*(\d{1,7})\b", text)
 
@@ -156,10 +183,15 @@ def reply_to(message, state):
         return _answer(f"{store['name']}: {store['street']}, {store['city']}. {store['visits']}.{hours} "
                        "Bạn đặt lịch trước để thợ chuẩn bị nhé.", [_link("Đặt lịch hẹn", "appointment"), _link("Liên hệ", "contact")])
 
+    if product is not None and _has(text, "con hang", "het hang", "con size", "size nao", "co size", "kich co", "ton kho"):
+        return _stock_answer(product)
+
     if _has(text, "gia", "bao nhieu", "chi phi", "bang gia"):
         found = _product_answer(text)
         if found:
             return found
+        if product is not None:
+            return _price_answer(product)
         return _answer("Với may đo, giá phụ thuộc vải và kiểu dáng nên được báo sau buổi tư vấn. Sản phẩm đã có giá sẽ hiển thị "
                        "ngay trên trang sản phẩm. Bạn nhắn tên sản phẩm để mình xem giúp nhé.",
                        [_link("Xem sản phẩm", "suits"), _link("Đặt lịch hẹn", "appointment")])

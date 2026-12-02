@@ -142,7 +142,7 @@ def check_rate_limit(request):
 
 def _history(log):
     turns = []
-    for item in (log or [])[-HISTORY_MESSAGES:]:
+    for item in [m for m in (log or []) if m.get("from") in ("khach", "bot")][-HISTORY_MESSAGES:]:
         role = "user" if item.get("from") == "khach" else "model"
         text = mask_personal(str(item.get("text", "")))[:500]
         if text:
@@ -150,7 +150,33 @@ def _history(log):
     return turns
 
 
-def ask(message, log):
+def product_context(product):
+    """Chi tiết sản phẩm khách đang xem, để Gemini hiểu "bộ này", "size nào"... """
+    from pages.product_details import get_details
+    from pages.templatetags.humanize_vnd import vnd
+
+    d = get_details(product)
+    lines = [
+        "SẢN PHẨM KHÁCH ĐANG XEM (khi khách nói \"sản phẩm này\", \"bộ này\", \"cái này\"... là nói sản phẩm này):",
+        f"slug={product.slug} | {product.name} | {product.category.name} | mã {product.code or 'chưa có'}",
+        f"Giá: {vnd(product.price) if product.price else 'liên hệ, tư vấn tại tiệm'} | "
+        f"{'mua online được' if product.can_buy_online else 'đặt tại tiệm'}",
+    ]
+    if d["one_size"]:
+        lines.append("Một kích cỡ." + (f" Tồn kho: {d['stock_total']}." if d["stock_total"] is not None else ""))
+    else:
+        lines.append(f"Size may sẵn: {', '.join(d['sizes'])}. Có thể may đo theo số đo riêng.")
+        if d["stock_rows"]:
+            lines.append("Tồn kho theo size: " + ", ".join(f"{r['size']}: {r['qty']}" for r in d["stock_rows"]))
+        else:
+            lines.append("Tồn kho: chưa cập nhật, nhân viên xác nhận khi đặt.")
+    desc = re.sub(r"\s+", " ", product.description or "").strip()[:1200]
+    if desc:
+        lines.append(f"Mô tả: {desc}")
+    return "\n".join(lines)
+
+
+def ask(message, log, product=None):
     """
     Hỏi Gemini. Trả về dict giống support.chatbot._answer, hoặc None nếu
     chưa cấu hình / lỗi / phản hồi không hợp lệ (khi đó bộ luật trả lời).
@@ -170,7 +196,8 @@ def ask(message, log):
             model=getattr(settings, "GEMINI_CHAT_MODEL", "gemini-flash-latest"),
             contents=contents,
             config=types.GenerateContentConfig(
-                system_instruction=RULES + "\n\n" + context["text"],
+                system_instruction="\n\n".join(
+                    [RULES, context["text"]] + ([product_context(product)] if product is not None else [])),
                 response_mime_type="application/json",
                 response_schema=RESPONSE_SCHEMA,
                 temperature=0.3,

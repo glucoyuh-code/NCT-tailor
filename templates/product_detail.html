@@ -13,7 +13,8 @@
 {% endcomment %}
 
 {% block content %}
-<article class="pdp2" data-pdp data-current-color="{{ product.colors.0.pk }}">
+<article class="pdp2" data-pdp data-current-color="{{ product.colors.0.pk }}"
+         data-product-slug="{{ product.slug }}" data-product-name="{{ product.name }}" data-product-url="{{ product.url }}">
   {# ------------------------------------------------ ảnh #}
   <div class="pdp2__gallery">
     {% for c in product.colors %}
