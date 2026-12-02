@@ -179,7 +179,14 @@ class ProductPagesTests(TestCase):
 
     def test_accessories_ties(self):
         r = self.client.get(reverse("accessories"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 2)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 5)
+        for slug, code in (("ca-vat-tricot-nau", "O90A00PD40I2000"), ("ca-vat-tricot-navy", "O90A00PD40I4000"),
+                           ("ca-vat-tricot-xanh-thep", "O90A00PD40I4800")):
+            t = self.client.get(reverse("accessory_detail", args=[slug]))
+            self.assertContains(t, code)
+            self.assertContains(t, "7 × 150 cm")
+            self.assertEqual(t.content.decode().count("data-swatch="), 3)
+            self.assertNotContains(t, "data-size-guide")
         d = self.client.get(reverse("accessory_detail", args=["ca-vat-lua-xep-ly-xam-hong"]))
         for snippet in ("OY1D00OD4175814", "2.900.000 ₫", "Còn 4 sản phẩm.", "8 × 150 cm", "data-cart",
                         "ca-vat-lua-xep-ly-xanh-ngoc-navy-1.webp", "giữ được nếp ly"):

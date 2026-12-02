@@ -178,6 +178,9 @@ PRICING = {
     # phụ kiện: số lượng còn (không theo size)
     "ca-vat-lua-xep-ly-xam-hong":         (2_900_000, 4),
     "ca-vat-lua-xep-ly-xanh-ngoc-navy":   (2_900_000, 3),
+    "ca-vat-tricot-nau":                  (2_600_000, 3),
+    "ca-vat-tricot-navy":                 (2_600_000, 4),
+    "ca-vat-tricot-xanh-thep":            (2_600_000, 2),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -775,6 +778,43 @@ Thông tin sản phẩm
 * Mã tham chiếu: 813950192
 * Thiết kế: Xếp ly xen kẽ
 * Kích thước: 8 × 150 cm
+Chất liệu: 100% Silk (lụa)
+Xuất xứ: Việt Nam""",
+    },
+
+    "ca-vat-tricot-nau": {
+        "kind": "accessory",
+        "code": "O90A00PD40I2000",
+        "description": """Cà vạt được chế tác từ chất liệu lụa 100% với kỹ thuật dệt kim Tricot truyền thống bằng máy dệt dạng ống, giúp sợi lụa giữ được độ mềm mại vượt trội và màu sắc sống động. Ra đời từ những năm 1950, cà vạt Tricot từng là phụ kiện đặc trưng dành cho số ít người yêu thích phong cách khác biệt. Với thiết kế độc đáo và tính linh hoạt cao, sản phẩm mang đến điểm nhấn mới lạ, giúp hoàn thiện phong cách thời trang thanh lịch và cá tính.
+Thông tin sản phẩm
+* Mã sản phẩm: O90A00PD40I2000
+* Mã tham chiếu: 814127220
+* Thiết kế: Đầu cà vạt nhọn (Pointed Blade)
+* Kích thước: 7 × 150 cm
+Chất liệu: 100% Silk (lụa)
+Xuất xứ: Việt Nam""",
+    },
+    "ca-vat-tricot-navy": {
+        "kind": "accessory",
+        "code": "O90A00PD40I4000",
+        "description": """Cà vạt được chế tác từ chất liệu lụa 100% với kỹ thuật dệt kim Tricot truyền thống bằng máy dệt dạng ống, giúp sợi lụa duy trì độ mềm mại vượt trội và màu sắc sống động. Ra đời từ những năm 1950, cà vạt Tricot từng là phụ kiện mang dấu ấn riêng của những người yêu thích phong cách khác biệt. Với thiết kế độc đáo và tính linh hoạt cao, sản phẩm tạo điểm nhấn mới lạ, góp phần hoàn thiện phong cách thanh lịch và hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: O90A00PD40I4000
+* Mã tham chiếu: 814127221
+* Thiết kế: Đầu cà vạt nhọn (Pointed Blade)
+* Kích thước: 7 × 150 cm
+Chất liệu: 100% Silk (lụa)
+Xuất xứ: Việt Nam""",
+    },
+    "ca-vat-tricot-xanh-thep": {
+        "kind": "accessory",
+        "code": "O90A00PD40I4800",
+        "description": """Cà vạt dệt kim lụa màu xanh thép. Chất liệu dệt kim cổ điển được sản xuất bằng máy dệt ống, giúp sợi tơ tằm giữ được độ mềm mại vượt trội và màu sắc sống động. Cà vạt dệt kim xuất hiện từ những năm 1950 và từng là dấu ấn phong cách riêng của số ít người. Được xem là phụ kiện mang phong cách khác biệt, mẫu cà vạt này mang đến tính linh hoạt trong cách phối đồ cùng nét độc đáo riêng.
+Thông tin sản phẩm
+* Mã sản phẩm: O90A00PD40I4800
+* Mã tham chiếu: 814127222
+* Thiết kế: Đầu cà vạt nhọn (Pointed Blade)
+* Kích thước: 7 × 150 cm
 Chất liệu: 100% Silk (lụa)
 Xuất xứ: Việt Nam""",
     },

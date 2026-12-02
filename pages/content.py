@@ -827,6 +827,58 @@ PRODUCTS["accessories"] = [
             ]},
         ],
     },
+    # Ba cà vạt Tricot cùng dòng (nâu, navy, xanh thép), mỗi sản phẩm có 3 màu
+    {
+        "name": "Cà Vạt Lụa Dệt Kim Tricot Màu Nâu",
+        "slug": "ca-vat-tricot-nau",
+        "colors": [
+            {"name": "Nâu", "hex": "#3a2a20", "group": "Nâu", "images": [
+                ("images/products/ca-vat-tricot-nau-1.webp", "Cà vạt lụa dệt kim Tricot màu nâu, đầu nhọn"),
+                ("images/products/ca-vat-tricot-nau-2.webp", "Cận mặt dệt kim Tricot màu nâu"),
+            ]},
+            {"name": "Xanh navy", "hex": "#1a1f2e", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-tricot-navy-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh navy, đầu nhọn"),
+                ("images/products/ca-vat-tricot-navy-2.webp", "Cận mặt dệt kim Tricot màu xanh navy"),
+            ]},
+            {"name": "Xanh thép", "hex": "#4b5f78", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-tricot-xanh-thep-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh thép, đầu nhọn"),
+            ]},
+        ],
+    },
+    {
+        "name": "Cà Vạt Lụa Dệt Kim Tricot Màu Xanh Navy",
+        "slug": "ca-vat-tricot-navy",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#1a1f2e", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-tricot-navy-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh navy, đầu nhọn"),
+                ("images/products/ca-vat-tricot-navy-2.webp", "Cận mặt dệt kim Tricot màu xanh navy"),
+            ]},
+            {"name": "Nâu", "hex": "#3a2a20", "group": "Nâu", "images": [
+                ("images/products/ca-vat-tricot-nau-1.webp", "Cà vạt lụa dệt kim Tricot màu nâu, đầu nhọn"),
+                ("images/products/ca-vat-tricot-nau-2.webp", "Cận mặt dệt kim Tricot màu nâu"),
+            ]},
+            {"name": "Xanh thép", "hex": "#4b5f78", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-tricot-xanh-thep-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh thép, đầu nhọn"),
+            ]},
+        ],
+    },
+    {
+        "name": "Cà Vạt Lụa Dệt Kim Tricot Màu Xanh Thép (Steel Blue)",
+        "slug": "ca-vat-tricot-xanh-thep",
+        "colors": [
+            {"name": "Xanh thép", "hex": "#4b5f78", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-tricot-xanh-thep-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh thép, đầu nhọn"),
+            ]},
+            {"name": "Nâu", "hex": "#3a2a20", "group": "Nâu", "images": [
+                ("images/products/ca-vat-tricot-nau-1.webp", "Cà vạt lụa dệt kim Tricot màu nâu, đầu nhọn"),
+                ("images/products/ca-vat-tricot-nau-2.webp", "Cận mặt dệt kim Tricot màu nâu"),
+            ]},
+            {"name": "Xanh navy", "hex": "#1a1f2e", "group": "Xanh dương", "images": [
+                ("images/products/ca-vat-tricot-navy-1.webp", "Cà vạt lụa dệt kim Tricot màu xanh navy, đầu nhọn"),
+                ("images/products/ca-vat-tricot-navy-2.webp", "Cận mặt dệt kim Tricot màu xanh navy"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
