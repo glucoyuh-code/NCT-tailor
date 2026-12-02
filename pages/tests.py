@@ -146,6 +146,13 @@ class ProductPagesTests(TestCase):
 
         r = self.client.get(reverse("trousers"))
         self.assertContains(r, "Quần âu")
+        self.assertEqual(r.content.decode().count('class="pcard"'), 2)
+        d = self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-taupe"]))
+        for snippet in ("RPC60NOCA619696", "4.900.000 ₫", "<th scope=\"col\">Dài trong</th>",
+                        'data-label-uk="34"', "quan-au-tigullio-navy-1.webp"):
+            self.assertContains(d, snippet)
+        self.assertNotContains(d, "size-guide-figure.webp")
+        self.assertContains(self.client.get(reverse("trouser_detail", args=["quan-au-tigullio-navy"])), "RPC60NOCA614100")
         with mock.patch.dict(pd.DETAILS, {"x": {"kind": "trousers"}}):
             g = pd.get_details("x")["size_guide"]
         self.assertEqual(g["columns"], ["Eo", "Hông", "Đùi", "Dài trong"])

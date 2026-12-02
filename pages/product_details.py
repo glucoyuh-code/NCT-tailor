@@ -168,6 +168,8 @@ PRICING = {
     "so-mi-chambray-hong-nhat":           (4_200_000, {"39": 1, "40": 2, "41": 1}),
     "so-mi-formal-navy-slim-fit":         (4_200_000, {"39": 1, "40": 1, "41": 1, "42": 1}),
     "so-mi-fil-a-fil-xanh-nhat":          (4_500_000, {"40": 2, "41": 1, "42": 1}),
+    "quan-au-tigullio-taupe":             (4_900_000, {"48": 1, "50": 2, "52": 1}),
+    "quan-au-tigullio-navy":              (4_900_000, {"48": 1, "50": 1, "52": 2}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -587,6 +589,38 @@ Thông tin sản phẩm
 * Độ dài đầu cổ: 8,5 cm
 * Độ rộng cổ: 14,8 cm (đo trên size 50)
 Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+
+    # ---- Quần âu
+    "quan-au-tigullio-taupe": {
+        "kind": "trousers",
+        "code": "RPC60NOCA619696",
+        "description": """Quần âu Tigullio màu taupe được may từ chất liệu len 100% cao cấp, sở hữu phom dáng Regular Fit thoải mái và thanh lịch. Thiết kế gồm hai túi bên, hai túi sau dạng túi viền có khuy cài và đỉa quần. Với kiểu dáng linh hoạt, sản phẩm dễ dàng kết hợp cùng giày Derby, Loafer hoặc sneaker, tạo nên phong cách lịch lãm và hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: RPC60NOCA619696
+* Mã tham chiếu: 814102603
+* Phom dáng: Regular Fit
+* Thiết kế: Hai túi bên, hai túi sau dạng túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 44 cm
+* Rộng ống quần: 20 cm (đo trên size 50)
+Chất liệu: 100% Wool (len)
+Xuất xứ: Việt Nam""",
+    },
+    "quan-au-tigullio-navy": {
+        "kind": "trousers",
+        "code": "RPC60NOCA614100",
+        "description": """Quần âu Tigullio màu xanh navy được may từ chất liệu len 100% cao cấp, sở hữu phom dáng Regular Fit thoải mái và thanh lịch. Thiết kế gồm hai túi bên, hai túi sau dạng túi viền có khuy cài và đỉa quần. Với kiểu dáng linh hoạt, sản phẩm dễ dàng kết hợp cùng giày Derby, Loafer hoặc sneaker, mang đến phong cách lịch lãm và hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: RPC60NOCA614100
+* Mã tham chiếu: 814102455
+* Phom dáng: Regular Fit
+* Thiết kế: Hai túi bên, hai túi sau dạng túi viền có khuy cài
+* Đỉa quần: Có
+* Vòng eo: 44 cm
+* Rộng ống quần: 20 cm (đo trên size 50)
+Chất liệu: 100% Wool (len)
 Xuất xứ: Việt Nam""",
     },
 

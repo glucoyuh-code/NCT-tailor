@@ -684,6 +684,39 @@ PRODUCTS["shirts"] = [
     },
 ]
 
+# Quần âu: kích cỡ theo size châu Âu 44–58 (pages/product_details.py → TROUSER_*)
+# Hai sản phẩm Tigullio cùng dòng (taupe + navy), mỗi sản phẩm có 2 màu
+PRODUCTS["trousers"] = [
+    {
+        "name": "Quần Âu Nam Tigullio Chất Liệu Len Màu Taupe",
+        "slug": "quan-au-tigullio-taupe",
+        "colors": [
+            {"name": "Taupe", "hex": "#8a7563", "group": "Nâu", "images": [
+                ("images/products/quan-au-tigullio-taupe-1.webp", "Quần âu Tigullio màu taupe, mặt trước"),
+                ("images/products/quan-au-tigullio-taupe-2.webp", "Cận cạp và túi quần âu Tigullio màu taupe"),
+            ]},
+            {"name": "Xanh navy", "hex": "#1d2233", "group": "Xanh dương", "images": [
+                ("images/products/quan-au-tigullio-navy-1.webp", "Quần âu Tigullio màu xanh navy, mặt trước"),
+                ("images/products/quan-au-tigullio-navy-2.webp", "Cận cạp và túi quần âu Tigullio màu xanh navy"),
+            ]},
+        ],
+    },
+    {
+        "name": "Quần Âu Nam Tigullio Len Màu Xanh Navy",
+        "slug": "quan-au-tigullio-navy",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#1d2233", "group": "Xanh dương", "images": [
+                ("images/products/quan-au-tigullio-navy-1.webp", "Quần âu Tigullio màu xanh navy, mặt trước"),
+                ("images/products/quan-au-tigullio-navy-2.webp", "Cận cạp và túi quần âu Tigullio màu xanh navy"),
+            ]},
+            {"name": "Taupe", "hex": "#8a7563", "group": "Nâu", "images": [
+                ("images/products/quan-au-tigullio-taupe-1.webp", "Quần âu Tigullio màu taupe, mặt trước"),
+                ("images/products/quan-au-tigullio-taupe-2.webp", "Cận cạp và túi quần âu Tigullio màu taupe"),
+            ]},
+        ],
+    },
+]
+
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
     PRODUCTS.setdefault(_cat, [])  # chưa có sản phẩm: trang danh sách hiện "đang cập nhật"
 
