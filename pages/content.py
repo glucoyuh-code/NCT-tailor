@@ -584,6 +584,35 @@ PRODUCTS["shirts"] = [
             ]},
         ],
     },
+    {
+        "name": "Áo Sơ Mi Nam Evening Lụa Cao Cấp Màu Nâu Đậm",
+        "slug": "so-mi-evening-lua-nau-dam",
+        "colors": [
+            {"name": "Nâu đậm", "hex": "#3a2a22", "group": "Nâu", "images": [
+                ("images/products/so-mi-evening-lua-nau-dam-1.webp", "Áo sơ mi lụa nâu đậm gấp gọn, nẹp che khuy, cổ tay French Cuff"),
+                ("images/products/so-mi-evening-lua-nau-dam-2.webp", "Người mẫu mặc áo sơ mi lụa nâu đậm nhìn từ phía sau"),
+            ]},
+        ],
+    },
+    {
+        "name": "Áo Sơ Mi Nam Evening Cotton Twill Màu Nâu Đậm",
+        "slug": "so-mi-evening-twill-nau-dam",
+        "colors": [
+            {"name": "Nâu đậm", "hex": "#3b2b28", "group": "Nâu", "images": [
+                ("images/products/so-mi-evening-twill-nau-dam-1.webp", "Áo sơ mi cotton twill nâu đậm gấp gọn, nẹp che khuy"),
+                ("images/products/so-mi-evening-twill-nau-dam-2.webp", "Cận chất vải cotton twill nâu đậm"),
+            ]},
+        ],
+    },
+    {
+        "name": "Áo Sơ Mi Nam Formal Essential Cotton Màu Xanh Da Trời Tay French Cuff",
+        "slug": "so-mi-formal-xanh-da-troi-french-cuff",
+        "colors": [
+            {"name": "Xanh da trời", "hex": "#c9d8f0", "group": "Xanh dương", "images": [
+                ("images/products/so-mi-formal-xanh-da-troi-french-cuff-1.webp", "Áo sơ mi xanh da trời gấp gọn, cổ nhọn, cổ tay French Cuff"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

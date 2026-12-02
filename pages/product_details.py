@@ -130,6 +130,9 @@ PRICING = {
     "suit-brunico-navy-windowpane-210":   (19_900_000, {"48": 1, "50": 1, "52": 1}),
     "so-mi-evening-trang-french-cuff":    (3_900_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
     "so-mi-evening-den-french-cuff":      (3_900_000, {"39": 1, "40": 1, "41": 2}),
+    "so-mi-evening-lua-nau-dam":          (6_900_000, {"39": 1, "40": 1, "41": 1}),
+    "so-mi-evening-twill-nau-dam":        (4_200_000, {"40": 2, "41": 1, "42": 1}),
+    "so-mi-formal-xanh-da-troi-french-cuff": (3_900_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -418,6 +421,53 @@ Chất liệu: 100% Cotton
 Xuất xứ: Việt Nam""",
     },
 
+    "so-mi-evening-lua-nau-dam": {
+        "kind": "shirt",
+        "care": "silk",
+        "code": "RCX00LOE41B2500",
+        "description": """Áo sơ mi evening màu nâu đậm được chế tác từ chất liệu lụa 100% cao cấp, thiết kế nẹp che khuy phía trước cùng cổ tay French Cuff sử dụng khuy măng sét. Phom dáng Regular Fit mang đến cảm giác mềm mại, thoáng mát và nhẹ nhàng trên da.
+Thông tin sản phẩm
+* Mã sản phẩm: RCX00LOE41B2500
+* Mã tham chiếu: 814332411
+* Phom dáng: Regular Fit
+* Thiết kế: Nẹp áo phía trước che khuy
+* Cổ tay: Thiết kế dành cho khuy măng sét
+* Chiều cao cổ áo: 3,4 cm
+* Độ dài đầu cổ: 7,7 cm
+* Độ rộng cổ: 13,2 cm (đo trên size 50)
+Chất liệu: 100% Silk (lụa)
+Xuất xứ: Việt Nam""",
+    },
+    "so-mi-evening-twill-nau-dam": {
+        "kind": "shirt",
+        "code": "RCX00LOD0012500",
+        "description": """Áo sơ mi evening màu nâu đậm được may từ chất liệu cotton twill cao cấp, thiết kế nẹp che khuy phía trước với hàng khuy xà cừ ẩn và cổ tay French Cuff. Phom dáng Regular Fit mang đến cảm giác mềm mại, thoáng mát và nhẹ nhàng khi mặc.
+Thông tin sản phẩm
+* Mã sản phẩm: RCX00LOD0012500
+* Mã tham chiếu: 813985705
+* Phom dáng: Regular Fit
+* Thiết kế: Nẹp áo phía trước che khuy, khuy xà cừ ẩn
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+    "so-mi-formal-xanh-da-troi-french-cuff": {
+        "kind": "shirt",
+        "code": "RCL8JYPZ0244900",
+        "description": """Áo sơ mi formal Essential màu xanh da trời được may từ chất liệu cotton poplin cao cấp, thiết kế cổ nhọn (Point Collar) kết hợp cổ tay French Cuff. Phom dáng Regular Fit mang đến cảm giác mềm mại, thoáng mát và nhẹ nhàng trên da, phù hợp với phong cách thanh lịch và chỉn chu.
+Thông tin sản phẩm
+* Mã sản phẩm: RCL8JYPZ0244900
+* Mã tham chiếu: 809066728
+* Phom dáng: Regular Fit
+* Kiểu cổ: Cổ nhọn (Point Collar)
+* Kiểu cổ tay: Cổ tay bo tròn (Rounded Cuffs)
+* Đường may viền: 3 mm
+* Chiều cao cổ áo: 4 cm
+* Độ dài đầu cổ: 8 cm
+* Độ rộng cổ: 12,5 cm (đo trên size 50)
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -637,6 +687,19 @@ def format_price(value):
     return f"{int(value):,}".replace(",", ".") + " ₫"
 
 
+SILK_CARE = {
+    "intro": "Lụa là chất liệu mỏng và nhạy cảm; để áo giữ được độ bóng và mềm, quý khách vui lòng lưu ý:",
+    "items": [
+        "Ưu tiên giặt khô chuyên dụng.",
+        "Không giặt máy, không vắt xoắn.",
+        "Không sử dụng chất tẩy trắng.",
+        "Không sấy bằng máy; phơi bằng móc trong bóng râm.",
+        "Ủi mặt trái ở nhiệt độ thấp (tối đa 110°C), đặt một lớp vải mỏng giữa bàn ủi và áo.",
+        "Tránh tiếp xúc trực tiếp với nước hoa và chất khử mùi.",
+    ],
+}
+
+
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
     shirt = data.get("kind") == "shirt"
@@ -654,7 +717,7 @@ def get_details(slug):
             if data.get("stock") else None
         ),
         "description": parse_description(data.get("description", "")),
-        "care": SHIRT_CARE if shirt else CARE_GUIDE,
+        "care": SILK_CARE if data.get("care") == "silk" else (SHIRT_CARE if shirt else CARE_GUIDE),
         "price_vnd": data.get("price"),
         "size_guide": {
             "systems": [(code, name) for code, name, _ in (SHIRT_SYSTEMS if shirt else SIZE_SYSTEMS)],
