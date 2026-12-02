@@ -511,6 +511,26 @@ PRODUCTS["weddings"] = [
             ]},
         ],
     },
+    {
+        "name": "Tuxedo Policleto màu xanh midnight blue bằng len Super 160's",
+        "slug": "tuxedo-policleto-midnight",
+        "colors": [
+            {"name": "Xanh midnight", "hex": "#1c2030", "group": "Xanh dương", "images": [
+                ("images/products/tuxedo-policleto-midnight-1.webp", "Tuxedo Policleto xanh midnight, ve nhọn phủ satin đen"),
+                ("images/products/tuxedo-policleto-midnight-2.webp", "Quần tuxedo xanh midnight nhìn từ phía sau, dải satin dọc ống"),
+            ]},
+        ],
+    },
+    {
+        "name": "Suit ba mảnh Brunico màu xanh navy họa tiết Windowpane",
+        "slug": "suit-ba-manh-brunico-navy-windowpane",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#262b38", "group": "Xanh dương", "images": [
+                ("images/products/suit-ba-manh-brunico-navy-windowpane-1.webp", "Suit ba mảnh xanh navy kẻ Windowpane, áo vest và gile"),
+                ("images/products/suit-ba-manh-brunico-navy-windowpane-2.webp", "Quần suit xanh navy Windowpane nhìn từ phía sau"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

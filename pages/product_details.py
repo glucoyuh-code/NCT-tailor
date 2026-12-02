@@ -79,6 +79,8 @@ PRICING = {
     "blazer-virgilio-bordeaux-nhung":     (13_900_000, {"48": 1, "50": 1, "52": 1}),
     "tuxedo-den-barathea-ve-sam":         (18_500_000, {"48": 1, "50": 2, "52": 1}),
     "tuxedo-policleto-den":               (17_500_000, {"46": 1, "48": 1, "50": 2, "52": 1}),
+    "tuxedo-policleto-midnight":          (17_500_000, {"48": 1, "50": 2, "52": 1}),
+    "suit-ba-manh-brunico-navy-windowpane": (16_500_000, {"48": 1, "50": 1, "52": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -225,6 +227,38 @@ Thông tin sản phẩm
 * Phần cạp quần có lớp lót tăng sự thoải mái
 * Chiều dài áo: 76 cm, đo trên size 50
 Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+
+    "tuxedo-policleto-midnight": {
+        "code": "RT030LO5E0K0000",
+        "description": """Bộ tuxedo Policleto màu xanh midnight blue bằng len Super 160's, thuộc bộ sưu tập Brioni Essential Wardrobe, mang phong cách trang phục dạ tiệc cổ điển và thanh lịch. Áo khoác thiết kế một hàng hai khuy, nổi bật với ve áo nhọn phủ satin sang trọng. Quần đi kèm có phom dáng regular fit, được thiết kế với dải satin chạy dọc hai bên ống quần và lớp lót bên trong phần cạp, mang lại sự thoải mái khi mặc. Sắc xanh midnight blue trầm sâu kết hợp cùng những chi tiết satin tinh tế tạo nên vẻ lịch lãm, sang trọng cho những dịp trang trọng.
+Mã sản phẩm: RT030LO5E0K0000
+Mã tham chiếu: 810254824
+Thông tin sản phẩm
+* Phom dáng Regular fit
+* Áo khoác một hàng hai khuy (Single-breasted, two-button)
+* Ve áo nhọn phủ satin (Satin peak lapels)
+* Quần có dải satin chạy dọc hai bên ống
+* Lót toàn bộ bên trong
+* Phần cạp quần có lớp lót tăng sự thoải mái
+* Chiều dài áo: 76 cm, đo trên size 50
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+    # Chưa có mô tả/mã từ cửa hàng: mô tả ngắn dựa trên ảnh, cần thay khi có thông tin chính thức
+    "suit-ba-manh-brunico-navy-windowpane": {
+        "description": """Bộ suit ba mảnh Brunico màu xanh navy họa tiết Windowpane, gồm áo khoác, áo gile và quần cùng chất vải. Họa tiết kẻ ô Windowpane chìm trên nền navy sẫm mang lại vẻ lịch lãm, chỉn chu cho tiệc cưới và những dịp trang trọng.
+Áo khoác (Jacket)
+* Ve áo notch lapel (ve chữ V)
+* Một hàng hai khuy
+* 1 túi ngực
+* 2 túi ngoài có nắp
+Áo gile (Waistcoat)
+* Cổ chữ V, cài khuy
+Quần (Trousers)
+* Đai luồn thắt lưng
+* 2 túi sau viền có nút cài
 Xuất xứ: Việt Nam""",
     },
 
