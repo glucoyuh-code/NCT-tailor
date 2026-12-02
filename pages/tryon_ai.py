@@ -1,7 +1,7 @@
 """
 Thử đồ ảo bằng AI (Gemini) — bản MVP.
 
-Luồng: trang chi tiết suit → popup → khách tải ảnh toàn thân + đồng ý →
+Luồng: trang chi tiết sản phẩm (mọi danh mục) → popup → khách tải ảnh toàn thân + đồng ý →
 máy chủ kiểm tra ảnh, lấy ảnh sản phẩm từ database (catalog.ProductImage),
 gửi cả hai ảnh + prompt cho Gemini → lưu tạm ảnh kết quả → trả đường dẫn.
 
@@ -36,15 +36,57 @@ ALLOWED_PIL_FORMATS = {"JPEG", "PNG"}
 MIN_SIDE = 256          # ảnh nhỏ hơn thì AI không đủ chi tiết
 SEND_MAX_SIDE = 2048    # thu nhỏ trước khi gửi để nhanh và rẻ hơn
 SESSION_KEY = "tryon_results"
-# Danh mục sản phẩm (slug) có nút thử đồ ảo AI.
-CATEGORIES = {"suits"}
+
+# Cách thay đồ theo danh mục (slug). Danh mục mới không có trong bảng → dùng "default".
+GARMENTS = {
+    "suits": {
+        "noun": "suit",
+        "replace": "Replace the jacket, trousers and top the person is wearing with the suit from IMAGE 2. "
+                   "If the product shows a shirt and tie, include a matching shirt and tie.",
+    },
+    "weddings": {
+        "noun": "wedding suit",
+        "replace": "Replace the jacket, trousers and top the person is wearing with the wedding suit from IMAGE 2, "
+                   "including any waistcoat, shirt, tie or bow tie shown in the product.",
+    },
+    "shirts": {
+        "noun": "shirt",
+        "replace": "Replace only the shirt or top the person is wearing with the shirt from IMAGE 2. "
+                   "Keep the trousers, jacket (if any) and everything else unchanged. "
+                   "Reproduce the collar, cuffs, placket and buttons faithfully.",
+    },
+    "vests": {
+        "noun": "waistcoat (vest)",
+        "replace": "Dress the person in the waistcoat from IMAGE 2, worn over a shirt. If the person is wearing a "
+                   "jacket or coat, remove it so the waistcoat is visible. Keep the trousers unchanged. "
+                   "Reproduce the neckline, buttons and pockets faithfully.",
+    },
+    "trousers": {
+        "noun": "trousers",
+        "replace": "Replace only the trousers, jeans, shorts or skirt the person is wearing with the trousers from "
+                   "IMAGE 2. Keep the top and everything else unchanged. Reproduce the waistband, pleats, "
+                   "crease and hem length faithfully.",
+    },
+    "accessories": {
+        "noun": "accessory",
+        "replace": "Add the accessory from IMAGE 2 (for example a tie, bow tie, pocket square, belt or cufflinks) "
+                   "to the person, placed where it is normally worn. Keep all existing clothing unchanged, except "
+                   "what must be adjusted for the accessory to be worn naturally (for example a buttoned collar "
+                   "for a tie).",
+    },
+    "default": {
+        "noun": "garment",
+        "replace": "Replace the matching piece of clothing the person is wearing with the garment from IMAGE 2, "
+                   "and keep every other piece of clothing unchanged.",
+    },
+}
 
 PROMPT = """You are a professional fashion photo editor for NCT Tailor, a bespoke tailoring house.
 
 IMAGE 1 is a full-body photo of a real customer.
-IMAGE 2 is a product photo of an NCT Tailor suit ("{product_name}"{color_note}).
+IMAGE 2 is a product photo of an NCT Tailor {noun} ("{product_name}"{color_note}).
 
-Task: edit IMAGE 1 so the customer is wearing the suit from IMAGE 2.
+Task: edit IMAGE 1 so the customer is wearing the {noun} from IMAGE 2.
 
 Keep unchanged from IMAGE 1, as closely as possible:
 - The face and every identifying feature (face shape, skin tone, hair, expression, glasses or beard if present).
@@ -53,11 +95,12 @@ Keep unchanged from IMAGE 1, as closely as possible:
 - Camera angle, framing, crop, lighting direction and image quality.
 - The background and every object in it.
 
-Replace only the clothing currently worn on the upper and lower body with the suit from IMAGE 2:
-- Reproduce the suit faithfully: exact colour and pattern, fabric texture and sheen, lapel style and width,
-  number and placement of buttons, pockets, and overall silhouette.
-- Jacket and trousers must fit this customer's body naturally, with realistic drape, folds and shadows that match
-  the lighting of IMAGE 1. If the product shows a shirt and tie, include a matching shirt and tie.
+What to change:
+- {replace}
+- Reproduce the product faithfully: exact colour and pattern, fabric texture and sheen, cut and silhouette,
+  lapels, collar, buttons, pockets and other details visible in IMAGE 2.
+- It must fit this customer's body naturally, with realistic drape, folds and shadows that match
+  the lighting of IMAGE 1.
 - Keep the customer's shoes unless they are hidden.
 
 The result must be a single photorealistic photograph. Do not add any logo, watermark, text, label or border.
@@ -207,9 +250,13 @@ def product_image(product, color_id=None):
 
 # ------------------------------------------------------------ gọi Gemini
 
-def build_prompt(product_name, color_name):
+def build_prompt(product_name, color_name, category=""):
+    garment = GARMENTS.get(category, GARMENTS["default"])
     color_note = f", colour: {color_name}" if color_name else ""
-    return PROMPT.format(product_name=product_name, color_note=color_note)
+    return PROMPT.format(
+        noun=garment["noun"], replace=garment["replace"],
+        product_name=product_name, color_note=color_note,
+    )
 
 
 def generate(person_jpeg, garment_jpeg, prompt):

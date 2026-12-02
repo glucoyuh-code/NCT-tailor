@@ -54,12 +54,10 @@
         <a class="btn {% if product.can_buy %}btn--line{% else %}btn--solid{% endif %}" href="{% url 'appointment' %}">Đặt lịch may đo</a>
         {% if tryon_ai %}
           <button type="button" class="btn btn--line" data-tryon-open aria-haspopup="dialog">Thử đồ ảo</button>
-        {% elif product.tryon %}
-          <a class="btn btn--line" href="{{ product.tryon_url }}">Thử đồ ảo (demo)</a>
         {% endif %}
       </div>
       {% if tryon_ai %}
-        <p class="pdp__note">Thử đồ ảo bằng AI: tải ảnh toàn thân để xem bạn mặc bộ suit này. Kết quả chỉ mang tính tham khảo.</p>
+        <p class="pdp__note">Thử đồ ảo bằng AI: tải ảnh toàn thân để xem bạn mặc sản phẩm này. Kết quả chỉ mang tính tham khảo.</p>
       {% endif %}
 
       <ul class="pdp__facts" role="list">

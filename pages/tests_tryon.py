@@ -35,7 +35,7 @@ TMP = tempfile.mkdtemp(prefix="tryon-test-")
 class TryOnTests(TestCase):
     def setUp(self):
         cache.clear()
-        self.url = reverse("suit_tryon_generate", args=[SLUG])
+        self.url = reverse("product_tryon_generate", args=["suits", SLUG])
 
     @classmethod
     def tearDownClass(cls):
@@ -118,8 +118,33 @@ class TryOnTests(TestCase):
             tryon_ai.product_image(product)
         self.assertEqual(ctx.exception.code, "no_product_image")
 
+    def test_every_category_has_tryon(self):
+        """Sản phẩm danh mục khác (sơ mi) cũng có nút, endpoint và prompt riêng."""
+        from catalog.models import Category, Product, ProductImage
+
+        shirt = Product.objects.create(category=Category.objects.get(slug="shirts"), name="Sơ mi Oxford")
+        ProductImage.objects.create(product=shirt, alt="Sơ mi", static_path="images/products/suit-navy-ke-o-chim-1.webp")
+        html = self.client.get(shirt.get_absolute_url()).content.decode()
+        self.assertIn("data-tryon-open", html)
+        self.assertIn(reverse("product_tryon_generate", args=["shirts", shirt.slug]), html)
+        self.assertRedirects(self.client.get(f"/products/shirts/{shirt.slug}/thu-do-ao/"),
+                             shirt.get_absolute_url() + "#thu-do-ao", fetch_redirect_response=False)
+        with mock.patch.object(tryon_ai, "generate", return_value=(png_bytes(), "image/png")) as gen:
+            r = self.client.post(reverse("product_tryon_generate", args=["shirts", shirt.slug]),
+                                 {"consent": "yes", "photo": upload()})
+        self.assertEqual(r.status_code, 200, r.content)
+        prompt = gen.call_args.args[2]
+        self.assertIn("NCT Tailor shirt", prompt)
+        self.assertIn("Replace only the shirt", prompt)
+
+    def test_prompt_per_category(self):
+        self.assertIn("Replace only the trousers", tryon_ai.build_prompt("Q", "", "trousers"))
+        self.assertIn("Add the accessory", tryon_ai.build_prompt("Cà vạt", "Đỏ", "accessories"))
+        self.assertIn("colour: Đỏ", tryon_ai.build_prompt("Cà vạt", "Đỏ", "accessories"))
+        self.assertIn("NCT Tailor garment", tryon_ai.build_prompt("X", "", "danh-muc-moi"))
+
     def test_unknown_product_404(self):
-        r = self.client.post(reverse("suit_tryon_generate", args=["khong-co"]), {"consent": "yes"})
+        r = self.client.post(reverse("product_tryon_generate", args=["suits", "khong-co"]), {"consent": "yes"})
         self.assertEqual(r.status_code, 404)
 
     # --- thành công, xem, tải, xóa

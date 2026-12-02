@@ -102,12 +102,11 @@ urlpatterns = [
         name="suit_tryon",
     ),
 
-    # Thử đồ ảo AI (popup trên trang chi tiết suit)
+    # Thử đồ ảo AI (popup trên trang chi tiết mọi sản phẩm)
     path(
-        "suits/<slug:slug>/thu-do-ao/tao-anh/",
+        "products/<slug:category>/<slug:slug>/thu-do-ao/tao-anh/",
         views.tryon_generate,
-        {"category": "suits"},
-        name="suit_tryon_generate",
+        name="product_tryon_generate",
     ),
 
     path(

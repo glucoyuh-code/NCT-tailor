@@ -5,7 +5,7 @@
   Ảnh trang phục luôn là ảnh sản phẩm phía máy chủ; khách chỉ gửi ảnh của mình.
 {% endcomment %}
 <dialog class="tai" id="thu-do-ao" data-tryon
-        data-endpoint="{% url 'suit_tryon_generate' product.slug %}"
+        data-endpoint="{% url 'product_tryon_generate' product.category.slug product.slug %}"
         data-max-mb="{{ tryon_max_mb }}"
         aria-labelledby="tai-title">
   <form method="dialog" class="tai__close-form">
@@ -37,7 +37,7 @@
       </div>
 
       <div class="tai__garment">
-        <span class="tai__label">Bộ suit sẽ thử</span>
+        <span class="tai__label">Sản phẩm sẽ thử</span>
         {% for c in product.colors %}{% if c.images %}
           <img src="{{ c.images.0.src }}" alt="{{ c.images.0.alt }}" data-garment="{{ c.pk|default:'' }}" data-garment-label="{{ c.name }}"{% if not forloop.first %} hidden{% endif %}>
         {% endif %}{% endfor %}
@@ -66,7 +66,7 @@
   <!-- BƯỚC 2: ĐANG XỬ LÝ -->
   <div class="tai__panel tai__loading" data-step="loading" hidden aria-live="polite">
     <span class="tai__spinner" aria-hidden="true"></span>
-    <p class="tai__loadingtitle">Đang may bộ suit lên ảnh của bạn…</p>
+    <p class="tai__loadingtitle">Đang mặc thử sản phẩm lên ảnh của bạn…</p>
     <p class="tai__loadingsub" data-loading-sub>Thường mất 15–60 giây. Vui lòng không đóng cửa sổ.</p>
   </div>
 
@@ -82,7 +82,7 @@
         <figcaption>Sau · AI</figcaption>
       </figure>
     </div>
-    <p class="tai__disclaimer">Ảnh do AI tạo, chỉ mang tính tham khảo. Khuôn mặt, vóc dáng và độ vừa của bộ suit có thể khác thực tế —
+    <p class="tai__disclaimer">Ảnh do AI tạo, chỉ mang tính tham khảo. Khuôn mặt, vóc dáng và độ vừa của trang phục có thể khác thực tế —
       hãy đến tiệm để thử và lấy số đo chính xác. Ảnh kết quả tự xóa sau <span data-expires>{{ tryon_ttl_minutes }}</span> phút.</p>
     <div class="tai__actions">
       <a class="btn btn--solid" data-download download>Tải ảnh về</a>

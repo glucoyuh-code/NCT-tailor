@@ -163,11 +163,12 @@ PAGES = {
     "virtual-try-on": {
         "kicker": "Digital",
         "title": "Thử đồ ảo",
-        "lead": "Bản demo: tải và cắt ảnh của bạn, rồi xem cặp ảnh minh họa trước/sau chuẩn bị sẵn cho 3 mẫu suit.",
+        "lead": "Tải một ảnh toàn thân để xem bạn mặc sản phẩm của NCT Tailor, do AI tạo trong khoảng một phút.",
         "photo": ("page-try-on", "A suit shown on a phone screen", "draft-measure", "virtual try-on interface, 4:5"),
         "paragraphs": [
-            "Thử đồ bằng AI đang được phát triển. Bản demo hiện có cho 3 mẫu suit: Suit hai hàng khuy nâu sọc, Suit đỏ rượu dệt xương cá và Suit navy kẻ ô chìm. Vào trang sản phẩm và chọn \"Thử đồ ảo (demo)\".",
-            "Kết quả trong bản demo là ảnh minh họa chuẩn bị sẵn, không được tạo từ ảnh của bạn. Ảnh bạn tải lên chỉ nằm trên trình duyệt.",
+            "Vào trang của bất kỳ sản phẩm nào và bấm \"Thử đồ ảo\". Bạn tải ảnh toàn thân, đồng ý cho phép xử lý, và AI (Google Gemini) sẽ mặc sản phẩm lên ảnh của bạn theo đúng màu và kiểu dáng.",
+            "Ảnh bạn tải lên không được lưu lại. Ảnh kết quả chỉ lưu tạm và tự xóa sau 30 phút; bạn có thể tải về hoặc xóa ngay.",
+            "Kết quả do AI tạo chỉ mang tính tham khảo: khuôn mặt, vóc dáng và độ vừa có thể khác thực tế. Để có bộ đồ vừa vặn, hãy đặt lịch đến tiệm lấy số đo.",
         ],
         "points": [],
     },
@@ -307,10 +308,9 @@ def _product_card(product):
         "price": product.price,
         "can_buy": product.can_buy_online,
         "description": product.description,
-        "category": {"name": product.category.name, "url": product.category.get_absolute_url()},
+        "category": {"name": product.category.name, "slug": product.category.slug,
+                     "url": product.category.get_absolute_url()},
         "colors": groups,
-        "tryon": {"before": product.tryon_before, "after": product.tryon_after} if product.has_tryon else None,
-        "tryon_url": product.get_tryon_url() if product.has_tryon else "",
     }
 
 
@@ -348,8 +348,8 @@ def product_detail(request, category, slug):
     """Trang chi tiết sản phẩm: ảnh, màu, giá, nút đặt lịch / thêm vào giỏ, thử đồ ảo."""
     return render(request, "product_detail.html", {
         "product": _product_card(_published_product(category, slug)),
-        # Thử đồ ảo AI (popup): có cho mọi sản phẩm thuộc danh mục cho phép.
-        "tryon_ai": category in tryon_ai.CATEGORIES,
+        # Thử đồ ảo AI (popup): có trên mọi trang sản phẩm.
+        "tryon_ai": True,
         "tryon_max_mb": tryon_ai.max_upload_bytes() // (1024 * 1024),
         "tryon_ttl_minutes": tryon_ai.ttl_seconds() // 60,
     })
@@ -357,18 +357,10 @@ def product_detail(request, category, slug):
 
 def tryon(request, category, slug):
     """
-    Thử đồ ảo.
-    - Danh mục có thử đồ AI (suits): không còn trang riêng — chuyển về trang
-      chi tiết sản phẩm và tự mở popup (#thu-do-ao).
-    - Danh mục khác: giữ bản demo cũ (cặp ảnh minh họa chuẩn bị sẵn).
+    Địa chỉ cũ của trang thử đồ riêng (bản demo đã gỡ). Thử đồ ảo giờ là popup
+    trên trang chi tiết sản phẩm: chuyển về đó và tự mở popup (#thu-do-ao).
     """
-    obj = _published_product(category, slug)
-    if category in tryon_ai.CATEGORIES:
-        return redirect(obj.get_absolute_url() + "#thu-do-ao")
-    product = _product_card(obj)
-    if not product["tryon"]:
-        raise Http404("Sản phẩm này chưa có thử đồ ảo")
-    return render(request, "tryon.html", {"product": product})
+    return redirect(_published_product(category, slug).get_absolute_url() + "#thu-do-ao")
 
 
 # ------------------------------------------------ Thử đồ ảo bằng AI (Gemini)
@@ -383,8 +375,6 @@ def tryon_generate(request, category, slug):
     Nhận ảnh toàn thân của khách, ghép với ảnh sản phẩm trong database và gửi
     cho Gemini. Trả JSON: {ok, result_url, download_url, delete_url, expires_minutes}.
     """
-    if category not in tryon_ai.CATEGORIES:
-        raise Http404("Sản phẩm này chưa có thử đồ ảo")
     product = _published_product(category, slug)
 
     tryon_ai.cleanup_expired()
@@ -396,7 +386,7 @@ def tryon_generate(request, category, slug):
         person = tryon_ai.validate_person_image(request.FILES.get("photo"))
         garment, color_name = tryon_ai.product_image(product, request.POST.get("color"))
         tryon_ai.check_rate_limit(request)
-        prompt = tryon_ai.build_prompt(product.name, color_name)
+        prompt = tryon_ai.build_prompt(product.name, color_name, category)
         image_bytes, _mime = tryon_ai.generate(person, garment, prompt)
         result_id = tryon_ai.save_result(request, image_bytes)
     except tryon_ai.TryOnError as err:
