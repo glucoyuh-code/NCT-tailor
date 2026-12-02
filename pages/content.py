@@ -1005,6 +1005,26 @@ PRODUCTS["accessories"] = [
             ]},
         ],
     },
+    {
+        "name": "Kính Mát Nam Gọng Titan Hai Cầu",
+        "slug": "kinh-mat-titan-hai-cau-vuong",
+        "colors": [
+            {"name": "Bạc, tròng đen", "hex": "#c9c9cc", "group": "Xám", "images": [
+                ("images/products/kinh-mat-titan-hai-cau-vuong-1.webp", "Kính mát dáng vuông gọng titan bạc hai cầu, tròng đen, nhìn chính diện"),
+                ("images/products/kinh-mat-titan-hai-cau-vuong-2.webp", "Kính mát gọng titan bạc nhìn nghiêng"),
+            ]},
+        ],
+    },
+    {
+        "name": "Kính Mát Nam Gọng Titan Hai Cầu Phối Màu Vàng Và Xám Đậm",
+        "slug": "kinh-mat-titan-phi-cong-vang",
+        "colors": [
+            {"name": "Vàng, tròng xám đậm", "hex": "#d8c58f", "group": "Nâu", "images": [
+                ("images/products/kinh-mat-titan-phi-cong-vang-1.webp", "Kính mát dáng phi công gọng titan vàng, tròng xám đậm, nhìn chính diện"),
+                ("images/products/kinh-mat-titan-phi-cong-vang-2.webp", "Kính mát phi công gọng titan vàng nhìn nghiêng"),
+            ]},
+        ],
+    },
 ]
 
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):

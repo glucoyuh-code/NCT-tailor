@@ -189,6 +189,8 @@ PRICING = {
     "that-lung-nubuck-duc-lo-be":         (3_200_000, 3),
     "that-lung-nubuck-duc-lo-midnight":   (3_200_000, 3),
     "that-lung-nubuck-duc-lo-nau":        (3_200_000, 2),
+    "kinh-mat-titan-hai-cau-vuong":       (9_800_000, 2),
+    "kinh-mat-titan-phi-cong-vang":       (9_800_000, 2),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -948,6 +950,34 @@ Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },
 
+    "kinh-mat-titan-hai-cau-vuong": {
+        "kind": "accessory",
+        "care": "glasses",
+        "code": "ODE400P3ZAF8111",
+        "description": """Kính mát nam dáng vuông gọng titan hai cầu, sản xuất tại Nhật Bản. Thiết kế khung titan nguyên bản với tròng kính màu đen, kết hợp logo Brioni trên tròng kính và càng kính. Kiểu dáng nhẹ, mang phong cách hiện đại.
+Thông tin sản phẩm
+* Mã sản phẩm: ODE400P3ZAF8111
+* Mã tham chiếu: 809646986
+* Chi tiết: Logo Brioni trên tròng kính và càng kính
+Thành phần: 100% sợi tổng hợp khác
+Xuất xứ: Nhật Bản""",
+    },
+    "kinh-mat-titan-phi-cong-vang": {
+        "kind": "accessory",
+        "care": "glasses",
+        "code": "702445I3B008012",
+        "description": """Kính mát nam dáng phi công gọng titan màu vàng, tròng kính xám đậm. Thiết kế khung bát giác với cầu kính đôi, điểm nhấn họa tiết sọc đặc trưng của thương hiệu trên viền và cầu kính. Logo Brioni được khắc tinh tế trên càng kính.
+Thông tin sản phẩm
+* Mã sản phẩm: 702445I3B008012
+* Mã tham chiếu: 810569987
+* Chất liệu tròng kính: Nylon
+* Khung kính: 100% titan
+* Chi tiết: Logo chữ B ở đuôi càng kính, logo Brioni khắc trên càng kính
+* Kiểu dáng: Gọng bát giác
+* Tương thích với tròng kính cận
+* Kích thước: 56""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -1216,6 +1246,17 @@ LEATHER_CARE = {
 }
 
 
+GLASSES_CARE = {
+    "intro": "Để kính mát luôn bền đẹp, quý khách vui lòng lưu ý:",
+    "items": [
+        "Lau bằng khăn ẩm và xà phòng dịu nhẹ. Không sử dụng dung môi.",
+        "Dùng khăn chuyên dụng mềm để lau tròng kính, tránh làm trầy xước.",
+        "Cất kính trong hộp khi không sử dụng.",
+        "Không để kính ở nơi nhiệt độ cao, ví dụ trong xe hơi dưới trời nắng.",
+    ],
+}
+
+
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
     shirt = data.get("kind") == "shirt"
@@ -1231,7 +1272,7 @@ def get_details(slug):
             "stock_rows": None,
             "stock_total": qty,
             "description": parse_description(data.get("description", "")),
-            "care": {"pocket": POCKET_CARE, "leather": LEATHER_CARE}.get(data.get("care"), TIE_CARE),
+            "care": {"pocket": POCKET_CARE, "leather": LEATHER_CARE, "glasses": GLASSES_CARE}.get(data.get("care"), TIE_CARE),
             "size_guide": None,
         }
     if shirt:

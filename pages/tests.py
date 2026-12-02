@@ -185,7 +185,11 @@ class ProductPagesTests(TestCase):
 
     def test_accessories_ties(self):
         r = self.client.get(reverse("accessories"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 12)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 14)
+        for slug, code in (("kinh-mat-titan-hai-cau-vuong", "ODE400P3ZAF8111"), ("kinh-mat-titan-phi-cong-vang", "702445I3B008012")):
+            g = self.client.get(reverse("accessory_detail", args=[slug]))
+            self.assertContains(g, code)
+            self.assertContains(g, "Không sử dụng dung môi.")
         for slug, code in (("that-lung-nubuck-duc-lo-be", "OBLS0LPD7319600"), ("that-lung-nubuck-duc-lo-midnight", "OBLS0LPD7314000"),
                            ("that-lung-nubuck-duc-lo-nau", "OBLS0LPD7312000")):
             b3 = self.client.get(reverse("accessory_detail", args=[slug]))
