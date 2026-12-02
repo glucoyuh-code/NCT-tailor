@@ -88,7 +88,7 @@
         {% if forloop.counter == 8 and poster %}
           {# Ảnh poster chiếm 2 ô, chen sau 2 hàng sản phẩm (JS đặt lại vị trí theo số cột) #}
           <li class="pposter" data-poster aria-hidden="true">
-            <img src="{% static poster %}" alt="" loading="lazy" decoding="async">
+            <img src="{% static poster %}" alt="" loading="lazy" decoding="async" style="object-position: {{ poster_pos }}">
           </li>
         {% endif %}
       {% empty %}

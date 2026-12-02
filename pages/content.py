@@ -1018,22 +1018,22 @@ for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
 CATEGORIES = {
     "suits": {"title": "Suit", "detail": "suit_detail",
               "hero": "images/photography/story-wide-atelier.webp",
-              "poster": "images/photography/service-rental-couple.webp"},
+              "poster": "images/photography/poster-suits.webp"},
     "weddings": {"title": "Vest cưới", "detail": "wedding_detail",
                  "hero": "images/photography/service-group-tweed.webp",
-                 "poster": "images/photography/service-rental-shawl-tuxedo.webp"},
+                 "poster": "images/photography/poster-weddings.webp"},
     "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail",
                "hero": "images/photography/story-wide-cloth.webp",
-               "poster": "images/photography/collection-open-collar.webp"},
+               "poster": "images/photography/poster-shirts.webp", "poster_pos": "center 15%"},
     "vests": {"title": "Áo gile", "detail": "vest_detail",
               "hero": "images/photography/story-wide-pattern.webp",
               "poster": "images/photography/service-group-sand.webp"},
     "trousers": {"title": "Quần âu", "detail": "trouser_detail",
                  "hero": "images/photography/story-wide-cutting.webp",
-                 "poster": "images/photography/service-group-sofa.webp"},
+                 "poster": "images/photography/poster-trousers.webp", "poster_pos": "center 62%"},
     "accessories": {"title": "Phụ kiện", "detail": "accessory_detail",
                     "hero": "images/photography/service-banner.webp",
-                    "poster": "images/photography/collection-bordeaux.webp"},
+                    "poster": "images/photography/poster-accessories.webp"},
 }
 
 # Nhóm màu trong bộ lọc "Màu sắc" (theo thứ tự hiển thị). Mỗi màu sản phẩm có "group" thuộc danh sách này.
