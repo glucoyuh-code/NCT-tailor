@@ -113,13 +113,20 @@ class ProductPagesTests(TestCase):
 
     def test_shirts(self):
         r = self.client.get(reverse("shirts"))
-        self.assertEqual(r.content.decode().count('class="pcard"'), 7)
+        self.assertEqual(r.content.decode().count('class="pcard"'), 10)
         # áo đen và áo navy: mỗi thẻ có 2 ô màu
         for slug in ("so-mi-evening-den-french-cuff", "so-mi-xanh-navy"):
             d2 = self.client.get(reverse("shirt_detail", args=[slug]))
             self.assertContains(d2, "so-mi-xanh-navy-1.webp")
             self.assertContains(d2, "so-mi-evening-den-french-cuff-1.webp")
         self.assertContains(self.client.get(reverse("shirt_detail", args=["so-mi-formal-trang"])), "RCL8JSPZ0249000")
+        self.assertContains(self.client.get(reverse("shirt_detail", args=["so-mi-xanh-navy"])), "RCL8IQPZ0244100")
+        for slug, code in (("so-mi-chambray-hong-nhat", "RCH10MPB05C5800"), ("so-mi-formal-navy-slim-fit", "RCH10MPB05C4800")):
+            d3 = self.client.get(reverse("shirt_detail", args=[slug]))
+            self.assertContains(d3, code)
+            self.assertContains(d3, "so-mi-chambray-hong-nhat-1.webp")
+            self.assertContains(d3, "so-mi-formal-navy-slim-fit-1.webp")
+        self.assertContains(self.client.get(reverse("shirt_detail", args=["so-mi-fil-a-fil-xanh-nhat"])), "RCB10LOD04P4800")
         silk = self.client.get(reverse("shirt_detail", args=["so-mi-evening-lua-nau-dam"]))
         self.assertContains(silk, "RCX00LOE41B2500")
         self.assertContains(silk, "Ưu tiên giặt khô chuyên dụng.")

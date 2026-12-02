@@ -630,7 +630,7 @@ PRODUCTS["shirts"] = [
     },
     # Cùng dòng với áo sơ mi đen ở trên: hai sản phẩm đều có 2 màu (navy + đen)
     {
-        "name": "Áo Sơ Mi Nam Essential Cotton Màu Xanh Navy",
+        "name": "Áo Sơ Mi Nam Formal Essential Cotton Màu Xanh Navy Cao Cấp",
         "slug": "so-mi-xanh-navy",
         "colors": [
             {"name": "Xanh navy", "hex": "#1f2638", "group": "Xanh dương", "images": [
@@ -640,6 +640,44 @@ PRODUCTS["shirts"] = [
             {"name": "Đen", "hex": "#151515", "group": "Đen", "images": [
                 ("images/products/so-mi-evening-den-french-cuff-1.webp", "Áo sơ mi đen gấp gọn, nẹp che khuy, cổ tay French Cuff"),
                 ("images/products/so-mi-evening-den-french-cuff-2.webp", "Người mẫu mặc áo sơ mi đen nhìn từ phía sau, cài khuy măng sét"),
+            ]},
+        ],
+    },
+    # Hai sản phẩm cùng dòng (hồng nhạt + xanh navy), mỗi sản phẩm có 2 màu
+    {
+        "name": "Áo Sơ Mi Nam Formal Cotton Chambray Màu Hồng Nhạt",
+        "slug": "so-mi-chambray-hong-nhat",
+        "colors": [
+            {"name": "Hồng nhạt", "hex": "#e3d3e6", "group": "Tím", "images": [
+                ("images/products/so-mi-chambray-hong-nhat-1.webp", "Áo sơ mi chambray hồng nhạt gấp gọn, cổ Spread, khuy xà cừ"),
+                ("images/products/so-mi-chambray-hong-nhat-2.webp", "Người mẫu mặc áo sơ mi hồng nhạt nhìn từ phía sau"),
+            ]},
+            {"name": "Xanh navy", "hex": "#7d84a3", "group": "Xanh dương", "images": [
+                ("images/products/so-mi-formal-navy-slim-fit-1.webp", "Áo sơ mi xanh navy gấp gọn, cổ Spread, khuy xà cừ"),
+                ("images/products/so-mi-formal-navy-slim-fit-2.webp", "Người mẫu mặc áo sơ mi xanh navy nhìn từ phía sau"),
+            ]},
+        ],
+    },
+    {
+        "name": "Áo Sơ Mi Nam Formal Essential Cotton Màu Xanh Navy Dáng Slim Fit",
+        "slug": "so-mi-formal-navy-slim-fit",
+        "colors": [
+            {"name": "Xanh navy", "hex": "#7d84a3", "group": "Xanh dương", "images": [
+                ("images/products/so-mi-formal-navy-slim-fit-1.webp", "Áo sơ mi xanh navy gấp gọn, cổ Spread, khuy xà cừ"),
+                ("images/products/so-mi-formal-navy-slim-fit-2.webp", "Người mẫu mặc áo sơ mi xanh navy nhìn từ phía sau"),
+            ]},
+            {"name": "Hồng nhạt", "hex": "#e3d3e6", "group": "Tím", "images": [
+                ("images/products/so-mi-chambray-hong-nhat-1.webp", "Áo sơ mi chambray hồng nhạt gấp gọn, cổ Spread, khuy xà cừ"),
+                ("images/products/so-mi-chambray-hong-nhat-2.webp", "Người mẫu mặc áo sơ mi hồng nhạt nhìn từ phía sau"),
+            ]},
+        ],
+    },
+    {
+        "name": "Áo Sơ Mi Nam Formal Cotton Màu Xanh Nhạt Cao Cấp",
+        "slug": "so-mi-fil-a-fil-xanh-nhat",
+        "colors": [
+            {"name": "Xanh nhạt", "hex": "#5f7fb8", "group": "Xanh dương", "images": [
+                ("images/products/so-mi-fil-a-fil-xanh-nhat-1.webp", "Áo sơ mi Fil-à-Fil xanh nhạt gấp gọn, cổ Spread, khuy xà cừ"),
             ]},
         ],
     },

@@ -135,6 +135,9 @@ PRICING = {
     "so-mi-formal-xanh-da-troi-french-cuff": (3_900_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
     "so-mi-formal-trang":                 (3_600_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
     "so-mi-xanh-navy":                    (3_900_000, {"39": 1, "40": 1, "41": 2}),
+    "so-mi-chambray-hong-nhat":           (4_200_000, {"39": 1, "40": 2, "41": 1}),
+    "so-mi-formal-navy-slim-fit":         (4_200_000, {"39": 1, "40": 1, "41": 1, "42": 1}),
+    "so-mi-fil-a-fil-xanh-nhat":          (4_500_000, {"40": 2, "41": 1, "42": 1}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -487,15 +490,72 @@ Thông tin sản phẩm
 Chất liệu: 100% Cotton
 Xuất xứ: Việt Nam""",
     },
-    # Chưa có mô tả/mã từ cửa hàng: mô tả ngắn dựa trên ảnh, cần thay khi có thông tin chính thức
     "so-mi-xanh-navy": {
         "kind": "shirt",
-        "description": """Áo sơ mi Essential màu xanh navy bằng cotton, cổ nhọn (Point Collar), hàng khuy xà cừ phía trước và cổ tay bo tròn cài khuy. Phom dáng Regular Fit, sắc navy trầm dễ phối cùng suit và quần âu tối màu.
+        "code": "RCL8IQPZ0244100",
+        "description": """Áo sơ mi formal Essential màu xanh navy được may từ chất liệu cotton poplin cao cấp, thiết kế cổ nhọn (Point Collar) kết hợp cổ tay bo tròn (Rounded Cuffs). Phom dáng Regular Fit mang đến cảm giác mềm mại, thoáng mát và nhẹ nhàng trên da, phù hợp với phong cách thanh lịch và chỉn chu.
 Thông tin sản phẩm
+* Mã sản phẩm: RCL8IQPZ0244100
+* Mã tham chiếu: 808812281
 * Phom dáng: Regular Fit
 * Kiểu cổ: Cổ nhọn (Point Collar)
-* Khuy xà cừ
 * Kiểu cổ tay: Cổ tay bo tròn (Rounded Cuffs)
+* Đường may viền: 3 mm
+* Chiều cao cổ áo: 4 cm
+* Độ dài đầu cổ: 8 cm
+* Độ rộng cổ: 12,5 cm (đo trên size 50)
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+    "so-mi-chambray-hong-nhat": {
+        "kind": "shirt",
+        "code": "RCH10MPB05C5800",
+        "description": """Áo sơ mi formal màu hồng nhạt được may từ chất liệu cotton chambray 100%, thiết kế cổ Spread Collar, cổ tay Mitered Cuffs và hàng khuy xà cừ cao cấp. Thiết kế không có nẹp khuy phía trước, mang đến vẻ ngoài tối giản, thanh lịch và tinh tế. Phom dáng Fitted ôm vừa vặn cơ thể, đặc biệt phù hợp khi kết hợp cùng cà vạt.
+Thông tin sản phẩm
+* Mã sản phẩm: RCH10MPB05C5800
+* Mã tham chiếu: 813293684
+* Phom dáng: Fitted
+* Kiểu cổ: Cổ Spread Collar
+* Kiểu cổ tay: Cổ tay Mitered Cuffs
+* Thiết kế: Không có nẹp khuy phía trước
+* Chiều cao cổ áo: 3,4 cm
+* Độ dài đầu cổ: 8,2 cm
+* Độ rộng cổ: 14 cm (đo trên size 50)
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+    "so-mi-formal-navy-slim-fit": {
+        "kind": "shirt",
+        "code": "RCH10MPB05C4800",
+        "description": """Áo sơ mi formal Essential màu xanh navy được may từ chất liệu cotton 100% cao cấp, sử dụng nguồn bông có chứng nhận đáp ứng các tiêu chuẩn cao hơn về môi trường và trách nhiệm xã hội. Thiết kế cổ Spread Collar, cổ tay Mitered Cuffs cùng hàng khuy xà cừ sang trọng. Không có nẹp khuy phía trước, tạo vẻ ngoài tối giản và tinh tế. Phom dáng Slim Fit thanh lịch, đặc biệt phù hợp khi kết hợp cùng cà vạt.
+Thông tin sản phẩm
+* Mã sản phẩm: RCH10MPB05C4800
+* Mã tham chiếu: 813293689
+* Phom dáng: Slim Fit
+* Kiểu cổ: Spread Collar
+* Kiểu cổ tay: Mitered Cuffs
+* Thiết kế: Không có nẹp khuy phía trước
+* Đường may viền: 3 mm
+* Chiều cao cổ áo: 3,4 cm
+* Độ dài đầu cổ: 8,2 cm
+* Độ rộng cổ: 14 cm (đo trên size 50)
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+    "so-mi-fil-a-fil-xanh-nhat": {
+        "kind": "shirt",
+        "code": "RCB10LOD04P4800",
+        "description": """Áo sơ mi formal màu xanh nhạt được may từ chất liệu cotton Fil-à-Fil cao cấp, với kỹ thuật dệt đan xen các sợi chỉ khác màu, tạo nên bề mặt vải có kết cấu tinh tế và chiều sâu màu sắc độc đáo. Mang đậm tinh thần thanh lịch hiện đại của Brioni, thiết kế dễ dàng kết hợp trong nhiều dịp từ ban ngày đến buổi tối, góp phần hoàn thiện phong cách thời trang trang trọng và sang trọng.
+Thông tin sản phẩm
+* Mã sản phẩm: RCB10LOD04P4800
+* Mã tham chiếu: 813905747
+* Phom dáng: Regular Fit
+* Kiểu cổ tay: Cổ tay bo tròn (Rounded Cuffs)
+* Khuy áo: Khuy xà cừ (Mother of Pearl)
+* Thiết kế: Không có nẹp khuy phía trước
+* Chiều cao cổ áo: 3,8 cm
+* Độ dài đầu cổ: 8,5 cm
+* Độ rộng cổ: 14,8 cm (đo trên size 50)
 Chất liệu: 100% Cotton
 Xuất xứ: Việt Nam""",
     },
