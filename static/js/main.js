@@ -31,14 +31,15 @@
   /* ---------------------------------------------------------- header */
   var header = document.getElementById("site-header");
   var overlay = header && header.classList.contains("site-header--overlay");
-  var hero = document.querySelector(".hero");
 
   if (header) {
     var onScroll = function () {
       header.classList.toggle("is-scrolled", window.scrollY > 4);
       if (overlay) {
-        var limit = hero ? hero.offsetHeight - header.offsetHeight : 0;
-        header.classList.toggle("is-solid", window.scrollY > limit);
+        // hero trang chủ hoặc banner trang danh sách; không có banner → luôn nền navy
+        var hero = document.querySelector(".hero, .plp__hero");
+        if (!hero) { header.classList.add("is-solid"); return; }
+        header.classList.toggle("is-solid", window.scrollY > hero.offsetHeight - header.offsetHeight);
       }
     };
     onScroll();

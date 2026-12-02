@@ -457,6 +457,26 @@ PRODUCTS = {
                 ]},
             ],
         },
+        {
+            "name": "Bộ Suit Nam Brunico Len Super 210's Màu Xanh Navy Kẻ Sọc Dọc",
+            "slug": "suit-brunico-navy-soc-doc-210",
+            "colors": [
+                {"name": "Xanh navy", "hex": "#1c2233", "group": "Xanh dương", "images": [
+                    ("images/products/suit-brunico-navy-soc-doc-210-1.webp", "Bộ suit Brunico xanh navy kẻ sọc dọc, ve chữ K, hai khuy"),
+                    ("images/products/suit-brunico-navy-soc-doc-210-quan.webp", "Quần suit xanh navy kẻ sọc dọc, mặt trước"),
+                ]},
+            ],
+        },
+        {
+            "name": "Bộ Suit Nam Brunico Len Super 160's Màu Đen Cổ Điển",
+            "slug": "suit-brunico-den-160",
+            "colors": [
+                {"name": "Đen", "hex": "#141414", "group": "Đen", "images": [
+                    ("images/products/suit-brunico-den-160-1.webp", "Bộ suit Brunico đen, ve chữ K, hai khuy, túi nắp"),
+                    ("images/products/suit-brunico-den-160-quan.webp", "Quần suit đen nhìn từ phía sau, túi sau cài khuy, gấu lật"),
+                ]},
+            ],
+        },
     ],
 }
 # Vest cưới: mỗi sản phẩm là một bộ (áo + quần)
@@ -1040,19 +1060,19 @@ CATEGORIES = {
               "hero": "images/photography/hero-suits.webp",
               "poster": "images/photography/poster-suits.webp"},
     "weddings": {"title": "Vest cưới", "detail": "wedding_detail",
-                 "hero": "images/photography/hero-weddings.webp", "hero_pos": "42% center",
+                 "hero": "images/photography/hero-weddings.webp", "hero_pos": "42% top",
                  "poster": "images/photography/poster-weddings.webp"},
     "shirts": {"title": "Áo sơ mi", "detail": "shirt_detail",
-               "hero": "images/photography/hero-shirts.webp", "hero_pos": "25% center",
+               "hero": "images/photography/hero-shirts.webp", "hero_pos": "25% top",
                "poster": "images/photography/poster-shirts.webp", "poster_pos": "center 15%"},
     "vests": {"title": "Áo gile", "detail": "vest_detail",
               "hero": "images/photography/story-wide-pattern.webp",
               "poster": "images/photography/service-group-sand.webp"},
     "trousers": {"title": "Quần âu", "detail": "trouser_detail",
-                 "hero": "images/photography/hero-trousers.webp", "hero_pos": "58% center",
+                 "hero": "images/photography/hero-trousers.webp", "hero_pos": "58% top",
                  "poster": "images/photography/poster-trousers.webp", "poster_pos": "center 62%"},
     "accessories": {"title": "Phụ kiện", "detail": "accessory_detail",
-                    "hero": "images/photography/hero-accessories.webp", "hero_pos": "64% center",
+                    "hero": "images/photography/hero-accessories.webp", "hero_pos": "64% top",
                     "poster": "images/photography/poster-accessories.webp"},
 }
 

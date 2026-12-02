@@ -146,6 +146,8 @@ SIZE_GUIDE_NOTE = "Chúng tôi cho phép trả sản phẩm miễn phí và thu 
 # GIÁ TẠM ĐỊNH (VND) theo chất liệu — tiệm điều chỉnh lại. Giá đổi tiền tệ: static/js/product.js.
 # TỒN KHO TẠM ĐỊNH: tổng mỗi sản phẩm luôn ≤ 5 bộ.
 PRICING = {
+    "suit-brunico-navy-soc-doc-210":      (19_900_000, {"48": 1, "50": 2, "52": 1}),
+    "suit-brunico-den-160":               (14_900_000, {"46": 1, "48": 1, "50": 2, "52": 1}),
     "blazer-virgilio-trang-barathea":     (16_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-brunico-navy-glen-plaid":       (14_500_000, {"48": 1, "50": 2, "52": 1}),
     "blazer-virgilio-bordeaux-nhung":     (13_900_000, {"48": 1, "50": 1, "52": 1}),
@@ -976,6 +978,37 @@ Thông tin sản phẩm
 * Kiểu dáng: Gọng bát giác
 * Tương thích với tròng kính cận
 * Kích thước: 56""",
+    },
+
+    "suit-brunico-navy-soc-doc-210": {
+        "code": "RA001CPBA684100",
+        "description": """Bộ suit nam Brunico bằng len Super 210's màu xanh navy kẻ sọc dọc. Thiết kế ve áo chữ K, hai khuy cài, túi nắp hai bên và hai đường xẻ phía sau. Ra mắt năm 2010, Brunico đã trở thành một trong những dòng suit đặc trưng của Brioni. Sở hữu phom dáng cổ điển cùng kỹ thuật may đo hoàn toàn thủ công, sản phẩm thể hiện tinh hoa may đo của thương hiệu. Chất liệu len Super 210's có sợi len siêu mảnh, mang lại bề mặt vải mềm mại và tinh tế.
+Thông tin sản phẩm
+* Mã sản phẩm: RA001CPBA684100
+* Mã tham chiếu: 813306084
+* Phom dáng: Brioni Iconic Fit, Regular Fit
+* Cấu trúc vai: Nách áo được xử lý tạo độ thoải mái
+* Lớp lót: Toàn phần
+* Đường xẻ: Hai đường xẻ phía sau
+* Chiều dài áo: 76 cm
+* Ống quần: 20 cm (đo trên size 50)
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
+    },
+    "suit-brunico-den-160": {
+        "code": "RA000MP5ANA0000",
+        "description": """Bộ suit nam Brunico bằng len Super 160's màu đen, thiết kế ve áo chữ K, hai khuy cài, túi nắp hai bên và hai đường xẻ phía sau. Ra mắt năm 2010, dòng Brunico đã trở thành thiết kế đặc trưng của Brioni. Sở hữu phom dáng cổ điển cùng kỹ thuật may hoàn toàn thủ công, sản phẩm thể hiện tinh hoa nghệ thuật may đo của thương hiệu.
+Thông tin sản phẩm
+* Mã sản phẩm: RA000MP5ANA0000
+* Mã tham chiếu: 807350591
+* Phom dáng: Regular Fit, cấu trúc nách áo tạo sự thoải mái
+* Lớp lót: Toàn phần
+* Đường xẻ: Hai đường xẻ phía sau
+* Chiều dài áo: 76 cm
+* Vai áo: 46,4 cm
+* Chiều dài tay áo: 65 cm (đo trên size 50)
+Chất liệu: 100% len
+Xuất xứ: Việt Nam""",
     },
 
     # 1

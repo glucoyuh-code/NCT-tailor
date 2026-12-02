@@ -1490,10 +1490,11 @@
 .sg__table--fit { width: 100%; }
 
 /* ---------------------------------------------------------------- banner đầu trang + poster chen giữa lưới */
+/* nằm dưới header trong suốt (giống trang chủ); cao gần đúng tỉ lệ ảnh 16:9 để không cắt đầu người mẫu */
 .plp__hero {
   position: relative;
-  height: min(78vh, 760px);
-  min-height: 320px;
+  height: min(100vh, 56.25vw);
+  min-height: 420px;
   overflow: hidden;
   background: #1a1c4e;
 }
@@ -1527,7 +1528,7 @@
 
 @media (max-width: 720px) {
   .plp__hero {
-    height: 56vh;
+    height: 72vh;
   }
 
   .pposter {
