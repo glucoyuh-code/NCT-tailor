@@ -119,6 +119,7 @@ class OnlineOrderItem(models.Model):
                                 verbose_name="Sản phẩm")
     product_name = models.CharField("Tên sản phẩm lúc đặt", max_length=200)
     color_name = models.CharField("Màu", max_length=60, blank=True)
+    size = models.CharField("Kích cỡ", max_length=10, blank=True)
     unit_price = models.DecimalField("Đơn giá lúc đặt", max_digits=12, decimal_places=0,
                                      validators=[MinValueValidator(1)])
     quantity = models.PositiveIntegerField("Số lượng", validators=[MinValueValidator(1), MaxValueValidator(20)])

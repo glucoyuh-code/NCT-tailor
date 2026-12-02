@@ -33,7 +33,7 @@
                 <thead><tr><th>Sản phẩm</th><th>Màu</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr></thead>
                 <tbody>
                 {% for item in order.items.all %}
-                <tr><td><a href="{% url 'backoffice:product_edit' item.product_id %}">{{ item.product_name }}</a></td><td>{{ item.color_name|default:'—' }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.unit_price|vnd }}</td><td class="num">{{ item.line_total|vnd }}</td></tr>
+                <tr><td><a href="{% url 'backoffice:product_edit' item.product_id %}">{{ item.product_name }}</a></td><td>{{ item.color_name|default:'—' }}{% if item.size %} · Size {{ item.size }}{% endif %}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.unit_price|vnd }}</td><td class="num">{{ item.line_total|vnd }}</td></tr>
                 {% endfor %}
                 </tbody>
             </table></div>

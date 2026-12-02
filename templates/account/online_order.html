@@ -8,7 +8,7 @@
   {% if order.status == 'cancelled' and order.cancel_reason %}<p class="form-error">Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
   <ul class="account-list" role="list" style="margin-top:24px">
     {% for item in order.items.all %}
-    <li><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %} × {{ item.quantity }}</span><strong>{{ item.line_total|vnd }}</strong></li>
+    <li><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %}{% if item.size %} · Size {{ item.size }}{% endif %} × {{ item.quantity }}</span><strong>{{ item.line_total|vnd }}</strong></li>
     {% endfor %}
     <li><span>Phí giao hàng</span><strong>{% if order.shipping_fee %}{{ order.shipping_fee|vnd }}{% elif order.status == 'pending' %}Báo khi xác nhận{% else %}0 ₫{% endif %}</strong></li>
     <li><span><strong>Tổng cộng</strong></span><strong>{{ order.total|vnd }}</strong></li>

@@ -81,6 +81,7 @@ class ChatbotTests(TestCase):
         reply = self.ask("cho xin số điện thoại hotline")["reply"]
         self.assertIn("sẽ được cập nhật", reply)
         self.assertNotRegex(reply, r"\d{9,}")
+        Product.objects.filter(slug="suit-do-ruou-xuong-ca").update(price=None)
         reply = self.ask("giá suit plume tím đậm vân xương cá bao nhiêu")["reply"]
         self.assertIn("giá được tư vấn trực tiếp", reply)
         Product.objects.filter(slug="suit-do-ruou-xuong-ca").update(price=Decimal("9500000"))

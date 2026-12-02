@@ -15,7 +15,7 @@
             {% if line.image %}<img src="{{ line.image }}" alt="">{% else %}<span></span>{% endif %}
             <div>
               <a class="shop-line__name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
-              <p class="shop-line__meta">{% if line.color %}Màu: {{ line.color.name }} · {% endif %}{{ line.unit_price|vnd }}</p>
+              <p class="shop-line__meta">{% if line.color %}Màu: {{ line.color.name }} · {% endif %}{% if line.size %}Size: {{ line.size }} · {% endif %}{{ line.unit_price|vnd }}</p>
               <form class="shop-qty" method="post" action="{% url 'cart_update' %}">
                 {% csrf_token %}
                 <input type="hidden" name="key" value="{{ line.key }}">

@@ -27,6 +27,26 @@ def vn_slugify(text):
     return slugify(str(text).replace("đ", "d").replace("Đ", "D"))
 
 
+def _pages():
+    from pages.content import CATEGORIES
+
+    return CATEGORIES
+
+
+def category_url(slug):
+    """Danh mục có sẵn dùng đường dẫn ngắn (/suits/, /shirts/…); danh mục mới: /products/<slug>/."""
+    if slug in _pages():
+        return reverse(slug)
+    return reverse("product_category", args=[slug])
+
+
+def product_url(category_slug, slug):
+    info = _pages().get(category_slug)
+    if info:
+        return reverse(info["detail"], args=[slug])
+    return reverse("product_detail", args=[category_slug, slug])
+
+
 class Category(models.Model):
     name = models.CharField("Tên danh mục", max_length=100)
     slug = models.SlugField("Đường dẫn", max_length=80, unique=True,
@@ -46,9 +66,60 @@ class Category(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        if self.slug == "suits":
-            return reverse("suits")
-        return reverse("product_category", args=[self.slug])
+        return category_url(self.slug)
+
+
+# Kiểu kích cỡ: quyết định danh sách size, bảng size và hướng dẫn đo trên trang chi tiết.
+SIZE_TYPE_CHOICES = [
+    ("suit", "Suit / áo khoác (size 44–58)"),
+    ("shirt", "Áo sơ mi (vòng cổ 38–44)"),
+    ("trousers", "Quần âu (size 44–58)"),
+    ("one_size", "Một kích cỡ (phụ kiện)"),
+]
+# Hướng dẫn bảo quản hiển thị ở trang chi tiết (nội dung: pages/product_details.py).
+CARE_CHOICES = [
+    ("suit", "Suit / đồ len"),
+    ("shirt", "Áo sơ mi cotton"),
+    ("silk", "Đồ lụa"),
+    ("tie", "Cà vạt lụa"),
+    ("pocket", "Khăn cài túi"),
+    ("leather", "Đồ da"),
+    ("glasses", "Kính mát"),
+]
+DEFAULT_CARE = {"suit": "suit", "shirt": "shirt", "trousers": "suit", "one_size": "tie"}
+SIZES = {
+    "suit": ["44", "46", "48", "50", "52", "54", "56", "58"],
+    "trousers": ["44", "46", "48", "50", "52", "54", "56", "58"],
+    "shirt": ["38", "39", "40", "41", "42", "43", "44"],
+    "one_size": [],
+}
+
+
+def parse_stock(text, size_type):
+    """
+    Tồn kho dạng chữ → dữ liệu.
+    - Theo size: "48:1, 50:2" → {"48": 1, "50": 2}
+    - Một kích cỡ: "4" → 4
+    Để trống → None (trang hiện "liên hệ để kiểm tra"). Sai định dạng → ValueError.
+    """
+    text = (text or "").strip()
+    if not text:
+        return None
+    if size_type == "one_size":
+        if not text.isdigit():
+            raise ValueError("Sản phẩm một kích cỡ: nhập một số, ví dụ 4.")
+        return int(text)
+    allowed = SIZES.get(size_type, [])
+    result = {}
+    for part in text.split(","):
+        size, sep, qty = part.partition(":")
+        size, qty = size.strip(), qty.strip()
+        if not sep or not qty.isdigit():
+            raise ValueError("Tồn kho theo size dạng 48:1, 50:2.")
+        if size not in allowed:
+            raise ValueError(f"Size {size} không có trong bảng size ({', '.join(allowed)}).")
+        result[size] = int(qty)
+    return result
 
 
 class ProductQuerySet(models.QuerySet):
@@ -73,6 +144,18 @@ class Product(models.Model):
     )
     is_visible = models.BooleanField("Hiển thị trên website", default=True)
     sort_order = models.PositiveIntegerField("Thứ tự", default=0)
+    # --- Trang chi tiết
+    code = models.CharField("Mã sản phẩm", max_length=60, blank=True)
+    size_type = models.CharField("Kiểu kích cỡ", max_length=12, choices=SIZE_TYPE_CHOICES, default="suit")
+    care_guide = models.CharField(
+        "Hướng dẫn bảo quản", max_length=12, choices=CARE_CHOICES, blank=True,
+        help_text="Để trống = theo kiểu kích cỡ.",
+    )
+    stock = models.CharField(
+        "Tồn kho", max_length=255, blank=True,
+        help_text="Theo size: 48:1, 50:2. Phụ kiện một kích cỡ: một số, ví dụ 4. "
+                  "Để trống = khách được hướng dẫn liên hệ.",
+    )
     created_at = models.DateTimeField("Ngày tạo", auto_now_add=True)
     updated_at = models.DateTimeField("Cập nhật lần cuối", auto_now=True)
 
@@ -96,6 +179,10 @@ class Product(models.Model):
         super().clean()
         if self.sell_online and not self.price:
             raise ValidationError({"sell_online": "Cần nhập giá trước khi cho phép mua online."})
+        try:
+            parse_stock(self.stock, self.size_type)
+        except ValueError as exc:
+            raise ValidationError({"stock": str(exc)})
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -115,9 +202,22 @@ class Product(models.Model):
         return self.is_published and self.sell_online and bool(self.price)
 
     def get_absolute_url(self):
-        if self.category.slug == "suits":
-            return reverse("suit_detail", args=[self.slug])
-        return reverse("product_detail", args=[self.category.slug, self.slug])
+        return product_url(self.category.slug, self.slug)
+
+    @property
+    def sizes(self):
+        return list(SIZES.get(self.size_type, []))
+
+    @property
+    def stock_data(self):
+        try:
+            return parse_stock(self.stock, self.size_type)
+        except ValueError:
+            return None
+
+    @property
+    def care_key(self):
+        return self.care_guide or DEFAULT_CARE.get(self.size_type, "suit")
 
     @property
     def cover(self):

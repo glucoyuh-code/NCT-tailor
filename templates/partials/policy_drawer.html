@@ -1,0 +1,105 @@
+{% load static %}
+{% comment %}
+  Cửa sổ "Chính sách giao hàng và đổi hàng" (mở ngay trên trang chi tiết, không chuyển trang).
+  Màn đầu: 3 mục. Bấm một mục → trượt sang màn nội dung, có nút ‹ quay lại. Logic: static/js/product.js.
+  Sửa nội dung chính sách trực tiếp trong file này.
+{% endcomment %}
+<div class="sg pol" id="policy-drawer" role="dialog" aria-modal="true" aria-labelledby="pol-title" hidden data-pol>
+  <div class="sg__backdrop" data-pol-close></div>
+  <div class="sg__panel">
+    {# ---------- màn 1: danh sách mục ---------- #}
+    <section class="pol__view is-active" data-pol-view="menu">
+      <header class="sg__head">
+        <h2 class="sg__title" id="pol-title">Chính sách giao hàng và đổi hàng</h2>
+        <button type="button" class="sg__close" data-pol-close aria-label="Đóng chính sách">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>
+        </button>
+      </header>
+      <div class="sg__body">
+        <ul class="pol__menu" role="list">
+          <li><button type="button" data-pol-open="shipping">
+            <span><span class="pol__item">Thông tin giao hàng</span><span class="pol__sub">Giao tận nơi hoặc nhận tại cửa hàng</span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+          </button></li>
+          <li><button type="button" data-pol-open="exchange">
+            <span><span class="pol__item">Chính sách đổi hàng</span><span class="pol__sub">Điều kiện và cách thức đổi sản phẩm</span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+          </button></li>
+          <li><button type="button" data-pol-open="packaging">
+            <span><span class="pol__item">Đóng gói</span><span class="pol__sub">Hộp đựng xanh dương đậm đặc trưng của NCT Tailor</span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+          </button></li>
+        </ul>
+      </div>
+    </section>
+
+    {# ---------- màn 2: Thông tin giao hàng ---------- #}
+    <section class="pol__view" data-pol-view="shipping" aria-labelledby="pol-shipping">
+      <header class="sg__head pol__head">
+        <button type="button" class="pol__back" data-pol-back aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+        <h2 class="sg__title" id="pol-shipping">Thông tin giao hàng</h2>
+        <button type="button" class="sg__close" data-pol-close aria-label="Đóng chính sách"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+      </header>
+      <div class="sg__body pol__content">
+        <p>NCT Tailor hỗ trợ giao hàng các sản phẩm đến địa chỉ được khách hàng cung cấp khi đặt hàng. Thông tin giao hàng sẽ được xác nhận trong quá trình đặt hàng nhằm đảm bảo sản phẩm được chuyển đến đúng người nhận và địa chỉ yêu cầu.</p>
+        <h3>Lưu ý:</h3>
+        <ul>
+          <li>Khách hàng có thể theo dõi tình trạng đơn hàng thông qua thông tin cập nhật từ NCT Tailor trong quá trình xử lý và giao hàng.</li>
+          <li>Vui lòng đảm bảo thông tin người nhận, số điện thoại và địa chỉ giao hàng được cung cấp chính xác để hạn chế phát sinh vấn đề trong quá trình vận chuyển.</li>
+        </ul>
+        <h3>Trường hợp đặc biệt:</h3>
+        <ul>
+          <li>Đối với các sản phẩm may đo theo yêu cầu, thời gian giao hàng có thể thay đổi tùy thuộc vào quy trình lấy số đo, thiết kế, sản xuất và hoàn thiện sản phẩm.</li>
+          <li>Trong trường hợp đơn hàng phát sinh chậm trễ hoặc cần điều chỉnh lịch giao hàng, NCT Tailor sẽ thông báo và hỗ trợ khách hàng cập nhật thông tin phù hợp.</li>
+        </ul>
+        <p>Các thắc mắc liên quan đến giao hàng, tình trạng đơn hàng hoặc thay đổi thông tin nhận hàng, vui lòng liên hệ NCT Tailor để được hỗ trợ.</p>
+      </div>
+    </section>
+
+    {# ---------- màn 3: Chính sách đổi hàng ---------- #}
+    <section class="pol__view" data-pol-view="exchange" aria-labelledby="pol-exchange">
+      <header class="sg__head pol__head">
+        <button type="button" class="pol__back" data-pol-back aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+        <h2 class="sg__title" id="pol-exchange">Chính sách đổi hàng</h2>
+        <button type="button" class="sg__close" data-pol-close aria-label="Đóng chính sách"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+      </header>
+      <div class="sg__body pol__content">
+        <p>NCT Tailor hỗ trợ khách hàng đổi sản phẩm trong trường hợp sản phẩm đáp ứng các điều kiện đổi hàng dưới đây. Chính sách được áp dụng nhằm đảm bảo quyền lợi khách hàng, đồng thời duy trì chất lượng và tiêu chuẩn hoàn thiện của sản phẩm.</p>
+        <h3>Điều kiện đổi hàng</h3>
+        <ul>
+          <li><strong>Sản phẩm may đo theo yêu cầu:</strong> Các sản phẩm được thiết kế, điều chỉnh hoặc may theo số đo và yêu cầu riêng của khách hàng không áp dụng chính sách đổi hàng đối với trường hợp khách hàng thay đổi ý định hoặc không còn nhu cầu sử dụng.</li>
+          <li><strong>Sản phẩm có lỗi từ phía NCT Tailor:</strong> Khách hàng có thể yêu cầu hỗ trợ đổi hoặc điều chỉnh sản phẩm nếu phát hiện lỗi kỹ thuật, lỗi may đo hoặc sai lệch so với các thông tin và yêu cầu đã xác nhận trong quá trình đặt hàng.</li>
+          <li><strong>Tình trạng sản phẩm:</strong> Sản phẩm yêu cầu đổi phải được giữ trong tình trạng nguyên vẹn, chưa qua sử dụng ngoài mục đích thử đồ hoặc kiểm tra sản phẩm, không bị hư hỏng do tác động từ phía khách hàng.</li>
+          <li><strong>Thông tin đơn hàng:</strong> Khách hàng cần cung cấp hóa đơn, thông tin đơn hàng hoặc các xác nhận liên quan để NCT Tailor kiểm tra và xử lý yêu cầu đổi hàng.</li>
+        </ul>
+        <p>NCT Tailor có quyền kiểm tra tình trạng sản phẩm và đối chiếu với thông tin đơn hàng trước khi xác nhận phương án hỗ trợ đổi hàng.</p>
+        <h3 class="pol__h-upper">Làm thế nào để đổi sản phẩm?</h3>
+        <h4>Liên hệ với NCT Tailor</h4>
+        <ul>
+          <li>Khách hàng liên hệ NCT Tailor thông qua các kênh tư vấn để thông báo tình trạng sản phẩm và yêu cầu hỗ trợ đổi hàng.</li>
+          <li>Nhân viên tư vấn sẽ tiếp nhận thông tin, hướng dẫn khách hàng cung cấp hình ảnh hoặc các thông tin cần thiết để xác minh tình trạng sản phẩm.</li>
+          <li>Sau khi xác nhận yêu cầu, NCT Tailor sẽ hướng dẫn khách hàng gửi sản phẩm về cửa hàng hoặc sắp xếp phương án tiếp nhận phù hợp.</li>
+          <li>Khách hàng vui lòng gửi kèm thông tin đơn hàng và đảm bảo sản phẩm được đóng gói cẩn thận trong quá trình vận chuyển.</li>
+        </ul>
+        <h4>Tại cửa hàng</h4>
+        <p>Khách hàng có thể trực tiếp mang sản phẩm đến cửa hàng NCT Tailor để được kiểm tra, tư vấn và hỗ trợ xử lý yêu cầu đổi hàng.</p>
+        <p>Sau khi tiếp nhận sản phẩm, NCT Tailor sẽ kiểm tra tình trạng thực tế và đối chiếu với yêu cầu đặt hàng ban đầu. Tùy thuộc vào tình trạng sản phẩm và nguyên nhân phát sinh, cửa hàng sẽ thông báo phương án hỗ trợ phù hợp, bao gồm chỉnh sửa, hoàn thiện lại hoặc đổi sản phẩm theo thỏa thuận giữa hai bên.</p>
+        <p>Đối với các yêu cầu đổi hàng, NCT Tailor sẽ cố gắng xử lý trong thời gian sớm nhất nhằm đảm bảo quyền lợi và trải nghiệm của khách hàng.</p>
+      </div>
+    </section>
+
+    {# ---------- màn 4: Đóng gói ---------- #}
+    <section class="pol__view" data-pol-view="packaging" aria-labelledby="pol-packaging">
+      <header class="sg__head pol__head">
+        <button type="button" class="pol__back" data-pol-back aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+        <h2 class="sg__title" id="pol-packaging">Đóng gói</h2>
+        <button type="button" class="sg__close" data-pol-close aria-label="Đóng chính sách"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+      </header>
+      <div class="sg__body pol__content">
+        <img class="pol__img" src="{% static 'images/nct-packaging.webp' %}" width="1376" height="768" loading="lazy" decoding="async"
+             alt="Hộp quà xanh navy thắt ruy băng vàng NCT Bespoke &amp; Suit, kèm phong bì và túi đựng thiệp cùng màu">
+        <p>Các sản phẩm của NCT Tailor được hoàn thiện trong hộp đựng mang sắc xanh dương đậm đặc trưng của thương hiệu, thể hiện sự chỉn chu và tinh tế trong từng chi tiết. Không chỉ bảo vệ sản phẩm trong quá trình vận chuyển, bao bì còn là một phần của trải nghiệm khách hàng, góp phần truyền tải tinh thần thanh lịch, chỉn chu và giá trị của nghệ thuật may đo. Sắc xanh trầm tạo nên vẻ đẹp cổ điển nhưng không lỗi thời, đồng thời khẳng định dấu ấn riêng của NCT Tailor trong từng sản phẩm được trao đến khách hàng.</p>
+      </div>
+    </section>
+  </div>
+</div>
