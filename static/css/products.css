@@ -1476,3 +1476,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pol__view { transition: none; }
 }
+
+/* sơ mi: không có hình minh họa → chừa khoảng trước các bước đo */
+.sg__text + .sg__steps { margin-top: 24px; }

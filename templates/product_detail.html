@@ -168,7 +168,7 @@
           <span class="sr-only">Chọn kích cỡ/kích thước</span>
           <select data-sg-size aria-label="Chọn kích cỡ/kích thước">
             {% for row in g.rows %}
-              <option value="{{ row.size }}"{% for code, label in row.labels.items %} data-label-{{ code|lower }}="{{ label }}"{% endfor %}{% if row.size == "50" %} selected{% endif %}>{{ row.labels.VN }}</option>
+              <option value="{{ row.size }}"{% for code, label in row.labels.items %} data-label-{{ code|lower }}="{{ label }}"{% endfor %}{% if row.size == g.default %} selected{% endif %}>{{ row.labels.VN }}</option>
             {% endfor %}
           </select>
         </label>
@@ -182,7 +182,7 @@
             </thead>
             <tbody>
               {% for row in g.rows %}
-                <tr data-sg-row="{{ row.size }}"{% if row.size != "50" %} hidden{% endif %}>
+                <tr data-sg-row="{{ row.size }}"{% if row.size != g.default %} hidden{% endif %}>
                   {% for v in row.values %}<td>{{ v }}</td>{% endfor %}
                 </tr>
               {% endfor %}
@@ -193,7 +193,7 @@
 
         <h3 class="sg__h">Cách đo</h3>
         <p class="sg__text">Để chọn đúng cỡ trang phục, bạn nên dùng thước dây để đo các chỉ số sau. Bạn có thể nhờ người khác đo giúp nếu cần thiết.</p>
-        <img class="sg__figure" src="{% static 'images/size-guide-figure.webp' %}" alt="Hình người với 5 vị trí đo: 1 vai, 2 ngực, 3 eo, 4 hông, 5 dài tay" loading="lazy" decoding="async">
+        {% if g.figure %}<img class="sg__figure" src="{% static 'images/size-guide-figure.webp' %}" alt="Hình người với 5 vị trí đo: 1 vai, 2 ngực, 3 eo, 4 hông, 5 dài tay" loading="lazy" decoding="async">{% endif %}
 
         <ol class="sg__steps">
           {% for title, text in g.steps %}

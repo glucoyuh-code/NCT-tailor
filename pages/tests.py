@@ -111,8 +111,19 @@ class ProductPagesTests(TestCase):
                            ("suit-brunico-navy-windowpane-210", "RA000RODA064100")):
             self.assertContains(self.client.get(reverse("wedding_detail", args=[slug])), code)
 
-    def test_empty_category_shows_update_notice(self):
+    def test_shirts(self):
         r = self.client.get(reverse("shirts"))
+        self.assertEqual(r.content.decode().count('class="pcard"'), 2)
+        d = self.client.get(reverse("shirt_detail", args=["so-mi-evening-den-french-cuff"]))
+        for snippet in ("RCX00LPZ0241000", "3.900.000 ₫", 'data-size-option="40"', 'data-sg-row="40">',
+                        'data-label-uk="15¾"', "<th scope=\"col\">Cổ</th>", "nước tối đa 30°C", "data-cart",
+                        "Thử đồ ảo (demo)"):
+            self.assertContains(d, snippet)
+        self.assertNotContains(d, "size-guide-figure.webp")
+        self.assertNotContains(d, 'data-size-option="50"')
+
+    def test_empty_category_shows_update_notice(self):
+        r = self.client.get(reverse("vests"))
         self.assertContains(r, "Bộ sưu tập đang được cập nhật")
         self.assertNotContains(r, 'class="pcard"')
 

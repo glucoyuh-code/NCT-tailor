@@ -562,6 +562,30 @@ PRODUCTS["weddings"] = [
     },
 ]
 
+# Áo sơ mi: kích cỡ theo vòng cổ (pages/product_details.py → SHIRT_SIZES)
+PRODUCTS["shirts"] = [
+    {
+        "name": "Áo Sơ Mi Nam Trắng Essential Cotton Poplin Tay French Cuff",
+        "slug": "so-mi-evening-trang-french-cuff",
+        "colors": [
+            {"name": "Trắng", "hex": "#f6f5f1", "group": "Trắng", "images": [
+                ("images/products/so-mi-evening-trang-french-cuff-1.webp", "Áo sơ mi trắng gấp gọn, nẹp che khuy, cổ tay French Cuff"),
+                ("images/products/so-mi-evening-trang-french-cuff-2.webp", "Người mẫu mặc áo sơ mi trắng nhìn từ phía sau, cài khuy măng sét"),
+            ]},
+        ],
+    },
+    {
+        "name": "Áo Sơ Mi Nam Evening Essential Cotton Đen Tay French Cuff",
+        "slug": "so-mi-evening-den-french-cuff",
+        "colors": [
+            {"name": "Đen", "hex": "#151515", "group": "Đen", "images": [
+                ("images/products/so-mi-evening-den-french-cuff-1.webp", "Áo sơ mi đen gấp gọn, nẹp che khuy, cổ tay French Cuff"),
+                ("images/products/so-mi-evening-den-french-cuff-2.webp", "Người mẫu mặc áo sơ mi đen nhìn từ phía sau, cài khuy măng sét"),
+            ]},
+        ],
+    },
+]
+
 for _cat in ("weddings", "shirts", "vests", "trousers", "accessories"):
     PRODUCTS.setdefault(_cat, [])  # chưa có sản phẩm: trang danh sách hiện "đang cập nhật"
 

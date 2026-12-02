@@ -59,6 +59,50 @@ def size_chart(sizes=SUIT_SIZES):
 
 SIZE_COLUMNS = ["Vai", "Dài tay", "Ngực", "Eo", "Hông"]
 
+# ---------------------------------------------------------------- bảng kích cỡ áo sơ mi
+# Size sơ mi = vòng cổ (cm). UK/US: vòng cổ theo inch. Số đo CƠ THỂ, đã làm tròn.
+SHIRT_SIZES = ["38", "39", "40", "41", "42", "43", "44"]
+SHIRT_INCH = {"38": "15", "39": "15½", "40": "15¾", "41": "16", "42": "16½", "43": "17", "44": "17½"}
+SHIRT_SYSTEMS = [
+    ("VN", "VIỆT NAM", lambda c: c),
+    ("EU", "ITALY / EU", lambda c: c),
+    ("UK", "UK", lambda c: SHIRT_INCH[c]),
+    ("US", "USA", lambda c: SHIRT_INCH[c]),
+]
+SHIRT_COLUMNS = ["Cổ", "Ngực", "Eo", "Dài tay"]
+
+
+def shirt_chart(sizes=SHIRT_SIZES):
+    rows = []
+    for c in sizes:
+        k = int(c) - 38
+        rows.append({
+            "size": c,
+            "labels": {code: label(c) for code, _, label in SHIRT_SYSTEMS},
+            "values": [_cm_in(int(c)), _cm_in(92 + k * 4), _cm_in(80 + k * 4), _cm_in(round(62 + k * 0.5, 1))],
+        })
+    return rows
+
+
+SHIRT_STEPS = [
+    ("Cổ", "Vòng thước dây quanh chân cổ, ngay dưới yết hầu, chừa khoảng một ngón tay giữa thước và cổ để áo không bị chật khi cài khuy."),
+    ("Ngực", "Vòng thước dây qua lưng, luồn dưới cánh tay và quanh vùng ngực rộng nhất, giữ thước nằm ngang."),
+    ("Eo", "Vòng thước dây quanh vòng eo tự nhiên, tại vùng eo nhỏ nhất."),
+    ("Chiều dài tay áo", "Giữ tay thẳng ở một bên cơ thể, đo từ điểm nối giữa vai và cánh tay đến cổ tay."),
+]
+
+SHIRT_CARE = {
+    "intro": "Để áo sơ mi luôn phẳng, trắng sáng và bền màu, quý khách vui lòng lưu ý các hướng dẫn bảo quản sau:",
+    "items": [
+        "Giặt tay hoặc giặt máy ở chế độ nhẹ, nước tối đa 30°C.",
+        "Cài hết khuy và lộn trái áo trước khi giặt.",
+        "Không sử dụng chất tẩy trắng.",
+        "Không sấy bằng máy; phơi bằng móc nơi thoáng mát, tránh ánh nắng trực tiếp.",
+        "Ủi ở nhiệt độ trung bình (tối đa 150°C) khi áo còn hơi ẩm.",
+        "Giặt riêng áo màu đen với áo màu sáng.",
+    ],
+}
+
 MEASURE_STEPS = [
     ("Chiều rộng vai", "Kéo thước dây thẳng để đo khoảng cách giữa hai điểm đầu của hai bên vai, trên xương bả vai một chút."),
     ("Ngực", "Vòng thước dây qua lưng, luồn dưới cánh tay và quanh vùng xương ức rộng nhất của bạn, lưu ý giữ thước nằm ngang. Nên giữ thước ôm sát cơ thể nhưng không quá chặt."),
@@ -84,6 +128,8 @@ PRICING = {
     "suit-lipari-nau-hai-hang-khuy":      (15_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-lipari-navy-twill":             (15_500_000, {"48": 1, "50": 1, "52": 1}),
     "suit-brunico-navy-windowpane-210":   (19_900_000, {"48": 1, "50": 1, "52": 1}),
+    "so-mi-evening-trang-french-cuff":    (3_900_000, {"39": 1, "40": 2, "41": 1, "42": 1}),
+    "so-mi-evening-den-french-cuff":      (3_900_000, {"39": 1, "40": 1, "41": 2}),
     "suit-do-ruou-xuong-ca":              (12_900_000, {"48": 1, "50": 2, "52": 1}),
     "suit-nau-hai-hang-khuy":             (11_900_000, {"48": 1, "50": 1, "52": 1}),
     "suit-navy-ke-o-chim":                (12_500_000, {"46": 1, "48": 2, "50": 1, "52": 1}),
@@ -344,6 +390,34 @@ Chất liệu: 100% len
 Xuất xứ: Việt Nam""",
     },
 
+    # ---- Áo sơ mi
+    "so-mi-evening-trang-french-cuff": {
+        "kind": "shirt",
+        "code": "RCX00LPZ0249000",
+        "description": """Áo sơ mi evening Essential màu trắng được may từ vải cotton poplin cao cấp, thiết kế nẹp che khuy phía trước với hàng khuy xà cừ ẩn và cổ tay French Cuff. Phom dáng Regular Fit mang lại cảm giác mềm mại, thoáng mát và nhẹ nhàng khi mặc.
+Thông tin sản phẩm
+* Mã sản phẩm: RCX00LPZ0249000
+* Mã tham chiếu: 812848221
+* Phom dáng: Regular Fit
+* Thiết kế: Nẹp áo phía trước che khuy
+* Đường may viền: 1 mm
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+    "so-mi-evening-den-french-cuff": {
+        "kind": "shirt",
+        "code": "RCX00LPZ0241000",
+        "description": """Áo sơ mi evening Essential màu đen được may từ chất liệu cotton poplin cao cấp, thiết kế nẹp che khuy phía trước với hàng khuy xà cừ ẩn và cổ tay French Cuff. Phom dáng Regular Fit mang đến cảm giác mềm mại, thoáng mát và nhẹ nhàng trên da.
+Thông tin sản phẩm
+* Mã sản phẩm: RCX00LPZ0241000
+* Mã tham chiếu: 812848237
+* Phom dáng: Regular Fit
+* Thiết kế: Nẹp áo phía trước che khuy
+* Đường may viền: 1 mm
+Chất liệu: 100% Cotton
+Xuất xứ: Việt Nam""",
+    },
+
     # 1
     "suit-do-ruou-xuong-ca": {
         "code": "RA9U23OEA115100",
@@ -565,6 +639,9 @@ def format_price(value):
 
 def get_details(slug):
     data = dict(DETAILS.get(slug, {}))
+    shirt = data.get("kind") == "shirt"
+    if shirt:
+        data.setdefault("sizes", SHIRT_SIZES)
     if slug in PRICING:
         data.setdefault("price", PRICING[slug][0])
         data.setdefault("stock", PRICING[slug][1])
@@ -577,13 +654,15 @@ def get_details(slug):
             if data.get("stock") else None
         ),
         "description": parse_description(data.get("description", "")),
-        "care": CARE_GUIDE,
+        "care": SHIRT_CARE if shirt else CARE_GUIDE,
         "price_vnd": data.get("price"),
         "size_guide": {
-            "systems": [(code, name) for code, name, _ in SIZE_SYSTEMS],
-            "columns": SIZE_COLUMNS,
-            "rows": size_chart(data.get("sizes", SUIT_SIZES)),
-            "steps": MEASURE_STEPS,
+            "systems": [(code, name) for code, name, _ in (SHIRT_SYSTEMS if shirt else SIZE_SYSTEMS)],
+            "columns": SHIRT_COLUMNS if shirt else SIZE_COLUMNS,
+            "rows": shirt_chart(data["sizes"]) if shirt else size_chart(data.get("sizes", SUIT_SIZES)),
+            "steps": SHIRT_STEPS if shirt else MEASURE_STEPS,
+            "default": "40" if shirt else "50",
+            "figure": not shirt,   # hình minh họa 5 vị trí đo chỉ đúng cho suit
             "note": SIZE_GUIDE_NOTE,
         },
     }
