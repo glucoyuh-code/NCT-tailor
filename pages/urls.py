@@ -85,6 +85,26 @@ urlpatterns = [
         name="suit_tryon",
     ),
 
+    # Thử đồ ảo AI (popup trên trang chi tiết suit)
+    path(
+        "suits/<slug:slug>/thu-do-ao/tao-anh/",
+        views.tryon_generate,
+        {"category": "suits"},
+        name="suit_tryon_generate",
+    ),
+
+    path(
+        "thu-do-ao/ket-qua/<str:result_id>/",
+        views.tryon_result,
+        name="tryon_result",
+    ),
+
+    path(
+        "thu-do-ao/ket-qua/<str:result_id>/xoa/",
+        views.tryon_delete,
+        name="tryon_delete",
+    ),
+
     # Giỏ hàng
     path(
         "cart/",

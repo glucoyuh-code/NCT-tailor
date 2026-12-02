@@ -3,4 +3,5 @@ __pycache__/
 .venv/
 venv/
 db.sqlite3
-.env
+.env# Ảnh thử đồ ảo lưu tạm
+var/
