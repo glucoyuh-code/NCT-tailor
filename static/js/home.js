@@ -239,12 +239,18 @@
 
     // mốc thời gian
     var M = { reveal: [0.5, 1.3], explore: 2.0, paper: 3.0, shrink: [3.4, 4.4], split: [4.6, 5.3],
-              tagIn: [5.0, 5.5], tagOut: [5.9, 6.2], close: [6.1, 6.5], fOpen: [6.5, 6.8], fRun: [6.7, 7.9],
-              fClose: [7.9, 8.2], r0: 8.3, rLen: 1.45, end: [14.0, 14.4], zoom: [14.5, 15.6] };
-    var TOTAL = 15.8;
+              tagIn: [5.0, 5.5], tagOut: [5.9, 6.2], close: [6.1, 6.5], fOpen: [6.5],
+              r0: 7.2, rLen: 1.45, end: [12.9, 13.3], zoom: [13.4, 14.5] };
+    var TOTAL = 14.7;
     var NAVY = "#1a1c4e", CREAM = "#f5f2eb";
 
-    var flashTimer = null, flashIdx = 0, flashOpen = false;
+    var FL_OPEN = 350, FL_RUN = flashImgs.length * 140, FL_CLOSE = 450;
+    var flashState = 0, flashStart = 0;   // 0 chưa chạy · 1 đang chạy · 2 đã xong
+    var hint = $("[data-hint]");
+    var tickFlash = function () {
+      render();
+      if (flashState === 1) window.requestAnimationFrame(tickFlash);
+    };
     var render = function () {
       var vw = window.innerWidth, vh = window.innerHeight;
       var mobile = vw < 720;
@@ -279,7 +285,16 @@
       var closeGap = small * 0.25;
       var splitGap = Math.max(small * 2.4, vh * 0.07);
       var flashH = Math.min(vw * 0.42, 620) / 1.5;
-      var fo = ease(seg(T, M.fOpen[0], M.fOpen[1])), fc = ease(seg(T, M.fClose[0], M.fClose[1]));
+      // ảnh dập chạy theo THỜI GIAN, một lượt: mở khung → dập hết ảnh → tự khép, chữ tự thu về.
+      // Kích hoạt khi cuộn tới; cuộn ngược lên trên thì đặt lại để xem lại được.
+      var inFlashZone = T >= M.fOpen[0] && T < M.r0;
+      if (T < M.fOpen[0]) flashState = 0;
+      if (T >= M.r0 && flashState !== 2) flashState = 2;
+      if (inFlashZone && flashState === 0) { flashState = 1; flashStart = performance.now(); tickFlash(); }
+      var ft = flashState === 1 ? performance.now() - flashStart : 0;
+      var fo = flashState === 1 ? ease(clamp(ft / FL_OPEN, 0, 1)) : 0;
+      var fc = flashState === 1 ? ease(clamp((ft - FL_OPEN - FL_RUN) / FL_CLOSE, 0, 1)) : 0;
+      if (flashState === 1 && ft >= FL_OPEN + FL_RUN + FL_CLOSE) flashState = 2;
       var gap = mix(0, splitGap, ease(seg(T, M.split[0], M.split[1])));
       gap = mix(gap, closeGap, ease(seg(T, M.close[0], M.close[1])));
       gap = mix(gap, flashH / 2 + small * 0.9, fo * (1 - fc));
@@ -293,18 +308,10 @@
       // --- ảnh chớp
       var fOpenAmt = fo * (1 - fc);
       flash.style.clipPath = "inset(" + ((1 - fOpenAmt) * 50).toFixed(2) + "% 0)";
-      // ảnh tự chớp liên tục theo thời gian khi khung đang mở (không phụ thuộc cuộn)
-      flashOpen = fOpenAmt > 0.001;
-      if (flashOpen && !flashTimer) {
-        flashTimer = window.setInterval(function () {
-          flashIdx = (flashIdx + 1) % flashImgs.length;
-          flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", i === flashIdx); });
-        }, 130);
-        flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", i === flashIdx); });
-      } else if (!flashOpen && flashTimer) {
-        window.clearInterval(flashTimer); flashTimer = null;
-        flashImgs.forEach(function (img) { img.classList.remove("is-on"); });
-      }
+      var fi = Math.min(flashImgs.length - 1, Math.floor(clamp((ft - FL_OPEN) / FL_RUN, 0, 0.9999) * flashImgs.length));
+      flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", fOpenAmt > 0.001 && i === fi); });
+      // gợi ý cuộn tiếp: hiện sau khi dập xong, tắt khi vòng ảnh bắt đầu
+      hint.style.opacity = (flashState === 2 && T < M.r0) ? 1 : 0;
 
       // --- 4 vòng × 5 ảnh xoay bung ra
       var activeRound = -1;

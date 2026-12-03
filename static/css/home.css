@@ -2097,7 +2097,7 @@
   --tale-paper: #ffffff;
   --tale-ink: #f5f2eb;
   position: relative;
-  height: 1100vh;               /* home.js chia đoạn */
+  height: 1020vh;               /* home.js chia đoạn */
   background: var(--tale-blue);
 }
 
@@ -2194,6 +2194,32 @@
   font-size: var(--t-xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
+}
+
+.tale__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 6vh;
+  z-index: 6;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: var(--t-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.tale__hint span {
+  display: inline-block;
+  margin-left: 6px;
+  animation: tale-hint 1.4s var(--ease) infinite;
+}
+
+@keyframes tale-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
 }
 
 /* ảnh chớp */
