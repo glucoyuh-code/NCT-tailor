@@ -2231,7 +2231,7 @@
 
 .reel__jimg--1 { left: 68%; top: 8%; width: 22vw; aspect-ratio: 1; }
 .reel__jimg--2 { left: 6%; top: 34%; width: 17vw; aspect-ratio: 4 / 5; }
-.reel__jimg--3 { left: 33%; top: 62%; width: 34vw; aspect-ratio: 16 / 10; }
+.reel__jimg--3 { left: 45%; top: 104%; width: 30vw; aspect-ratio: 16 / 10; }  /* bắt đầu dưới mép màn hình, trôi lên giữa */
 
 .reel__jcopy {
   position: absolute;
@@ -2275,7 +2275,7 @@
 @media (max-width: 720px) {
   .reel__jimg--1 { left: 56%; top: 6%; width: 40vw; }
   .reel__jimg--2 { left: 4%; top: 56%; width: 36vw; }
-  .reel__jimg--3 { left: 16%; top: 74%; width: 70vw; }
+  .reel__jimg--3 { left: 22%; top: 104%; width: 70vw; }
 
   .reel__jcopy {
     left: var(--gutter);

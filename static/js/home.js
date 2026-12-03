@@ -275,8 +275,8 @@
           p.jcopy.style.opacity = cIn.toFixed(3);
           p.jcopy.style.transform = "translate3d(0," + (drift(0.9) + (1 - cIn) * 60).toFixed(1) + "px,0)";
         }
-        var starts = [0.04, 0.2, 0.36];
-        var speeds = [1.05, 0.8, 1.25];
+        var starts = [0.04, 0.2, 0.5];
+        var speeds = [1.05, 0.8, 1.7];
         p.jimgs.forEach(function (img, i) {
           var open = ease(seg(t, starts[i], starts[i] + 0.2));
           var side = ((1 - open) * 46).toFixed(2);
