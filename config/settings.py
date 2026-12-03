@@ -106,7 +106,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 if os.environ.get("DB_ENGINE", "sqlite").strip().lower() == "mysql":
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.mysql',
+            'ENGINE': 'config.mysql_backend',
             'NAME': os.environ.get("DB_NAME", "nct_tailor"),
             'USER': os.environ.get("DB_USER", "root"),
             'PASSWORD': os.environ.get("DB_PASSWORD", ""),

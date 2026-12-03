@@ -10,7 +10,7 @@ migration tạo ra và dữ liệu giả lập tạo bởi `python manage.py see
 | Hệ điều hành | Windows 10/11 (đã chạy thử cả Linux) |
 | Python | 3.13 |
 | Django | 6.1 |
-| CSDL | MySQL 8.0 (tương thích MariaDB 10.11), bảng mã utf8mb4 |
+| CSDL | MySQL 8.0.31 trở lên (đã chạy 8.0.43; tương thích MariaDB 10.11), bảng mã utf8mb4 |
 | Thư viện chính | PyMySQL, cryptography (AES-256-GCM), bcrypt |
 
 ## Cách import và chạy
