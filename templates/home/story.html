@@ -27,7 +27,7 @@
     {# ảnh chớp liên tục #}
     <div class="tale__flash" data-flash aria-hidden="true">
       {% for name in tale.flash %}
-        <img src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+        <img src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" decoding="async">
       {% endfor %}
     </div>
 
@@ -35,7 +35,7 @@
     {% for round in tale.rounds %}
       <div class="tale__round" data-round="{{ forloop.counter0 }}" aria-hidden="true">
         {% for name in round %}
-          <img class="tale__pic" data-pic="{{ forloop.counter0 }}" src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+          <img class="tale__pic" data-pic="{{ forloop.counter0 }}" src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" decoding="async">
         {% endfor %}
       </div>
     {% endfor %}

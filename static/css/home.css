@@ -2160,11 +2160,13 @@
 .tale__line--top { transform: translateY(calc(-1 * var(--gap))); }
 .tale__line--bottom { transform: translateY(var(--gap)); }
 
+/* chừa chỗ phía trên cho dấu tiếng Việt (Ế, Ề, Ậ…) để không bị cắt */
 .tale__mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding-bottom: 0.06em;
+  padding: 0.32em 0.06em 0.08em;
+  margin-top: -0.32em;
 }
 
 .tale__word {
@@ -2185,13 +2187,13 @@
 
 .tale__tagline {
   font-family: var(--serif);
-  font-size: clamp(1.1rem, 0.7rem + 1.4vw, 2rem);
+  font-size: clamp(1.4rem, 0.8rem + 2.2vw, 3rem);
   font-style: italic;
   font-weight: 300;
 }
 
 .tale__chapter {
-  font-size: var(--t-xs);
+  font-size: var(--t-sm);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }

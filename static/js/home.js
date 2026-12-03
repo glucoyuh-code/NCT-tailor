@@ -273,7 +273,7 @@
       top.style.opacity = T >= M.end[0] ? (1 - seg(T, M.end[0], M.end[0] + 0.25)).toFixed(3) : (rv > 0 ? 1 : 0);
       // trước khi "BIẾT VỀ" hiện: dòng trên không chiếm chỗ → NCT TAILOR nằm giữa
       var big = mobile ? vw * 0.105 : Math.min(vw * 0.1, vh * 0.17);
-      var small = clamp(vw * 0.016, 15, 26);
+      var small = clamp(vw * 0.03, 22, 46);
       var fs = mix(big, small, easeIO(seg(T, M.shrink[0], M.shrink[1])));
       // phóng to cuối cùng
       var z = easeIO(seg(T, M.zoom[0], M.zoom[1]));
