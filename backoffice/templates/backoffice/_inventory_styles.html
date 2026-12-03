@@ -66,6 +66,6 @@ a.inv-metric:hover { border-color:#C9CDE3 }
 .inv-note { font-size:12px; color:var(--muted); margin:6px 0 0 }
 .inv-danger { background:#FBE8EA; color:#A33441 }
 .inv-danger:hover { background:#F6D5D9 }
-@media(max-width:1000px) { .inv-grid { grid-template-columns:1fr } }
-@media(max-width:650px) { .inv-metrics, .inv-form-grid, .inv-pairs { grid-template-columns:1fr } }
+@media(max-width:1000px) { .inv-grid { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:650px) { .inv-metrics, .inv-form-grid, .inv-pairs { grid-template-columns:minmax(0,1fr) } }
 </style>
