@@ -22,6 +22,7 @@ from orders.models import TailoringOrder
 
 from .aftercare_forms import AlterationTicketForm
 from .permissions import role_required
+from config.crypto import phone_match
 
 
 @role_required("store")
@@ -41,7 +42,7 @@ def ticket_list(request):
     else:
         fee = ""
     if keyword:
-        cond = Q(customer__full_name__icontains=keyword) | Q(customer__phone__icontains=keyword) | Q(garment__icontains=keyword)
+        cond = Q(customer__full_name__icontains=keyword) | phone_match(keyword, "customer__phone_index") | Q(garment__icontains=keyword)
         up = keyword.upper()
         if up[2:].isdigit():
             if up.startswith("CS"):

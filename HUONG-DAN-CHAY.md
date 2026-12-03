@@ -115,3 +115,13 @@ chỉ xóa bản cục bộ.
 ```
 py manage.py chat_ai_test "Đi đám cưới buổi tối nên mặc suit màu gì?"
 ```
+
+## Dùng MySQL thay cho SQLite (bản nộp bài)
+
+Mặc định website dùng SQLite (file `db.sqlite3`, không cần cài gì). Để chạy trên MySQL kèm dữ liệu mẫu
+và tài khoản test, xem **[database/README.md](database/README.md)**. Tóm tắt:
+
+    mysql -u root -p < database/nct_tailor.sql
+
+Sau đó trong `.env` đặt `DB_ENGINE=mysql` và `DB_PASSWORD=...`, rồi chạy `py manage.py runserver`.
+Tài khoản test `quanly` / `nhanvien` / `kho`, khách `0905000001`. Mật khẩu chung `demo12345`.

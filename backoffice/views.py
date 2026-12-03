@@ -23,6 +23,7 @@ from orders.models import TailoringOrder
 from pages.models import Booking
 
 from .inventory_views import inventory_summary
+from config.crypto import phone_match
 
 
 # =========================================
@@ -61,7 +62,13 @@ def dashboard(request):
             "aftercare_overdue": open_after.filter(due_date__lt=today).select_related("customer")[:6],
             "support_new": SupportTicket.objects.filter(status="new").count(),
         })
-    return render(request, "backoffice/dashboard.html", context)
+    if can(request.user, "reports"):
+        from .report_views import revenue_overview
+        context["revenue"] = revenue_overview(today)
+    context["updated_at"] = timezone.localtime()
+    # Tự cập nhật: trang gọi lại ?live=1 mỗi 30 giây và chỉ thay phần số liệu
+    template = "backoffice/_dashboard_live.html" if request.GET.get("live") == "1" else "backoffice/dashboard.html"
+    return render(request, template, context)
 
 
 # =========================================
@@ -76,7 +83,7 @@ def customer_list(request):
     if keyword:
         filters = (
             Q(full_name__icontains=keyword)
-            | Q(phone__icontains=keyword)
+            | phone_match(keyword)
             | Q(email__icontains=keyword)
         )
 
@@ -202,7 +209,7 @@ def service_request_list(request):
     if keyword:
         filters = (
             Q(customer__full_name__icontains=keyword)
-            | Q(customer__phone__icontains=keyword)
+            | phone_match(keyword, "customer__phone_index")
             | Q(product_name__icontains=keyword)
         )
 

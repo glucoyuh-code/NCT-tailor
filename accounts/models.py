@@ -14,6 +14,8 @@ import re
 from django.conf import settings
 from django.db import models
 
+from config.fields import EncryptedCharField, PhoneIndexField
+
 
 def canonical_phone(value):
     """'+84 905 123 456' / '84905123456' / '0905.123.456' → '0905123456'."""
@@ -25,7 +27,9 @@ def canonical_phone(value):
 
 class CustomerAccount(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="customer_account")
-    phone = models.CharField("Số điện thoại đăng nhập", max_length=15, unique=True)
+    # Mã hóa AES-256; không trùng SĐT được bảo đảm bằng phone_index (unique).
+    phone = EncryptedCharField("Số điện thoại đăng nhập", max_length=15)
+    phone_index = PhoneIndexField(unique=True, db_index=False)
     address = models.CharField("Địa chỉ", max_length=255, blank=True)
     must_change_password = models.BooleanField("Phải đổi mật khẩu khi đăng nhập", default=False)
     created_at = models.DateTimeField("Ngày đăng ký", auto_now_add=True)

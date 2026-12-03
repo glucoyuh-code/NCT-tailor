@@ -2,14 +2,18 @@
 from django.db import models
 from django.core.validators import MinValueValidator
 
+from config.fields import EncryptedCharField, EncryptedDecimalField, EncryptedJSONField, PhoneIndexField
+
 
 class Customer(models.Model):
     full_name = models.CharField("Họ và tên", max_length=150)
-    phone = models.CharField("Số điện thoại", max_length=20)
+    # SĐT và số đo được mã hóa AES-256 trong CSDL (config/fields.py); tra cứu SĐT qua phone_index.
+    phone = EncryptedCharField("Số điện thoại", max_length=20)
+    phone_index = PhoneIndexField()
     email = models.EmailField("Email", blank=True)
     address = models.CharField("Địa chỉ", max_length=255, blank=True)
 
-    shoulder = models.DecimalField(
+    shoulder = EncryptedDecimalField(
         "Rộng vai (cm)",
         max_digits=5,
         decimal_places=1,
@@ -18,7 +22,7 @@ class Customer(models.Model):
         validators=[MinValueValidator(0)],
     )
 
-    chest = models.DecimalField(
+    chest = EncryptedDecimalField(
         "Vòng ngực (cm)",
         max_digits=5,
         decimal_places=1,
@@ -27,7 +31,7 @@ class Customer(models.Model):
         validators=[MinValueValidator(0)],
     )
 
-    waist = models.DecimalField(
+    waist = EncryptedDecimalField(
         "Vòng eo (cm)",
         max_digits=5,
         decimal_places=1,
@@ -36,7 +40,7 @@ class Customer(models.Model):
         validators=[MinValueValidator(0)],
     )
 
-    sleeve_length = models.DecimalField(
+    sleeve_length = EncryptedDecimalField(
         "Dài tay (cm)",
         max_digits=5,
         decimal_places=1,
@@ -45,7 +49,7 @@ class Customer(models.Model):
         validators=[MinValueValidator(0)],
     )
 
-    shirt_length = models.DecimalField(
+    shirt_length = EncryptedDecimalField(
         "Dài áo (cm)",
         max_digits=5,
         decimal_places=1,
@@ -146,7 +150,7 @@ class ServiceRequest(models.Model):
         blank=True,
     )
 
-    submitted_measurements = models.JSONField(
+    submitted_measurements = EncryptedJSONField(
         "Số đo khách gửi",
         default=dict,
         blank=True,

@@ -12,22 +12,26 @@
 
 {% block content %}
 {# ================================================================== 1. HERO #}
-<section class="nh-hero" aria-labelledby="nh-title">
+<section class="nh-hero" aria-labelledby="nh-title" data-hub-hero>
   <div class="nh-wrap">
     <p class="nh-hero__meta">
       <span>NCT Tailor</span>
       <span aria-hidden="true" class="nh-rule"></span>
       <span>334 Hải Phòng, Đà Nẵng</span>
     </p>
-    <h1 class="nh-hero__title" id="nh-title"><span class="nh-hero__word">Dịch vụ</span> <span class="nh-hero__word nh-hero__word--accent">NCT</span></h1>
+    {# Mỗi ký tự là một span để chữ hiện lần lượt (CSS: .nh-char, độ trễ theo --i) #}
+    <h1 class="nh-hero__title" id="nh-title" aria-label="Dịch vụ NCT" data-hub-title>
+      <span class="nh-hero__word" aria-hidden="true">{% for ch in "Dịch vụ" %}<span class="nh-char" style="--i: {{ forloop.counter0 }}">{% if ch == " " %}&nbsp;{% else %}{{ ch }}{% endif %}</span>{% endfor %}</span>
+      <span class="nh-hero__word nh-hero__word--accent" aria-hidden="true">{% for ch in "NCT" %}<span class="nh-char" style="--i: {{ forloop.counter0|add:8 }}">{{ ch }}</span>{% endfor %}</span>
+    </h1>
 
     <div class="nh-hero__grid">
-      <figure class="nh-hero__side">
+      <figure class="nh-hero__side" data-hub-parallax="-0.06">
         <img src="{% static 'images/photography/service-bespoke-plaid.webp' %}" width="800" height="1200"
              alt="Khách hàng mặc áo blazer kẻ ô may đo tại cửa hàng NCT Tailor" fetchpriority="high">
       </figure>
 
-      <figure class="nh-hero__center">
+      <figure class="nh-hero__center" data-hub-parallax="0.1">
         <img src="{% static 'images/photography/service-bespoke-portrait.webp' %}" width="801" height="1200"
              alt="Ảnh đen trắng hai người đàn ông mặc suit tối màu, một người chỉnh cà vạt" fetchpriority="high">
       </figure>

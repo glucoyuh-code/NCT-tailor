@@ -17,6 +17,7 @@ from shop.models import OnlineOrder
 from shop.services import change_payment, change_shipping_fee, change_status, log
 
 from .permissions import role_required
+from config.crypto import phone_match
 
 
 @role_required("online_orders")
@@ -34,7 +35,7 @@ def online_order_list(request):
     else:
         payment = ""
     if keyword:
-        cond = Q(full_name__icontains=keyword) | Q(phone__icontains=keyword) | Q(email__icontains=keyword)
+        cond = Q(full_name__icontains=keyword) | phone_match(keyword) | Q(email__icontains=keyword)
         up = keyword.upper()
         if up.startswith("OD") and up[2:].isdigit():
             cond |= Q(pk=int(up[2:]))

@@ -9,6 +9,43 @@
 (function () {
   "use strict";
 
+  /* reveal: tách h1 đầu trang thành từng ký tự để CSS cho hiện lần lượt (style.css → .rv-title).
+     Giữ nguyên textContent (đổi ngôn ngữ vẫn dùng được); trình đọc màn hình đọc aria-label. */
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("main h1:not(.sr-only):not(.nh-hero__title):not(.hero__title)").forEach(function (h1) {
+      var text = h1.textContent.replace(/\s+/g, " ").trim();
+      var i = 0;
+      // tiêu đề có bản dịch (data-text-vi) được thay textContent khi đổi ngôn ngữ: không dùng aria-label
+      var plain = !h1.hasAttribute("data-text-vi");
+      if (plain) h1.setAttribute("aria-label", text);
+
+      // thay từng đoạn chữ (kể cả trong span con như .hero__line) bằng các từ → ký tự
+      var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        var frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+          var wordEl = document.createElement("span");
+          wordEl.className = "rv-word";
+          if (plain) wordEl.setAttribute("aria-hidden", "true");
+          Array.from(part).forEach(function (ch) {
+            var c = document.createElement("span");
+            c.className = "rv-char";
+            c.style.setProperty("--i", i++);
+            c.textContent = ch;
+            wordEl.appendChild(c);
+          });
+          frag.appendChild(wordEl);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      h1.classList.add("rv-title");
+    });
+  }
+
   var FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
   function trapFocus(container, event) {

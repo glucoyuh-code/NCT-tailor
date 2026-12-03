@@ -82,3 +82,48 @@
     setActive(Number(link.dataset.step));
   });
 })();
+
+/*
+  Hero trang Dịch vụ: khi cuộn, ảnh trôi với tốc độ khác nhau (data-hub-parallax = hệ số),
+  dòng chữ lớn giãn nhẹ. Chỉ chạy khi hero còn trên màn hình; tắt khi bật giảm chuyển động.
+*/
+(function () {
+  "use strict";
+
+  var hero = document.querySelector("[data-hub-hero]");
+  if (!hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var layers = Array.prototype.slice.call(hero.querySelectorAll("[data-hub-parallax]"));
+  var title = hero.querySelector("[data-hub-title]");
+  var ticking = false;
+  var visible = true;
+
+  function update() {
+    ticking = false;
+    var y = Math.max(0, window.scrollY - hero.offsetTop);
+    layers.forEach(function (el) {
+      el.style.setProperty("--hub-y", (y * Number(el.dataset.hubParallax)).toFixed(1) + "px");
+    });
+    if (title) {
+      var p = Math.min(1, y / hero.offsetHeight);
+      title.style.transform = "translate3d(0," + (y * 0.18).toFixed(1) + "px,0)";
+      title.style.opacity = String(1 - p * 0.6);
+    }
+  }
+
+  function onScroll() {
+    if (!visible || ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  }
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) onScroll();
+    }).observe(hero);
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  update();
+})();

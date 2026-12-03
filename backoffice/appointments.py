@@ -31,6 +31,7 @@ from .appointment_forms import (
 )
 from .customer_matching import same_phone_customers
 from .models import Customer, ServiceRequest
+from config.crypto import phone_match
 
 STAFF = role_required("store")
 
@@ -77,7 +78,7 @@ def appointment_list(request):
         status = ""
 
     if keyword:
-        filters = Q(name__icontains=keyword) | Q(phone__icontains=keyword) | Q(email__icontains=keyword)
+        filters = Q(name__icontains=keyword) | phone_match(keyword) | Q(email__icontains=keyword)
         upper = keyword.upper()
         if upper.startswith("LH") and upper[2:].isdigit():
             filters |= Q(pk=int(upper[2:]))

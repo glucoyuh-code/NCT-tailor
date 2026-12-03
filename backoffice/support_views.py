@@ -17,6 +17,7 @@ from shop.forms import normalize_phone
 from support.models import SupportNote, SupportTicket
 
 from .permissions import can, role_required
+from config.crypto import phone_match
 
 CHANNELS = ["Điện thoại", "Zalo", "Email", "Tại cửa hàng"]
 
@@ -59,7 +60,7 @@ def ticket_list(request):
     if mine:
         tickets = tickets.filter(assigned_to=request.user)
     if keyword:
-        cond = (Q(full_name__icontains=keyword) | Q(phone__icontains=keyword) | Q(message__icontains=keyword)
+        cond = (Q(full_name__icontains=keyword) | phone_match(keyword) | Q(message__icontains=keyword)
                 | Q(reference__icontains=keyword))
         up = keyword.upper()
         if up.startswith("HT") and up[2:].isdigit():
