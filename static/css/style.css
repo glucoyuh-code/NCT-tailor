@@ -1003,6 +1003,18 @@ main:focus {
   min-height: 420px;
 }
 
+.page-hero--compact {
+  min-height: clamp(360px, 58vh, 480px);
+}
+
+.page-hero--compact .page-copy {
+  padding-block: clamp(32px, 5vw, 64px);
+}
+
+.page-hero--compact .page-media .media {
+  min-height: 0;
+}
+
 .prose {
   max-width: 720px;
 }
@@ -1197,6 +1209,14 @@ main:focus {
     height: auto; /* để tỉ lệ 4:3 tính theo chiều rộng, không đẩy ảnh rộng hơn màn hình */
     aspect-ratio: 4 / 3;
     min-height: 0;
+  }
+
+  .page-hero--compact {
+    min-height: 0;
+  }
+
+  .page-hero--compact .page-media .media {
+    aspect-ratio: 16 / 10;
   }
 }
 

@@ -171,6 +171,26 @@
     document.querySelectorAll("[data-locale-summary]").forEach(function (el) { el.textContent = text; });
   }
 
+  var localizedText = Array.from(document.querySelectorAll("[data-text-vi]"), function (element) {
+    return { element: element, english: element.textContent };
+  });
+
+  function renderLocalizedText(choice) {
+    if (!localizedText.length) return;
+    var vietnamese = choice && choice.language === "vi";
+    localizedText.forEach(function (text) {
+      text.element.textContent = vietnamese ? text.element.dataset.textVi : text.english;
+    });
+    document.querySelectorAll("[data-process-language]").forEach(function (section) {
+      section.lang = vietnamese ? "vi" : "en";
+    });
+    var title = document.querySelector("[data-process-title]");
+    var description = document.querySelector("[data-process-description]");
+    var meta = document.querySelector('meta[name="description"]');
+    if (title) document.title = title.textContent + " · NCT Tailor";
+    if (description && meta) meta.content = description.textContent;
+  }
+
   var lastLocaleTrigger = null;
 
   function openLocale(byUser) {
@@ -207,6 +227,7 @@
       };
       writeStore(window.localStorage, STORE_KEY, JSON.stringify(choice));
       renderSummary();
+      renderLocalizedText(choice);
       document.documentElement.setAttribute("data-locale", choice.country + "-" + choice.language);
       // Báo cho các trang khác (giá theo tiền tệ, hệ size…) cập nhật ngay
       document.dispatchEvent(new CustomEvent("nct:locale", { detail: choice }));
@@ -229,6 +250,7 @@
     });
 
     var saved = savedLocale();
+    renderLocalizedText(saved);
     if (saved) {
       document.documentElement.setAttribute("data-locale", saved.country + "-" + saved.language);
     } else if (!readStore(window.sessionStorage, DISMISS_KEY)) {

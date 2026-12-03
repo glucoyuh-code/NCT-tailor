@@ -81,7 +81,7 @@ class AccountAdminTests(TestCase):
         # chỉ hiện một lần
         self.assertNotContains(self.client.get(reverse("backoffice:customer_detail", args=[self.customer.pk])), temp)
         c = self.client_class()
-        r = c.post(reverse("account_login"), {"phone": "0905000111", "password": temp})
+        r = c.post(reverse("account_login"), {"identifier": "0905000111", "password": temp})
         self.assertRedirects(r, reverse("account_password"))
         self.assertRedirects(c.get(reverse("account_orders")), reverse("account_password"))
 
@@ -92,7 +92,7 @@ class AccountAdminTests(TestCase):
         self.assertEqual(c.get(reverse("account")).status_code, 200)
         self.act(action="toggle_active")
         self.assertEqual(c.get(reverse("account")).status_code, 302)
-        self.assertContains(c.post(reverse("account_login"), {"phone": "0905000111", "password": "May-do#2026"}), "không đúng")
+        self.assertContains(c.post(reverse("account_login"), {"identifier": "0905000111", "password": "May-do#2026"}), "không đúng")
         self.act(action="toggle_active")
         self.account.user.refresh_from_db()
         self.assertTrue(self.account.user.is_active)
@@ -111,7 +111,7 @@ class AccountAdminTests(TestCase):
         self.assertEqual(self.client.post(self.url, {"action": "reset_password"}).status_code, 403)
         self.assertEqual(self.client.get(reverse("backoffice:account_list")).status_code, 403)
         self.client.force_login(self.account.user, backend="accounts.backends.PhoneBackend")   # khách không vào Admin
-        self.assertEqual(self.client.post(self.url, {"action": "unlink"}).status_code, 302)
+        self.assertEqual(self.client.post(self.url, {"action": "unlink"}).status_code, 403)
         self.customer.refresh_from_db()
         self.assertIsNone(self.customer.account)
 

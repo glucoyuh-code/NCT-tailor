@@ -5,16 +5,19 @@
     <div class="wrap narrow">
       <p class="kicker">Tài khoản</p>
       <h1>Đăng nhập</h1>
-      <p class="lead">Xem đơn hàng, lịch hẹn và số đo của bạn. Chưa có tài khoản? <a href="{% url 'account_register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Đăng ký</a>.</p>
-      {% if staff_notice %}<p class="form-error">Bạn đang đăng nhập bằng tài khoản nhân viên. Tài khoản khách hàng là tài khoản riêng.</p>{% endif %}
+      <p class="lead">Khách hàng dùng số điện thoại. Nhân viên dùng tên đăng nhập.</p>
       {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
       <form class="stack-form" method="post" novalidate>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
-        {% include "account/_field.html" with field=form.phone %}
+        {% include "account/_field.html" with field=form.identifier %}
         {% include "account/_field.html" with field=form.password %}
         <button class="btn btn--solid" type="submit">Đăng nhập</button>
       </form>
+      <div style="margin-top:24px">
+        <p>Chưa có tài khoản khách hàng?</p>
+        <a class="btn btn--line" href="{% url 'account_register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Đăng ký</a>
+      </div>
       <p class="fine-print" style="margin-top:24px">Quên mật khẩu? Liên hệ NCT Tailor qua trang <a href="{% url 'support' %}">Hỗ trợ khách hàng</a> — nhân viên sẽ xác minh và đặt lại mật khẩu cho bạn.</p>
     </div>
   </section>

@@ -14,7 +14,7 @@ Tài khoản is_staff chưa gán vai trò: được dùng như nhân viên cửa
 
 from functools import wraps
 
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 
 ROLE_MANAGER = "manager"
@@ -77,7 +77,7 @@ def primary_role_label(user):
 def role_required(area):
     """Bắt đăng nhập nhân viên + vai trò được phép; sai quyền → 403."""
     def decorator(view):
-        @staff_member_required(login_url="/admin/login/")
+        @login_required(login_url="account_login")
         @wraps(view)
         def wrapped(request, *args, **kwargs):
             if not can(request.user, area):

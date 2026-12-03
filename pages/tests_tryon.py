@@ -262,6 +262,27 @@ class GenerateTests(TestCase):
         self.assertGreaterEqual(kwargs["timeout"][1], 150)
         self.get.assert_called_once_with(self.result_url, timeout=(5, 20), stream=True, allow_redirects=False)
 
+    def test_downloads_signed_result(self):
+        signed_url = self.result_url.replace("/public/", "/sign/") + "?token=test-signature"
+        self.reply.json.return_value["resultUrl"] = signed_url
+        download = self.get.return_value.__enter__.return_value
+        download.status_code = 200
+        download.iter_content.return_value = [png_bytes()]
+        self.assertEqual(self.generate(), png_bytes())
+        self.get.assert_called_once_with(signed_url, timeout=(5, 20), stream=True, allow_redirects=False)
+
+    def test_download_failure_has_safe_diagnostics(self):
+        signed_url = self.result_url.replace("/public/", "/sign/") + "?token=test-signature"
+        self.reply.json.return_value["resultUrl"] = signed_url
+        self.get.side_effect = tryon_ai.requests.ConnectionError(signed_url)
+        with self.assertLogs("pages.tryon_ai", level="WARNING") as logs:
+            with self.assertRaises(tryon_ai.TryOnError) as ctx:
+                self.generate()
+        self.assertEqual(ctx.exception.code, "result_unavailable")
+        self.assertIn("download ConnectionError", logs.output[0])
+        self.assertNotIn("test-signature", logs.output[0])
+        self.post.assert_called_once()
+
     def test_api_errors(self):
         for status, code in ((402, "no_credits"), (403, "auth"), (429, "busy"), (500, "upstream")):
             with self.subTest(status=status):

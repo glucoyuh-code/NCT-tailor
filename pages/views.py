@@ -125,18 +125,28 @@ PAGES = {
         ],
     },
     "process": {
+        "compact_hero": True,
         "kicker": "The House",
         "title": "Tailoring Process",
         "lead": "From the first conversation to the final fitting.",
+        "kicker_vi": "Nhà may",
+        "title_vi": "Quy trình may đo",
+        "lead_vi": "Từ buổi tư vấn đầu tiên đến lần thử đồ cuối cùng.",
+        "appointment_vi": "Đặt lịch hẹn",
         "photo": ("story-measure", "A tape measure across a jacket pattern", "draft-measure", "tape measure on a paper pattern, 4:5"),
         "paragraphs": [
-            "Every commission follows the same order. The number of fittings depends on the garment and is confirmed with you.",
+            {"en": "Every commission follows the same order. The number of fittings depends on the garment and is confirmed with you.",
+             "vi": "Mỗi đơn may đều theo cùng một quy trình. Nhà may sẽ trao đổi với bạn về số lần thử, tùy theo trang phục."},
         ],
         "points": [
-            {"title": "1. The conversation", "text": "Where you will wear it, and the date you need it."},
-            {"title": "2. The measure", "text": "Your posture is drafted into a paper pattern kept by the house."},
-            {"title": "3. The cloth", "text": "Compared in daylight and in your hands."},
-            {"title": "4. The fitting", "text": "Balance, collar, and length are corrected before you wear it out."},
+            {"title": "1. The conversation", "text": "Where you will wear it, and the date you need it.",
+             "title_vi": "1. Tư vấn", "text_vi": "Trao đổi về dịp bạn sẽ mặc và ngày bạn cần trang phục."},
+            {"title": "2. The measure", "text": "Your posture is drafted into a paper pattern kept by the house.",
+             "title_vi": "2. Lấy số đo", "text_vi": "Nhà may lên rập giấy theo số đo và dáng đứng của bạn, rồi lưu lại tại tiệm."},
+            {"title": "3. The cloth", "text": "Compared in daylight and in your hands.",
+             "title_vi": "3. Chọn vải", "text_vi": "So sánh màu vải dưới ánh sáng tự nhiên và trực tiếp cảm nhận chất vải."},
+            {"title": "4. The fitting", "text": "Balance, collar, and length are corrected before you wear it out.",
+             "title_vi": "4. Thử và chỉnh đồ", "text_vi": "Nhà may chỉnh độ cân đối, cổ áo và chiều dài trước khi giao trang phục."},
         ],
     },
     "fabrics": {
@@ -185,6 +195,7 @@ def page(request, slug):
         raise Http404("Page not found")
     media = slot(*content["photo"]) if content.get("photo") else None
     return render(request, "page.html", {"page": content, "media": media})
+
 
 
 def booking_options():
