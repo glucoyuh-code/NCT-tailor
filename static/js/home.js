@@ -244,6 +244,7 @@
     var TOTAL = 15.8;
     var NAVY = "#1a1c4e", CREAM = "#f5f2eb";
 
+    var flashTimer = null, flashIdx = 0, flashOpen = false;
     var render = function () {
       var vw = window.innerWidth, vh = window.innerHeight;
       var mobile = vw < 720;
@@ -292,8 +293,18 @@
       // --- ảnh chớp
       var fOpenAmt = fo * (1 - fc);
       flash.style.clipPath = "inset(" + ((1 - fOpenAmt) * 50).toFixed(2) + "% 0)";
-      var fi = Math.min(flashImgs.length - 1, Math.floor(seg(T, M.fRun[0], M.fRun[1]) * flashImgs.length));
-      flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", i === fi && fOpenAmt > 0.001); });
+      // ảnh tự chớp liên tục theo thời gian khi khung đang mở (không phụ thuộc cuộn)
+      flashOpen = fOpenAmt > 0.001;
+      if (flashOpen && !flashTimer) {
+        flashTimer = window.setInterval(function () {
+          flashIdx = (flashIdx + 1) % flashImgs.length;
+          flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", i === flashIdx); });
+        }, 130);
+        flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", i === flashIdx); });
+      } else if (!flashOpen && flashTimer) {
+        window.clearInterval(flashTimer); flashTimer = null;
+        flashImgs.forEach(function (img) { img.classList.remove("is-on"); });
+      }
 
       // --- 4 vòng × 5 ảnh xoay bung ra
       var activeRound = -1;
@@ -308,17 +319,20 @@
           var w = sl[2] * k * (mobile ? 2.1 : 1) * vw / 100;
           img.style.width = w.toFixed(1) + "px";
           img.style.height = (w / sl[3]).toFixed(1) + "px";
-          var d = ease(seg(u, 0.02 + i * 0.045, 0.32 + i * 0.045));   // bung ra
-          var c = easeIO(seg(u, 0.78 + i * 0.02, 0.98));              // thu về
-          var amt = d * (1 - c);
+          // xoay từ phía sau ra phía trước: bắt đầu sâu phía sau, nghiêng 3D, gần tâm → tiến lên, phẳng, đúng vị trí.
+          // cuối vòng: tiếp tục lao lên trước (qua người xem) và mờ đi.
+          var d = ease(seg(u, 0.02 + i * 0.04, 0.34 + i * 0.04));
+          var c = easeIO(seg(u, 0.76 + i * 0.02, 0.98));
           var px = sl[0] * vw / 100 * (mobile ? 0.95 : 1), py = sl[1] * vh / 100;
-          var ang = ((1 - d) * -110 + c * 80) * Math.PI / 180;        // xoáy quanh tâm
-          var x = (px * Math.cos(ang) - py * Math.sin(ang)) * amt;
-          var y = (px * Math.sin(ang) + py * Math.cos(ang)) * amt;
-          var rot = (1 - d) * (i % 2 ? 40 : -40) + c * (i % 2 ? -25 : 25);
-          img.style.opacity = Math.min(1, amt * 1.6).toFixed(3);
-          img.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" +
-            rot.toFixed(2) + "deg) scale(" + mix(0.15, 1, amt).toFixed(3) + ")";
+          var dir = (i % 2 ? 1 : -1);
+          var x = px * mix(0.12, 1, d) * mix(1, 1.6, c);
+          var y = py * mix(0.12, 1, d) * mix(1, 1.6, c);
+          var zz = mix(-1400, 0, d) + c * 700;
+          var ry = (1 - d) * 75 * dir - c * 35 * dir;
+          var rx = (1 - d) * -35 + c * 20;
+          img.style.opacity = (Math.min(1, d * 2) * (1 - c)).toFixed(3);
+          img.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + zz.toFixed(0) + "px)" +
+            " rotateY(" + ry.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg)";
         });
       });
       chapterEl.textContent = activeRound >= 0 ? (titles[activeRound] || "") : "";
