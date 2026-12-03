@@ -272,7 +272,11 @@ def home_context():
             "bg_intro": None,
             "bg_explore": None,
             "flash": ["feedback-2", "story-measure", "service-group-tweed", "feedback-6", "story-cloth",
-                      "service-bespoke-fitting", "feedback-11", "collection-city-navy"],
+                      "service-bespoke-fitting", "feedback-11", "collection-city-navy", "feedback-13",
+                      "service-atelier-face", "feedback-14", "service-group-sand", "story-wide-cutting",
+                      "feedback-15", "service-alterations-cuff", "collection-open-collar", "feedback-16",
+                      "service-bespoke-safari", "story-wide-pattern", "service-group-plaid-bw",
+                      "service-atelier-seated", "service-rental-shawl-tuxedo"],
             "rounds": [
                 ["feedback-1", "service-bespoke-portrait", "feedback-3", "feedback-4", "story-conversation"],
                 ["story-fitting", "story-measure", "feedback-5", "service-atelier-hands", "feedback-7"],

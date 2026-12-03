@@ -246,7 +246,7 @@
     var TOTAL = 14.7;
     var NAVY = "#1a1c4e", CREAM = "#f5f2eb";
 
-    var FL_OPEN = 350, FL_RUN = flashImgs.length * 140, FL_CLOSE = 450;
+    var FL_OPEN = 350, FL_RUN = flashImgs.length * 110, FL_CLOSE = 450;
     var flashState = 0, flashStart = 0;   // 0 chưa chạy · 1 đang chạy · 2 đã xong
     var hint = $("[data-hint]");
     var tickFlash = function () {
