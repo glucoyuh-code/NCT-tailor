@@ -1,12 +1,12 @@
 """
-Thử đồ ảo bằng AI (Gemini) — bản MVP.
+Thử đồ ảo bằng AI (Wearo) — bản MVP.
 
 Luồng: trang chi tiết sản phẩm (mọi danh mục) → popup → khách tải ảnh toàn thân + đồng ý →
 máy chủ kiểm tra ảnh, lấy ảnh sản phẩm từ database (catalog.ProductImage),
-gửi cả hai ảnh + prompt cho Gemini → lưu tạm ảnh kết quả → trả đường dẫn.
+gửi cả hai ảnh cho Wearo → lưu tạm ảnh kết quả → trả đường dẫn.
 
 Nguyên tắc dữ liệu:
-- API key chỉ đọc từ biến môi trường GEMINI_API_KEY, không bao giờ gửi ra
+- API key chỉ đọc từ biến môi trường WEARO_API_KEY, không bao giờ gửi ra
   trình duyệt và không ghi vào log.
 - Ảnh khách tải lên KHÔNG ghi xuống đĩa: chỉ đọc trong bộ nhớ, bỏ EXIF (vị trí
   GPS...) rồi gửi đi.
@@ -15,17 +15,19 @@ Nguyên tắc dữ liệu:
 - Ảnh trang phục luôn lấy từ sản phẩm phía máy chủ, khách không tự gửi.
 """
 
+import base64
 import io
-import logging
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import requests
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
+from django.core.files.uploadhandler import MemoryFileUploadHandler, SkipFile, StopUpload
 from PIL import Image, ImageOps, UnidentifiedImageError
-
-logger = logging.getLogger(__name__)
 
 # Chặn ảnh "bom giải nén" (kích thước khai báo cực lớn).
 Image.MAX_IMAGE_PIXELS = 50_000_000
@@ -37,74 +39,17 @@ MIN_SIDE = 256          # ảnh nhỏ hơn thì AI không đủ chi tiết
 SEND_MAX_SIDE = 2048    # thu nhỏ trước khi gửi để nhanh và rẻ hơn
 SESSION_KEY = "tryon_results"
 
-# Cách thay đồ theo danh mục (slug). Danh mục mới không có trong bảng → dùng "default".
-GARMENTS = {
-    "suits": {
-        "noun": "suit",
-        "replace": "Replace the jacket, trousers and top the person is wearing with the suit from IMAGE 2. "
-                   "If the product shows a shirt and tie, include a matching shirt and tie.",
-    },
-    "weddings": {
-        "noun": "wedding suit",
-        "replace": "Replace the jacket, trousers and top the person is wearing with the wedding suit from IMAGE 2, "
-                   "including any waistcoat, shirt, tie or bow tie shown in the product.",
-    },
-    "shirts": {
-        "noun": "shirt",
-        "replace": "Replace only the shirt or top the person is wearing with the shirt from IMAGE 2. "
-                   "Keep the trousers, jacket (if any) and everything else unchanged. "
-                   "Reproduce the collar, cuffs, placket and buttons faithfully.",
-    },
-    "vests": {
-        "noun": "waistcoat (vest)",
-        "replace": "Dress the person in the waistcoat from IMAGE 2, worn over a shirt. If the person is wearing a "
-                   "jacket or coat, remove it so the waistcoat is visible. Keep the trousers unchanged. "
-                   "Reproduce the neckline, buttons and pockets faithfully.",
-    },
-    "trousers": {
-        "noun": "trousers",
-        "replace": "Replace only the trousers, jeans, shorts or skirt the person is wearing with the trousers from "
-                   "IMAGE 2. Keep the top and everything else unchanged. Reproduce the waistband, pleats, "
-                   "crease and hem length faithfully.",
-    },
-    "accessories": {
-        "noun": "accessory",
-        "replace": "Add the accessory from IMAGE 2 (for example a tie, bow tie, pocket square, belt or cufflinks) "
-                   "to the person, placed where it is normally worn. Keep all existing clothing unchanged, except "
-                   "what must be adjusted for the accessory to be worn naturally (for example a buttoned collar "
-                   "for a tie).",
-    },
-    "default": {
-        "noun": "garment",
-        "replace": "Replace the matching piece of clothing the person is wearing with the garment from IMAGE 2, "
-                   "and keep every other piece of clothing unchanged.",
-    },
+WEARO_ENDPOINT = "https://api.wearo.io/functions/v1/tryon-api"
+MIN_WEARO_IMAGE_BYTES = 1024
+MAX_RESULT_BYTES = 16 * 1024 * 1024
+CLOTHING_TYPES = {
+    "suits": "Suit",
+    "weddings": "Wedding Suit",
+    "shirts": "Shirt",
+    "vests": "Waistcoat",
+    "trousers": "Trousers",
+    "accessories": "Accessory",
 }
-
-PROMPT = """You are a professional fashion photo editor for NCT Tailor, a bespoke tailoring house.
-
-IMAGE 1 is a full-body photo of a real customer.
-IMAGE 2 is a product photo of an NCT Tailor {noun} ("{product_name}"{color_note}).
-
-Task: edit IMAGE 1 so the customer is wearing the {noun} from IMAGE 2.
-
-Keep unchanged from IMAGE 1, as closely as possible:
-- The face and every identifying feature (face shape, skin tone, hair, expression, glasses or beard if present).
-- Body shape, height, build and proportions. Do not make the person slimmer, taller or more muscular.
-- The exact pose: position of the head, arms, hands, legs and feet.
-- Camera angle, framing, crop, lighting direction and image quality.
-- The background and every object in it.
-
-What to change:
-- {replace}
-- Reproduce the product faithfully: exact colour and pattern, fabric texture and sheen, cut and silhouette,
-  lapels, collar, buttons, pockets and other details visible in IMAGE 2.
-- It must fit this customer's body naturally, with realistic drape, folds and shadows that match
-  the lighting of IMAGE 1.
-- Keep the customer's shoes unless they are hidden.
-
-The result must be a single photorealistic photograph. Do not add any logo, watermark, text, label or border.
-Do not add or remove people. Do not change the background."""
 
 
 class TryOnError(Exception):
@@ -118,10 +63,6 @@ class TryOnError(Exception):
 
 
 # ---------------------------------------------------------------- cấu hình
-
-def model_name():
-    return getattr(settings, "GEMINI_TRYON_MODEL", "gemini-3.1-flash-image")
-
 
 def max_upload_bytes():
     return getattr(settings, "TRYON_MAX_UPLOAD_MB", 8) * 1024 * 1024
@@ -140,10 +81,40 @@ def tmp_dir():
 def api_key():
     import os
 
-    return os.environ.get("GEMINI_API_KEY", "").strip()
+    return os.environ.get("WEARO_API_KEY", "").strip()
 
 
 # ---------------------------------------------------------- kiểm tra ảnh
+
+class TryOnUploadHandler(MemoryFileUploadHandler):
+    """Giữ một ảnh khách trong RAM và chặn ảnh quá lớn ngay khi nhận."""
+
+    too_large = False
+    has_photo = False
+
+    def handle_raw_input(self, input_data, META, content_length, boundary, encoding=None):
+        self.activated = True
+
+    def new_file(self, field_name, *args, **kwargs):
+        if field_name != "photo" or self.has_photo:
+            raise SkipFile()
+        self.has_photo = True
+        super().new_file(field_name, *args, **kwargs)
+
+    def receive_data_chunk(self, raw_data, start):
+        if start + len(raw_data) > max_upload_bytes():
+            self.too_large = True
+            self.file.close()
+            raise StopUpload()
+        return super().receive_data_chunk(raw_data, start)
+
+
+def upload_too_large():
+    return TryOnError(
+        f"Ảnh quá lớn. Vui lòng chọn ảnh tối đa {max_upload_bytes() // (1024 * 1024)}MB.",
+        status=413, code="too_large",
+    )
+
 
 def _to_jpeg_bytes(img, max_side=SEND_MAX_SIDE):
     """Chuyển về RGB, thu nhỏ nếu cần, mã hóa lại JPEG (không còn EXIF)."""
@@ -171,10 +142,7 @@ def validate_person_image(upload):
 
     limit = max_upload_bytes()
     if upload.size > limit:
-        raise TryOnError(
-            f"Ảnh quá lớn. Vui lòng chọn ảnh dưới {limit // (1024 * 1024)}MB.",
-            status=413, code="too_large",
-        )
+        raise upload_too_large()
     if upload.size == 0:
         raise TryOnError("File ảnh trống.", code="empty")
 
@@ -248,77 +216,82 @@ def product_image(product, color_id=None):
     raise TryOnError("Sản phẩm này chưa có ảnh để thử đồ.", status=404, code="no_product_image")
 
 
-# ------------------------------------------------------------ gọi Gemini
+# ------------------------------------------------------------ gọi Wearo
 
-def build_prompt(product_name, color_name, category=""):
-    garment = GARMENTS.get(category, GARMENTS["default"])
-    color_note = f", colour: {color_name}" if color_name else ""
-    return PROMPT.format(
-        noun=garment["noun"], replace=garment["replace"],
-        product_name=product_name, color_note=color_note,
-    )
+def _wearo_error(status):
+    errors = {
+        400: ("AI không xử lý được ảnh này. Vui lòng thử ảnh khác.", 422, "rejected"),
+        401: ("Tính năng thử đồ ảo tạm thời chưa sẵn sàng.", 503, "auth"),
+        402: ("Dịch vụ thử đồ đã hết lượt. Vui lòng quay lại sau.", 503, "no_credits"),
+        403: ("Tính năng thử đồ ảo tạm thời chưa sẵn sàng.", 503, "auth"),
+        422: ("AI không xử lý được ảnh này. Vui lòng thử ảnh khác.", 422, "rejected"),
+        429: ("Hệ thống đang quá tải. Vui lòng thử lại sau ít phút.", 429, "busy"),
+        503: ("Hệ thống đang quá tải. Vui lòng thử lại sau ít phút.", 503, "busy"),
+        504: ("Dịch vụ thử đồ xử lý quá lâu. Vui lòng thử lại sau.", 504, "timeout"),
+    }
+    return TryOnError(*errors.get(status, (
+        "Dịch vụ AI đang gặp sự cố. Vui lòng thử lại sau.", 502, "upstream",
+    )))
 
 
-def generate(person_jpeg, garment_jpeg, prompt):
-    """
-    Gửi 2 ảnh + prompt cho Gemini, trả về (bytes ảnh, mime). Ném TryOnError
-    với thông điệp thân thiện khi lỗi. Không ghi ảnh/khóa vào log.
-    """
+def _download_wearo_result(url, storage_host):
+    if not isinstance(url, str) or any(char.isspace() for char in url) or "\\" in url:
+        raise _wearo_error(502)
+    parts = urlsplit(url)
+    if (parts.scheme != "https" or parts.netloc.lower() != storage_host
+            or not parts.path.startswith("/storage/v1/object/public/try-on-results/")):
+        raise _wearo_error(502)
+
+    with requests.get(url, timeout=(5, 20), stream=True, allow_redirects=False) as response:
+        if response.status_code != 200:
+            raise _wearo_error(502)
+        image_bytes = bytearray()
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            if len(image_bytes) + len(chunk) > MAX_RESULT_BYTES:
+                raise _wearo_error(502)
+            image_bytes.extend(chunk)
+    return bytes(image_bytes)
+
+
+def generate(person_jpeg, garment_jpeg, category):
+    """Gửi ảnh trực tiếp qua JSON, rồi tải bản kết quả để phục vụ từ NCT."""
     key = api_key()
-    if not key:
-        logger.warning("Virtual try-on: GEMINI_API_KEY chưa được cấu hình.")
+    storage_host = settings.WEARO_RESULT_HOST.strip().lower()
+    if not key or not storage_host:
         raise TryOnError(
             "Tính năng thử đồ ảo tạm thời chưa sẵn sàng. Vui lòng quay lại sau.",
             status=503, code="not_configured",
         )
+    if len(person_jpeg) < MIN_WEARO_IMAGE_BYTES:
+        raise TryOnError("Ảnh quá ít chi tiết. Vui lòng chọn ảnh rõ nét hơn.", 422, "rejected")
+    if len(garment_jpeg) < MIN_WEARO_IMAGE_BYTES:
+        raise TryOnError("Ảnh của sản phẩm này chưa đủ chi tiết để thử đồ.", 422, "rejected")
 
-    from google import genai
-    from google.genai import errors, types
+    headers = {"X-API-Key": key}
+    if settings.WEARO_ORIGIN:
+        headers["Origin"] = settings.WEARO_ORIGIN
+    payload = {
+        "userPhoto": base64.b64encode(person_jpeg).decode("ascii"),
+        "productImage": base64.b64encode(garment_jpeg).decode("ascii"),
+    }
+    if category in CLOTHING_TYPES:
+        payload["clothingType"] = CLOTHING_TYPES[category]
 
-    client = genai.Client(
-        api_key=key,
-        http_options=types.HttpOptions(timeout=getattr(settings, "TRYON_TIMEOUT_SECONDS", 120) * 1000),
-    )
-    started = time.monotonic()
     try:
-        response = client.models.generate_content(
-            model=model_name(),
-            contents=[
-                prompt,
-                types.Part.from_bytes(data=person_jpeg, mime_type="image/jpeg"),
-                types.Part.from_bytes(data=garment_jpeg, mime_type="image/jpeg"),
-            ],
-            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
-        )
-    except errors.APIError as exc:
-        # Chỉ ghi mã lỗi, không ghi nội dung request (có ảnh) hay khóa.
-        logger.warning("Virtual try-on: Gemini trả lỗi HTTP %s (%s).", exc.code, exc.status)
-        if exc.code == 429:
-            raise TryOnError("Hệ thống đang quá tải. Vui lòng thử lại sau ít phút.", status=429, code="busy")
-        if exc.code in (401, 403):
-            raise TryOnError("Tính năng thử đồ ảo tạm thời chưa sẵn sàng.", status=503, code="auth")
-        if exc.code == 400:
-            raise TryOnError("AI không xử lý được ảnh này. Vui lòng thử ảnh khác.", status=422, code="rejected")
-        raise TryOnError("Dịch vụ AI đang gặp sự cố. Vui lòng thử lại sau.", status=502, code="upstream")
-    except Exception as exc:  # mạng, timeout...
-        logger.warning("Virtual try-on: không gọi được Gemini (%s).", type(exc).__name__)
-        raise TryOnError("Không kết nối được dịch vụ AI hoặc xử lý quá lâu. Vui lòng thử lại.", status=504, code="timeout")
-
-    for candidate in response.candidates or []:
-        for part in (candidate.content.parts if candidate.content else None) or []:
-            inline = getattr(part, "inline_data", None)
-            if inline and inline.data:
-                logger.info("Virtual try-on: tạo ảnh xong sau %.1fs.", time.monotonic() - started)
-                return inline.data, inline.mime_type or "image/png"
-
-    reason = None
-    if response.candidates:
-        reason = response.candidates[0].finish_reason
-    logger.info("Virtual try-on: Gemini không trả ảnh (finish_reason=%s).", reason)
-    raise TryOnError(
-        "AI không tạo được ảnh từ ảnh này. Hãy thử ảnh toàn thân rõ nét, chỉ có một người, đứng thẳng.",
-        status=422, code="no_image",
-    )
+        with requests.post(
+            WEARO_ENDPOINT, json=payload, headers=headers,
+            timeout=(5, settings.TRYON_TIMEOUT_SECONDS), allow_redirects=False,
+        ) as response:
+            if response.status_code != 200:
+                raise _wearo_error(response.status_code)
+            result = response.json()
+        if not isinstance(result, dict) or result.get("success") is not True:
+            raise _wearo_error(502)
+        return _download_wearo_result(result.get("resultUrl"), storage_host)
+    except requests.Timeout:
+        raise _wearo_error(504) from None
+    except (requests.RequestException, ValueError):
+        raise _wearo_error(502) from None
 
 
 # ---------------------------------------------------- lưu tạm & dọn dẹp
@@ -336,10 +309,13 @@ def _result_path(result_id):
 
 def save_result(request, image_bytes):
     """Lưu ảnh kết quả (chuẩn hóa PNG) và ghi id vào phiên của khách."""
-    with Image.open(io.BytesIO(image_bytes)) as img:
-        img.load()
-        out = io.BytesIO()
-        img.convert("RGB").save(out, format="PNG")
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            img.load()
+            out = io.BytesIO()
+            img.convert("RGB").save(out, format="PNG")
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        raise _wearo_error(502) from None
     result_id = uuid.uuid4().hex
     _result_path(result_id).write_bytes(out.getvalue())
 

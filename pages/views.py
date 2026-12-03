@@ -11,6 +11,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_POST
 
 from . import booking as booking_logic
@@ -102,8 +103,8 @@ PAGES = {
         "lead": "Tải một ảnh toàn thân để xem bạn mặc sản phẩm của NCT Tailor, do AI tạo trong khoảng một phút.",
         "photo": ("page-try-on", "A suit shown on a phone screen", "draft-measure", "virtual try-on interface, 4:5"),
         "paragraphs": [
-            "Vào trang của bất kỳ sản phẩm nào và bấm \"Thử đồ ảo\". Bạn tải ảnh toàn thân, đồng ý cho phép xử lý, và AI (Google Gemini) sẽ mặc sản phẩm lên ảnh của bạn theo đúng màu và kiểu dáng.",
-            "Ảnh bạn tải lên không được lưu lại. Ảnh kết quả chỉ lưu tạm và tự xóa sau 30 phút; bạn có thể tải về hoặc xóa ngay.",
+            "Vào trang của bất kỳ sản phẩm nào và bấm \"Thử đồ ảo\". Bạn tải ảnh toàn thân, đồng ý cho phép xử lý, và AI (Wearo) sẽ mặc sản phẩm lên ảnh của bạn theo đúng màu và kiểu dáng.",
+            "Bạn có thể tải hoặc xóa bản kết quả lưu tạm trên NCT Tailor. Wearo lưu bản kết quả tại URL công khai và không tự xóa theo lịch.",
             "Kết quả do AI tạo chỉ mang tính tham khảo: khuôn mặt, vóc dáng và độ vừa có thể khác thực tế. Để có bộ đồ vừa vặn, hãy đặt lịch đến tiệm lấy số đo.",
         ],
         "points": [],
@@ -341,31 +342,42 @@ def tryon(request, category, slug):
     return redirect(_published_product(category, slug).get_absolute_url() + "#thu-do-ao")
 
 
-# ------------------------------------------------ Thử đồ ảo bằng AI (Gemini)
+# ------------------------------------------------ Thử đồ ảo bằng AI (Wearo)
 
 def _tryon_error(err):
     return JsonResponse({"ok": False, "code": err.code, "error": err.message}, status=err.status)
 
 
+@csrf_exempt
 @require_POST
 def tryon_generate(request, category, slug):
+    # Cài upload handler trước khi CSRF đọc biểu mẫu; view bên dưới kiểm tra CSRF.
+    handler = tryon_ai.TryOnUploadHandler(request)
+    request.upload_handlers = [handler]
+    return _tryon_generate(request, category, slug, handler)
+
+
+@csrf_protect
+def _tryon_generate(request, category, slug, handler):
     """
     Nhận ảnh toàn thân của khách, ghép với ảnh sản phẩm trong database và gửi
-    cho Gemini. Trả JSON: {ok, result_url, download_url, delete_url, expires_minutes}.
+    cho Wearo. Trả JSON: {ok, result_url, download_url, delete_url, expires_minutes}.
     """
     product = _published_product(category, slug)
 
     tryon_ai.cleanup_expired()
     try:
-        if request.POST.get("consent") != "yes":
+        consent = request.POST.get("consent")
+        if handler.too_large:
+            raise tryon_ai.upload_too_large()
+        if consent != "yes":
             raise tryon_ai.TryOnError(
-                "Vui lòng đồng ý cho phép gửi ảnh tới Google AI để xử lý.", code="no_consent",
+                "Vui lòng đồng ý cho phép gửi ảnh tới Wearo để xử lý.", code="no_consent",
             )
         person = tryon_ai.validate_person_image(request.FILES.get("photo"))
-        garment, color_name = tryon_ai.product_image(product, request.POST.get("color"))
+        garment, _color_name = tryon_ai.product_image(product, request.POST.get("color"))
         tryon_ai.check_rate_limit(request)
-        prompt = tryon_ai.build_prompt(product.name, color_name, category)
-        image_bytes, _mime = tryon_ai.generate(person, garment, prompt)
+        image_bytes = tryon_ai.generate(person, garment, category)
         result_id = tryon_ai.save_result(request, image_bytes)
     except tryon_ai.TryOnError as err:
         return _tryon_error(err)

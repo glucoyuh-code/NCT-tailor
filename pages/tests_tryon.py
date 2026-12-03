@@ -1,5 +1,6 @@
-"""Thử đồ ảo AI: kiểm tra ảnh, đồng ý, lưu tạm, phân quyền xem/xóa (Gemini được giả lập)."""
+"""Thử đồ ảo AI: kiểm tra ảnh, đồng ý, lưu tạm, phân quyền xem/xóa (Wearo được giả lập)."""
 
+import base64
 import io
 import os
 import shutil
@@ -49,7 +50,7 @@ class TryOnTests(TestCase):
 
     # --- trang sản phẩm
     def test_product_page_has_button_and_no_key_in_html(self):
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "secret-test-key"}):
+        with mock.patch.dict(os.environ, {"WEARO_API_KEY": "secret-test-key"}):
             html = self.client.get(reverse("suit_detail", args=[SLUG])).content.decode()
         self.assertIn("data-tryon-open", html)
         self.assertNotIn("secret-test-key", html)
@@ -81,14 +82,36 @@ class TryOnTests(TestCase):
 
     @override_settings(TRYON_MAX_UPLOAD_MB=0)
     def test_rejects_too_large(self):
-        self.assertEqual(self.post().json()["code"], "too_large")
+        response = self.post()
+        self.assertEqual((response.status_code, response.json()["code"]), (413, "too_large"))
+
+    @override_settings(FILE_UPLOAD_MAX_MEMORY_SIZE=1)
+    @mock.patch("django.core.files.uploadhandler.TemporaryFileUploadHandler.new_file")
+    @mock.patch.object(tryon_ai, "generate", return_value=png_bytes())
+    def test_photo_stays_in_memory_when_django_would_use_disk(self, generate, temporary_upload):
+        self.assertEqual(self.post().status_code, 200)
+        temporary_upload.assert_not_called()
+        generate.assert_called_once()
+
+    @mock.patch.object(tryon_ai, "generate")
+    def test_generate_requires_csrf_token(self, generate):
+        client = self.client_class(enforce_csrf_checks=True)
+        data = {"consent": "yes", "photo": upload()}
+        self.assertEqual(client.post(self.url, data).status_code, 403)
+        generate.assert_not_called()
+
+        client.get(reverse("suit_detail", args=[SLUG]))
+        generate.return_value = png_bytes()
+        token = client.cookies["csrftoken"].value
+        data["photo"] = upload()
+        self.assertEqual(client.post(self.url, data, HTTP_X_CSRFTOKEN=token).status_code, 200)
 
     def test_rejects_too_small(self):
         r = self.post(photo=upload(data=png_bytes(size=(100, 120))))
         self.assertEqual(r.json()["code"], "too_small")
 
     def test_not_configured_without_key(self):
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+        with mock.patch.dict(os.environ, {"WEARO_API_KEY": ""}):
             r = self.post()
         self.assertEqual((r.status_code, r.json()["code"]), (503, "not_configured"))
 
@@ -119,7 +142,7 @@ class TryOnTests(TestCase):
         self.assertEqual(ctx.exception.code, "no_product_image")
 
     def test_every_category_has_tryon(self):
-        """Sản phẩm danh mục khác (sơ mi) cũng có nút, endpoint và prompt riêng."""
+        """Sản phẩm danh mục khác (sơ mi) cũng có nút, endpoint và danh mục riêng."""
         from catalog.models import Category, Product, ProductImage
 
         shirt = Product.objects.create(category=Category.objects.get(slug="shirts"), name="Sơ mi Oxford")
@@ -129,26 +152,18 @@ class TryOnTests(TestCase):
         self.assertIn(reverse("product_tryon_generate", args=["shirts", shirt.slug]), html)
         self.assertRedirects(self.client.get(f"/products/shirts/{shirt.slug}/thu-do-ao/"),
                              shirt.get_absolute_url() + "#thu-do-ao", fetch_redirect_response=False)
-        with mock.patch.object(tryon_ai, "generate", return_value=(png_bytes(), "image/png")) as gen:
+        with mock.patch.object(tryon_ai, "generate", return_value=png_bytes()) as gen:
             r = self.client.post(reverse("product_tryon_generate", args=["shirts", shirt.slug]),
                                  {"consent": "yes", "photo": upload()})
         self.assertEqual(r.status_code, 200, r.content)
-        prompt = gen.call_args.args[2]
-        self.assertIn("NCT Tailor shirt", prompt)
-        self.assertIn("Replace only the shirt", prompt)
-
-    def test_prompt_per_category(self):
-        self.assertIn("Replace only the trousers", tryon_ai.build_prompt("Q", "", "trousers"))
-        self.assertIn("Add the accessory", tryon_ai.build_prompt("Cà vạt", "Đỏ", "accessories"))
-        self.assertIn("colour: Đỏ", tryon_ai.build_prompt("Cà vạt", "Đỏ", "accessories"))
-        self.assertIn("NCT Tailor garment", tryon_ai.build_prompt("X", "", "danh-muc-moi"))
+        self.assertEqual(gen.call_args.args[2], "shirts")
 
     def test_unknown_product_404(self):
         r = self.client.post(reverse("product_tryon_generate", args=["suits", "khong-co"]), {"consent": "yes"})
         self.assertEqual(r.status_code, 404)
 
     # --- thành công, xem, tải, xóa
-    @mock.patch.object(tryon_ai, "generate", return_value=(png_bytes(), "image/png"))
+    @mock.patch.object(tryon_ai, "generate", return_value=png_bytes())
     def test_success_flow(self, gen):
         from catalog.models import ProductColor
 
@@ -156,10 +171,12 @@ class TryOnTests(TestCase):
         r = self.post(color=str(color.pk))
         self.assertEqual(r.status_code, 200, r.content)
         data = r.json()
-        person, garment, prompt = gen.call_args.args
+        person, garment, category = gen.call_args.args
         self.assertTrue(person.startswith(b"\xff\xd8"))  # ảnh khách đã mã hóa lại JPEG
         self.assertTrue(garment.startswith(b"\xff\xd8"))
-        self.assertIn("Xanh midnight", prompt)
+        self.assertEqual(category, "suits")
+        expected_garment, _ = tryon_ai.product_image(color.product, str(color.pk))
+        self.assertEqual(garment, expected_garment)
 
         img = self.client.get(data["result_url"])
         self.assertEqual((img.status_code, img["Content-Type"]), (200, "image/png"))
@@ -176,7 +193,7 @@ class TryOnTests(TestCase):
         self.assertTrue(self.client.post(data["delete_url"]).json()["deleted"])
         self.assertEqual(self.client.get(data["result_url"]).status_code, 404)
 
-    @mock.patch.object(tryon_ai, "generate", return_value=(png_bytes(), "image/png"))
+    @mock.patch.object(tryon_ai, "generate", return_value=png_bytes())
     def test_expired_results_are_cleaned(self, _gen):
         data = self.post().json()
         rid = data["result_url"].rstrip("/").split("/")[-1]
@@ -198,57 +215,77 @@ class TryOnTests(TestCase):
         self.assertIsNone(tryon_ai._result_path("../../config/settings"))
 
     @override_settings(TRYON_RATE_LIMIT=1)
-    @mock.patch.object(tryon_ai, "generate", return_value=(png_bytes(), "image/png"))
+    @mock.patch.object(tryon_ai, "generate", return_value=png_bytes())
     def test_rate_limit(self, _gen):
         self.assertEqual(self.post().status_code, 200)
         r = self.post()
         self.assertEqual((r.status_code, r.json()["code"]), (429, "rate_limited"))
 
     @mock.patch.object(tryon_ai, "generate", side_effect=tryon_ai.TryOnError("Hệ thống đang quá tải.", 429, "busy"))
-    def test_gemini_error_is_friendly_json(self, _gen):
+    def test_wearo_error_is_friendly_json(self, _gen):
         r = self.post()
         self.assertEqual((r.status_code, r.json()["error"]), (429, "Hệ thống đang quá tải."))
 
 
+@override_settings(WEARO_RESULT_HOST="results.example.com", WEARO_ORIGIN="https://shop.example.com")
 class GenerateTests(TestCase):
-    """generate(): ánh xạ phản hồi/lỗi của SDK google-genai (client giả lập)."""
+    result_url = "https://results.example.com/storage/v1/object/public/try-on-results/account/result.jpg"
+    photo = b"photo" * 300
+    garment = b"garment" * 300
 
-    def run_with(self, response=None, error=None):
-        client = mock.MagicMock()
-        if error:
-            client.models.generate_content.side_effect = error
-        else:
-            client.models.generate_content.return_value = response
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}), \
-                mock.patch("google.genai.Client", return_value=client):
-            return tryon_ai.generate(b"p", b"g", "prompt"), client
+    def setUp(self):
+        self.enterContext(mock.patch.dict(os.environ, {"WEARO_API_KEY": "wearo_test"}))
+        self.post = self.enterContext(mock.patch("pages.tryon_ai.requests.post"))
+        self.get = self.enterContext(mock.patch("pages.tryon_ai.requests.get"))
+        self.reply = self.post.return_value.__enter__.return_value
+        self.reply.status_code = 200
+        self.reply.json.return_value = {"success": True, "resultUrl": self.result_url}
 
-    def test_returns_image_bytes(self):
-        part = mock.Mock(inline_data=mock.Mock(data=b"IMG", mime_type="image/png"))
-        resp = mock.Mock(candidates=[mock.Mock(content=mock.Mock(parts=[part]))])
-        (data, mime), client = self.run_with(response=resp)
-        self.assertEqual((data, mime), (b"IMG", "image/png"))
-        kwargs = client.models.generate_content.call_args.kwargs
-        self.assertEqual(kwargs["model"], tryon_ai.model_name())
-        self.assertEqual(len(kwargs["contents"]), 3)  # prompt + ảnh khách + ảnh sản phẩm
+    def generate(self):
+        return tryon_ai.generate(self.photo, self.garment, "weddings")
 
-    def test_no_image_in_response(self):
-        part = mock.Mock(inline_data=None)
-        resp = mock.Mock(candidates=[mock.Mock(content=mock.Mock(parts=[part]), finish_reason="SAFETY")])
+    def test_sends_standard_tryon_and_downloads_without_api_key(self):
+        download = self.get.return_value.__enter__.return_value
+        download.status_code = 200
+        download.iter_content.return_value = [png_bytes()]
+        self.assertEqual(self.generate(), png_bytes())
+        args, kwargs = self.post.call_args
+        self.assertEqual(args, (tryon_ai.WEARO_ENDPOINT,))
+        self.assertEqual(kwargs["headers"], {
+            "X-API-Key": "wearo_test", "Origin": "https://shop.example.com",
+        })
+        self.assertEqual(kwargs["json"], {
+            "userPhoto": base64.b64encode(self.photo).decode("ascii"),
+            "productImage": base64.b64encode(self.garment).decode("ascii"),
+            "clothingType": "Wedding Suit",
+        })
+        self.assertGreaterEqual(kwargs["timeout"][1], 150)
+        self.get.assert_called_once_with(self.result_url, timeout=(5, 20), stream=True, allow_redirects=False)
+
+    def test_api_errors(self):
+        for status, code in ((402, "no_credits"), (403, "auth"), (429, "busy"), (500, "upstream")):
+            with self.subTest(status=status):
+                self.reply.status_code = status
+                with self.assertRaises(tryon_ai.TryOnError) as ctx:
+                    self.generate()
+                self.assertEqual(ctx.exception.code, code)
+        self.get.assert_not_called()
+
+    def test_timeout_is_not_retried(self):
+        self.post.side_effect = tryon_ai.requests.Timeout
         with self.assertRaises(tryon_ai.TryOnError) as ctx:
-            self.run_with(response=resp)
-        self.assertEqual(ctx.exception.code, "no_image")
-
-    def test_api_errors_are_mapped(self):
-        from google.genai import errors
-
-        for http, code in [(429, "busy"), (403, "auth"), (400, "rejected"), (500, "upstream")]:
-            err = errors.APIError(http, {"error": {"message": "x", "status": "S"}})
-            with self.assertRaises(tryon_ai.TryOnError) as ctx:
-                self.run_with(error=err)
-            self.assertEqual(ctx.exception.code, code)
-
-    def test_network_error(self):
-        with self.assertRaises(tryon_ai.TryOnError) as ctx:
-            self.run_with(error=TimeoutError())
+            self.generate()
         self.assertEqual(ctx.exception.code, "timeout")
+        self.post.assert_called_once()
+
+    def test_rejects_untrusted_result_url(self):
+        self.reply.json.return_value["resultUrl"] = self.result_url.replace("results.example.com", "127.0.0.1")
+        with self.assertRaises(tryon_ai.TryOnError):
+            self.generate()
+        self.get.assert_not_called()
+
+    def test_rejects_download_redirect(self):
+        self.get.return_value.__enter__.return_value.status_code = 302
+        with self.assertRaises(tryon_ai.TryOnError):
+            self.generate()
+        self.get.assert_called_once()

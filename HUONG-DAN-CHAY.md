@@ -79,30 +79,26 @@ hãy sao lưu riêng. Khung giờ nhận khách sửa trong `pages/content.py` �
 Đặt ảnh vào `static/images/photography/` với đúng tên file (xem `static/images/README.txt`),
 rồi tải lại trang. Lời nhận xét khách hàng: `pages/content.py` → `FEEDBACK_TEXT`.
 
-## Thử đồ ảo bằng AI (Gemini)
+## Thử đồ ảo bằng AI (Wearo)
 
-Nút **Thử đồ ảo** nằm trên trang chi tiết từng bộ suit. Cần API key của Google Gemini
-(tạo tại https://aistudio.google.com/apikey). Không ghi key vào code; đặt biến môi trường
-trong cửa sổ lệnh **trước khi** chạy `runserver`:
+Đặt các biến môi trường trên máy chủ trước khi chạy Django:
 
-Windows (cmd):
+- `WEARO_API_KEY`: khóa Direct API từ Dashboard Wearo.
+- `WEARO_RESULT_HOST`: hostname chính xác của kho ảnh trong `resultUrl` do Wearo xác nhận, không kèm scheme, cổng hay đường dẫn.
+- `WEARO_ORIGIN`: origin của website NCT (ví dụ `https://shop.example.com`) nếu khóa giới hạn miền. Origin này phải được cho phép trong Dashboard.
 
-    set GEMINI_API_KEY=key_cua_ban
-    py manage.py runserver
+Môi trường phải truy cập được `api.wearo.io` và hostname kho ảnh. API xử lý đồng bộ,
+nên timeout của proxy và máy chủ ứng dụng cần đủ cho yêu cầu tạo và tải ảnh.
+Chế độ thử thông thường dùng một credit theo tài liệu Wearo.
 
-macOS:
-
-    export GEMINI_API_KEY=key_cua_ban
-    python3 manage.py runserver
-
-Không có key: nút vẫn hiện nhưng khách sẽ nhận thông báo "tạm thời chưa sẵn sàng".
-Đổi model (nếu cần): đặt thêm `GEMINI_TRYON_MODEL`. Các giới hạn khác nằm cuối `config/settings.py`.
-Ảnh kết quả lưu tạm ở thư mục `var/tryon/` và tự xóa sau 30 phút; trên máy chủ thật nên chạy
-`python3 manage.py cleanup_tryon` định kỳ (cron 10–15 phút một lần).
+NCT tải bản kết quả về để phục vụ theo phiên khách và dọn ảnh cục bộ bằng
+`python manage.py cleanup_tryon`. Lên lịch chạy lệnh này định kỳ trên máy chủ.
+Wearo trả URL công khai và không tự xóa ảnh kết quả theo lịch. Nút xóa của NCT
+chỉ xóa bản cục bộ.
 
 ## Chatbot "Hỏi NCT" dùng Gemini
 
-- Dùng chung biến môi trường `GEMINI_API_KEY` với thử đồ ảo. Mô hình văn bản Flash có hạn mức **miễn phí**.
+- Đặt biến môi trường `GEMINI_API_KEY` cho chatbot. Mô hình văn bản Flash có hạn mức **miễn phí**.
 - Câu hỏi quen thuộc (dịch vụ, đặt lịch, địa chỉ, giá theo tên sản phẩm, tra cứu đơn OD…, gặp nhân viên) vẫn do bộ luật trả lời.
   Câu hỏi khác (tư vấn phối đồ, chọn kiểu, chọn sản phẩm theo dịp…) được gửi cho Gemini kèm dữ liệu thật của website.
 - Số điện thoại, email trong tin nhắn được che trước khi gửi cho Google. Không ghi nội dung chat hay API key vào log.
