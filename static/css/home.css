@@ -2075,6 +2075,7 @@
 
 /* ảnh trong vòng tròn = đúng khung nền, dịch ngược vị trí ô cửa → liền mạch với nền */
 .story__window-img {
+  transform-origin: calc(var(--dial-x) + var(--dial-size) / 2) calc(var(--dial-y) + var(--dial-size) / 2); /* xoay quanh tâm ô cửa */
   max-width: none; /* bỏ giới hạn img { max-width: 100% } chung */
   width: 100cqw;
   height: 100cqh;
@@ -2082,11 +2083,13 @@
   top: calc(-1 * (var(--dial-y) + var(--win-inset)));
 }
 
-/* quỹ đạo của thấu kính: xoay quanh tâm ô cửa, ngược chiều vòng lớn (--turn do home.js đặt) */
+/* quỹ đạo của thấu kính: mỗi lần đổi chương quay một nhịp quanh tâm ô cửa, ngược chiều vòng lớn
+   (--step do home.js tăng/giảm theo chiều cuộn) */
 .story__orbit {
   position: absolute;
   inset: 0;
-  transform: rotate(calc(var(--turn, 0deg) * -1.6));
+  transform: rotate(calc(var(--step, 0) * -150deg));
+  transition: transform 1.25s cubic-bezier(0.22, 0.7, 0.18, 1);
   will-change: transform;
 }
 
@@ -2116,14 +2119,15 @@
   background: rgba(255, 255, 255, 0.85);
 }
 
-/* viền mảnh quanh ô cửa (không vạch số); quay theo chiều cuộn, chấm vàng cho thấy chuyển động */
+/* viền mảnh quanh ô cửa (không vạch số); quay một nhịp mỗi lần đổi chương, chấm vàng cho thấy chuyển động */
 .story__ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   border: 1px solid rgba(245, 242, 235, 0.55);
   pointer-events: none;
-  transform: rotate(var(--turn, 0deg));
+  transform: rotate(calc(var(--step, 0) * 90deg));
+  transition: transform 1.25s cubic-bezier(0.22, 0.7, 0.18, 1);
   will-change: transform;
 }
 
@@ -2419,3 +2423,10 @@
 }
 
 
+
+@media (prefers-reduced-motion: reduce) {
+  .story__orbit,
+  .story__ring {
+    transition: none;
+  }
+}

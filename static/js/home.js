@@ -219,14 +219,46 @@
     var media = Array.prototype.slice.call(story.querySelectorAll("[data-parallax]"));
     var ticking = false;
 
+    // Chuyển chương kiểu "bánh xe": ảnh mới xoay vào trong ô cửa, vòng ngoài quay một nhịp,
+    // thấu kính bên trong quay ngược chiều, số + tên chương trượt vào kèm mờ nhòe.
+    // Cuộn xuống = quay tới, cuộn lên = quay lùi.
+    var dial = story.querySelector(".story__dial");
+    var dialCenter = story.querySelector(".story__dial-center");
+    var current = null;
+    var step = 0;
+    var EASE = "cubic-bezier(0.22, 0.7, 0.18, 1)";
     var setChapter = function (chapter) {
       var n = chapter.getAttribute("data-chapter");
-      if (tapeNum.textContent === "0" + n) return;
+      if (n === current) return;
+      var animate = current !== null && !reduceMotion.matches && dial.animate;
+      var dir = current === null ? 1 : (Number(n) > Number(current) ? 1 : -1);
+      current = n;
       tapeNum.textContent = "0" + n;
       tapeLabel.textContent = chapter.getAttribute("data-chapter-title");
       story.querySelectorAll("[data-story-bg]").forEach(function (img) {
-        img.classList.toggle("is-active", img.getAttribute("data-story-bg") === n);
+        var on = img.getAttribute("data-story-bg") === n;
+        var was = img.classList.contains("is-active");
+        img.classList.toggle("is-active", on);
+        if (!animate || !img.classList.contains("story__window-img")) return;
+        if (on) {
+          img.animate([
+            { transform: "rotate(" + (-dir * 120) + "deg) scale(1.18)", opacity: 0, filter: "blur(6px)" },
+            { transform: "rotate(0deg) scale(1)", opacity: 1, filter: "blur(0)" }
+          ], { duration: 1150, easing: EASE });
+        } else if (was) {
+          img.animate([
+            { transform: "rotate(0deg) scale(1)", opacity: 1 },
+            { transform: "rotate(" + (dir * 70) + "deg) scale(1.06)", opacity: 0 }
+          ], { duration: 900, easing: EASE });
+        }
       });
+      if (!animate) return;
+      step += dir;
+      dial.style.setProperty("--step", step);
+      dialCenter.animate([
+        { transform: "translateY(calc(-50% + " + (dir * 46) + "px))", opacity: 0, filter: "blur(8px)" },
+        { transform: "translateY(-50%)", opacity: 1, filter: "blur(0)" }
+      ], { duration: 750, easing: EASE });
     };
 
     if ("IntersectionObserver" in window) {
@@ -276,8 +308,6 @@
       var rect = story.getBoundingClientRect();
       var vh = window.innerHeight;
       var progress = Math.min(1, Math.max(0, (vh - rect.top) / (rect.height + vh)));
-      // Vòng lớn quay ~1 vòng qua toàn section; thấu kính (CSS) quay ngược chiều
-      tape.parentElement.style.setProperty("--turn", (360 * progress).toFixed(2) + "deg");
       media.forEach(function (el) {
         var r = el.getBoundingClientRect();
         var center = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
