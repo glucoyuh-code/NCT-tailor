@@ -61,7 +61,13 @@ def dashboard(request):
             "aftercare_overdue": open_after.filter(due_date__lt=today).select_related("customer")[:6],
             "support_new": SupportTicket.objects.filter(status="new").count(),
         })
-    return render(request, "backoffice/dashboard.html", context)
+    if can(request.user, "reports"):
+        from .report_views import revenue_overview
+        context["revenue"] = revenue_overview(today)
+    context["updated_at"] = timezone.localtime()
+    # Tự cập nhật: trang gọi lại ?live=1 mỗi 30 giây và chỉ thay phần số liệu
+    template = "backoffice/_dashboard_live.html" if request.GET.get("live") == "1" else "backoffice/dashboard.html"
+    return render(request, template, context)
 
 
 # =========================================

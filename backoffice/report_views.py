@@ -55,6 +55,101 @@ def _period(request):
     return (start, end), ""
 
 
+REVENUE_SOURCES = (
+    ("tailoring", "Đơn may đã bàn giao"),
+    ("online", "Đơn online đã thanh toán"),
+    ("aftercare", "Phí chỉnh sửa đã thu"),
+)
+
+
+def revenue_daily(start, end):
+    """
+    Doanh thu theo từng ngày trong [start, end], cùng quy tắc với trang Báo cáo:
+    - Đơn may: giá trị đơn đã bàn giao, theo ngày bàn giao thực tế.
+    - Đơn online: đơn Hoàn tất + Đã thanh toán, theo ngày đặt.
+    - Chỉnh sửa: phí của phiếu có phí đã trả khách, theo ngày trả.
+    Trả về danh sách {date, tailoring, online, aftercare, total}, đủ mọi ngày (ngày trống = 0).
+    """
+    days = {start + dt.timedelta(n): {k: Decimal("0") for k, _ in REVENUE_SOURCES} for n in range((end - start).days + 1)}
+    for o in TailoringOrder.objects.filter(status="delivered", actual_delivery_date__range=(start, end)).prefetch_related("items"):
+        days[o.actual_delivery_date]["tailoring"] += o.total_amount
+    for o in OnlineOrder.objects.filter(status=OnlineOrder.STATUS_COMPLETED, payment_status=OnlineOrder.PAYMENT_PAID,
+                                        created_at__date__range=(start, end)):
+        day = timezone.localtime(o.created_at).date()
+        if day in days:
+            days[day]["online"] += o.total
+    for t in AlterationTicket.objects.filter(status="delivered", fee_type="paid", delivered_at__date__range=(start, end)):
+        day = timezone.localtime(t.delivered_at).date()
+        if day in days:
+            days[day]["aftercare"] += t.fee_amount
+    rows = []
+    for day in sorted(days):
+        row = {k: _money(v) for k, v in days[day].items()}
+        row["date"] = day
+        row["total"] = sum(row[k] for k, _ in REVENUE_SOURCES)
+        rows.append(row)
+    return rows
+
+
+def _sum_rows(rows):
+    out = {k: sum((r[k] for r in rows), Decimal("0")) for k, _ in REVENUE_SOURCES}
+    out["total"] = sum(out.values(), Decimal("0"))
+    return out
+
+
+def _change(now, before):
+    """% thay đổi so với kỳ trước; None khi kỳ trước bằng 0 (không so sánh được)."""
+    if not before:
+        return None
+    return round((now - before) * 100 / before)
+
+
+def revenue_overview(today=None, chart_days=30):
+    """Số liệu doanh thu cho Dashboard của Quản lý: hôm nay, 7 ngày, tháng này (so cùng kỳ tháng trước), biểu đồ 30 ngày."""
+    today = today or timezone.localdate()
+    month_start = today.replace(day=1)
+    prev_end = month_start - dt.timedelta(days=1)
+    prev_start = prev_end.replace(day=1)
+    prev_same = prev_start + dt.timedelta(days=min(today.day, prev_end.day) - 1)   # cùng kỳ tháng trước
+
+    first = min(today - dt.timedelta(days=chart_days - 1), prev_start)
+    rows = revenue_daily(first, today)
+    by_day = {r["date"]: r for r in rows}
+
+    def between(a, b):
+        return _sum_rows([by_day[d] for d in by_day if a <= d <= b])
+
+    month = between(month_start, today)
+    prev = between(prev_start, prev_same)
+    chart = [by_day[today - dt.timedelta(days=n)] for n in range(chart_days - 1, -1, -1)]
+    peak = max((r["total"] for r in chart), default=Decimal("0"))
+
+    # cột chồng cho biểu đồ (tính % chiều cao ở đây để template chỉ việc vẽ)
+    bars = []
+    for r in chart:
+        segs, offset = [], Decimal("0")
+        for key, label in REVENUE_SOURCES:
+            pct = (r[key] * 100 / peak) if peak else Decimal("0")
+            if r[key]:
+                segs.append({"key": key, "label": label, "value": r[key], "y": float(100 - offset - pct), "h": float(pct)})
+            offset += pct
+        bars.append({"date": r["date"], "total": r["total"], "segs": segs, "is_today": r["date"] == today})
+
+    return {
+        "today": by_day[today]["total"],
+        "week": between(today - dt.timedelta(days=6), today)["total"],
+        "month": month,
+        "prev_month": prev["total"],
+        "prev_label": f"{prev_start:%d/%m}–{prev_same:%d/%m}",
+        "change": _change(month["total"], prev["total"]),
+        "sources": [{"key": k, "label": label, "value": month[k]} for k, label in REVENUE_SOURCES],
+        "bars": bars,
+        "peak": peak,
+        "chart_total": _sum_rows(chart)["total"],
+        "chart_days": chart_days,
+    }
+
+
 def _choice_counts(qs, field, choices):
     counts = dict(qs.values_list(field).annotate(n=Count("pk")))
     return [{"label": label, "count": counts.get(value, 0)} for value, label in choices]

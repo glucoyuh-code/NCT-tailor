@@ -101,6 +101,40 @@ class ReportTests(TestCase):
         ctx = self.client.get(reverse("backoffice:dashboard")).context
         self.assertEqual((ctx["active_orders"], ctx["pending_online"], ctx["support_new"], ctx["pending_requests"]), (1, 1, 1, 2))
         self.assertEqual(ctx["aftercare_open"], 0)
+        self.assertNotIn("revenue", ctx)                         # doanh thu chỉ Quản lý thấy
+
+    def test_dashboard_revenue_for_manager(self):
+        res = self.client.get(reverse("backoffice:dashboard"))
+        rev = res.context["revenue"]
+        # đơn may 8.500.000 + online 2.030.000 + phí chỉnh sửa 150.000
+        self.assertEqual((rev["today"], rev["week"], rev["month"]["total"]),
+                         (Decimal("10680000"), Decimal("10680000"), Decimal("10680000")))
+        self.assertEqual([s["value"] for s in rev["sources"]], [Decimal("8500000"), Decimal("2030000"), Decimal("150000")])
+        self.assertEqual(len(rev["bars"]), 30)
+        self.assertTrue(rev["bars"][-1]["is_today"])
+        self.assertEqual(rev["bars"][-1]["total"], rev["peak"])
+        self.assertIsNone(rev["change"])                          # tháng trước không có doanh thu
+        self.assertContains(res, "10.680.000 ₫")
+        self.assertContains(res, 'id="dash-live"')
+
+    def test_dashboard_live_fragment(self):
+        res = self.client.get(reverse("backoffice:dashboard") + "?live=1")
+        self.assertTemplateUsed(res, "backoffice/_dashboard_live.html")
+        self.assertTemplateNotUsed(res, "backoffice/base.html")
+        self.assertContains(res, "Doanh thu")
+        self.assertNotContains(res, "<html")
+
+    def test_revenue_change_vs_last_month(self):
+        from .report_views import revenue_overview
+        today = timezone.localdate()
+        last_month = today.replace(day=1) - dt.timedelta(days=1)
+        same_day = last_month.replace(day=min(today.day, last_month.day))
+        c = Customer.objects.first()
+        old = TailoringOrder.objects.create(customer=c, stage="completed", status="delivered", actual_delivery_date=same_day)
+        TailoringOrderItem.objects.create(order=old, product_type="suit", quantity=1, unit_price=Decimal("5340000"))
+        rev = revenue_overview(today)
+        self.assertEqual(rev["prev_month"], Decimal("5340000"))
+        self.assertEqual(rev["change"], 100)                      # 10.680.000 so với 5.340.000
 
 
 class SettingsTests(TestCase):

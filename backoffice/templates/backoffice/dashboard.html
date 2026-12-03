@@ -15,6 +15,44 @@
     .sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 25px; }
     .empty { padding: 32px 12px; text-align: center; background: #f8f9fc; color: #777a90; border-radius: 8px; font-size: 13px; }
     .dash-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2E8B57; margin-right: 5px; vertical-align: 1px; animation: live-pulse 2s ease-in-out infinite; }
+    .live-stamp.is-stale { color: #B12D43; }
+    @keyframes live-pulse { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+    /* Doanh thu (chỉ Quản lý) */
+    .rev { margin-bottom: 25px; }
+    .rev h2 { margin: 0; }
+    .rev-kpis { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 18px; margin: 14px 0 22px; }
+    .rev-kpi { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 10px; }
+    .rev-kpi strong { font-size: clamp(20px, 2vw, 24px); color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rev-kpi--main { background: var(--navy); border-color: var(--navy); }
+    .rev-kpi--main .stat-title, .rev-kpi--main small { color: #C9CDE3; }
+    .rev-kpi--main strong { color: #fff; font-size: clamp(22px, 2.4vw, 28px); }
+    .rev-kpi small { font-size: 12px; line-height: 1.5; }
+    .rev-change { font-weight: 700; }
+    .rev-change--up { color: #7EE2A8; }
+    .rev-change--down { color: #FFB3BD; }
+    .rev-body { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .rev-chart { margin: 0; }
+    .rev-chart figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-bottom: 10px; color: var(--navy); }
+    .rev-svg { display: block; width: 100%; height: 180px; overflow: visible; }
+    .rev-grid { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 4 4; }
+    .rev-hit { fill: transparent; }
+    .rev-bar:hover .rev-hit { fill: #F3F4FA; }
+    .rev-bar--today .rev-hit { fill: #F7F3E6; }
+    .rev-seg--tailoring { fill: #1A1C4E; background: #1A1C4E; }
+    .rev-seg--online { fill: #6C74C9; background: #6C74C9; }
+    .rev-seg--aftercare { fill: #C9A227; background: #C9A227; }
+    .rev-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
+    .rev-sources { list-style: none; margin: 0; padding: 0; }
+    .rev-sources li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .rev-sources strong { color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rev-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+    .rev-sources .rev-sources__note { display: block; border: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    @media (max-width: 1100px) { .rev-body { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .rev-kpis { grid-template-columns: 1fr 1fr; } .rev-kpi--main { grid-column: 1 / -1; } }
+    @media (max-width: 560px) { .rev { padding: 18px; } .rev-kpis { grid-template-columns: 1fr; gap: 12px; } .rev-svg { height: 140px; } }
     @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sections { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
 </style>
@@ -24,105 +62,55 @@
 <div class="dash-head">
     <div>
         <h1>Dashboard</h1>
-        <p class="muted" style="margin:0">Xin chào {{ request.user.get_full_name|default:request.user.username }} · {% now "d/m/Y" %}</p>
+        <p class="muted" style="margin:0">Xin chào {{ request.user.get_full_name|default:request.user.username }} · {% now "d/m/Y" %}
+            · <span class="live-dot" aria-hidden="true"></span><span id="dash-updated" class="live-stamp">Cập nhật lúc {{ updated_at|time:"H:i:s" }} · tự làm mới mỗi 30 giây</span></p>
     </div>
     {% if nct_can.reports %}<a class="btn btn-secondary" href="{% url 'backoffice:reports' %}">Xem báo cáo ›</a>{% endif %}
 </div>
 
-<div class="cards">
-    {% if nct_can.store %}
-    <a class="panel" href="{% url 'backoffice:tailoring_order_list' %}?status=active">
-        <div class="stat-title">Đơn may đang thực hiện</div>
-        <div class="number">{{ active_orders }}</div>
-        <div class="muted">{% if overdue_orders %}<span class="stock-qty--low">{{ overdue_orders }} đơn quá ngày giao dự kiến</span>{% else %}Không có đơn quá hạn{% endif %}</div>
-    </a>
-    <a class="panel" href="{% url 'backoffice:appointment_list' %}?scope=today">
-        <div class="stat-title">Lịch hẹn hôm nay</div>
-        <div class="number">{{ today_appointments }}</div>
-        <div class="muted">Xem lịch hôm nay ›</div>
-    </a>
-    <a class="panel{% if pending_requests %} inv-metric--alert{% endif %}" href="{% url 'backoffice:service_request_list' %}?status=pending">
-        <div class="stat-title">Yêu cầu dịch vụ chờ xác nhận</div>
-        <div class="number{% if pending_requests %} number--alert{% endif %}">{{ pending_requests }}</div>
-        <div class="muted">{{ total_customers }} hồ sơ khách hàng</div>
-    </a>
-    <a class="panel{% if pending_online %} inv-metric--alert{% endif %}" href="{% url 'backoffice:online_order_list' %}?status=pending">
-        <div class="stat-title">Đơn online chờ xác nhận</div>
-        <div class="number{% if pending_online %} number--alert{% endif %}">{{ pending_online }}</div>
-        <div class="muted">Gọi khách xác nhận ›</div>
-    </a>
-    <a class="panel{% if aftercare_fee_pending %} inv-metric--alert{% endif %}" href="{% url 'backoffice:aftercare_list' %}?status=open">
-        <div class="stat-title">Phiếu chỉnh sửa đang mở</div>
-        <div class="number">{{ aftercare_open }}</div>
-        <div class="muted">{% if aftercare_fee_pending %}<span class="stock-qty--low">{{ aftercare_fee_pending }} chờ xác nhận phí</span>{% else %}Phí đã xác nhận đủ{% endif %}</div>
-    </a>
-    <a class="panel{% if support_new %} inv-metric--alert{% endif %}" href="{% url 'backoffice:support_list' %}?status=new">
-        <div class="stat-title">Hỗ trợ khách hàng mới</div>
-        <div class="number{% if support_new %} number--alert{% endif %}">{{ support_new }}</div>
-        <div class="muted">Từ form & chatbot ›</div>
-    </a>
-    {% endif %}
-    <a class="panel{% if fabric_low or fabric_out %} inv-metric--alert{% endif %}" href="{% url 'backoffice:fabric_list' %}?status=active">
-        <div class="stat-title">Vải sắp hết / hết hàng</div>
-        <div class="number{% if fabric_low or fabric_out %} number--alert{% endif %}">{{ fabric_low }} / {{ fabric_out }}</div>
-        <div class="muted">Sắp hết (≤ 3 m) / Hết hàng · {{ fabric_total }} loại vải</div>
-    </a>
+<div id="dash-live" data-live-url="{% url 'backoffice:dashboard' %}?live=1" aria-live="off">
+{% include "backoffice/_dashboard_live.html" %}
 </div>
+{% endblock %}
 
-{% if fabric_alerts %}
-<div class="panel inv-section" style="margin-top:25px;border-color:#F1C4CA" role="region" aria-label="Cảnh báo kho vải">
-    <div class="ap-panel-head">
-        <h2 style="color:#B12D43">Cảnh báo kho vải</h2>
-        <a class="ap-link" href="{% url 'backoffice:fabric_list' %}?status=active">Kho vải ›</a>
-    </div>
-    {% for fabric in fabric_alerts %}
-    <div class="ap-row">
-        <span><a href="{% url 'backoffice:fabric_detail' fabric.pk %}">{{ fabric.code }} — {{ fabric.name }}</a></span>
-        <span><span class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</span> &nbsp;{% include 'backoffice/_stock_badge.html' %}</span>
-    </div>
-    {% endfor %}
-    {% if fabric_low|add:fabric_out > fabric_alerts|length %}<p class="muted" style="margin:10px 0 0">Còn {{ fabric_low|add:fabric_out|add:"-8" }} loại khác — xem trong Kho vải.</p>{% endif %}
-</div>
-{% endif %}
+{% block extra_js %}
+<script>
+/* Dashboard real-time: tải lại phần số liệu mỗi 30 giây (chỉ khi tab đang mở), không tải lại cả trang. */
+(function () {
+    var box = document.getElementById("dash-live");
+    var stamp = document.getElementById("dash-updated");
+    if (!box || !window.fetch) return;
+    var EVERY = 30000, timer = null, busy = false;
 
-{% if nct_can.store %}
-<div class="sections">
-    <div class="panel">
-        <div class="ap-panel-head"><h2>Lịch hẹn sắp tới</h2><a class="ap-link" href="{% url 'backoffice:appointment_list' %}">Tất cả ›</a></div>
-        {% for a in upcoming_appointments %}
-        <div class="ap-row">
-            <span><a href="{% url 'backoffice:appointment_detail' a.pk %}">{{ a.time }} · {{ a.date|date:"d/m" }} — {{ a.name }}</a></span>
-            <span><span class="ap-badge {{ a.status }}">{{ a.get_status_display }}</span></span>
-        </div>
-        {% empty %}<div class="empty">Chưa có lịch hẹn sắp tới.</div>{% endfor %}
-    </div>
-    <div class="panel">
-        <div class="ap-panel-head"><h2>Yêu cầu dịch vụ mới</h2><a class="ap-link" href="{% url 'backoffice:service_request_list' %}">Tất cả ›</a></div>
-        {% for r in latest_requests %}
-        <div class="ap-row">
-            <span><a href="{% url 'backoffice:service_request_detail' r.pk %}">{{ r.request_code }} — {{ r.customer.full_name }}</a></span>
-            <span>{{ r.get_service_type_display }} · {{ r.get_status_display }}</span>
-        </div>
-        {% empty %}<div class="empty">Chưa có yêu cầu dịch vụ.</div>{% endfor %}
-    </div>
-    <div class="panel">
-        <div class="ap-panel-head"><h2>Đơn online cần xử lý</h2><a class="ap-link" href="{% url 'backoffice:online_order_list' %}">Tất cả ›</a></div>
-        {% for o in online_to_handle %}
-        <div class="ap-row">
-            <span><a href="{% url 'backoffice:online_order_detail' o.pk %}">{{ o.code }} — {{ o.full_name }}</a></span>
-            <span>{{ o.get_status_display }}</span>
-        </div>
-        {% empty %}<div class="empty">Không có đơn online chờ xử lý.</div>{% endfor %}
-    </div>
-    <div class="panel">
-        <div class="ap-panel-head"><h2>Phiếu chỉnh sửa quá hẹn trả</h2><a class="ap-link" href="{% url 'backoffice:aftercare_list' %}?status=open">Tất cả ›</a></div>
-        {% for t in aftercare_overdue %}
-        <div class="ap-row">
-            <span><a href="{% url 'backoffice:aftercare_detail' t.pk %}">{{ t.code }} — {{ t.customer.full_name }}</a></span>
-            <span class="stock-qty--low">Hẹn {{ t.due_date|date:"d/m" }} · {{ t.get_status_display }}</span>
-        </div>
-        {% empty %}<div class="empty">Không có phiếu quá hẹn.</div>{% endfor %}
-    </div>
-</div>
-{% endif %}
+    function refresh() {
+        if (busy || document.hidden) return;
+        busy = true;
+        fetch(box.dataset.liveUrl, { headers: { "X-Requested-With": "fetch" }, credentials: "same-origin", cache: "no-store" })
+            .then(function (r) {
+                if (!r.ok || r.redirected) throw new Error(r.status);
+                return r.text();
+            })
+            .then(function (html) {
+                box.innerHTML = html;
+                if (stamp) {
+                    var at = box.querySelector("[data-updated]");   // giờ của máy chủ, không theo đồng hồ máy người xem
+                    stamp.textContent = "Cập nhật lúc " + (at ? at.dataset.updated : new Date().toLocaleTimeString("vi-VN")) + " · tự làm mới mỗi 30 giây";
+                    stamp.classList.remove("is-stale");
+                }
+            })
+            .catch(function () {
+                if (stamp) { stamp.textContent = "Mất kết nối, đang thử lại…"; stamp.classList.add("is-stale"); }
+            })
+            .then(function () { busy = false; });
+    }
+
+    function start() { stop(); timer = setInterval(refresh, EVERY); }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) { stop(); } else { refresh(); start(); }
+    });
+    start();
+})();
+</script>
 {% endblock %}

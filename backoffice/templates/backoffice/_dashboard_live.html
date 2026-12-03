@@ -1,0 +1,163 @@
+{% load humanize_vnd %}{% comment %}
+  Phần số liệu của Dashboard. dashboard.html nhúng file này; JS trong dashboard.html gọi lại
+  /management/?live=1 mỗi 30 giây và thay nội dung #dash-live bằng bản mới (số liệu real-time).
+{% endcomment %}
+<span hidden data-updated="{{ updated_at|time:'H:i:s' }}"></span>
+{% if revenue %}
+<section class="panel rev" aria-labelledby="rev-title">
+    <div class="ap-panel-head">
+        <h2 id="rev-title">Doanh thu</h2>
+        <a class="ap-link" href="{% url 'backoffice:reports' %}">Báo cáo chi tiết ›</a>
+    </div>
+    <div class="rev-kpis">
+        <div class="rev-kpi">
+            <span class="stat-title">Hôm nay</span>
+            <strong>{{ revenue.today|vnd|default:'0 ₫' }}</strong>
+        </div>
+        <div class="rev-kpi">
+            <span class="stat-title">7 ngày qua</span>
+            <strong>{{ revenue.week|vnd|default:'0 ₫' }}</strong>
+        </div>
+        <div class="rev-kpi rev-kpi--main">
+            <span class="stat-title">Tháng này</span>
+            <strong>{{ revenue.month.total|vnd|default:'0 ₫' }}</strong>
+            <small>
+                {% if revenue.change is None %}Cùng kỳ tháng trước ({{ revenue.prev_label }}): {{ revenue.prev_month|vnd|default:'0 ₫' }}
+                {% else %}<span class="rev-change {% if revenue.change >= 0 %}rev-change--up{% else %}rev-change--down{% endif %}">{% if revenue.change >= 0 %}▲ +{% else %}▼ {% endif %}{{ revenue.change }}%</span>
+                so với cùng kỳ tháng trước ({{ revenue.prev_label }}: {{ revenue.prev_month|vnd }}){% endif %}
+            </small>
+        </div>
+    </div>
+
+    <div class="rev-body">
+        <figure class="rev-chart">
+            <figcaption>
+                <span>Doanh thu {{ revenue.chart_days }} ngày gần nhất · tổng {{ revenue.chart_total|vnd|default:'0 ₫' }}</span>
+                <span class="muted">Cao nhất/ngày: {{ revenue.peak|vnd|default:'0 ₫' }}</span>
+            </figcaption>
+            {% if revenue.peak %}
+            <svg class="rev-svg" viewBox="0 0 {{ revenue.bars|length }}00 100" preserveAspectRatio="none" role="img"
+                 aria-label="Biểu đồ cột doanh thu theo ngày, {{ revenue.chart_days }} ngày gần nhất">
+                <line x1="0" y1="50" x2="{{ revenue.bars|length }}00" y2="50" class="rev-grid"/>
+                {% for bar in revenue.bars %}
+                <g class="rev-bar{% if bar.is_today %} rev-bar--today{% endif %}">
+                    <title>{{ bar.date|date:'d/m/Y' }}: {{ bar.total|vnd|default:'0 ₫' }}</title>
+                    <rect x="{{ forloop.counter0 }}00" y="0" width="100" height="100" class="rev-hit"/>
+                    {% for seg in bar.segs %}<rect x="{{ forloop.parentloop.counter0 }}12" y="{{ seg.y|stringformat:'.3f' }}" width="76" height="{{ seg.h|stringformat:'.3f' }}" class="rev-seg rev-seg--{{ seg.key }}"/>{% endfor %}
+                </g>
+                {% endfor %}
+            </svg>
+            <div class="rev-axis" aria-hidden="true">
+                <span>{{ revenue.bars.0.date|date:'d/m' }}</span>
+                <span>Hôm nay</span>
+            </div>
+            {% else %}
+            <div class="empty">Chưa có doanh thu trong {{ revenue.chart_days }} ngày gần nhất.</div>
+            {% endif %}
+        </figure>
+        <ul class="rev-sources" aria-label="Doanh thu tháng này theo nguồn">
+            {% for src in revenue.sources %}
+            <li><span><i class="rev-dot rev-seg--{{ src.key }}" aria-hidden="true"></i>{{ src.label }}</span><strong>{{ src.value|vnd|default:'0 ₫' }}</strong></li>
+            {% endfor %}
+            <li class="rev-sources__note">Tháng này, cùng cách tính với trang Báo cáo. Đơn may chưa ghi nhận đặt cọc nên tính theo giá trị đơn khi bàn giao.</li>
+        </ul>
+    </div>
+</section>
+{% endif %}
+
+<div class="cards">
+    {% if nct_can.store %}
+    <a class="panel" href="{% url 'backoffice:tailoring_order_list' %}?status=active">
+        <div class="stat-title">Đơn may đang thực hiện</div>
+        <div class="number">{{ active_orders }}</div>
+        <div class="muted">{% if overdue_orders %}<span class="stock-qty--low">{{ overdue_orders }} đơn quá ngày giao dự kiến</span>{% else %}Không có đơn quá hạn{% endif %}</div>
+    </a>
+    <a class="panel" href="{% url 'backoffice:appointment_list' %}?scope=today">
+        <div class="stat-title">Lịch hẹn hôm nay</div>
+        <div class="number">{{ today_appointments }}</div>
+        <div class="muted">Xem lịch hôm nay ›</div>
+    </a>
+    <a class="panel{% if pending_requests %} inv-metric--alert{% endif %}" href="{% url 'backoffice:service_request_list' %}?status=pending">
+        <div class="stat-title">Yêu cầu dịch vụ chờ xác nhận</div>
+        <div class="number{% if pending_requests %} number--alert{% endif %}">{{ pending_requests }}</div>
+        <div class="muted">{{ total_customers }} hồ sơ khách hàng</div>
+    </a>
+    <a class="panel{% if pending_online %} inv-metric--alert{% endif %}" href="{% url 'backoffice:online_order_list' %}?status=pending">
+        <div class="stat-title">Đơn online chờ xác nhận</div>
+        <div class="number{% if pending_online %} number--alert{% endif %}">{{ pending_online }}</div>
+        <div class="muted">Gọi khách xác nhận ›</div>
+    </a>
+    <a class="panel{% if aftercare_fee_pending %} inv-metric--alert{% endif %}" href="{% url 'backoffice:aftercare_list' %}?status=open">
+        <div class="stat-title">Phiếu chỉnh sửa đang mở</div>
+        <div class="number">{{ aftercare_open }}</div>
+        <div class="muted">{% if aftercare_fee_pending %}<span class="stock-qty--low">{{ aftercare_fee_pending }} chờ xác nhận phí</span>{% else %}Phí đã xác nhận đủ{% endif %}</div>
+    </a>
+    <a class="panel{% if support_new %} inv-metric--alert{% endif %}" href="{% url 'backoffice:support_list' %}?status=new">
+        <div class="stat-title">Hỗ trợ khách hàng mới</div>
+        <div class="number{% if support_new %} number--alert{% endif %}">{{ support_new }}</div>
+        <div class="muted">Từ form & chatbot ›</div>
+    </a>
+    {% endif %}
+    <a class="panel{% if fabric_low or fabric_out %} inv-metric--alert{% endif %}" href="{% url 'backoffice:fabric_list' %}?status=active">
+        <div class="stat-title">Vải sắp hết / hết hàng</div>
+        <div class="number{% if fabric_low or fabric_out %} number--alert{% endif %}">{{ fabric_low }} / {{ fabric_out }}</div>
+        <div class="muted">Sắp hết (≤ 3 m) / Hết hàng · {{ fabric_total }} loại vải</div>
+    </a>
+</div>
+
+{% if fabric_alerts %}
+<div class="panel inv-section" style="margin-top:25px;border-color:#F1C4CA" role="region" aria-label="Cảnh báo kho vải">
+    <div class="ap-panel-head">
+        <h2 style="color:#B12D43">Cảnh báo kho vải</h2>
+        <a class="ap-link" href="{% url 'backoffice:fabric_list' %}?status=active">Kho vải ›</a>
+    </div>
+    {% for fabric in fabric_alerts %}
+    <div class="ap-row">
+        <span><a href="{% url 'backoffice:fabric_detail' fabric.pk %}">{{ fabric.code }} — {{ fabric.name }}</a></span>
+        <span><span class="stock-qty stock-qty--{{ fabric.stock_level }}">{{ fabric.stock_quantity }} m</span> &nbsp;{% include 'backoffice/_stock_badge.html' %}</span>
+    </div>
+    {% endfor %}
+    {% if fabric_low|add:fabric_out > fabric_alerts|length %}<p class="muted" style="margin:10px 0 0">Còn {{ fabric_low|add:fabric_out|add:"-8" }} loại khác — xem trong Kho vải.</p>{% endif %}
+</div>
+{% endif %}
+
+{% if nct_can.store %}
+<div class="sections">
+    <div class="panel">
+        <div class="ap-panel-head"><h2>Lịch hẹn sắp tới</h2><a class="ap-link" href="{% url 'backoffice:appointment_list' %}">Tất cả ›</a></div>
+        {% for a in upcoming_appointments %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:appointment_detail' a.pk %}">{{ a.time }} · {{ a.date|date:"d/m" }} — {{ a.name }}</a></span>
+            <span><span class="ap-badge {{ a.status }}">{{ a.get_status_display }}</span></span>
+        </div>
+        {% empty %}<div class="empty">Chưa có lịch hẹn sắp tới.</div>{% endfor %}
+    </div>
+    <div class="panel">
+        <div class="ap-panel-head"><h2>Yêu cầu dịch vụ mới</h2><a class="ap-link" href="{% url 'backoffice:service_request_list' %}">Tất cả ›</a></div>
+        {% for r in latest_requests %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:service_request_detail' r.pk %}">{{ r.request_code }} — {{ r.customer.full_name }}</a></span>
+            <span>{{ r.get_service_type_display }} · {{ r.get_status_display }}</span>
+        </div>
+        {% empty %}<div class="empty">Chưa có yêu cầu dịch vụ.</div>{% endfor %}
+    </div>
+    <div class="panel">
+        <div class="ap-panel-head"><h2>Đơn online cần xử lý</h2><a class="ap-link" href="{% url 'backoffice:online_order_list' %}">Tất cả ›</a></div>
+        {% for o in online_to_handle %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:online_order_detail' o.pk %}">{{ o.code }} — {{ o.full_name }}</a></span>
+            <span>{{ o.get_status_display }}</span>
+        </div>
+        {% empty %}<div class="empty">Không có đơn online chờ xử lý.</div>{% endfor %}
+    </div>
+    <div class="panel">
+        <div class="ap-panel-head"><h2>Phiếu chỉnh sửa quá hẹn trả</h2><a class="ap-link" href="{% url 'backoffice:aftercare_list' %}?status=open">Tất cả ›</a></div>
+        {% for t in aftercare_overdue %}
+        <div class="ap-row">
+            <span><a href="{% url 'backoffice:aftercare_detail' t.pk %}">{{ t.code }} — {{ t.customer.full_name }}</a></span>
+            <span class="stock-qty--low">Hẹn {{ t.due_date|date:"d/m" }} · {{ t.get_status_display }}</span>
+        </div>
+        {% empty %}<div class="empty">Không có phiếu quá hẹn.</div>{% endfor %}
+    </div>
+</div>
+{% endif %}
