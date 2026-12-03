@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -23,7 +24,12 @@ load_dotenv(BASE_DIR / ".env", override=False)
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-8dt0r4)#p##e(p*lqko2%mvup)6-sq33g6cyn-_$)3jaoa@vi@'
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY", 'django-insecure-8dt0r4)#p##e(p*lqko2%mvup)6-sq33g6cyn-_$)3jaoa@vi@'
+)
+
+# Khóa AES-256 mã hóa SĐT và số đo khách (config/crypto.py). Trống → khóa dev suy ra từ SECRET_KEY.
+FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "").strip()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -94,12 +100,41 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Mặc định SQLite (máy dev, không cần cài gì). Đặt DB_ENGINE=mysql trong .env để dùng MySQL
+# (bản demo / nộp bài / chạy thật). Thư viện kết nối: PyMySQL (config/__init__.py).
+if os.environ.get("DB_ENGINE", "sqlite").strip().lower() == "mysql":
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get("DB_NAME", "nct_tailor"),
+            'USER': os.environ.get("DB_USER", "root"),
+            'PASSWORD': os.environ.get("DB_PASSWORD", ""),
+            'HOST': os.environ.get("DB_HOST", "127.0.0.1"),
+            'PORT': os.environ.get("DB_PORT", "3306"),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+            'TEST': {'CHARSET': 'utf8mb4', 'COLLATION': 'utf8mb4_unicode_ci'},
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+# Mật khẩu băm bằng bcrypt (bcrypt_sha256). Các hasher sau chỉ để đọc mật khẩu cũ:
+# lần đăng nhập kế tiếp Django tự băm lại bằng bcrypt.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
 
 
 # Đăng nhập chung tại /account/login/: nhân viên dùng tên đăng nhập, khách hàng dùng số điện thoại.

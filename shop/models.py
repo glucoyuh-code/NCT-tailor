@@ -10,6 +10,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from config.fields import EncryptedCharField, PhoneIndexField
+
 
 class OnlineOrder(models.Model):
     STATUS_PENDING = "pending"
@@ -61,7 +63,8 @@ class OnlineOrder(models.Model):
     customer = models.ForeignKey("backoffice.Customer", on_delete=models.PROTECT,
                                  related_name="online_orders", verbose_name="Khách hàng")
     full_name = models.CharField("Họ tên người nhận", max_length=150)
-    phone = models.CharField("Số điện thoại", max_length=20)
+    phone = EncryptedCharField("Số điện thoại", max_length=20)
+    phone_index = PhoneIndexField()
     email = models.EmailField("Email", blank=True)
     delivery_method = models.CharField("Hình thức nhận", max_length=10, choices=DELIVERY_CHOICES)
     address = models.CharField("Địa chỉ giao hàng", max_length=255, blank=True)

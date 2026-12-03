@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model, password_validation
 from shop.forms import clean_phone_value
 
 from .models import CustomerAccount, canonical_phone
+from config.crypto import phone_index
 
 User = get_user_model()
 
@@ -37,7 +38,7 @@ class RegisterForm(forms.Form):
 
     def clean_phone(self):
         phone = canonical_phone(clean_phone_value(self.cleaned_data["phone"]))
-        if CustomerAccount.objects.filter(phone=phone).exists():
+        if CustomerAccount.objects.filter(phone_index=phone_index(phone)).exists():
             raise forms.ValidationError("Số điện thoại này đã có tài khoản. Vui lòng đăng nhập.")
         return phone
 

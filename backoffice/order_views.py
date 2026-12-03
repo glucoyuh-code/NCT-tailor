@@ -10,6 +10,7 @@ from orders.models import TailoringOrder
 
 from .permissions import role_required
 from .order_forms import TailoringItemFormSet, TailoringOrderForm, TailoringProgressForm
+from config.crypto import phone_match
 
 
 @role_required("store")
@@ -29,7 +30,7 @@ def tailoring_order_list(request):
         status = ''
     if keyword:
         conditions = (Q(customer__full_name__icontains=keyword)
-                      | Q(customer__phone__icontains=keyword))
+                      | phone_match(keyword, "customer__phone_index"))
         if keyword.upper().startswith('DH') and keyword[2:].isdigit():
             conditions |= Q(pk=int(keyword[2:]))
         queryset = queryset.filter(conditions)

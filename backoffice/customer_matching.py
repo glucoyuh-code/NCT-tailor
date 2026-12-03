@@ -6,6 +6,7 @@ Không bao giờ tự gộp: hàm chỉ trả danh sách để nhân viên xem v
 """
 
 from .models import Customer
+from config.crypto import phone_index
 
 
 def phone_digits(phone):
@@ -22,8 +23,8 @@ def same_phone_customers(phone, exclude=None):
     tail = phone_digits(phone)[-9:]
     if len(tail) < 9:
         return []
-    # Lọc thô bằng 3 số cuối rồi so chính xác trong Python (SĐT có thể có dấu cách, +84…).
-    candidates = Customer.objects.filter(phone__contains=tail[-3:]).order_by("created_at")
+    # SĐT mã hóa AES-256: tra bằng chỉ mục mù (9 số cuối), rồi so lại chính xác trong Python.
+    candidates = Customer.objects.filter(phone_index=phone_index(phone)).order_by("created_at")
     if exclude is not None:
         candidates = candidates.exclude(pk=exclude.pk)
     return [c for c in candidates if _same_number(c.phone, phone)]

@@ -7,6 +7,8 @@ ghi lại các lần liên hệ / ghi chú nội bộ.
 from django.conf import settings
 from django.db import models
 
+from config.fields import EncryptedCharField, PhoneIndexField
+
 
 class SupportTicket(models.Model):
     TOPIC_CHOICES = [
@@ -35,7 +37,8 @@ class SupportTicket(models.Model):
     customer = models.ForeignKey("backoffice.Customer", on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="support_tickets", verbose_name="Hồ sơ khách (nếu đã ghép)")
     full_name = models.CharField("Họ tên", max_length=150)
-    phone = models.CharField("Số điện thoại", max_length=20)
+    phone = EncryptedCharField("Số điện thoại", max_length=20)
+    phone_index = PhoneIndexField()
     email = models.EmailField("Email", blank=True)
     topic = models.CharField("Chủ đề", max_length=20, choices=TOPIC_CHOICES, default="other")
     reference = models.CharField("Mã đơn liên quan", max_length=20, blank=True,

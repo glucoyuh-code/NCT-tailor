@@ -1,7 +1,26 @@
 """Dữ liệu lưu trong database của app pages: lịch hẹn tư vấn tại cửa hàng."""
 
 from django.db import models
-from django.db.models import Q
+
+from config.fields import EncryptedCharField, PhoneIndexField
+
+
+def booking_slot_key(date, time, status):
+    return None if status == "cancelled" else f"{date:%Y-%m-%d} {time}"
+
+
+class BookingQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        """Cập nhật hàng loạt (bỏ qua save()) vẫn giữ đúng khóa khung giờ slot_key."""
+        if not {"date", "time", "status"} & kwargs.keys():
+            return super().update(**kwargs)
+        if kwargs.get("status") == "cancelled":
+            return super().update(slot_key=None, **kwargs)
+        pks = list(self.values_list("pk", flat=True))
+        count = super().update(**kwargs)
+        for b in self.model.objects.filter(pk__in=pks):
+            self.model.objects.filter(pk=b.pk).update(slot_key=booking_slot_key(b.date, b.time, b.status))
+        return count
 
 
 class Booking(models.Model):
@@ -31,7 +50,11 @@ class Booking(models.Model):
     service = models.CharField("Dịch vụ", max_length=32)
     people = models.PositiveSmallIntegerField("Số người", default=1)
     name = models.CharField("Họ tên", max_length=120)
-    phone = models.CharField("Số điện thoại", max_length=32)
+    phone = EncryptedCharField("Số điện thoại", max_length=32)
+    phone_index = PhoneIndexField()
+    # Khóa khung giờ (Slot Locking): "YYYY-MM-DD HH:MM" khi lịch còn hiệu lực, NULL khi đã hủy.
+    # Cột UNIQUE → CSDL (SQLite/MySQL) từ chối mọi lịch thứ hai cùng khung, kể cả khi hai người bấm cùng lúc.
+    slot_key = models.CharField("Khóa khung giờ", max_length=20, null=True, blank=True, unique=True, editable=False)
     email = models.EmailField("Email", blank=True)
     note = models.TextField("Ghi chú", blank=True)
     created_at = models.DateTimeField("Tạo lúc", auto_now_add=True)
@@ -71,17 +94,19 @@ class Booking(models.Model):
     staff_notes = models.TextField("Ghi chú nội bộ", blank=True)
     updated_at = models.DateTimeField("Cập nhật lúc", auto_now=True)
 
+    objects = BookingQuerySet.as_manager()
+
     class Meta:
         ordering = ["date", "time"]
         verbose_name = "Lịch hẹn"
         verbose_name_plural = "Lịch hẹn"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["date", "time"],
-                condition=~Q(status="cancelled"),
-                name="unique_active_booking_slot",
-            ),
-        ]
+
+    def save(self, *args, **kwargs):
+        self.slot_key = booking_slot_key(self.date, self.time, self.status)
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and {"date", "time", "status"} & set(update_fields):
+            kwargs["update_fields"] = set(update_fields) | {"slot_key"}
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.date:%d/%m/%Y} {self.time} – {self.name}"

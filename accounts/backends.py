@@ -3,13 +3,14 @@
 from django.contrib.auth.backends import ModelBackend
 
 from .models import CustomerAccount, canonical_phone
+from config.crypto import phone_index
 
 
 class PhoneBackend(ModelBackend):
     def authenticate(self, request, phone=None, password=None, **kwargs):
         if not phone or not password:
             return None
-        account = CustomerAccount.objects.select_related("user").filter(phone=canonical_phone(phone)).first()
+        account = CustomerAccount.objects.select_related("user").filter(phone_index=phone_index(phone)).first()
         if account is None:
             # Vẫn băm mật khẩu để thời gian phản hồi không lộ số nào đã đăng ký.
             from django.contrib.auth.hashers import make_password

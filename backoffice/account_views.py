@@ -21,6 +21,7 @@ from accounts.models import CustomerAccount, canonical_phone
 
 from .models import Customer
 from .permissions import role_required
+from config.crypto import phone_index, phone_query as phone_q
 
 
 def account_suggestions(customer, phone_query=""):
@@ -28,7 +29,7 @@ def account_suggestions(customer, phone_query=""):
     phones = {canonical_phone(customer.phone)}
     if phone_query:
         phones.add(canonical_phone(phone_query))
-    return CustomerAccount.objects.filter(phone__in=[p for p in phones if p]).select_related("user")
+    return CustomerAccount.objects.filter(phone_index__in=[phone_index(p) for p in phones if p]).select_related("user")
 
 
 def _temp_password():
@@ -91,7 +92,9 @@ def account_list(request):
     keyword = request.GET.get("q", "").strip()
     accounts = CustomerAccount.objects.select_related("user").annotate(n_customers=Count("customers"))
     if keyword:
-        accounts = accounts.filter(Q(phone__icontains=canonical_phone(keyword) or keyword) | Q(user__first_name__icontains=keyword))
+        cond = Q(user__first_name__icontains=keyword)
+        by_phone = phone_q(keyword)   # SĐT đã mã hóa: khớp khi gõ đủ số
+        accounts = accounts.filter(cond | by_phone if by_phone else cond)
     if request.GET.get("unlinked") == "1":
         accounts = accounts.filter(n_customers=0)
     page_obj = Paginator(accounts, 30).get_page(request.GET.get("page"))

@@ -23,6 +23,7 @@ from orders.models import TailoringOrder
 from pages.models import Booking
 
 from .inventory_views import inventory_summary
+from config.crypto import phone_match
 
 
 # =========================================
@@ -82,7 +83,7 @@ def customer_list(request):
     if keyword:
         filters = (
             Q(full_name__icontains=keyword)
-            | Q(phone__icontains=keyword)
+            | phone_match(keyword)
             | Q(email__icontains=keyword)
         )
 
@@ -208,7 +209,7 @@ def service_request_list(request):
     if keyword:
         filters = (
             Q(customer__full_name__icontains=keyword)
-            | Q(customer__phone__icontains=keyword)
+            | phone_match(keyword, "customer__phone_index")
             | Q(product_name__icontains=keyword)
         )
 

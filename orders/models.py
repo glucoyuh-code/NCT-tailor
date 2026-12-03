@@ -6,6 +6,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from backoffice.models import Customer, ServiceRequest
+from config.fields import EncryptedJSONField
 
 
 class TailoringOrder(models.Model):
@@ -56,7 +57,7 @@ class TailoringOrder(models.Model):
         default="active",
     )
 
-    measurement_snapshot = models.JSONField(
+    measurement_snapshot = EncryptedJSONField(
         "Số đo sử dụng cho đơn",
         default=dict,
         blank=True,

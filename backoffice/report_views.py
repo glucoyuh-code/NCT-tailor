@@ -74,11 +74,11 @@ def revenue_daily(start, end):
     for o in TailoringOrder.objects.filter(status="delivered", actual_delivery_date__range=(start, end)).prefetch_related("items"):
         days[o.actual_delivery_date]["tailoring"] += o.total_amount
     for o in OnlineOrder.objects.filter(status=OnlineOrder.STATUS_COMPLETED, payment_status=OnlineOrder.PAYMENT_PAID,
-                                        created_at__date__range=(start, end)):
+                                        **day_range("created_at", start, end)):
         day = timezone.localtime(o.created_at).date()
         if day in days:
             days[day]["online"] += o.total
-    for t in AlterationTicket.objects.filter(status="delivered", fee_type="paid", delivered_at__date__range=(start, end)):
+    for t in AlterationTicket.objects.filter(status="delivered", fee_type="paid", **day_range("delivered_at", start, end)):
         day = timezone.localtime(t.delivered_at).date()
         if day in days:
             days[day]["aftercare"] += t.fee_amount
@@ -150,6 +150,17 @@ def revenue_overview(today=None, chart_days=30):
     }
 
 
+def day_range(field, start, end):
+    """
+    Lọc DateTimeField theo ngày [start, end] (giờ Việt Nam) bằng khoảng thời gian thay vì `__date`:
+    MySQL cần bảng múi giờ cho `__date` (Windows thường không có) → dùng khoảng chạy đúng trên mọi CSDL.
+    """
+    tz = timezone.get_current_timezone()
+    lo = timezone.make_aware(dt.datetime.combine(start, dt.time.min), tz)
+    hi = timezone.make_aware(dt.datetime.combine(end + dt.timedelta(days=1), dt.time.min), tz)
+    return {f"{field}__gte": lo, f"{field}__lt": hi}
+
+
 def _choice_counts(qs, field, choices):
     counts = dict(qs.values_list(field).annotate(n=Count("pk")))
     return [{"label": label, "count": counts.get(value, 0)} for value, label in choices]
@@ -160,12 +171,12 @@ def reports(request):
     (start, end), error = _period(request)
     if error:
         messages.error(request, error)
-    in_range = {"created_at__date__range": (start, end)}
+    in_range = day_range("created_at", start, end)
 
     delivered = TailoringOrder.objects.filter(status="delivered", actual_delivery_date__range=(start, end)).prefetch_related("items")
     online = OnlineOrder.objects.filter(**in_range)
     online_done = online.filter(status=OnlineOrder.STATUS_COMPLETED, payment_status=OnlineOrder.PAYMENT_PAID)
-    after_done = AlterationTicket.objects.filter(status="delivered", delivered_at__date__range=(start, end))
+    after_done = AlterationTicket.objects.filter(status="delivered", **day_range("delivered_at", start, end))
     movements = StockMovement.objects.filter(**in_range)
     fabric_out = (movements.filter(movement_type="out").values("fabric__code", "fabric__name")
                   .annotate(meters=Sum("change")).order_by("meters")[:10])
@@ -204,7 +215,7 @@ def reports(request):
         "support": {
             "created": SupportTicket.objects.filter(**in_range).count(),
             "from_chatbot": SupportTicket.objects.filter(source="chatbot", **in_range).count(),
-            "resolved": SupportTicket.objects.filter(resolved_at__date__range=(start, end)).count(),
+            "resolved": SupportTicket.objects.filter(**day_range("resolved_at", start, end)).count(),
             "open_now": SupportTicket.objects.filter(status__in=SupportTicket.OPEN_STATUSES).count(),
         },
         "threshold": LOW_STOCK_THRESHOLD,
