@@ -170,19 +170,69 @@
   height: 16px;
 }
 
-/* nạp trang: chữ lớn và ảnh hiện dần (trạng thái cuối luôn đọc được) */
+/* nạp trang: dòng kẻ kéo ra, chữ lớn hiện từng ký tự, ảnh mở như rèm, chữ phụ trồi lên.
+   Khi cuộn: services-hub.js đặt --hub-y cho ảnh (parallax nhẹ). Trạng thái cuối luôn đọc được. */
+.nh-char {
+  display: inline-block;
+}
+
+.nh-hero__side,
+.nh-hero__center {
+  transform: translate3d(0, var(--hub-y, 0px), 0);
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .nh-hero__word {
-    display: inline-block;
-    animation: nh-rise 0.9s var(--sv-ease) both;
+  .nh-hero__meta > span:not(.nh-rule) {
+    animation: nh-rise 0.8s var(--sv-ease) both;
   }
 
-  .nh-hero__word + .nh-hero__word {
-    animation-delay: 0.08s;
+  .nh-hero__meta > span:last-child {
+    animation-delay: 0.15s;
+  }
+
+  .nh-hero__meta .nh-rule {
+    transform-origin: left center;
+    animation: nh-draw 1.2s var(--sv-ease) 0.2s both;
+  }
+
+  .nh-char {
+    animation: nh-letter 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.25s + var(--i) * 0.055s);
+  }
+
+  /* ảnh giữa: mở từ dưới lên, ảnh bên trong thu nhỏ dần về đúng cỡ */
+  .nh-hero__center {
+    animation: nh-curtain-up 1.4s cubic-bezier(0.77, 0, 0.18, 1) 0.45s both;
   }
 
   .nh-hero__center img {
-    animation: nh-fade 1.1s var(--sv-ease) 0.15s both;
+    animation: nh-settle 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+  }
+
+  /* ảnh bên trái: mở từ trái sang */
+  .nh-hero__side {
+    animation: nh-curtain-side 1.2s cubic-bezier(0.77, 0, 0.18, 1) 0.85s both;
+  }
+
+  .nh-hero__side img {
+    animation: nh-settle 2s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+  }
+
+  .nh-hero__sub {
+    animation: nh-rise 0.9s var(--sv-ease) 1.1s both;
+  }
+
+  .nh-hero__links li {
+    animation: nh-rise 0.8s var(--sv-ease) both;
+  }
+
+  .nh-hero__links li:nth-child(1) { animation-delay: 1.25s; }
+  .nh-hero__links li:nth-child(2) { animation-delay: 1.35s; }
+
+  /* mũi tên xuống nhún nhẹ để gợi ý cuộn */
+  .nh-hero__links .sv-icon {
+    animation: nh-nudge 2.4s ease-in-out 2s infinite;
   }
 }
 
@@ -191,9 +241,38 @@
   to { opacity: 1; transform: none; }
 }
 
-@keyframes nh-fade {
-  from { opacity: 0; transform: scale(1.02); }
-  to { opacity: 1; transform: none; }
+@keyframes nh-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes nh-letter {
+  from { opacity: 0; transform: translateY(0.35em) rotate(4deg); filter: blur(10px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes nh-curtain-up {
+  from { clip-path: inset(100% 0 0 0); opacity: 0; }
+  1% { opacity: 1; }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes nh-curtain-side {
+  from { clip-path: inset(0 100% 0 0); opacity: 0; }
+  1% { opacity: 1; }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes nh-settle {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+
+@keyframes nh-nudge {
+  0%, 70%, 100% { transform: translateY(0); }
+  80% { transform: translateY(4px); }
+  90% { transform: translateY(-1px); }
 }
 
 /* ================================================================ 2. NGƯỜI THỢ CẢ */
