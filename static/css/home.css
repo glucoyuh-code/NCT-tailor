@@ -1805,201 +1805,7 @@
   text-align: center;
 }
 
-/* ---------- 09 câu chuyện: bố cục "ô cửa tròn"
-   Nền = ảnh chương đang đọc (dính theo màn hình) + gradient navy đậm dần sang trái.
-   Phải = vòng thước dây lớn bị cắt mép, bên trong hiện rõ ảnh; số + tên chương ở giữa vòng.
-   Trái = chữ, cuộn bình thường. */
-.story {
-  --story-ink: #f5f2eb;
-  --story-text: rgba(245, 242, 235, 0.78);
-  --story-gold: #c2a876;
-  --navy-deep: #1a1c4e;
-  --dial-left-n: 56;                 /* mép trái của vòng tròn, % chiều rộng */
-  --focus: var(--cream);
-  position: relative;
-  isolation: isolate;
-  padding: 0 var(--gutter);
-  overflow: clip;
-  background: var(--navy-deep);
-  color: var(--story-text);
-}
-
-/* --- lớp nền dính theo màn hình */
-.story__bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: clip; /* không dùng hidden: hidden làm hỏng position: sticky bên trong */
-  pointer-events: none;
-}
-
-/* Pin = khung nhìn; dùng đơn vị cq* để ảnh nền và ảnh trong vòng tròn khớp nhau tuyệt đối */
-.story__bg-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  container-type: size;
-  --dial-size: min(84cqh, 64cqw);
-  --dial-x: calc(var(--dial-left-n) * 1cqw);
-  --dial-y: calc(50cqh - var(--dial-size) / 2);
-  --win-inset: calc(var(--dial-size) * 0.055);
-}
-
-.story__bg-img,
-.story__window-img {
-  position: absolute;
-  object-fit: cover;
-  object-position: 50% 50%;
-  opacity: 0;
-  transition: opacity 1.1s var(--ease);
-}
-
-.story__bg-img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: blur(5px) saturate(0.85);
-}
-
-.story__bg-img.is-active,
-.story__window-img.is-active {
-  opacity: 1;
-}
-
-/* navy đậm bên trái (chữ), nhạt dần về phía vòng tròn; trên/dưới hòa vào section kế bên */
-.story__bg-veil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, var(--navy-deep) 0%, rgba(26, 28, 78, 0) 22%, rgba(26, 28, 78, 0) 84%, var(--navy-deep) 100%),
-    linear-gradient(90deg, rgba(14, 16, 48, 0.97) 0%, rgba(20, 22, 62, 0.9) 32%, rgba(26, 28, 78, 0.62) 52%, rgba(26, 28, 78, 0.35) 100%);
-}
-
-/* --- ô cửa tròn (vòng thước dây) */
-.story__dial {
-  position: absolute;
-  top: var(--dial-y);
-  left: var(--dial-x);
-  width: var(--dial-size);
-  height: var(--dial-size);
-}
-
-.story__window {
-  position: absolute;
-  inset: 5.5%;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--navy-deep);
-  box-shadow:
-    -24px 0 60px -10px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(245, 242, 235, 0.35);
-}
-
-/* ảnh trong vòng tròn = đúng khung nền, dịch ngược vị trí ô cửa → liền mạch với nền */
-.story__window-img {
-  max-width: none; /* bỏ giới hạn img { max-width: 100% } chung */
-  width: 100cqw;
-  height: 100cqh;
-  left: calc(-1 * (var(--dial-x) + var(--win-inset)));
-  top: calc(-1 * (var(--dial-y) + var(--win-inset)));
-}
-
-/* quỹ đạo của thấu kính: xoay quanh tâm ô cửa, ngược chiều vòng lớn (--turn do home.js đặt) */
-.story__orbit {
-  position: absolute;
-  inset: 0;
-  transform: rotate(calc(var(--turn, 0deg) * -1.6));
-  will-change: transform;
-}
-
-/* vòng "thấu kính" nhỏ bên trong như ảnh mẫu */
-.story__lens {
-  position: absolute;
-  top: 16%;
-  left: 38%;
-  width: 72%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  box-shadow: -10px 0 26px -6px rgba(0, 0, 0, 0.35), inset 6px 0 18px -8px rgba(255, 255, 255, 0.45);
-  background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%);
-}
-
-/* chấm sáng trên mép thấu kính */
-.story__lens::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -5px;
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-}
-
-/* viền mảnh quanh ô cửa (không vạch số); quay theo chiều cuộn, chấm vàng cho thấy chuyển động */
-.story__ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(245, 242, 235, 0.55);
-  pointer-events: none;
-  transform: rotate(var(--turn, 0deg));
-  will-change: transform;
-}
-
-.story__ring::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: calc(50% - 5px);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--story-gold);
-  box-shadow: 0 0 0 4px rgba(194, 168, 118, 0.18);
-}
-
-.story__ring::after {
-  content: "";
-  position: absolute;
-  inset: 2.6%;
-  border-radius: 50%;
-  border: 1px solid rgba(194, 168, 118, 0.35);
-}
-
-/* số + tên chương trong phần vòng tròn đang hiện */
-.story__dial-center {
-  position: absolute;
-  top: 50%;
-  left: 13%;
-  transform: translateY(-50%);
-  display: grid;
-  justify-items: start;
-  text-shadow: 0 2px 24px rgba(10, 12, 40, 0.65);
-}
-
-.story__dial-num {
-  font-family: var(--serif);
-  font-variation-settings: "wdth" 62.5;
-  font-weight: 300;
-  font-size: clamp(4.5rem, 2rem + 6vw, 8.5rem);
-  line-height: 0.9;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.story__dial-label {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(245, 242, 235, 0.6);
-  font-size: var(--t-xs);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #fff;
-}
-
+/* ---------- 09 câu chuyện */
 /* --- phần mở đầu: nền trắng, căn giữa, phía trên section tối */
 .story-intro {
   display: grid;
@@ -2031,141 +1837,6 @@
   color: var(--muted);
   font-size: var(--t-md);
   text-align: center;
-}
-
-/* --- cột chữ bên trái */
-.story__content {
-  position: relative;
-  max-width: calc(var(--max) - 2 * var(--gutter));
-  margin: 0 auto;
-  padding: clamp(24px, 6vh, 64px) 0 clamp(64px, 8vw, 112px);
-}
-
-.story__content > * {
-  width: min(44%, 560px);
-}
-
-.story__rule {
-  display: block;
-  width: min(220px, 50%);
-  height: 2px;
-  margin: 22px 0;
-  background: var(--story-ink);
-  opacity: 0.85;
-}
-
-.story .chapters {
-  gap: 0;
-}
-
-.story .chapter {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start; /* ghi đè align-items: end của .chapter cũ */
-  min-height: 80vh;
-}
-
-.story .chapter__num {
-  color: var(--story-gold);
-}
-
-.story .chapter__title {
-  color: var(--story-ink);
-  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  font-variation-settings: "wdth" 66;
-}
-
-.story .chapter__body .story__rule {
-  width: 120px;
-  height: 1px;
-  margin: 18px 0 0;
-}
-
-.story .chapter__text {
-  max-width: 42ch;
-  color: var(--story-text);
-}
-
-.chapter__media-mobile {
-  display: none;
-}
-
-.story .story__cta {
-  display: flex;
-  margin-top: clamp(24px, 4vw, 48px);
-}
-
-.story .btn--solid {
-  --btn-bg: var(--cream);
-  --btn-fg: var(--navy);
-  --btn-bd: var(--cream);
-}
-
-.story .btn--solid:hover {
-  --btn-bg: var(--white);
-  --btn-bd: var(--white);
-}
-
-/* màn hình vừa: vòng tròn lùi sang phải để chừa chỗ cho chữ */
-@media (max-width: 1100px) and (min-width: 861px) {
-  .story {
-    --dial-left-n: 58;
-  }
-
-  .story__content > * {
-    width: min(50%, 520px);
-  }
-}
-
-/* điện thoại / tablet dọc: ảnh từng chương thành ô tròn có viền thước, nền dính phía sau */
-@media (max-width: 860px) {
-  .story__dial {
-    display: none;
-  }
-
-  .story__bg-veil {
-    background:
-      linear-gradient(180deg, var(--navy-deep) 0%, rgba(26, 28, 78, 0) 14%, rgba(26, 28, 78, 0) 86%, var(--navy-deep) 100%),
-      linear-gradient(180deg, rgba(20, 22, 62, 0.86), rgba(20, 22, 62, 0.9));
-  }
-
-  .story__content > * {
-    width: auto;
-  }
-
-  .story .chapter {
-    min-height: 0;
-    margin-bottom: clamp(56px, 12vw, 88px);
-  }
-
-  .chapter__media-mobile {
-    display: block;
-    width: min(74vw, 320px);
-    margin: 0 0 24px;
-    border-radius: 50%;
-    overflow: hidden;
-    box-shadow: 0 0 0 1px rgba(245, 242, 235, 0.45), 0 0 0 10px rgba(245, 242, 235, 0.08), 0 20px 40px -20px rgba(0, 0, 0, 0.6);
-  }
-
-  .chapter__media-mobile .media {
-    aspect-ratio: 1;
-    background: transparent;
-  }
-
-  .chapter__media-mobile .media img {
-    object-position: 65% 50%; /* anh ngang: chu the nam nua phai */
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story__bg-img,
-  .story__window-img {
-    transition: none;
-    transform: none;
-  }
 }
 
 /* ---------- 04 danh mục + 10 feedback: cùng nền xanh đậm với phần câu chuyện */
@@ -2237,7 +1908,281 @@
   }
 }
 
+/* ---------- 09 câu chuyện (theo video mẫu) — khối ghim, home.js điều khiển theo cuộn.
+   Chữ dùng font chữ NCT.TAILOR trên header (serif hẹp, giãn chữ). */
+.tale {
+  --tale-blue: #1a1c4e;
+  --tale-paper: #ffffff;
+  --tale-ink: #f5f2eb;
+  position: relative;
+  height: 1020vh;               /* home.js chia đoạn */
+  background: var(--tale-blue);
+}
 
+.tale__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.tale__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.tale__bg--intro {
+  opacity: 1;
+  background-color: var(--tale-blue);
+  background-image: var(--tale-bg-intro, none);
+}
+
+.tale__bg--paper { background-color: var(--tale-paper); }
+.tale__bg--end { background-color: var(--tale-blue); }
+
+.tale img {
+  max-width: none;
+}
+
+/* chữ */
+.tale__type {
+  --fs: 11vw;
+  --gap: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  pointer-events: none;
+  color: var(--tale-ink);
+}
+
+.tale__line {
+  font-family: var(--serif);
+  font-variation-settings: "wdth" 70;
+  font-weight: 400;
+  font-size: var(--fs);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;          /* cân giữa khi giãn chữ */
+  text-transform: uppercase;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.tale__line--top { transform: translateY(calc(-1 * var(--gap))); }
+.tale__line--bottom { transform: translateY(var(--gap)); }
+
+/* chừa chỗ phía trên cho dấu tiếng Việt (Ế, Ề, Ậ…) để không bị cắt */
+.tale__mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.32em 0.06em 0.08em;
+  margin-top: -0.32em;
+}
+
+.tale__word {
+  display: inline-block;
+  will-change: transform;
+}
+
+.tale__tagline,
+.tale__chapter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.tale__tagline {
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 0.8rem + 2.2vw, 3rem);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.tale__chapter {
+  font-size: var(--t-sm);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* nút bỏ qua: viên nhỏ bo tròn, góc phải dưới */
+.tale__skip {
+  position: absolute;
+  right: clamp(16px, 2.5vw, 32px);
+  bottom: clamp(16px, 3vh, 32px);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid rgba(26, 28, 78, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--navy);
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+/* có nút chat "Hỏi NCT" cố định góc phải dưới → đặt "Bỏ qua" ngay phía trên nó */
+body:has(.chatbot) .tale__skip {
+  bottom: 76px;
+  right: 20px;
+}
+
+.tale__skip:hover {
+  background: var(--navy);
+  color: #fff;
+}
+
+.tale__skip:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.tale--static .tale__skip,
+html:not(.js) .tale__skip {
+  display: none;
+}
+
+.tale__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 6vh;
+  z-index: 6;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: var(--t-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.tale__hint span {
+  display: inline-block;
+  margin-left: 6px;
+  animation: tale-hint 1.4s var(--ease) infinite;
+}
+
+@keyframes tale-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ảnh chớp */
+.tale__flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(42vw, 620px);
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%);
+  clip-path: inset(50% 0 50% 0);
+}
+
+.tale__flash img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.tale__flash img.is-on {
+  visibility: visible;
+}
+
+/* 4 vòng × 5 ảnh: home.js đặt vị trí, cỡ, góc xoay */
+.tale__round {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+}
+
+.tale__round.is-on {
+  visibility: visible;
+}
+
+.tale__pic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  object-fit: cover;
+  opacity: 0;
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.45);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* chữ chương: ẩn trên màn hình, đọc được bằng trình đọc màn hình */
+.tale__chapters {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- tĩnh: không JS hoặc giảm chuyển động */
+.tale--static,
+html:not(.js) .tale {
+  height: auto;
+  background: var(--tale-paper);
+}
+
+.tale--static .tale__pin,
+html:not(.js) .tale__pin {
+  position: relative;
+  height: 70vh;
+}
+
+.tale--static .tale__bg--intro,
+html:not(.js) .tale__bg--intro {
+  opacity: 1;
+}
+
+.tale--static .tale__flash,
+.tale--static .tale__round,
+html:not(.js) .tale__flash,
+html:not(.js) .tale__round {
+  display: none;
+}
+
+.tale--static .tale__chapters,
+html:not(.js) .tale__chapters {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  display: grid;
+  gap: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+  list-style: none;
+  color: var(--navy);
+}
 
 /* ============================================================ ĐIỆN THOẠI (≤ 640px): thu nhỏ & cân đối
    Tiêu đề, khoảng cách giữa các mục, ảnh tròn câu chuyện và thẻ bộ sưu tập được thu gọn

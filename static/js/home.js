@@ -209,93 +209,267 @@
     });
   }
 
-  /* ---------------------------------------------------------- 3. story */
-  var story = document.querySelector("[data-story]");
-  if (story) {
-    var chapters = Array.prototype.slice.call(story.querySelectorAll(".chapter"));
-    var tape = story.querySelector("[data-tape]");
-    var tapeNum = story.querySelector("[data-tape-num]");
-    var tapeLabel = story.querySelector("[data-tape-label]");
-    var media = Array.prototype.slice.call(story.querySelectorAll("[data-parallax]"));
-    var ticking = false;
+  /* ---------------------------------------------------------- 3. story (theo video mẫu) */
+  // Một dòng thời gian T (đơn vị tùy ý) ánh xạ từ vị trí cuộn trong khối ghim. Mọi chuyển động
+  // tính lại từ T mỗi khung hình → cuộn ngược tua lùi chính xác.
+  var tale = document.querySelector("[data-tale]");
+  if (tale) {
+    var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+    var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
+    var ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+    var easeIO = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    var mix = function (a, b, x) { return a + (b - a) * x; };
 
-    var setChapter = function (chapter) {
-      var n = chapter.getAttribute("data-chapter");
-      if (tapeNum.textContent === "0" + n) return;
-      tapeNum.textContent = "0" + n;
-      tapeLabel.textContent = chapter.getAttribute("data-chapter-title");
-      story.querySelectorAll("[data-story-bg]").forEach(function (img) {
-        img.classList.toggle("is-active", img.getAttribute("data-story-bg") === n);
+    var $ = function (sel) { return tale.querySelector(sel); };
+    var bg = { intro: $('[data-bg="intro"]'), paper: $('[data-bg="paper"]'), end: $('[data-bg="end"]') };
+    var type = $("[data-type]"), top = $("[data-top]"), word = $("[data-word]"), bottom = $("[data-bottom]");
+    var tagline = $("[data-tagline]"), chapterEl = $("[data-chapter]");
+    var flash = $("[data-flash]"), flashImgs = Array.prototype.slice.call(flash.querySelectorAll("img"));
+    var rounds = Array.prototype.slice.call(tale.querySelectorAll("[data-round]")).map(function (r) {
+      return { el: r, pics: Array.prototype.slice.call(r.querySelectorAll("[data-pic]")) };
+    });
+    var titles = Array.prototype.slice.call(tale.querySelectorAll("[data-chapters] li")).map(function (li, i) {
+      return "0" + (i + 1) + " · " + li.getAttribute("data-title");
+    });
+
+    // 5 ảnh đặt trên một quỹ đạo elip quanh tâm (giữa 2 dòng chữ, không đè chữ).
+    // Mỗi vòng: 5 ảnh XOAY theo quỹ đạo vào chỗ (−72° → 0°), dừng, rồi xoay tiếp ra (0° → +72°) nhường vòng sau.
+    // 4 ảnh ở 4 góc quỹ đạo ngoài (hai bên chữ) + 1 ảnh lớn ở giữa (quỹ đạo nhỏ, nằm gọn giữa 2 dòng chữ)
+    var BASE_ANG = [-148, -32, 0, 32, 148];                  // độ; 0° = bên phải, 90° = dưới
+    var RATIO = [3 / 4, 1, 4 / 3, 4 / 3, 3 / 4];            // tỉ lệ khung theo ảnh
+    var SIZES = [[1, 1, 1, 1, 1], [0.8, 1.15, 1.2, 0.85, 1.1], [1.15, 0.85, 0.9, 1.2, 0.9], [0.9, 1.1, 1.05, 0.9, 1.2]];
+
+    // mốc thời gian
+    var M = { reveal: [0.5, 1.3], paper: 3.0, shrink: [3.4, 4.4], split: [4.6, 5.3],
+              tagIn: [5.0, 5.5], tagOut: [5.9, 6.2], close: [6.1, 6.5], fOpen: [6.5],
+              r0: 7.2, rLen: 1.45, end: [12.9, 13.3], zoom: [13.4, 14.5] };
+    var TOTAL = 14.7;
+    var NAVY = "#1a1c4e", CREAM = "#f5f2eb";
+
+    var FL_OPEN = 350, FL_RUN = flashImgs.length * 110, FL_CLOSE = 450;
+    var flashState = 0, flashStart = 0;   // 0 chưa chạy · 1 đang chạy · 2 đã xong
+    var hint = $("[data-hint]");
+    // mở đầu tự chạy (không cần cuộn): "NCT TAILOR" nền xanh → giữ 0,8s → nền trắng + "CÂU CHUYỆN" hiện
+    var INTRO_HOLD = 800, INTRO_RUN = 1000;
+    var introState = 0, introStart = 0;      // 0 chưa · 1 đang chạy · 2 xong
+    var tickIntro = function () {
+      render();
+      if (introState === 1) window.requestAnimationFrame(tickIntro);
+    };
+    var tickFlash = function () {
+      render();
+      if (flashState === 1) window.requestAnimationFrame(tickFlash);
+    };
+    var render = function () {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var mobile = vw < 720;
+      var rect = tale.getBoundingClientRect();
+      var span = tale.offsetHeight - vh;
+      var T = clamp(-rect.top / span, 0, 1) * TOTAL;
+
+      // --- nền
+      var rectTop = tale.getBoundingClientRect().top;
+      if (rectTop > vh * 0.6) introState = 0;                         // rời khỏi phía trên → lần sau chạy lại
+      if (introState === 0 && rectTop <= 2) { introState = 1; introStart = performance.now(); window.requestAnimationFrame(tickIntro); }
+      var introP = introState === 2 ? 1 : (introState === 1 ? clamp((performance.now() - introStart - INTRO_HOLD) / INTRO_RUN, 0, 1) : 0);
+      if (introState === 1 && introP >= 1) introState = 2;
+      if (T >= M.shrink[0]) introP = 1;
+      var paperOp = T >= M.end[0] ? 1 - seg(T, M.end[0], M.end[1]) : easeIO(introP);
+      bg.paper.style.opacity = paperOp.toFixed(3);
+      bg.end.style.opacity = seg(T, M.end[0], M.end[1]).toFixed(3);
+      var dark = paperOp < 0.5;
+      type.style.color = dark ? CREAM : NAVY;
+
+      // --- chữ dòng trên
+      // bỏ bước "BIẾT VỀ" / "KHÁM PHÁ": dòng trên luôn là "CÂU CHUYỆN"
+      var rv = ease(introP);
+      word.style.transform = "translateY(" + ((1 - rv) * 105).toFixed(1) + "%)";
+      top.style.opacity = T >= M.end[0] ? (1 - seg(T, M.end[0], M.end[0] + 0.25)).toFixed(3) : (rv > 0 ? 1 : 0);
+      // trước khi "BIẾT VỀ" hiện: dòng trên không chiếm chỗ → NCT TAILOR nằm giữa
+      var big = mobile ? vw * 0.105 : Math.min(vw * 0.1, vh * 0.17);
+      var small = clamp(vw * 0.03, 22, 46);
+      var fs = mix(big, small, easeIO(seg(T, M.shrink[0], M.shrink[1])));
+      // phóng to cuối cùng
+      var z = easeIO(seg(T, M.zoom[0], M.zoom[1]));
+      if (z > 0) fs = mix(small, big, z);              // phóng về đúng cỡ "NCT TAILOR" lúc đầu rồi dừng
+      type.style.setProperty("--fs", fs.toFixed(2) + "px");
+      top.style.marginBottom = (-(1 - rv) * fs).toFixed(1) + "px";
+
+      // --- khoảng tách giữa 2 dòng
+      var closeGap = small * 0.25;
+      var splitGap = Math.max(small * 2.4, vh * 0.07);
+      var flashH = Math.min(vw * 0.42, 620) / 1.5;
+      // ảnh dập chạy theo THỜI GIAN, một lượt: mở khung → dập hết ảnh → tự khép, chữ tự thu về.
+      // Kích hoạt khi cuộn tới; cuộn ngược lên trên thì đặt lại để xem lại được.
+      var inFlashZone = T >= M.fOpen[0] && T < M.r0;
+      if (T < M.fOpen[0]) flashState = 0;
+      if (T >= M.r0 && flashState !== 2) flashState = 2;
+      if (inFlashZone && flashState === 0) { flashState = 1; flashStart = performance.now(); tickFlash(); }
+      var ft = flashState === 1 ? performance.now() - flashStart : 0;
+      var fo = flashState === 1 ? ease(clamp(ft / FL_OPEN, 0, 1)) : 0;
+      var fc = flashState === 1 ? ease(clamp((ft - FL_OPEN - FL_RUN) / FL_CLOSE, 0, 1)) : 0;
+      if (flashState === 1 && ft >= FL_OPEN + FL_RUN + FL_CLOSE) flashState = 2;
+      var gap = mix(0, splitGap, ease(seg(T, M.split[0], M.split[1])));
+      gap = mix(gap, closeGap, ease(seg(T, M.close[0], M.close[1])));
+      gap = mix(gap, flashH / 2 + small * 0.9, fo * (1 - fc));
+      // trong 4 vòng: "CÂU CHUYỆN" lên sát trên, "NCT TAILOR" xuống sát dưới, chừa giữa cho ảnh
+      var rOpen = ease(seg(T, M.r0 - 0.05, M.r0 + 0.35)) * (1 - ease(seg(T, M.end[0] - 0.4, M.end[0])));
+      var hdr = document.getElementById("site-header");
+      var hdrH = hdr ? hdr.offsetHeight : 72;
+      gap = mix(gap, vh / 2 - hdrH - small * 2.4, rOpen);   // chừa header + dấu tiếng Việt
+      if (T >= M.end[0]) gap = mix(closeGap, 0, seg(T, M.end[0], M.end[1]));
+      type.style.setProperty("--gap", gap.toFixed(1) + "px");
+      tagline.style.opacity = (ease(seg(T, M.tagIn[0], M.tagIn[1])) * (1 - seg(T, M.tagOut[0], M.tagOut[1]))).toFixed(3);
+
+      // --- ảnh chớp
+      var fOpenAmt = fo * (1 - fc);
+      flash.style.clipPath = "inset(" + ((1 - fOpenAmt) * 50).toFixed(2) + "% 0)";
+      var fi = Math.min(flashImgs.length - 1, Math.floor(clamp((ft - FL_OPEN) / FL_RUN, 0, 0.9999) * flashImgs.length));
+      flashImgs.forEach(function (img, i) { img.classList.toggle("is-on", fOpenAmt > 0.001 && i === fi); });
+      // gợi ý cuộn tiếp: hiện sau khi dập xong, tắt khi vòng ảnh bắt đầu
+      hint.style.opacity = (flashState === 2 && T < M.r0) ? 1 : 0;
+
+      // --- 4 vòng × 5 ảnh xoay bung ra
+      var activeRound = -1;
+      rounds.forEach(function (r, ri) {
+        var u = (T - (M.r0 + ri * M.rLen)) / M.rLen;
+        var on = u > 0 && u < 1;
+        r.el.classList.toggle("is-on", on);
+        if (!on) return;
+        activeRound = ri;
+        // vùng trống giữa 2 dòng chữ (đã trừ tên chương dưới dòng trên)
+        var hdrH2 = (document.getElementById("site-header") || {}).offsetHeight || 72;
+        var gapR = vh / 2 - hdrH2 - small * 2.4;
+        var topBound = -gapR + small * 0.8 + 46, botBound = gapR - small * 0.9;
+        var cy = (topBound + botBound) / 2, halfH = (botBound - topBound) / 2;
+        var rxO = mobile ? vw * 0.3 : Math.min(vw * 0.26, 620);
+        var ryO = mobile ? gapR * 0.55 : gapR * 0.95;
+        var hOut = mobile ? Math.min(vw * 0.3, vh * 0.2) : Math.min(vh * 0.4, vw * 0.19);
+        var hMid = Math.min(halfH * 1.85, mobile ? vw * 0.5 : vh * 0.42);
+        var inA = easeIO(seg(u, 0.0, 0.36)), outA = easeIO(seg(u, 0.72, 1));
+        var turn = -72 * (1 - inA) + 72 * outA;            // xoay theo quỹ đạo
+        r.pics.forEach(function (img, i) {
+          var mid = i === 2;
+          var ang = (BASE_ANG[i] + turn) * Math.PI / 180;
+          var depth = Math.sin(ang);                        // dưới = gần (to, nổi), trên = xa
+          var h = (mid ? hMid : hOut) * SIZES[ri % SIZES.length][i] * (0.88 + 0.12 * depth);
+          var w = h * RATIO[i];
+          img.style.width = w.toFixed(1) + "px";
+          img.style.height = h.toFixed(1) + "px";
+          img.style.zIndex = String(mid ? 25 : Math.round(10 + depth * 10));
+          var x = mid ? (rxO * 0.12) * Math.cos(ang) - rxO * 0.12 : rxO * Math.cos(ang);
+          var y = mid ? cy + 14 * Math.sin(ang) : ryO * Math.sin(ang);
+          img.style.opacity = (Math.min(1, inA * 1.8) * (1 - Math.min(1, outA * 1.8))).toFixed(3);
+          img.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+        });
       });
+      chapterEl.textContent = activeRound >= 0 ? (titles[activeRound] || "") : "";
+      chapterEl.style.opacity = activeRound >= 0 ? rOpen.toFixed(3) : 0;
+      chapterEl.style.transform = "translate(-50%, calc(-50% - " + (gap - small * 1.9).toFixed(1) + "px))";
     };
 
-    if ("IntersectionObserver" in window) {
-      var revealer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealer.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: "0px 0px -15% 0px" });
-
-      chapters.forEach(function (c) { revealer.observe(c); });
+    var taleTick = false;
+    var onTale = function () { if (!taleTick) { taleTick = true; window.requestAnimationFrame(function () { taleTick = false; render(); }); } };
+    if (reduceMotion.matches) {
+      tale.classList.add("tale--static");
     } else {
-      chapters.forEach(function (c) { c.classList.add("is-visible"); });
+      window.addEventListener("scroll", onTale, { passive: true });
+      window.addEventListener("resize", onTale);
+      render();
+      initTaleSteps();
     }
 
-    // Chương đang đọc = chương có khối chữ gần giữa màn hình nhất.
-    // Tính lại mỗi lần cuộn (kể cả cuộn nhanh / cuộn ngược) để ảnh, số và nhãn
-    // trên vòng thước luôn khớp với đoạn chữ đang ở giữa màn hình.
-    var bodies = chapters.map(function (c) { return c.querySelector(".chapter__body") || c; });
-    var syncTicking = false;
-    var syncChapter = function () {
-      syncTicking = false;
-      var mid = window.innerHeight / 2;
-      var best = 0;
-      var bestDist = Infinity;
-      bodies.forEach(function (body, i) {
-        var r = body.getBoundingClientRect();
-        var dist = Math.abs(r.top + r.height / 2 - mid);
-        if (dist < bestDist) { bestDist = dist; best = i; }
+    // ----- Đi từng bước: trong khối này, mỗi lần cuộn (mạnh hay nhẹ) chỉ sang ĐÚNG một mục kế tiếp.
+    // Các điểm dừng (theo T). Ở điểm ảnh dập: chờ ảnh dập xong mới cho đi tiếp.
+    function initTaleSteps() {
+      var STOPS = [0, 4.45, 5.6, 6.62];       // 0: mở đầu tự chạy
+      for (var r = 0; r < rounds.length; r++) STOPS.push(M.r0 + r * M.rLen + M.rLen * 0.58);
+      STOPS.push(M.end[1] + 0.05, M.zoom[1] + 0.15);
+      var busy = false, cooldownUntil = 0;
+
+      var tTop = function () { return tale.getBoundingClientRect().top + window.scrollY; };
+      var spanPx = function () { return tale.offsetHeight - window.innerHeight; };
+      var yOf = function (T) { return tTop() + spanPx() * T / TOTAL; };
+      var curT = function () { return clamp(-tale.getBoundingClientRect().top / spanPx(), 0, 1) * TOTAL; };
+      // đang ở trong khối ghim (kể cả vừa chạm mép trên)
+      var engaged = function () {
+        var top = tale.getBoundingClientRect().top;
+        return top <= 2 && top >= -spanPx() - 2;
+      };
+
+      var tween = function (toY, done) {
+        var fromY = window.scrollY, dist = toY - fromY, dur = Math.min(1100, 600 + Math.abs(dist) * 0.25), t0 = performance.now();
+        busy = true;
+        var step = function (now) {
+          var k = clamp((now - t0) / dur, 0, 1);
+          window.scrollTo({ top: fromY + dist * easeIO(k), behavior: "instant" });
+          if (k < 1) window.requestAnimationFrame(step);
+          else { busy = false; cooldownUntil = performance.now() + 250; if (done) done(); }
+        };
+        window.requestAnimationFrame(step);
+      };
+
+      // trả về true nếu đã xử lý (chặn cuộn gốc)
+      var go = function (dir) {
+        var T = curT();
+        if (busy || performance.now() < cooldownUntil) return true;
+        if (flashState === 1) return true;      // đang dập ảnh: đợi
+        if (introState === 1 && dir > 0) return true;   // mở đầu đang tự chạy: đợi
+        var i;
+        if (dir > 0) {
+          for (i = 0; i < STOPS.length; i++) if (STOPS[i] > T + 0.02) break;
+          if (i >= STOPS.length) return false;  // đã tới điểm cuối → cuộn tiếp ra khỏi khối
+        } else {
+          for (i = STOPS.length - 1; i >= 0; i--) if (STOPS[i] < T - 0.02) break;
+          if (i < 0) return false;              // ở điểm đầu → cuộn lên khỏi khối
+        }
+        tween(yOf(STOPS[i]));
+        return true;
+      };
+
+      // vào khối từ phía trên khi cuộn xuống: bắt về điểm dừng đầu
+      var entering = function (dir) {
+        var top = tale.getBoundingClientRect().top;
+        return dir > 0 && top > 2 && top < window.innerHeight * 0.35;
+      };
+      var handle = function (dir, e) {
+        if (entering(dir)) { e.preventDefault(); if (!busy) tween(yOf(0)); return; }
+        if (!engaged()) return;
+        if (go(dir)) e.preventDefault();
+      };
+
+      window.addEventListener("wheel", function (e) {
+        if (Math.abs(e.deltaY) < 2) return;
+        handle(e.deltaY > 0 ? 1 : -1, e);
+      }, { passive: false });
+
+      var touchY = null, touchHandled = false;
+      window.addEventListener("touchstart", function (e) { touchY = e.touches[0].clientY; touchHandled = false; }, { passive: true });
+      window.addEventListener("touchmove", function (e) {
+        if (touchY === null) return;
+        var dy = touchY - e.touches[0].clientY;
+        var dir = dy > 0 ? 1 : -1;
+        if (!engaged() && !entering(dir)) return;
+        if (touchHandled) { e.preventDefault(); return; }
+        if (Math.abs(dy) > 24) { touchHandled = true; handle(dir, e); }
+        else if (engaged()) e.preventDefault();
+      }, { passive: false });
+      window.addEventListener("touchend", function () { touchY = null; }, { passive: true });
+
+      // nút "Bỏ qua": cuộn thẳng tới phần sau của trang
+      var skip = tale.querySelector("[data-skip]");
+      if (skip) skip.addEventListener("click", function () {
+        flashState = 2;
+        tween(tale.getBoundingClientRect().top + window.scrollY + tale.offsetHeight + 1);
       });
-      setChapter(chapters[best]);
-    };
-    var onSyncScroll = function () {
-      if (!syncTicking) {
-        syncTicking = true;
-        window.requestAnimationFrame(syncChapter);
-      }
-    };
-    window.addEventListener("scroll", onSyncScroll, { passive: true });
-    window.addEventListener("resize", onSyncScroll);
-    syncChapter();
 
-    var update = function () {
-      ticking = false;
-      var rect = story.getBoundingClientRect();
-      var vh = window.innerHeight;
-      var progress = Math.min(1, Math.max(0, (vh - rect.top) / (rect.height + vh)));
-      // Vòng lớn quay ~1 vòng qua toàn section; thấu kính (CSS) quay ngược chiều
-      tape.parentElement.style.setProperty("--turn", (360 * progress).toFixed(2) + "deg");
-      media.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        var center = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
-        el.style.setProperty("--py", (center * -18).toFixed(1) + "px");
+      window.addEventListener("keydown", function (e) {
+        var k = e.key;
+        var dir = (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) ? 1 :
+                  (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) ? -1 : 0;
+        if (!dir || /input|textarea|select/i.test((e.target && e.target.tagName) || "")) return;
+        handle(dir, e);
       });
-    };
-
-    var onScroll = function () {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    };
-
-    if (!reduceMotion.matches && !lowPower) {
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      update();
     }
   }
 
