@@ -221,9 +221,6 @@
     var easeIn = function (x) { return x * x * x; };
     var mix = function (a, b, x) { return a + (b - a) * x; };
 
-    // vị trí "ngẫu nhiên" (cố định) nơi từng ảnh hiện ra: [x vw, y vh từ tâm màn hình, cỡ]
-    var popAt = [[-34, -26, 0.42], [6, -32, 0.3], [30, -22, 0.36], [-20, 4, 0.48], [14, 12, 0.34], [38, 6, 0.26],
-                 [-38, 22, 0.32], [-6, 28, 0.28], [26, 30, 0.44], [-14, -18, 0.24], [40, -34, 0.22], [-40, -4, 0.3]];
 
     var q = function (scene, sel) { return Array.prototype.slice.call(scene.querySelectorAll(sel)); };
     var parts = scenes.map(function (sc) {
@@ -231,7 +228,8 @@
         el: sc, kind: sc.getAttribute("data-scene"),
         fx: q(sc, "[data-fx]"), floats: q(sc, "[data-float]"), tiles: q(sc, "[data-tile]"),
         piece: sc.querySelector("[data-piece]"), halves: q(sc, "[data-half]"),
-        cards: q(sc, "[data-card]"), cta: sc.querySelector("[data-cta]")
+        cards: q(sc, "[data-card]"), cta: sc.querySelector("[data-cta]"),
+        jimgs: q(sc, "[data-jimg]"), jcopy: sc.querySelector("[data-jcopy]")
       };
     });
     var floor = reel.querySelector(".reel__floor");
@@ -268,40 +266,55 @@
         var out = ease(seg(t, 0.72, 1));
         p.fx.forEach(function (el) { blurOut(el, out, 120); });
       },
+      journey: function (p, t) {
+        // trang trôi lên như cuộn bình thường; mỗi ảnh hiện bằng cách mở ngang từ một vệt dọc ở giữa
+        var vh = window.innerHeight;
+        var drift = function (speed) { return (0.3 - t) * vh * speed * 0.7; };
+        if (p.jcopy) {
+          var cIn = ease(seg(t, 0, 0.18));
+          p.jcopy.style.opacity = cIn.toFixed(3);
+          p.jcopy.style.transform = "translate3d(0," + (drift(0.9) + (1 - cIn) * 60).toFixed(1) + "px,0)";
+        }
+        var starts = [0.04, 0.2, 0.36];
+        var speeds = [1.05, 0.8, 1.25];
+        p.jimgs.forEach(function (img, i) {
+          var open = ease(seg(t, starts[i], starts[i] + 0.2));
+          var side = ((1 - open) * 46).toFixed(2);
+          img.style.opacity = Math.min(1, open * 3).toFixed(3);
+          img.style.clipPath = open < 0.999 ? "inset(0 " + side + "% 0 " + side + "%)" : "";
+          img.style.transform = "translate3d(0," + drift(speeds[i]).toFixed(1) + "px,0) scale(" + mix(1.08, 1, open).toFixed(3) + ")";
+        });
+      },
       grid: function (p, t) {
-        // 1) 0 → 0.32: từng ảnh hiện ở vị trí ngẫu nhiên, to nhỏ khác nhau, mở ngang từ giữa ra
-        // 2) 0.33 → 0.52: các ảnh bay về, xếp thành một khối cầu nhỏ ở giữa (ảnh nghiêng theo mặt cầu)
-        // 3) 0.54 → 0.86: khối cầu tản dần ra thành lưới phẳng 4 × 3 phủ kín màn hình; tiêu đề hiện
-        // 4) 0.88 → 1: lưới trôi lên và mờ dần
+        // 1) 0 → 0.18: tiêu đề hiện (nhòe → rõ) giữa nền tối
+        // 2) 0.12 → 0.42: 12 ảnh hiện dần từ phía sau, thành khối cầu nhỏ quanh tiêu đề (ảnh nghiêng theo mặt cầu)
+        // 3) 0.42 → 0.78: khối cầu tản dần ra thành lưới phẳng 4 × 3 phủ kín màn hình
+        // 4) 0.84 → 1: cả lưới và tiêu đề trôi lên khỏi màn hình
         var vw = window.innerWidth, vh = window.innerHeight;
         var R = Math.min(vw, vh) * 0.46;
-        var out = easeIn(seg(t, 0.88, 1));
-        var spread = ease(seg(t, 0.54, 0.86));
+        var up = easeIn(seg(t, 0.84, 1));
+        var spread = ease(seg(t, 0.42, 0.78));
         p.tiles.forEach(function (tile, i) {
           var base = p.base[i];
           if (!base) return;
-          var a0 = 0.02 + i * 0.024;
-          var open = ease(seg(t, a0, a0 + 0.08));                   // mở ngang
-          var go = ease(seg(t, 0.33 + (i % 4) * 0.015 + Math.floor(i / 4) * 0.02, 0.5 + (i % 4) * 0.015)); // vào khối cầu
-          var r = popAt[i];
           var col = i % 4, row = Math.floor(i / 4);
-          var sphA = (col - 1.5) * 30, sphB = (row - 1) * 30;        // góc trên mặt cầu
-          // khối cầu: dời về tâm, xoay theo góc; trải phẳng: về đúng ô
-          var sphX = -base[0], sphY = -base[1], sphS = 0.42;
-          var X = mix(mix(r[0] * vw / 100 - base[0], sphX, go), 0, spread);
-          var Y = mix(mix(r[1] * vh / 100 - base[1], sphY, go), 0, spread) - out * vh * 0.2;
-          var A = sphA * go * (1 - spread), B = sphB * go * (1 - spread);
-          var S = mix(mix(r[2], sphS, go), 1, spread) * mix(0.88, 1, open);
-          var side = ((1 - open) * 50).toFixed(2);
-          tile.style.opacity = (Math.min(1, open * 1.4) * (1 - out)).toFixed(3);
-          tile.style.clipPath = open < 0.999 ? "inset(0 " + side + "% 0 " + side + "%)" : "";
-          tile.style.transform = "translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + (-R).toFixed(0) + "px)" +
+          var d = Math.abs(col - 1.5) + Math.abs(row - 1);              // ô giữa hiện trước
+          var grow = ease(seg(t, 0.12 + d * 0.03, 0.34 + d * 0.03));
+          var A = (col - 1.5) * 30 * (1 - spread), B = (row - 1) * 30 * (1 - spread);
+          var X = -base[0] * (1 - spread);
+          var Y = -base[1] * (1 - spread) - up * vh * 1.1;
+          var S = mix(mix(0.12, 0.42, grow), 1, spread);
+          var Z = -R - (1 - grow) * 600;                                  // từ sâu phía sau tiến lên
+          tile.style.opacity = grow.toFixed(3);
+          tile.style.transform = "translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + Z.toFixed(0) + "px)" +
             " rotateY(" + A.toFixed(2) + "deg) rotateX(" + (-B).toFixed(2) + "deg)" +
             " translateZ(" + R.toFixed(0) + "px) scale(" + S.toFixed(3) + ")";
         });
-        var titleIn = ease(seg(t, 0.46, 0.64));
-        p.el.style.setProperty("--dim", ease(seg(t, 0.56, 0.8)).toFixed(3));
-        p.fx.forEach(function (el) { blurIn(el, titleIn, 60); if (out > 0) blurOut(el, out, 80); });
+        p.el.style.setProperty("--dim", ease(seg(t, 0.4, 0.7)).toFixed(3));
+        p.fx.forEach(function (el) {
+          blurIn(el, ease(seg(t, 0, 0.18)), 40);
+          if (up > 0) { el.style.transform = "translateY(" + (-up * vh * 1.1).toFixed(1) + "px)"; el.style.filter = ""; }
+        });
       },
       spot: function (p, t) {
         var inT = ease(seg(t, 0, 0.45));
@@ -333,7 +346,7 @@
       }
     };
 
-    var WEIGHTS = [1, 2.2, 1, 1];
+    var WEIGHTS = [1, 1.4, 1.8, 1, 1];   // float, journey, grid, spot, row
     var WSUM = WEIGHTS.reduce(function (a, b) { return a + b; }, 0);
     reel.style.setProperty("--scenes", WSUM);
     var reelTick = false;

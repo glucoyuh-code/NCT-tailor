@@ -2,8 +2,9 @@
 {% comment %}
   09 — Câu chuyện thương hiệu dạng "reel" (theo video mẫu): khối được ghim, cuộn tới đâu đổi cảnh tới đó.
   Cảnh 1 Cuộc trò chuyện: tiêu đề lớn, ảnh nhỏ bay lơ lửng với tốc độ khác nhau.
-  Cảnh 2 Số đo: tiêu đề giữa, 9 ảnh bay vào xếp thành lưới phía sau rồi nhòe đi.
-  Cảnh 3 Chất liệu: một ảnh lớn đứng trong phòng tối dưới ánh đèn, máy quay tiến lại gần.
+  Cảnh 2 Số đo: chữ trôi lên, 3 ảnh lớn lần lượt hiện bằng cách mở ngang từ một vệt dọc.
+  Cảnh 3 Chất liệu: tiêu đề hiện trước, 12 ảnh (4×3) hiện từ phía sau thành khối cầu, tản ra phủ kín màn hình.
+  Cảnh xen: một bộ đồ đứng trong phòng tối dưới ánh đèn, máy quay tiến lại gần.
   Cảnh 4 Thử đồ: tiêu đề tách đôi, hàng ảnh trượt vào, nút đặt lịch màu vàng.
   Nội dung chữ: pages/content.py → chapters; ảnh tạm: home_context()["reel"].
   Logic: static/js/home.js (phần 3). Giảm chuyển động / không JS: các cảnh xếp dọc, đứng yên.
@@ -35,8 +36,23 @@
     </section>
     {% endwith %}
 
-    {# ---- Cảnh 2: lưới ảnh #}
+    {# ---- Cảnh 2: ảnh lớn mở ngang (kiểu "A Journey Through Time") #}
     {% with ch=chapters.1 %}
+    <section class="reel__scene reel__scene--journey" data-scene="journey" aria-label="{{ ch.title }}">
+      {% for name in reel.journey %}
+        <img class="reel__jimg reel__jimg--{{ forloop.counter }}" data-jimg="{{ forloop.counter0 }}"
+             src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+      {% endfor %}
+      <div class="reel__jcopy" data-jcopy>
+        <h3 class="reel__title reel__title--journey">{% include "home/reel_title.html" with t=ch.title %}</h3>
+        <p class="reel__text">{{ ch.text }}</p>
+        <a class="reel__jlink" href="{% url 'appointment' %}"><span aria-hidden="true">↗</span> Đặt lịch đo</a>
+      </div>
+    </section>
+    {% endwith %}
+
+    {# ---- Cảnh 3: 12 ảnh → khối cầu → trải phẳng #}
+    {% with ch=chapters.2 %}
     <section class="reel__scene reel__scene--grid" data-scene="grid" aria-label="{{ ch.title }}">
       <div class="reel__grid" aria-hidden="true">
         {% for name in reel.grid %}
@@ -44,26 +60,24 @@
         {% endfor %}
       </div>
       <div class="reel__center" data-fx>
-        <span class="reel__kicker reel__kicker--italic">02 · {{ ch.title }}</span>
+        <span class="reel__kicker reel__kicker--italic">03 · {{ ch.title }}</span>
         <h3 class="reel__title reel__title--stack">{% include "home/reel_title.html" with t=ch.title %}</h3>
         <p class="reel__text reel__text--center">{{ ch.text }}</p>
       </div>
     </section>
     {% endwith %}
 
-    {# ---- Cảnh 3: một ảnh dưới đèn #}
-    {% with ch=chapters.2 %}
-    <section class="reel__scene reel__scene--spot" data-scene="spot" aria-label="{{ ch.title }}">
+    {# ---- Cảnh xen: một bộ đồ dưới đèn (không có chữ chương) #}
+    <section class="reel__scene reel__scene--spot" data-scene="spot" aria-label="Một bộ đồ, một người">
       <span class="reel__beam" aria-hidden="true"></span>
       <div class="reel__copy reel__copy--top" data-fx>
-        <span class="reel__kicker">03 · {{ ch.title }}</span>
-        <p class="reel__text reel__text--center">{{ ch.text }}</p>
+        <span class="reel__kicker">NCT Tailor · 334 Hải Phòng</span>
+        <p class="reel__text reel__text--center">Một bộ đồ, may cho một người.</p>
       </div>
       <figure class="reel__piece" data-piece>
         <img src="{% static 'images/photography/'|add:reel.spot|add:'.webp' %}" alt="" loading="lazy" decoding="async">
       </figure>
     </section>
-    {% endwith %}
 
     {# ---- Cảnh 4: tiêu đề tách đôi + hàng ảnh #}
     {% with ch=chapters.3 %}

@@ -2220,6 +2220,71 @@
 }
 
 /* --- cảnh 2: lưới */
+/* --- cảnh journey: chữ ở giữa-trái, 3 ảnh lớn; mỗi ảnh hiện bằng cách mở ngang */
+.reel__jimg {
+  position: absolute;
+  object-fit: cover;
+  opacity: 0;
+  box-shadow: 0 28px 60px -30px rgba(0, 0, 0, 0.9);
+  will-change: transform, clip-path;
+}
+
+.reel__jimg--1 { left: 68%; top: 8%; width: 22vw; aspect-ratio: 1; }
+.reel__jimg--2 { left: 6%; top: 34%; width: 17vw; aspect-ratio: 4 / 5; }
+.reel__jimg--3 { left: 33%; top: 62%; width: 34vw; aspect-ratio: 16 / 10; }
+
+.reel__jcopy {
+  position: absolute;
+  left: 34%;
+  top: 12%;
+  z-index: 2;
+  width: min(30vw, 440px);
+  will-change: transform;
+}
+
+.reel__title--journey {
+  font-size: clamp(3rem, 1rem + 5vw, 6.5rem);
+  line-height: 0.95;
+}
+
+.reel__title--journey em {
+  display: block;
+  padding-left: 0.5em;
+}
+
+.reel__jlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--reel-ink);
+}
+
+.reel__jlink span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(243, 239, 230, 0.4);
+  border-radius: 50%;
+}
+
+@media (max-width: 720px) {
+  .reel__jimg--1 { left: 56%; top: 6%; width: 40vw; }
+  .reel__jimg--2 { left: 4%; top: 56%; width: 36vw; }
+  .reel__jimg--3 { left: 16%; top: 74%; width: 70vw; }
+
+  .reel__jcopy {
+    left: var(--gutter);
+    top: 22%;
+    width: auto;
+    right: var(--gutter);
+  }
+}
+
 /* 12 ảnh, 4 cột × 3 hàng phủ kín màn hình khi trải phẳng; perspective cho dạng khối cầu */
 .reel__grid {
   position: absolute;
@@ -2494,6 +2559,8 @@ html:not(.js) .reel__scene {
 }
 
 .reel--static .reel__tile,
-html:not(.js) .reel__tile {
+html:not(.js) .reel__tile,
+.reel--static .reel__jimg,
+html:not(.js) .reel__jimg {
   opacity: 1;
 }

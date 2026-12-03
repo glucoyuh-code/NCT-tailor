@@ -266,9 +266,10 @@ def home_context():
             },
         ],
         # Phần câu chuyện dạng "reel" 4 cảnh (templates/home/story.html). ẢNH TẠM — thay sau.
-        # Cảnh 1: ảnh nhỏ bay lơ lửng · 2: 12 ảnh (4 cột × 3 hàng): hiện ngẫu nhiên → khối cầu → trải phẳng · 3: một ảnh lớn dưới đèn · 4: hàng 4 ảnh
+        # Cảnh 1: ảnh nhỏ bay lơ lửng · 2: 3 ảnh lớn mở ngang (journey) · 3: 12 ảnh 4×3: khối cầu → trải phẳng · 3: một ảnh lớn dưới đèn · 4: hàng 4 ảnh
         "reel": {
             "float": ["feedback-2", "collection-city-navy", "feedback-4", "story-fitting", "service-bespoke-portrait"],
+            "journey": ["collection-heritage-brown", "story-measure", "service-group-tweed"],
             "grid": ["feedback-1", "feedback-3", "feedback-5", "feedback-6", "service-personal-fabric", "feedback-7",
                      "feedback-8", "feedback-9", "feedback-10", "feedback-11", "feedback-12", "feedback-13"],
             "spot": "story-cloth",
