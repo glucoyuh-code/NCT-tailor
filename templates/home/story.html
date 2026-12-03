@@ -1,13 +1,14 @@
 {% load static %}
 {% comment %}
-  09 — Câu chuyện thương hiệu (bố cục "ô cửa tròn").
-  - Nền: ảnh của chương đang đọc phủ toàn section, dính theo màn hình, phủ gradient navy
-    đậm dần sang trái (nơi đặt chữ).
-  - Bên phải: vòng thước dây lớn (bị cắt mép) là ô cửa tròn hiện rõ ảnh của chương đang đọc,
-    số và tên chương nằm trong vòng; vòng xoay theo cuộn.
-  - Bên trái: nội dung các chương, cuộn bình thường.
-  Logic: static/js/home.js (phần 3) — chương đang đọc = khối chữ gần giữa màn hình nhất.
-  Ảnh: pages/content.py → home_context()["chapters"]; nên dùng ảnh ngang 16:9.
+  09 — Câu chuyện thương hiệu (theo video mẫu). Khối ghim, chạy theo thao tác cuộn:
+   1. "NCT TAILOR" chữ lớn trên nền (ảnh/xanh) → hiện "CÂU CHUYỆN" phía trên
+   2. chuyển nền trắng
+   3. chữ thu nhỏ → tách "CÂU CHUYỆN" (lên) / "NCT TAILOR" (xuống), giữa hiện "Phong Cách May Đo Đương Đại"
+   4. kẹp lại → ảnh chớp liên tục ở giữa
+   5. 4 vòng: mỗi vòng 5 ảnh xoay bung ra cùng vị trí (cỡ ảnh đổi theo vòng), kèm tên chương
+   6. khép lại → "NCT TAILOR" trên nền xanh → phóng to, hết.
+  Nút "Bỏ qua" (góc phải dưới) cuộn thẳng sang phần sau.
+  Ảnh: pages/content.py → home_context()["tale"]. Chữ chương: chapters. Logic: static/js/home.js (phần 3).
 {% endcomment %}
 <section class="story-block" aria-labelledby="story-title" data-story>
   {# Phần mở đầu: nền trắng, căn giữa, nằm trên — không đặt cạnh vòng tròn #}
@@ -17,54 +18,44 @@
     <p class="story-intro__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
   </header>
 
-<div class="story">
-  <div class="story__bg" aria-hidden="true">
-    <div class="story__bg-pin">
-      {% for ch in chapters %}
-        <img class="story__bg-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
-             src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
-      {% endfor %}
-      <span class="story__bg-veil"></span>
+<div class="tale" data-tale{% if tale.bg_intro %} style="--tale-bg-intro: url('{% static tale.bg_intro %}')"{% endif %}>
+  <div class="tale__pin">
+    <div class="tale__bg tale__bg--intro" data-bg="intro" aria-hidden="true"></div>
+    <div class="tale__bg tale__bg--paper" data-bg="paper" aria-hidden="true"></div>
+    <div class="tale__bg tale__bg--end" data-bg="end" aria-hidden="true"></div>
 
-      <div class="story__dial">
-        {# Ô cửa: cùng ảnh, cùng vị trí và tỉ lệ với nền phía sau (chỉ sắc nét, sáng hơn) #}
-        <div class="story__window">
-          {% for ch in chapters %}
-            <img class="story__window-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
-                 src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
-          {% endfor %}
-          {# Thấu kính nhỏ: quay quanh tâm ô cửa NGƯỢC chiều với vòng lớn khi cuộn #}
-          <span class="story__orbit" aria-hidden="true"><span class="story__lens"></span></span>
-        </div>
-        <span class="story__ring" data-tape></span>
-        <div class="story__dial-center">
-          <span class="story__dial-num" data-tape-num>01</span>
-          <span class="story__dial-label" data-tape-label>{{ chapters.0.title }}</span>
-        </div>
+    {# ảnh chớp liên tục #}
+    <div class="tale__flash" data-flash aria-hidden="true">
+      {% for name in tale.flash %}
+        <img src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" decoding="async">
+      {% endfor %}
+    </div>
+
+    {# 4 vòng × 5 ảnh #}
+    {% for round in tale.rounds %}
+      <div class="tale__round" data-round="{{ forloop.counter0 }}" aria-hidden="true">
+        {% for name in round %}
+          <img class="tale__pic" data-pic="{{ forloop.counter0 }}" src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" decoding="async">
+        {% endfor %}
       </div>
+    {% endfor %}
+
+    {# chữ: dòng trên đổi BIẾT VỀ / KHÁM PHÁ / CÂU CHUYỆN; dòng dưới luôn NCT TAILOR #}
+    <div class="tale__type" data-type>
+      <div class="tale__line tale__line--top" data-top><span class="tale__mask"><span class="tale__word" data-word>CÂU CHUYỆN</span></span></div>
+      <p class="tale__tagline" data-tagline>Phong Cách May Đo Đương Đại</p>
+      <p class="tale__chapter" data-chapter aria-live="polite"></p>
+      <div class="tale__line tale__line--bottom" data-bottom>NCT TAILOR</div>
     </div>
+    <p class="tale__hint" data-hint aria-hidden="true">Cuộn để xem tiếp <span>↓</span></p>
+    <button type="button" class="tale__skip" data-skip>Bỏ qua <span aria-hidden="true">→</span></button>
   </div>
 
-  <div class="story__content">
-    <ol class="chapters" role="list">
-      {% for ch in chapters %}
-        <li class="chapter" data-chapter="{{ forloop.counter }}" data-chapter-title="{{ ch.title }}">
-          <div class="chapter__media-mobile">
-            {% include "partials/media.html" with m=ch.media sizes="80vw" %}
-          </div>
-          <div class="chapter__body">
-            <span class="chapter__num" aria-hidden="true">0{{ forloop.counter }}</span>
-            <h3 class="chapter__title">{{ ch.title }}</h3>
-            <span class="story__rule" aria-hidden="true"></span>
-            <p class="chapter__text">{{ ch.text }}</p>
-          </div>
-        </li>
-      {% endfor %}
-    </ol>
-
-    <div class="story__cta">
-      <a class="btn btn--solid" href="{% url 'atelier' %}">Khám phá câu chuyện NCT Tailor</a>
-    </div>
-  </div>
+  {# nội dung các chương cho trình đọc màn hình / khi tắt hiệu ứng #}
+  <ol class="tale__chapters" data-chapters>
+    {% for ch in chapters %}
+      <li data-title="{{ ch.title }}"><h3>0{{ forloop.counter }} · {{ ch.title }}</h3><p>{{ ch.text }}</p></li>
+    {% endfor %}
+  </ol>
 </div>
 </section>
