@@ -275,12 +275,12 @@ def home_context():
                       "service-atelier-face", "feedback-14", "service-group-sand", "story-wide-cutting",
                       "feedback-15", "service-alterations-cuff", "collection-open-collar", "feedback-16",
                       "service-bespoke-safari", "story-wide-pattern", "service-group-plaid-bw",
-                      "service-atelier-seated", "service-rental-shawl-tuxedo"],
+                      "service-atelier-seated", "story-wide-atelier"],
             "rounds": [
                 ["feedback-1", "service-bespoke-portrait", "feedback-3", "feedback-4", "story-conversation"],
                 ["story-fitting", "story-measure", "feedback-5", "service-atelier-hands", "feedback-7"],
                 ["service-personal-fabric", "story-cloth", "feedback-8", "collection-heritage-brown", "feedback-9"],
-                ["service-rental-couple", "feedback-10", "feedback-12", "collection-bordeaux", "service-bespoke-plaid"],
+                ["service-group-sofa", "feedback-10", "feedback-12", "collection-bordeaux", "service-bespoke-plaid"],
             ],
         },
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
