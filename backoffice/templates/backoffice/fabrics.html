@@ -17,7 +17,7 @@
 
 <div class="inv-metrics">
     <a class="inv-metric" href="?status=active"><span class="muted">Tổng loại vải</span><strong>{{ fabric_total }}</strong><small>Đang sử dụng{% if fabric_discontinued %} · {{ fabric_discontinued }} ngừng sử dụng{% endif %}</small></a>
-    <a class="inv-metric{% if fabric_low %} inv-metric--alert{% endif %}" href="?level=low&status=active"><span class="muted">Sắp hết</span><strong>{{ fabric_low }}</strong><small>Tồn trên 0 đến 3 m</small></a>
+    <a class="inv-metric{% if fabric_low %} inv-metric--alert{% endif %}" href="?level=low&status=active"><span class="muted">Sắp hết</span><strong>{{ fabric_low }}</strong><small>Tồn dưới 3 m</small></a>
     <a class="inv-metric{% if fabric_out %} inv-metric--alert{% endif %}" href="?level=out&status=active"><span class="muted">Hết hàng</span><strong>{{ fabric_out }}</strong><small>Tồn bằng 0 m</small></a>
 </div>
 

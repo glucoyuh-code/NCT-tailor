@@ -31,12 +31,13 @@ def make_order(status="active"):
 
 
 class StockLevelTests(TestCase):
-    """Ngưỡng cảnh báo: 0 = Hết hàng; trên 0 đến 3 m = Sắp hết; trên 3 m = Còn hàng."""
+    """Ngưỡng cảnh báo (TD-02, TD-04): 0 = Hết hàng; trên 0 và dưới 3 m = Sắp hết; từ 3 m = Còn hàng."""
 
     CASES = [
         ("0", Fabric.LEVEL_OUT, "Hết hàng"),
         ("2.5", Fabric.LEVEL_LOW, "Sắp hết"),
-        ("3", Fabric.LEVEL_LOW, "Sắp hết"),
+        ("2.9", Fabric.LEVEL_LOW, "Sắp hết"),
+        ("3", Fabric.LEVEL_OK, "Còn hàng"),
         ("3.1", Fabric.LEVEL_OK, "Còn hàng"),
     ]
 
@@ -52,7 +53,7 @@ class StockLevelTests(TestCase):
             make_fabric(code=f"F{i}", stock=stock)
         self.assertEqual(list(Fabric.objects.out_of_stock().values_list("code", flat=True)), ["F0"])
         self.assertEqual(sorted(Fabric.objects.low_stock().values_list("code", flat=True)), ["F1", "F2"])
-        self.assertEqual(list(Fabric.objects.in_stock().values_list("code", flat=True)), ["F3"])
+        self.assertEqual(sorted(Fabric.objects.in_stock().values_list("code", flat=True)), ["F3", "F4"])
         self.assertEqual([f.code for f in Fabric.objects.needs_attention()], ["F0", "F1", "F2"])
 
     def test_discontinued_not_counted_as_needing_attention(self):
@@ -104,9 +105,11 @@ class MovementTests(TestCase):
         self.assertEqual(StockMovement.objects.count(), 1)
 
     def test_out_to_low_stock_thresholds(self):
-        self.move("out", "7")      # còn 3 m → Sắp hết
+        self.move("out", "7")      # còn 3 m → chưa cảnh báo (ngưỡng là dưới 3 m)
+        self.assertEqual(self.fabric.stock_level, Fabric.LEVEL_OK)
+        self.move("out", "0.1")    # 2.9 m → Sắp hết
         self.assertEqual(self.fabric.stock_level, Fabric.LEVEL_LOW)
-        self.move("in", "0.1")     # 3.1 m → Còn hàng
+        self.move("in", "0.2")     # 3.1 m → Còn hàng
         self.assertEqual(self.fabric.stock_level, Fabric.LEVEL_OK)
         self.move("out", "0.6")    # 2.5 m → Sắp hết
         self.assertEqual(self.stock(), Decimal("2.5"))
@@ -255,7 +258,7 @@ class FabricCatalogueViewTests(StaffTestCase):
     def test_list_metrics_search_and_filters(self):
         make_fabric(code="A0", stock="0", name="Linen trắng", material="Linen")
         make_fabric(code="A1", stock="2.5", color="Xám")
-        make_fabric(code="A2", stock="3")
+        make_fabric(code="A2", stock="2.9")
         make_fabric(code="A3", stock="3.1", supplier="Thành Công")
         make_fabric(code="Z9", stock="0", status=Fabric.STATUS_DISCONTINUED)
         url = reverse("backoffice:fabric_list")
@@ -280,13 +283,13 @@ class FabricCatalogueViewTests(StaffTestCase):
         self.assertEqual(codes("?level=bogus"), ["A0", "A1", "A2", "A3", "Z9"])
 
     def test_detail_shows_red_warnings(self):
-        for i, (stock, text) in enumerate([("0", "Hết hàng"), ("2.5", "Sắp hết"), ("3", "Sắp hết")]):
+        for i, (stock, text) in enumerate([("0", "Hết hàng"), ("2.5", "Sắp hết"), ("2.9", "Sắp hết")]):
             fabric = make_fabric(code=f"D{i}", stock=stock)
             with self.subTest(stock):
                 r = self.client.get(reverse("backoffice:fabric_detail", args=[fabric.pk]))
                 self.assertContains(r, 'role="alert"')
                 self.assertContains(r, f"<strong>{text}</strong>")
-        ok = make_fabric(code="D9", stock="3.1")
+        ok = make_fabric(code="D9", stock="3")
         r = self.client.get(reverse("backoffice:fabric_detail", args=[ok.pk]))
         self.assertNotContains(r, 'role="alert"')
         self.assertContains(r, "stock-badge--ok")
@@ -510,7 +513,7 @@ class DashboardInventoryTests(StaffTestCase):
     def test_dashboard_counts_and_red_alerts(self):
         make_fabric(code="K0", stock="0")
         make_fabric(code="K1", stock="2.5")
-        make_fabric(code="K2", stock="3")
+        make_fabric(code="K2", stock="2.9")
         make_fabric(code="K3", stock="3.1")
         make_fabric(code="K9", stock="0", status=Fabric.STATUS_DISCONTINUED)
         r = self.client.get(reverse("backoffice:dashboard"))

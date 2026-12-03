@@ -12,7 +12,7 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
-# Tồn từ trên 0 đến 3 m (tính cả 3 m) là "Sắp hết"; bằng 0 là "Hết hàng".
+# Tồn trên 0 và dưới 3 m là "Sắp hết" (đúng 3 m chưa cảnh báo); bằng 0 là "Hết hàng".
 LOW_STOCK_THRESHOLD = Decimal("3")
 
 
@@ -24,14 +24,14 @@ class FabricQuerySet(models.QuerySet):
         return self.filter(stock_quantity__lte=0)
 
     def low_stock(self):
-        return self.filter(stock_quantity__gt=0, stock_quantity__lte=LOW_STOCK_THRESHOLD)
+        return self.filter(stock_quantity__gt=0, stock_quantity__lt=LOW_STOCK_THRESHOLD)
 
     def in_stock(self):
-        return self.filter(stock_quantity__gt=LOW_STOCK_THRESHOLD)
+        return self.filter(stock_quantity__gte=LOW_STOCK_THRESHOLD)
 
     def needs_attention(self):
         """Vải đang sử dụng mà sắp hết hoặc hết hàng (ít tồn nhất lên trước)."""
-        return self.active().filter(stock_quantity__lte=LOW_STOCK_THRESHOLD).order_by("stock_quantity", "code")
+        return self.active().filter(stock_quantity__lt=LOW_STOCK_THRESHOLD).order_by("stock_quantity", "code")
 
 
 class Fabric(models.Model):
@@ -101,7 +101,7 @@ class Fabric(models.Model):
     def stock_level(self):
         if self.stock_quantity <= 0:
             return self.LEVEL_OUT
-        if self.stock_quantity <= LOW_STOCK_THRESHOLD:
+        if self.stock_quantity < LOW_STOCK_THRESHOLD:
             return self.LEVEL_LOW
         return self.LEVEL_OK
 
