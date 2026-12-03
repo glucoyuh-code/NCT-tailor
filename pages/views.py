@@ -45,6 +45,7 @@ PAGES = {
         "appointment_label": "Đặt lịch hẹn",
         "banner": True,  # ảnh tràn toàn màn hình, chữ nằm trên ảnh
         "photo_position": "68% center",  # màn hình hẹp vẫn thấy tay thợ may
+        "story": True,  # thêm khối Câu chuyện thương hiệu của trang chủ bên dưới nội dung
         "photo": ("story-wide-pattern", "Thợ may NCT Tailor đặt rập giấy lên vải navy trên bàn cắt", "draft-conversation", "ảnh ngang xưởng may, 16:9"),
         "paragraphs": [
             "NCT Tailor là nhà may đồ nam chuyên suit, sơ mi và trang phục cưới. Tiệm tiếp khách theo lịch hẹn để mỗi buổi tư vấn đều thong thả.",
@@ -154,7 +155,12 @@ def page(request, slug):
     if content is None:
         raise Http404("Page not found")
     media = slot(*content["photo"]) if content.get("photo") else None
-    return render(request, "page.html", {"page": content, "media": media})
+    context = {"page": content, "media": media}
+    if content.get("story"):
+        # Dùng lại khối "Câu chuyện thương hiệu" của trang chủ (templates/home/story.html)
+        home = home_context()
+        context.update(tale=home["tale"], chapters=home["chapters"])
+    return render(request, "page.html", context)
 
 
 

@@ -3,6 +3,7 @@
 
 {% block title %}{{ page.title }} · NCT Tailor{% endblock %}
 {% block meta_description %}{{ page.lead }}{% endblock %}
+{% block extra_css %}{% if page.story %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endif %}{% endblock %}
 
 {% block content %}
   <section class="page-hero{% if page.banner and media %} page-hero--banner{% endif %}{% if not media %} page-hero-solo{% endif %}{% if page.compact_hero %} page-hero--compact{% endif %}"{% if page.title_vi %} lang="en" data-process-language{% endif %}>
@@ -48,4 +49,8 @@
       {% endif %}
     </div>
   </section>
+
+  {% if page.story %}{% include "home/story.html" %}{% endif %}
 {% endblock %}
+
+{% block extra_js %}{% if page.story %}<script src="{% static 'js/home.js' %}" defer></script>{% endif %}{% endblock %}
