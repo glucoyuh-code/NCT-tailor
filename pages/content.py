@@ -43,7 +43,6 @@ MENU_GROUPS = [
     {
         "title": "Trải nghiệm số",
         "links": [
-            ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "support"),

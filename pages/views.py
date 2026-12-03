@@ -97,18 +97,6 @@ PAGES = {
             {"title": "Phone and email", "text": "To be published by the atelier."},
         ],
     },
-    "virtual-try-on": {
-        "kicker": "Digital",
-        "title": "Thử đồ ảo",
-        "lead": "Tải một ảnh toàn thân để xem bạn mặc sản phẩm của NCT Tailor, do AI tạo trong khoảng một phút.",
-        "photo": ("page-try-on", "A suit shown on a phone screen", "draft-measure", "virtual try-on interface, 4:5"),
-        "paragraphs": [
-            "Vào trang của bất kỳ sản phẩm nào và bấm \"Thử đồ ảo\". Bạn tải ảnh toàn thân, đồng ý cho phép xử lý, và AI (Wearo) sẽ mặc sản phẩm lên ảnh của bạn theo đúng màu và kiểu dáng.",
-            "Bạn có thể tải hoặc xóa bản kết quả lưu tạm trên NCT Tailor. Wearo lưu bản kết quả tại URL công khai và không tự xóa theo lịch.",
-            "Kết quả do AI tạo chỉ mang tính tham khảo: khuôn mặt, vóc dáng và độ vừa có thể khác thực tế. Để có bộ đồ vừa vặn, hãy đặt lịch đến tiệm lấy số đo.",
-        ],
-        "points": [],
-    },
     "collections": {
         "kicker": "The House",
         "title": "Collections",

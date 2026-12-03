@@ -21,7 +21,6 @@ PAGES = [
     ("Hỗ trợ khách hàng", "support", "Gửi câu hỏi về đơn hàng, lịch hẹn, may đo, chỉnh sửa.", "ho tro lien he khieu nai support"),
     ("Giỏ hàng", "cart", "Sản phẩm bạn đã chọn mua online.", "gio hang cart mua online"),
     ("Tài khoản của tôi", "account", "Đăng nhập, xem đơn hàng, lịch hẹn và số đo.", "tai khoan dang nhap dang ky account"),
-    ("Thử đồ ảo", "virtual_try_on", "Xem minh họa trang phục trước khi đến tiệm.", "thu do ao try on ai"),
     ("Về NCT Tailor", "atelier", "Cửa hàng may đo tại 334 Hải Phòng, Đà Nẵng.", "ve chung toi atelier gioi thieu"),
     ("Liên hệ", "contact", "Địa chỉ 334 Hải Phòng, Đà Nẵng.", "lien he dia chi contact"),
     ("Quy trình may đo", "process", "Trò chuyện, đo, chọn vải, thử đồ.", "quy trinh process"),

@@ -12,7 +12,6 @@ from support import views as support_views
 
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
-    ("virtual-try-on", "virtual_try_on"),
     ("atelier", "atelier"),
     ("contact", "contact"),
     ("collections", "collections"),
@@ -36,6 +35,8 @@ SERVICE_PAGES = [
 LEGACY_SERVICE_REDIRECTS = [
     ("bespoke", "personal_tailoring"),
     ("rental", "personal_tailoring"),
+    # Trang Thử đồ ảo riêng đã bỏ: thử đồ ảo nằm trên trang chi tiết sản phẩm.
+    ("virtual-try-on", "suits"),
 ]
 
 urlpatterns = [
