@@ -265,14 +265,20 @@ def home_context():
                 "media": slot("story-wide-cutting", "Tay thợ cầm kéo đồng cắt theo đường phấn trên vải navy", "draft-fitting", "cắt vải theo đường phấn, ngang 16:9"),
             },
         ],
-        # Phần câu chuyện dạng "reel" 4 cảnh (templates/home/story.html). ẢNH TẠM — thay sau.
-        # Cảnh 1: ảnh nhỏ bay lơ lửng · 2: 3 ảnh lớn mở ngang (journey) · 3: 12 ảnh 4×3: khối cầu → trải phẳng · 3: một ảnh lớn dưới đèn · 4: hàng 4 ảnh
-        "reel": {
-            "float": ["feedback-2", "collection-city-navy", "feedback-4", "story-fitting", "service-bespoke-portrait"],
-            "journey": ["collection-heritage-brown", "story-measure", "service-group-tweed"],
-            "grid": ["feedback-1", "feedback-3", "feedback-5", "feedback-6", "service-personal-fabric", "feedback-7",
-                     "feedback-8", "feedback-9", "feedback-10", "feedback-11", "feedback-12", "feedback-13"],
-            "row": ["collection-bordeaux", "collection-heritage-brown", "collection-open-collar", "service-rental-couple"],
+        # Phần câu chuyện (templates/home/story.html, theo video mẫu). ẢNH TẠM — thay sau.
+        # flash: ảnh chớp liên tục ở giữa · rounds: 4 vòng, mỗi vòng 5 ảnh (khớp 4 chương)
+        # bg_intro / bg_explore: ảnh nền cho "NCT TAILOR / BIẾT VỀ" và "KHÁM PHÁ" (None = nền màu)
+        "tale": {
+            "bg_intro": None,
+            "bg_explore": None,
+            "flash": ["feedback-2", "story-measure", "service-group-tweed", "feedback-6", "story-cloth",
+                      "service-bespoke-fitting", "feedback-11", "collection-city-navy"],
+            "rounds": [
+                ["feedback-1", "service-bespoke-portrait", "feedback-3", "feedback-4", "story-conversation"],
+                ["story-fitting", "story-measure", "feedback-5", "service-atelier-hands", "feedback-7"],
+                ["service-personal-fabric", "story-cloth", "feedback-8", "collection-heritage-brown", "feedback-9"],
+                ["service-rental-couple", "feedback-10", "feedback-12", "collection-bordeaux", "service-bespoke-plaid"],
+            ],
         },
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
         # bằng phản hồi khách đã đồng ý, và đặt ảnh vào static/images/photography/.

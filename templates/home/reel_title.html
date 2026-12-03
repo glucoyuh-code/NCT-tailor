@@ -1,1 +1,0 @@
-{# Tiêu đề: chữ cuối in nghiêng (kiểu "Heritage In Art"). t = chuỗi tiêu đề #}{% with words=t.split %}{% for w in words %}{% if forloop.last and not forloop.first %}<em>{{ w }}</em>{% else %}{{ w }} {% endif %}{% endfor %}{% endwith %}

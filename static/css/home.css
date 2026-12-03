@@ -2089,397 +2089,209 @@
   }
 }
 
-/* ---------- 09 câu chuyện dạng "reel" (theo video mẫu)
-   .reel cao nhiều màn hình; .reel__pin dính 100vh; home.js đặt tiến độ từng cảnh.
-   Không JS / giảm chuyển động (.reel--static): các cảnh xếp dọc, đứng yên. */
-.reel {
-  --reel-bg: #000;
-  --reel-ink: #f3efe6;
-  --reel-soft: rgba(243, 239, 230, 0.72);
-  --reel-gold: #d9b45a;
-  --scene-len: 130vh;
+/* ---------- 09 câu chuyện (theo video mẫu) — khối ghim, home.js điều khiển theo cuộn.
+   Chữ dùng font chữ NCT.TAILOR trên header (serif hẹp, giãn chữ). */
+.tale {
+  --tale-blue: #1a1c4e;
+  --tale-explore: #0e1033;
+  --tale-paper: #ffffff;
+  --tale-ink: #f5f2eb;
   position: relative;
-  height: calc(100vh + var(--scenes, 4) * var(--scene-len));
-  background: var(--reel-bg);
-  color: var(--reel-ink);
+  height: 1100vh;               /* home.js chia đoạn */
+  background: var(--tale-blue);
 }
 
-.reel__pin {
+.tale__pin {
   position: sticky;
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background: var(--reel-bg);   /* đen tuyền như video */
 }
 
-.reel__scene {
+.tale__bg {
   position: absolute;
   inset: 0;
   opacity: 0;
-  visibility: hidden;
+  background-size: cover;
+  background-position: center;
 }
 
-.reel__scene.is-on {
-  visibility: visible;
+.tale__bg--intro {
+  opacity: 1;
+  background-color: var(--tale-blue);
+  background-image: var(--tale-bg-intro, none);
 }
 
-.reel img {
+.tale__bg--explore { background-color: var(--tale-explore); }
+.tale__bg--paper { background-color: var(--tale-paper); }
+.tale__bg--end { background-color: var(--tale-blue); }
+
+.tale img {
   max-width: none;
 }
 
-/* chữ chung */
-.reel__title {
-  margin: 0;
-  font-family: var(--serif);
-  font-variation-settings: "wdth" 62.5;
-  font-weight: 300;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-  color: var(--reel-ink);
-  text-transform: none;
-}
-
-.reel__title em {
-  font-style: italic;
-  font-weight: 300;
-}
-
-.reel__kicker {
-  display: block;
-  font-size: var(--t-xs);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--reel-soft);
-}
-
-.reel__kicker--italic {
-  font-family: var(--serif);
-  font-style: italic;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  font-size: var(--t-sm);
-}
-
-.reel__text {
-  max-width: 38ch;
-  margin: 14px 0 0;
-  font-size: var(--t-sm);
-  line-height: 1.7;
-  color: var(--reel-soft);
-}
-
-.reel__text--center {
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
-}
-
-/* --- cảnh 1: ảnh bay */
-.reel__float {
-  position: absolute;
-  object-fit: cover;
-  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.8);
-  will-change: transform;
-}
-
-.reel__float--1 { left: 14%; top: 34%; width: clamp(110px, 12vw, 190px); aspect-ratio: 4 / 5; }
-.reel__float--2 { left: 38%; top: 12%; width: clamp(150px, 17vw, 270px); aspect-ratio: 4 / 5; }
-.reel__float--3 { left: 70%; top: 18%; width: clamp(90px, 9vw, 140px); aspect-ratio: 1; }
-.reel__float--4 { left: 80%; top: 46%; width: clamp(100px, 10vw, 160px); aspect-ratio: 4 / 5; }
-.reel__float--5 { left: 56%; top: 62%; width: clamp(80px, 8vw, 130px); aspect-ratio: 3 / 4; }
-
-.reel__copy--float {
-  position: absolute;
-  left: var(--gutter);
-  top: 16%;
-  z-index: 2;
-}
-
-.reel__title--huge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9%;
-  z-index: 2;
-  text-align: center;
-  font-size: clamp(3.4rem, 1rem + 9vw, 10rem);
-  white-space: nowrap;
-}
-
-/* --- cảnh 2: lưới */
-/* --- cảnh journey: chữ ở giữa-trái, 3 ảnh lớn; mỗi ảnh hiện bằng cách mở ngang */
-.reel__jimg {
-  position: absolute;
-  object-fit: cover;
-  opacity: 0;
-  box-shadow: 0 28px 60px -30px rgba(0, 0, 0, 0.9);
-  will-change: transform, clip-path;
-}
-
-.reel__jimg--1 { left: 68%; top: 8%; width: 22vw; aspect-ratio: 1; }
-.reel__jimg--2 { left: 6%; top: 34%; width: 17vw; aspect-ratio: 4 / 5; }
-.reel__jimg--3 { left: 45%; top: 104%; width: 30vw; aspect-ratio: 16 / 10; }  /* bắt đầu dưới mép màn hình, trôi lên giữa */
-
-.reel__jcopy {
-  position: absolute;
-  left: 34%;
-  top: 12%;
-  z-index: 2;
-  width: min(30vw, 440px);
-  will-change: transform;
-}
-
-.reel__title--journey {
-  font-size: clamp(3rem, 1rem + 5vw, 6.5rem);
-  line-height: 0.95;
-}
-
-.reel__title--journey em {
-  display: block;
-  padding-left: 0.5em;
-}
-
-.reel__jlink {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
-  font-size: var(--t-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--reel-ink);
-}
-
-.reel__jlink span {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(243, 239, 230, 0.4);
-  border-radius: 50%;
-}
-
-@media (max-width: 720px) {
-  .reel__jimg--1 { left: 56%; top: 6%; width: 40vw; }
-  .reel__jimg--2 { left: 4%; top: 56%; width: 36vw; }
-  .reel__jimg--3 { left: 22%; top: 104%; width: 70vw; }
-
-  .reel__jcopy {
-    left: var(--gutter);
-    top: 22%;
-    width: auto;
-    right: var(--gutter);
-  }
-}
-
-/* 12 ảnh, 4 cột × 3 hàng phủ kín màn hình khi trải phẳng; perspective cho dạng khối cầu */
-.reel__grid {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: clamp(6px, 0.7vw, 12px);
-  width: 100vw;
-  height: 100vh;
-  padding: clamp(6px, 0.7vw, 12px);
-  transform: translate(-50%, -50%);
-  perspective: 1100px;
-  perspective-origin: 50% 50%;
-}
-
-/* chỉ dùng transform / opacity / clip-path (không blur) để cuộn mượt */
-.reel__tile {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  opacity: 0;
-  backface-visibility: hidden;
-  will-change: transform, opacity, clip-path;
-}
-
-/* làm tối lưới ảnh để chữ phía trên dễ đọc (như video) */
-.reel__scene--grid::after {
-  content: "";
+/* chữ */
+.tale__type {
+  --fs: 11vw;
+  --gap: 0px;
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: radial-gradient(60% 55% at 50% 50%, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.4) 100%);
-  opacity: var(--dim, 1);   /* chỉ tối lại khi tiêu đề hiện (home.js) */
-  pointer-events: none;
-}
-
-.reel__center {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  z-index: 5;
   display: grid;
   place-content: center;
   justify-items: center;
-  text-align: center;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  color: var(--tale-ink);
 }
 
-.reel__title--stack {
-  margin-top: 12px;
-  font-size: clamp(3.4rem, 1rem + 7vw, 8rem);
+.tale__line {
+  font-family: var(--serif);
+  font-variation-settings: "wdth" 70;
+  font-weight: 400;
+  font-size: var(--fs);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;          /* cân giữa khi giãn chữ */
+  text-transform: uppercase;
+  white-space: nowrap;
+  will-change: transform;
 }
 
-.reel__title--stack em {
-  display: block;
-  margin-left: 0.6em;
+.tale__line--top { transform: translateY(calc(-1 * var(--gap))); }
+.tale__line--bottom { transform: translateY(var(--gap)); }
+
+.tale__mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.06em;
 }
 
-/* --- cảnh 4: tiêu đề tách đôi + hàng ảnh */
-.reel__title--split {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 12%;
-  display: flex;
-  justify-content: center;
-  gap: 0.3em;
-  font-size: clamp(3rem, 1rem + 6vw, 7.5rem);
-}
-
-.reel__half {
+.tale__word {
   display: inline-block;
   will-change: transform;
 }
 
-.reel__text--row {
+.tale__tagline,
+.tale__chapter {
   position: absolute;
   left: 50%;
-  top: 34%;
-  width: min(90vw, 46ch);
+  top: 50%;
   margin: 0;
-  transform: translateX(-50%);
-  text-align: center;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  opacity: 0;
 }
 
-.reel__row {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 44%;
-  display: flex;
-  justify-content: center;
-  gap: clamp(16px, 3.5vw, 56px);
-  margin: 0;
-  padding: 0 var(--gutter);
-  list-style: none;
+.tale__tagline {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 0.7rem + 1.4vw, 2rem);
+  font-style: italic;
+  font-weight: 300;
 }
 
-.reel__card img {
-  display: block;
-  width: auto;
-  height: min(32vh, 300px);
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  box-shadow: 0 24px 40px -22px rgba(0, 0, 0, 0.8);
-}
-
-.reel__cta {
-  position: absolute;
-  left: 50%;
-  bottom: 7%;
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  width: min(92vw, 640px);
-  transform: translateX(-50%);
-}
-
-.reel__pill {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 52px;
-  border-radius: 999px;
-  background: var(--reel-gold);
-  color: #17140c;
-  font-size: var(--t-sm);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  transition: background-color 0.3s var(--ease);
-}
-
-.reel__pill:hover {
-  background: #e7c672;
-}
-
-.reel__more {
+.tale__chapter {
   font-size: var(--t-xs);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--reel-soft);
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 
-/* --- điện thoại */
-@media (max-width: 720px) {
-  .reel {
-    --scene-len: 110vh;
-  }
-
-  .reel__float--1 { left: 4%; top: 24%; }
-  .reel__float--2 { left: 34%; top: 12%; }
-  .reel__float--3 { left: 74%; top: 20%; }
-  .reel__float--4 { left: 68%; top: 36%; }
-  .reel__float--5 { display: none; }
-
-  .reel__copy--float {
-    top: auto;
-    bottom: 26%;
-    right: var(--gutter);
-  }
-
-
-  .reel__row {
-    top: 46%;
-    gap: 12px;
-  }
-
-  .reel__card img {
-    height: 24vh;
-  }
-
-  .reel__card:nth-child(n + 3) {
-    display: none;
-  }
-
-  .reel__copy--top {
-    padding: 0 var(--gutter);
-  }
+/* ảnh chớp */
+.tale__flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(42vw, 620px);
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%);
+  clip-path: inset(50% 0 50% 0);
 }
 
-/* --- tĩnh: không JS hoặc giảm chuyển động */
-.reel--static,
-html:not(.js) .reel {
-  height: auto;
+.tale__flash img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
 }
 
-.reel--static .reel__pin,
-html:not(.js) .reel__pin {
-  position: relative;
-  height: auto;
-}
-
-.reel--static .reel__scene,
-html:not(.js) .reel__scene {
-  position: relative;
-  height: 100vh;
-  min-height: 560px;
-  opacity: 1;
+.tale__flash img.is-on {
   visibility: visible;
 }
 
-.reel--static .reel__tile,
-html:not(.js) .reel__tile,
-.reel--static .reel__jimg,
-html:not(.js) .reel__jimg {
+/* 4 vòng × 5 ảnh: home.js đặt vị trí, cỡ, góc xoay */
+.tale__round {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+}
+
+.tale__round.is-on {
+  visibility: visible;
+}
+
+.tale__pic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  object-fit: cover;
+  opacity: 0;
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.45);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* chữ chương: ẩn trên màn hình, đọc được bằng trình đọc màn hình */
+.tale__chapters {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- tĩnh: không JS hoặc giảm chuyển động */
+.tale--static,
+html:not(.js) .tale {
+  height: auto;
+  background: var(--tale-paper);
+}
+
+.tale--static .tale__pin,
+html:not(.js) .tale__pin {
+  position: relative;
+  height: 70vh;
+}
+
+.tale--static .tale__bg--intro,
+html:not(.js) .tale__bg--intro {
   opacity: 1;
+}
+
+.tale--static .tale__flash,
+.tale--static .tale__round,
+html:not(.js) .tale__flash,
+html:not(.js) .tale__round {
+  display: none;
+}
+
+.tale--static .tale__chapters,
+html:not(.js) .tale__chapters {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  display: grid;
+  gap: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+  list-style: none;
+  color: var(--navy);
 }
