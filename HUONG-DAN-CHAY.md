@@ -81,7 +81,12 @@ rồi tải lại trang. Lời nhận xét khách hàng: `pages/content.py` → 
 
 ## Thử đồ ảo bằng AI (Wearo)
 
-Đặt các biến môi trường trên máy chủ trước khi chạy Django:
+Nếu chạy trên máy cá nhân, sao chép `.env.example` thành `.env` trong thư mục
+có `manage.py`. Dán key Wearo sau dấu `=` ở dòng `WEARO_API_KEY=`, lưu file
+và chạy `python manage.py runserver`. Git bỏ qua `.env` để giữ key trên máy bạn.
+
+Nếu chạy trên hosting, đặt các biến sau trong phần cấu hình của hosting.
+Biến đã đặt bên ngoài Django được ưu tiên hơn giá trị trong `.env`:
 
 - `WEARO_API_KEY`: khóa Direct API từ Dashboard Wearo.
 - `WEARO_RESULT_HOST`: hostname chính xác của kho ảnh trong `resultUrl` do Wearo xác nhận, không kèm scheme, cổng hay đường dẫn.
