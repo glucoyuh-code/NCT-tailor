@@ -232,10 +232,11 @@
       return "0" + (i + 1) + " · " + li.getAttribute("data-title");
     });
 
-    // 5 vị trí cố định (tâm ảnh so với tâm màn hình: x vw, y vh), bề rộng gốc (vw), tỉ lệ khung
-    var SLOTS = [[-22, -8, 12, 3 / 4], [5, 5, 19, 4 / 3], [-17, 23, 8, 1], [25, -16, 8, 3 / 4], [29, 24, 11, 4 / 3]];
-    // mỗi vòng đổi cỡ ảnh (vị trí giữ nguyên)
-    var SIZES = [[1, 1, 1, 1, 1], [0.75, 1.15, 1.35, 1.25, 0.8], [1.2, 0.82, 1, 0.85, 1.2], [0.9, 1.05, 0.8, 1.35, 1]];
+    // 5 ảnh đặt trên một quỹ đạo elip quanh tâm (giữa 2 dòng chữ, không đè chữ).
+    // Mỗi vòng: 5 ảnh XOAY theo quỹ đạo vào chỗ (−72° → 0°), dừng, rồi xoay tiếp ra (0° → +72°) nhường vòng sau.
+    var BASE_ANG = [-130, -50, 20, 95, 165];                 // góc chỗ đứng của 5 ảnh (độ; 0° = bên phải, 90° = dưới)
+    var RATIO = [3 / 4, 1, 4 / 3, 4 / 3, 3 / 4];            // tỉ lệ khung theo ảnh
+    var SIZES = [[1, 1, 1, 1, 1], [0.8, 1.15, 1.2, 0.85, 1.1], [1.15, 0.85, 0.9, 1.2, 0.9], [0.9, 1.1, 1.05, 0.9, 1.2]];
 
     // mốc thời gian
     var M = { reveal: [0.5, 1.3], explore: 2.0, paper: 3.0, shrink: [3.4, 4.4], split: [4.6, 5.3],
@@ -323,22 +324,27 @@
         r.el.classList.toggle("is-on", on);
         if (!on) return;
         activeRound = ri;
+        // vùng trống giữa 2 dòng chữ (đã trừ tên chương dưới dòng trên)
+        var hdrH2 = (document.getElementById("site-header") || {}).offsetHeight || 72;
+        var gapR = vh / 2 - hdrH2 - small * 2.4;
+        var topBound = -gapR + small * 0.8 + 46, botBound = gapR - small * 0.9;
+        var cy = (topBound + botBound) / 2, halfH = (botBound - topBound) / 2;
+        var hBase = Math.min(halfH * 0.95, vh * 0.3, mobile ? vw * 0.3 : 9999);
+        var rx = mobile ? vw * 0.24 : Math.min(vw * 0.17, 320);
+        var ry = Math.max(10, halfH - hBase * 0.55);
+        var inA = easeIO(seg(u, 0.0, 0.36)), outA = easeIO(seg(u, 0.72, 1));
+        var turn = -72 * (1 - inA) + 72 * outA;            // xoay theo quỹ đạo
         r.pics.forEach(function (img, i) {
-          var sl = SLOTS[i], k = SIZES[ri % SIZES.length][i];
-          var w = sl[2] * k * (mobile ? 2.1 : 1) * vw / 100;
+          var ang = (BASE_ANG[i] + turn) * Math.PI / 180;
+          var depth = Math.sin(ang);                        // dưới = gần (to, nổi), trên = xa
+          var h = hBase * SIZES[ri % SIZES.length][i] * (0.86 + 0.14 * depth);
+          var w = h * RATIO[i];
           img.style.width = w.toFixed(1) + "px";
-          img.style.height = (w / sl[3]).toFixed(1) + "px";
-          // XOAY: ảnh nằm đúng vị trí, lật quanh trục dọc từ mặt sau ra mặt trước (−180° → 0°),
-          // cuối vòng lật tiếp sang mặt sau (0° → 180°) để nhường vòng mới.
-          var d = easeIO(seg(u, 0.02 + i * 0.05, 0.36 + i * 0.05));
-          var c = easeIO(seg(u, 0.74 + i * 0.03, 0.98));
-          var px = sl[0] * vw / 100 * (mobile ? 0.95 : 1), py = sl[1] * vh / 100;
-          var dir = (i % 2 ? 1 : -1);
-          var ry = (-180 * (1 - d) + 180 * c) * dir;
-          var lift = Math.sin(Math.PI * (d < 1 ? d : c)) ;           // hơi nhấc lên giữa lúc lật
-          img.style.opacity = d > 0.001 && c < 0.999 ? 1 : 0;
-          img.style.transform = "translate(-50%,-50%) translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px," + (lift * 120).toFixed(0) + "px)" +
-            " rotateY(" + ry.toFixed(2) + "deg)";
+          img.style.height = h.toFixed(1) + "px";
+          img.style.zIndex = String(Math.round(10 + depth * 10));
+          var x = rx * Math.cos(ang), y = cy + ry * Math.sin(ang);
+          img.style.opacity = (Math.min(1, inA * 1.8) * (1 - Math.min(1, outA * 1.8))).toFixed(3);
+          img.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
         });
       });
       chapterEl.textContent = activeRound >= 0 ? (titles[activeRound] || "") : "";
@@ -354,6 +360,92 @@
       window.addEventListener("scroll", onTale, { passive: true });
       window.addEventListener("resize", onTale);
       render();
+      initTaleSteps();
+    }
+
+    // ----- Đi từng bước: trong khối này, mỗi lần cuộn (mạnh hay nhẹ) chỉ sang ĐÚNG một mục kế tiếp.
+    // Các điểm dừng (theo T). Ở điểm ảnh dập: chờ ảnh dập xong mới cho đi tiếp.
+    function initTaleSteps() {
+      var STOPS = [0, 1.35, 2.5, 3.25, 4.45, 5.6, 6.62];
+      for (var r = 0; r < rounds.length; r++) STOPS.push(M.r0 + r * M.rLen + M.rLen * 0.58);
+      STOPS.push(M.end[1] + 0.05, M.zoom[1] + 0.15);
+      var busy = false, cooldownUntil = 0;
+
+      var tTop = function () { return tale.getBoundingClientRect().top + window.scrollY; };
+      var spanPx = function () { return tale.offsetHeight - window.innerHeight; };
+      var yOf = function (T) { return tTop() + spanPx() * T / TOTAL; };
+      var curT = function () { return clamp(-tale.getBoundingClientRect().top / spanPx(), 0, 1) * TOTAL; };
+      // đang ở trong khối ghim (kể cả vừa chạm mép trên)
+      var engaged = function () {
+        var top = tale.getBoundingClientRect().top;
+        return top <= 2 && top >= -spanPx() - 2;
+      };
+
+      var tween = function (toY, done) {
+        var fromY = window.scrollY, dist = toY - fromY, dur = Math.min(1100, 600 + Math.abs(dist) * 0.25), t0 = performance.now();
+        busy = true;
+        var step = function (now) {
+          var k = clamp((now - t0) / dur, 0, 1);
+          window.scrollTo({ top: fromY + dist * easeIO(k), behavior: "instant" });
+          if (k < 1) window.requestAnimationFrame(step);
+          else { busy = false; cooldownUntil = performance.now() + 250; if (done) done(); }
+        };
+        window.requestAnimationFrame(step);
+      };
+
+      // trả về true nếu đã xử lý (chặn cuộn gốc)
+      var go = function (dir) {
+        var T = curT();
+        if (busy || performance.now() < cooldownUntil) return true;
+        if (flashState === 1) return true;      // đang dập ảnh: đợi
+        var i;
+        if (dir > 0) {
+          for (i = 0; i < STOPS.length; i++) if (STOPS[i] > T + 0.02) break;
+          if (i >= STOPS.length) return false;  // đã tới điểm cuối → cuộn tiếp ra khỏi khối
+        } else {
+          for (i = STOPS.length - 1; i >= 0; i--) if (STOPS[i] < T - 0.02) break;
+          if (i < 0) return false;              // ở điểm đầu → cuộn lên khỏi khối
+        }
+        tween(yOf(STOPS[i]));
+        return true;
+      };
+
+      // vào khối từ phía trên khi cuộn xuống: bắt về điểm dừng đầu
+      var entering = function (dir) {
+        var top = tale.getBoundingClientRect().top;
+        return dir > 0 && top > 2 && top < window.innerHeight * 0.35;
+      };
+      var handle = function (dir, e) {
+        if (entering(dir)) { e.preventDefault(); if (!busy) tween(yOf(0)); return; }
+        if (!engaged()) return;
+        if (go(dir)) e.preventDefault();
+      };
+
+      window.addEventListener("wheel", function (e) {
+        if (Math.abs(e.deltaY) < 2) return;
+        handle(e.deltaY > 0 ? 1 : -1, e);
+      }, { passive: false });
+
+      var touchY = null, touchHandled = false;
+      window.addEventListener("touchstart", function (e) { touchY = e.touches[0].clientY; touchHandled = false; }, { passive: true });
+      window.addEventListener("touchmove", function (e) {
+        if (touchY === null) return;
+        var dy = touchY - e.touches[0].clientY;
+        var dir = dy > 0 ? 1 : -1;
+        if (!engaged() && !entering(dir)) return;
+        if (touchHandled) { e.preventDefault(); return; }
+        if (Math.abs(dy) > 24) { touchHandled = true; handle(dir, e); }
+        else if (engaged()) e.preventDefault();
+      }, { passive: false });
+      window.addEventListener("touchend", function () { touchY = null; }, { passive: true });
+
+      window.addEventListener("keydown", function (e) {
+        var k = e.key;
+        var dir = (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) ? 1 :
+                  (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) ? -1 : 0;
+        if (!dir || /input|textarea|select/i.test((e.target && e.target.tagName) || "")) return;
+        handle(dir, e);
+      });
     }
   }
 
