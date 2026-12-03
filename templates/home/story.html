@@ -1,14 +1,12 @@
 {% load static %}
 {% comment %}
-  09 — Câu chuyện thương hiệu (bố cục "ô cửa tròn").
-  - Nền: ảnh của chương đang đọc phủ toàn section, dính theo màn hình, phủ gradient navy
-    đậm dần sang trái (nơi đặt chữ).
-  - Bên phải: đĩa tròn lớn (bị cắt mép) hiện rõ ảnh của chương, bên trong có đĩa nhỏ.
-  - Máy tính: cả khối được ghim lại như một slide; cuộn tới đâu đổi chương tới đó. Khi đổi chương
-    ảnh trong đĩa lớn xoay vào, đĩa nhỏ xoay ngược chiều, chữ bên trái trượt lên/xuống kèm nhòe.
-  - Điện thoại: các chương cuộn bình thường.
-  Logic: static/js/home.js (phần 3).
-  Ảnh: pages/content.py → home_context()["chapters"]; nên dùng ảnh ngang 16:9.
+  09 — Câu chuyện thương hiệu dạng "reel" (theo video mẫu): khối được ghim, cuộn tới đâu đổi cảnh tới đó.
+  Cảnh 1 Cuộc trò chuyện: tiêu đề lớn, ảnh nhỏ bay lơ lửng với tốc độ khác nhau.
+  Cảnh 2 Số đo: tiêu đề giữa, 9 ảnh bay vào xếp thành lưới phía sau rồi nhòe đi.
+  Cảnh 3 Chất liệu: một ảnh lớn đứng trong phòng tối dưới ánh đèn, máy quay tiến lại gần.
+  Cảnh 4 Thử đồ: tiêu đề tách đôi, hàng ảnh trượt vào, nút đặt lịch màu vàng.
+  Nội dung chữ: pages/content.py → chapters; ảnh tạm: home_context()["reel"].
+  Logic: static/js/home.js (phần 3). Giảm chuyển động / không JS: các cảnh xếp dọc, đứng yên.
 {% endcomment %}
 <section class="story-block" aria-labelledby="story-title" data-story>
   {# Phần mở đầu: nền trắng, căn giữa, nằm trên — không đặt cạnh vòng tròn #}
@@ -18,59 +16,76 @@
     <p class="story-intro__lead">NCT Tailor may trang phục cho những quý ông để ý đến từng đường ve áo. Chúng tôi đo tại Đà Nẵng, cùng bạn chọn vải, và hoàn thiện mỗi bộ đồ cho một người, không phải cho một cỡ số trên giá treo.</p>
   </header>
 
-<div class="story">
-  <div class="story__bg" aria-hidden="true">
-    <div class="story__bg-pin">
-      {% for ch in chapters %}
-        <img class="story__bg-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
-             src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
-      {% endfor %}
-      <span class="story__bg-veil"></span>
+<div class="reel" data-reel>
+  <div class="reel__pin">
+    <div class="reel__floor" aria-hidden="true"></div>
 
-      <div class="story__dial">
-        {# Ô cửa: cùng ảnh, cùng vị trí và tỉ lệ với nền phía sau (chỉ sắc nét, sáng hơn) #}
-        <div class="story__window">
-          {% for ch in chapters %}
-            <img class="story__window-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
-                 src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
-          {% endfor %}
-          {# Đĩa nhỏ: cùng ảnh, khớp vị trí; khi đổi chương xoay NGƯỢC chiều đĩa lớn #}
-          <span class="story__lens" aria-hidden="true">
-            {% for ch in chapters %}
-              <img class="story__lens-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
-                   src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
-            {% endfor %}
-          </span>
-        </div>
-        <span class="story__ring" data-tape></span>
-        <div class="story__dial-center">
-          <span class="story__dial-num" data-tape-num>01</span>
-          <span class="story__dial-label" data-tape-label>{{ chapters.0.title }}</span>
-        </div>
+    {# ---- Cảnh 1: ảnh bay lơ lửng #}
+    {% with ch=chapters.0 %}
+    <section class="reel__scene reel__scene--float" data-scene="float" aria-label="{{ ch.title }}">
+      {% for name in reel.float %}
+        <img class="reel__float reel__float--{{ forloop.counter }}" data-float="{{ forloop.counter }}"
+             src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+      {% endfor %}
+      <div class="reel__copy reel__copy--float" data-fx>
+        <span class="reel__kicker">01 · Câu chuyện</span>
+        <p class="reel__text">{{ ch.text }}</p>
       </div>
-    </div>
-  </div>
+      <h3 class="reel__title reel__title--huge" data-fx>{% include "home/reel_title.html" with t=ch.title %}</h3>
+    </section>
+    {% endwith %}
 
-  <div class="story__content">
-    <ol class="chapters" role="list">
-      {% for ch in chapters %}
-        <li class="chapter" data-chapter="{{ forloop.counter }}" data-chapter-title="{{ ch.title }}">
-          <div class="chapter__media-mobile">
-            {% include "partials/media.html" with m=ch.media sizes="80vw" %}
-          </div>
-          <div class="chapter__body">
-            <span class="chapter__num" aria-hidden="true">0{{ forloop.counter }}</span>
-            <h3 class="chapter__title">{{ ch.title }}</h3>
-            <span class="story__rule" aria-hidden="true"></span>
-            <p class="chapter__text">{{ ch.text }}</p>
-          </div>
-        </li>
-      {% endfor %}
-    </ol>
+    {# ---- Cảnh 2: lưới ảnh #}
+    {% with ch=chapters.1 %}
+    <section class="reel__scene reel__scene--grid" data-scene="grid" aria-label="{{ ch.title }}">
+      <div class="reel__grid" aria-hidden="true">
+        {% for name in reel.grid %}
+          <img class="reel__tile" data-tile="{{ forloop.counter0 }}" src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+        {% endfor %}
+      </div>
+      <div class="reel__center" data-fx>
+        <span class="reel__kicker reel__kicker--italic">02 · {{ ch.title }}</span>
+        <h3 class="reel__title reel__title--stack">{% include "home/reel_title.html" with t=ch.title %}</h3>
+        <p class="reel__text reel__text--center">{{ ch.text }}</p>
+      </div>
+    </section>
+    {% endwith %}
 
-    <div class="story__cta">
-      <a class="btn btn--solid" href="{% url 'atelier' %}">Khám phá câu chuyện NCT Tailor</a>
-    </div>
+    {# ---- Cảnh 3: một ảnh dưới đèn #}
+    {% with ch=chapters.2 %}
+    <section class="reel__scene reel__scene--spot" data-scene="spot" aria-label="{{ ch.title }}">
+      <span class="reel__beam" aria-hidden="true"></span>
+      <div class="reel__copy reel__copy--top" data-fx>
+        <span class="reel__kicker">03 · {{ ch.title }}</span>
+        <p class="reel__text reel__text--center">{{ ch.text }}</p>
+      </div>
+      <figure class="reel__piece" data-piece>
+        <img src="{% static 'images/photography/'|add:reel.spot|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+      </figure>
+    </section>
+    {% endwith %}
+
+    {# ---- Cảnh 4: tiêu đề tách đôi + hàng ảnh #}
+    {% with ch=chapters.3 %}
+    <section class="reel__scene reel__scene--row" data-scene="row" aria-label="{{ ch.title }}">
+      <h3 class="reel__title reel__title--split">
+        <span class="reel__half reel__half--l" data-half="l">{{ ch.title|slice:":-3"|default:ch.title }}</span>
+        <em class="reel__half reel__half--r" data-half="r">{{ ch.title|slice:"-2:" }}</em>
+      </h3>
+      <p class="reel__text reel__text--row" data-fx>{{ ch.text }}</p>
+      <ul class="reel__row" role="list">
+        {% for name in reel.row %}
+          <li class="reel__card" data-card="{{ forloop.counter0 }}">
+            <img src="{% static 'images/photography/'|add:name|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="reel__cta" data-cta>
+        <a class="reel__pill" href="{% url 'appointment' %}">Đặt lịch hẹn</a>
+        <a class="reel__more" href="{% url 'atelier' %}">Khám phá câu chuyện NCT Tailor</a>
+      </div>
+    </section>
+    {% endwith %}
   </div>
 </div>
 </section>

@@ -209,152 +209,122 @@
     });
   }
 
-  /* ---------------------------------------------------------- 3. story */
-  var story = document.querySelector("[data-story]");
-  if (story) {
-    var chapters = Array.prototype.slice.call(story.querySelectorAll(".chapter"));
-    var tape = story.querySelector("[data-tape]");
-    var tapeNum = story.querySelector("[data-tape-num]");
-    var tapeLabel = story.querySelector("[data-tape-label]");
-    var media = Array.prototype.slice.call(story.querySelectorAll("[data-parallax]"));
-    var ticking = false;
+  /* ---------------------------------------------------------- 3. story (reel 4 cảnh) */
+  // Khối được ghim; tiến độ cuộn chia đều cho 4 cảnh. Mỗi cảnh có t (0 → 1):
+  // hiện dần ở đầu, ẩn dần (kèm nhòe) ở cuối; các phần tử bên trong chuyển động theo t.
+  var reel = document.querySelector("[data-reel]");
+  if (reel) {
+    var scenes = Array.prototype.slice.call(reel.querySelectorAll("[data-scene]"));
+    var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+    var seg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };          // t trong đoạn [a, b] → 0..1
+    var ease = function (x) { return 1 - Math.pow(1 - x, 3); };                         // easeOutCubic
+    var easeIn = function (x) { return x * x * x; };
+    var mix = function (a, b, x) { return a + (b - a) * x; };
 
-    // Chuyển chương kiểu slide "bánh xe" (theo video mẫu):
-    //  - đĩa lớn: ảnh mới xoay vào kèm nhòe chuyển động; đĩa nhỏ: xoay NGƯỢC chiều
-    //  - chữ bên trái: chương cũ trượt lên và nhòe đi, chương mới trượt từ dưới lên
-    //  - cuộn xuống = tới, cuộn lên = lùi (đảo chiều xoay và chiều trượt)
-    var dialCenter = story.querySelector(".story__dial-center");
-    var content = story.querySelector(".story__content");
-    var stage = story.querySelector(".story");   // [data-story] là cả khối (gồm phần mở đầu)
-    var current = -1;
-    var EASE = "cubic-bezier(0.25, 0.8, 0.2, 1)";
-    var canAnimate = function () { return !reduceMotion.matches && !!document.body.animate; };
+    // vị trí xuất phát ngẫu nhiên (cố định) cho 9 ô lưới
+    var scatter = [[-60, -40], [10, -70], [70, -45], [-75, 5], [0, 60], [80, 10], [-55, 55], [20, 80], [65, 60]];
 
-    var spin = function (img, from, to, extra) {
-      img.animate([
-        { transform: "rotate(" + from + "deg) scale(" + extra + ")", filter: "blur(8px)", opacity: 0.4 },
-        { transform: "rotate(0deg) scale(1)", filter: "blur(0)", opacity: 1 }
-      ], { duration: 1100, easing: EASE });
+    var q = function (scene, sel) { return Array.prototype.slice.call(scene.querySelectorAll(sel)); };
+    var parts = scenes.map(function (sc) {
+      return {
+        el: sc, kind: sc.getAttribute("data-scene"),
+        fx: q(sc, "[data-fx]"), floats: q(sc, "[data-float]"), tiles: q(sc, "[data-tile]"),
+        piece: sc.querySelector("[data-piece]"), halves: q(sc, "[data-half]"),
+        cards: q(sc, "[data-card]"), cta: sc.querySelector("[data-cta]")
+      };
+    });
+    var floor = reel.querySelector(".reel__floor");
+
+    var blurOut = function (el, x, dy) {   // x: 0 → 1 rời cảnh
+      el.style.opacity = (1 - x).toFixed(3);
+      el.style.filter = x > 0.001 ? "blur(" + (x * 12).toFixed(1) + "px)" : "";
+      el.style.transform = "translateY(" + (-(dy || 80) * x).toFixed(1) + "px)";
+    };
+    var blurIn = function (el, x, dy) {    // x: 0 → 1 vào cảnh
+      el.style.opacity = x.toFixed(3);
+      el.style.filter = x < 0.999 ? "blur(" + ((1 - x) * 12).toFixed(1) + "px)" : "";
+      el.style.transform = "translateY(" + ((dy || 80) * (1 - x)).toFixed(1) + "px)";
     };
 
-    var setChapter = function (i) {
-      if (i === current) return;
-      var animate = current !== -1 && canAnimate();
-      var dir = i > current ? 1 : -1;
-      var prev = chapters[current];
-      var next = chapters[i];
-      current = i;
-      var n = next.getAttribute("data-chapter");
-      tapeNum.textContent = "0" + n;
-      tapeLabel.textContent = next.getAttribute("data-chapter-title");
-
-      story.querySelectorAll("[data-story-bg]").forEach(function (img) {
-        var on = img.getAttribute("data-story-bg") === n;
-        img.classList.toggle("is-active", on);
-        if (!animate || !on) return;
-        if (img.classList.contains("story__window-img")) spin(img, -dir * 200, 0, 1.15);
-        else if (img.classList.contains("story__lens-img")) spin(img, dir * 260, 0, 1.1);
-      });
-
-      chapters.forEach(function (c) { c.classList.toggle("is-current", c === next); });
-      if (!animate) return;
-      var body = function (c) { return c.querySelector(".chapter__body"); };
-      if (prev && stage.classList.contains("is-pinned")) {
-        prev.classList.add("is-leaving");
-        var out = body(prev).animate([
-          { transform: "translateY(0)", filter: "blur(0)", opacity: 1 },
-          { transform: "translateY(" + (-dir * 90) + "px)", filter: "blur(10px)", opacity: 0 }
-        ], { duration: 520, easing: "cubic-bezier(0.5, 0, 0.75, 0)" });
-        prev.style.visibility = "visible";
-        out.onfinish = function () { prev.style.visibility = ""; prev.classList.remove("is-leaving"); };
-        body(next).animate([
-          { transform: "translateY(" + (dir * 120) + "px)", filter: "blur(12px)", opacity: 0 },
-          { transform: "translateY(0)", filter: "blur(0)", opacity: 1 }
-        ], { duration: 900, delay: 160, easing: EASE, fill: "backwards" });
-      }
-      dialCenter.animate([
-        { transform: "translateY(calc(-50% + " + (dir * 60) + "px))", opacity: 0, filter: "blur(10px)" },
-        { transform: "translateY(-50%)", opacity: 1, filter: "blur(0)" }
-      ], { duration: 850, delay: 120, easing: EASE, fill: "backwards" });
-    };
-
-    if ("IntersectionObserver" in window) {
-      var revealer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealer.unobserve(entry.target);
-          }
+    var render = {
+      float: function (p, t) {
+        var vh = window.innerHeight * (window.innerWidth < 720 ? 0.45 : 1);
+        p.floats.forEach(function (img, i) {
+          var speed = [0.55, 0.85, 1.25, 0.7, 1.05][i % 5];
+          img.style.transform = "translateY(" + ((0.35 - t) * vh * speed).toFixed(1) + "px)";
         });
-      }, { rootMargin: "0px 0px -15% 0px" });
+        var out = ease(seg(t, 0.72, 1));
+        p.fx.forEach(function (el) { blurOut(el, out, 120); });
+      },
+      grid: function (p, t) {
+        var inT = ease(seg(t, 0.08, 0.5));
+        var out = easeIn(seg(t, 0.72, 1));
+        p.tiles.forEach(function (tile, i) {
+          var d = clamp(inT * 1.25 - (i % 3) * 0.08 - Math.floor(i / 3) * 0.04, 0, 1);
+          var s = scatter[i];
+          tile.style.opacity = (d * (1 - out)).toFixed(3);
+          tile.style.filter = (d < 0.999 || out > 0) ? "blur(" + (((1 - d) * 10) + out * 14).toFixed(1) + "px)" : "";
+          tile.style.transform = "translate(" + (s[0] * (1 - d)).toFixed(1) + "vw," + (s[1] * (1 - d) - out * 18).toFixed(1) + "vh) scale(" + mix(0.55, 1, d).toFixed(3) + ")";
+        });
+        p.fx.forEach(function (el) { el.style.opacity = ""; blurIn(el, ease(seg(t, 0, 0.25)), 90); if (out > 0) blurOut(el, out, 90); });
+      },
+      spot: function (p, t) {
+        var inT = ease(seg(t, 0, 0.45));
+        var out = easeIn(seg(t, 0.74, 1));
+        var vh = window.innerHeight;
+        // ảnh tiến lại gần rồi trôi lên khỏi khung (như máy quay hạ xuống)
+        p.piece.style.transform = "translateX(-50%) translateY(" + (mix(0.18, 0, inT) * vh - out * vh * 0.75).toFixed(1) + "px) scale(" + mix(0.62, 1.08, ease(seg(t, 0, 0.8))).toFixed(3) + ")";
+        p.piece.style.opacity = mix(0, 1, seg(t, 0, 0.25)).toFixed(3);
+        p.fx.forEach(function (el) { blurIn(el, ease(seg(t, 0.12, 0.4)), 60); if (out > 0) blurOut(el, out, 60); });
+        if (floor) floor.style.opacity = (seg(t, 0, 0.3) * (1 - out)).toFixed(3);
+      },
+      row: function (p, t) {
+        var split = ease(seg(t, 0.12, 0.5));
+        var vw = window.innerWidth;
+        p.halves.forEach(function (h, i) {
+          var dir = i === 0 ? -1 : 1;
+          h.style.transform = "translateX(" + (dir * split * vw * 0.18).toFixed(1) + "px)";
+          h.style.opacity = ease(seg(t, 0, 0.2)).toFixed(3);
+          h.style.filter = t < 0.2 ? "blur(" + ((1 - seg(t, 0, 0.2)) * 12).toFixed(1) + "px)" : "";
+        });
+        p.fx.forEach(function (el) { el.style.opacity = ease(seg(t, 0.3, 0.5)).toFixed(3); el.style.transform = "translateX(-50%)"; });
+        p.cards.forEach(function (c, i) {
+          var d = ease(seg(t, 0.25 + i * 0.07, 0.55 + i * 0.07));
+          c.style.opacity = d.toFixed(3);
+          c.style.transform = "translate(" + ((1 - d) * 40).toFixed(1) + "vw," + ((1 - d) * 6).toFixed(1) + "vh)";
+          c.style.filter = d < 0.999 ? "blur(" + ((1 - d) * 8).toFixed(1) + "px)" : "";
+        });
+        if (p.cta) { var c = ease(seg(t, 0.55, 0.8)); p.cta.style.opacity = c.toFixed(3); p.cta.style.transform = "translate(-50%," + ((1 - c) * 40).toFixed(1) + "px)"; }
+      }
+    };
 
-      chapters.forEach(function (c) { revealer.observe(c); });
+    var reelTick = false;
+    var reelUpdate = function () {
+      reelTick = false;
+      var rect = reel.getBoundingClientRect();
+      var total = reel.offsetHeight - window.innerHeight;
+      var g = clamp(-rect.top / total, 0, 1) * parts.length;   // 0 → 4
+      parts.forEach(function (p, i) {
+        var t = clamp(g - i, 0, 1);
+        // cảnh hiện khi g trong (i - 0.12, i + 1); cảnh đầu hiện sẵn, cảnh cuối giữ lại
+        var fadeIn = i === 0 ? 1 : seg(g, i - 0.06, i + 0.08);
+        var fadeOut = i === parts.length - 1 ? 0 : seg(g, i + 0.9, i + 1.02);
+        var vis = fadeIn * (1 - fadeOut);
+        p.el.style.opacity = vis.toFixed(3);
+        p.el.classList.toggle("is-on", vis > 0.001);
+        if (vis > 0.001) render[p.kind](p, t);
+      });
+    };
+    var onReel = function () {
+      if (!reelTick) { reelTick = true; window.requestAnimationFrame(reelUpdate); }
+    };
+
+    if (reduceMotion.matches) {
+      reel.classList.add("reel--static");
     } else {
-      chapters.forEach(function (c) { c.classList.add("is-visible"); });
-    }
-
-    // Máy tính: ghim; chương = vị trí cuộn trong khối (mỗi chương 85vh).
-    // Điện thoại: không ghim; chương = khối chữ gần giữa màn hình nhất.
-    var desktop = window.matchMedia("(min-width: 861px)");
-    var bodies = chapters.map(function (c) { return c.querySelector(".chapter__body") || c; });
-    var syncTicking = false;
-    var syncChapter = function () {
-      syncTicking = false;
-      var best = 0;
-      if (stage.classList.contains("is-pinned")) {
-        var stepPx = window.innerHeight * 0.85;
-        var passed = -content.getBoundingClientRect().top;
-        best = Math.max(0, Math.min(chapters.length - 1, Math.floor((passed + stepPx * 0.5) / stepPx)));
-      } else {
-        var mid = window.innerHeight / 2;
-        var bestDist = Infinity;
-        bodies.forEach(function (b, i) {
-          var r = b.getBoundingClientRect();
-          var dist = Math.abs(r.top + r.height / 2 - mid);
-          if (dist < bestDist) { bestDist = dist; best = i; }
-        });
-      }
-      setChapter(best);
-    };
-    var applyMode = function () {
-      stage.classList.toggle("is-pinned", desktop.matches);
-      content.style.setProperty("--n", chapters.length);
-      syncChapter();
-    };
-    var onSyncScroll = function () {
-      if (!syncTicking) {
-        syncTicking = true;
-        window.requestAnimationFrame(syncChapter);
-      }
-    };
-    window.addEventListener("scroll", onSyncScroll, { passive: true });
-    window.addEventListener("resize", onSyncScroll);
-    if (desktop.addEventListener) desktop.addEventListener("change", applyMode);
-    applyMode();
-
-    var update = function () {
-      ticking = false;
-      var rect = story.getBoundingClientRect();
-      var vh = window.innerHeight;
-      var progress = Math.min(1, Math.max(0, (vh - rect.top) / (rect.height + vh)));
-      media.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        var center = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
-        el.style.setProperty("--py", (center * -18).toFixed(1) + "px");
-      });
-    };
-
-    var onScroll = function () {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    };
-
-    if (!reduceMotion.matches && !lowPower) {
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      update();
+      window.addEventListener("scroll", onReel, { passive: true });
+      window.addEventListener("resize", onReel);
+      reelUpdate();
     }
   }
 

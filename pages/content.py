@@ -265,6 +265,15 @@ def home_context():
                 "media": slot("story-wide-cutting", "Tay thợ cầm kéo đồng cắt theo đường phấn trên vải navy", "draft-fitting", "cắt vải theo đường phấn, ngang 16:9"),
             },
         ],
+        # Phần câu chuyện dạng "reel" 4 cảnh (templates/home/story.html). ẢNH TẠM — thay sau.
+        # Cảnh 1: ảnh nhỏ bay lơ lửng · 2: lưới 9 ảnh · 3: một ảnh lớn dưới đèn · 4: hàng 4 ảnh
+        "reel": {
+            "float": ["feedback-2", "collection-city-navy", "feedback-4", "story-fitting", "service-bespoke-portrait"],
+            "grid": ["feedback-1", "feedback-3", "feedback-5", "feedback-6", "service-personal-fabric",
+                     "feedback-7", "feedback-8", "feedback-9", "feedback-10"],
+            "spot": "story-cloth",
+            "row": ["collection-bordeaux", "collection-heritage-brown", "collection-open-collar", "service-rental-couple"],
+        },
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
         # bằng phản hồi khách đã đồng ý, và đặt ảnh vào static/images/photography/.
         "feedback": [_feedback(n) for n in range(1, FEEDBACK_COUNT + 1)],
