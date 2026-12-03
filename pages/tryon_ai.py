@@ -69,7 +69,7 @@ class TryOnError(Exception):
 # ---------------------------------------------------------------- cấu hình
 
 def max_upload_bytes():
-    return getattr(settings, "TRYON_MAX_UPLOAD_MB", 8) * 1024 * 1024
+    return getattr(settings, "TRYON_MAX_UPLOAD_MB", 5) * 1024 * 1024
 
 
 def ttl_seconds():

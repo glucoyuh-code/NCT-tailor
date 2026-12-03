@@ -101,7 +101,7 @@
     <a class="panel{% if fabric_low or fabric_out %} inv-metric--alert{% endif %}" href="{% url 'backoffice:fabric_list' %}?status=active">
         <div class="stat-title">Vải sắp hết / hết hàng</div>
         <div class="number{% if fabric_low or fabric_out %} number--alert{% endif %}">{{ fabric_low }} / {{ fabric_out }}</div>
-        <div class="muted">Sắp hết (≤ 3 m) / Hết hàng · {{ fabric_total }} loại vải</div>
+        <div class="muted">Sắp hết (dưới 3 m) / Hết hàng · {{ fabric_total }} loại vải</div>
     </a>
 </div>
 

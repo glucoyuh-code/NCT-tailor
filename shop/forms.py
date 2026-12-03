@@ -65,15 +65,18 @@ class CheckoutForm(forms.Form):
 
 
 class TrackOrderForm(forms.Form):
-    code = forms.CharField(label="Mã đơn hàng", max_length=20,
-                           error_messages={"required": "Vui lòng nhập mã đơn."},
-                           widget=forms.TextInput(attrs={"placeholder": "VD: OD00012 hoặc DH00012"}))
-    phone = forms.CharField(label="Số điện thoại đặt hàng / đặt may", max_length=20,
-                            error_messages={"required": "Vui lòng nhập số điện thoại."},
-                            widget=forms.TextInput(attrs={"inputmode": "tel"}))
+    """Một ô tra cứu: mã đơn (OD… / DH…) hoặc số điện thoại đã dùng khi đặt."""
 
-    def clean_code(self):
-        code = self.cleaned_data["code"].strip().upper()
-        if not (code[:2] in ("OD", "DH") and code[2:].isdigit()):
-            raise forms.ValidationError("Mã đơn có dạng OD + số (đơn mua online) hoặc DH + số (đơn may), ví dụ OD00012.")
-        return code
+    query = forms.CharField(label="Mã đơn hoặc số điện thoại", max_length=20,
+                            error_messages={"required": "Vui lòng nhập mã đơn hoặc số điện thoại."},
+                            widget=forms.TextInput(attrs={"placeholder": "VD: DH00012, OD00012 hoặc 0905 123 456"}))
+
+    def clean_query(self):
+        value = self.cleaned_data["query"].strip()
+        code = value.replace(" ", "").upper()
+        if code[:2] in ("OD", "DH") and code[2:].isdigit():
+            return ("code", code)
+        try:
+            return ("phone", clean_phone_value(value))
+        except forms.ValidationError:
+            raise forms.ValidationError("Nhập mã đơn (VD: DH00012, OD00012) hoặc số điện thoại đặt hàng (9–15 chữ số).")

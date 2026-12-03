@@ -208,7 +208,7 @@ WEARO_RESULT_HOST = os.environ.get("WEARO_RESULT_HOST", "").strip()
 # Ảnh kết quả lưu tạm ngoài static/ (không có URL công khai), tự xóa sau TTL.
 TRYON_TMP_DIR = BASE_DIR / "var" / "tryon"
 TRYON_TTL_MINUTES = 30
-TRYON_MAX_UPLOAD_MB = 8
+TRYON_MAX_UPLOAD_MB = 5
 TRYON_TIMEOUT_SECONDS = 160
 TRYON_RATE_LIMIT = 5             # số lượt tạo ảnh tối đa mỗi IP ...
 TRYON_RATE_WINDOW_MINUTES = 10   # ... trong khoảng thời gian này
