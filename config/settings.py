@@ -12,8 +12,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env", override=False)
 
 
 # Quick-start development settings - unsuitable for production
@@ -99,7 +102,7 @@ DATABASES = {
 }
 
 
-# Đăng nhập: nhân viên dùng tên đăng nhập (/admin/login/), khách hàng dùng số điện thoại (/account/login/).
+# Đăng nhập chung tại /account/login/: nhân viên dùng tên đăng nhập, khách hàng dùng số điện thoại.
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'accounts.backends.PhoneBackend',

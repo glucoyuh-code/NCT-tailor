@@ -39,76 +39,57 @@ PAGES = {
         ],
     },
     "atelier": {
-        "kicker": "About",
-        "title": "The Atelier",
-        "lead": "A quiet fitting room at 334 Hải Phòng, Đà Nẵng.",
-        "photo": ("page-atelier", "The NCT Tailor atelier at 334 Hải Phòng", "draft-conversation", "the atelier interior, 4:5"),
+        "kicker": "Về chúng tôi",
+        "title": "Về NCT Tailor",
+        "lead": "Phòng may đo yên tĩnh tại 334 Hải Phòng, Đà Nẵng.",
+        "appointment_label": "Đặt lịch hẹn",
+        "banner": True,  # ảnh tràn toàn màn hình, chữ nằm trên ảnh
+        "photo_position": "68% center",  # màn hình hẹp vẫn thấy tay thợ may
+        "story": True,  # thêm khối Câu chuyện thương hiệu của trang chủ bên dưới nội dung
+        "photo": ("story-wide-pattern", "Thợ may NCT Tailor đặt rập giấy lên vải navy trên bàn cắt", "draft-conversation", "ảnh ngang xưởng may, 16:9"),
         "paragraphs": [
-            "NCT Tailor is a menswear house for suits, shirts, and wedding clothes. Clients come by appointment so the room stays unhurried.",
-            "Bring a jacket you already like, or arrive with nothing but the occasion. We will start from there.",
+            "NCT Tailor là nhà may đồ nam chuyên suit, sơ mi và trang phục cưới. Tiệm tiếp khách theo lịch hẹn để mỗi buổi tư vấn đều thong thả.",
+            "Bạn có thể mang theo chiếc áo vest mình thích, hoặc chỉ cần cho chúng tôi biết dịp bạn sẽ mặc. Chúng tôi sẽ bắt đầu từ đó.",
         ],
         "points": [
-            {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
-            {"title": "Visit", "text": "Book a fitting so a tailor is ready when you arrive."},
+            {"title": "Địa chỉ", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
+            {"title": "Ghé tiệm", "text": "Hãy đặt lịch trước để thợ may chuẩn bị sẵn khi bạn đến."},
         ],
     },
     "faqs": {
-        "kicker": "Support",
-        "title": "Questions",
-        "lead": "A few practical notes before you book. Wording here can be edited as the atelier’s policies settle.",
-        
+        "kicker": "Hỗ trợ",
+        "title": "Câu hỏi thường gặp",
+        "lead": "Một vài thông tin hữu ích trước khi bạn đặt lịch. Nội dung sẽ được cập nhật khi tiệm hoàn thiện chính sách.",
+        "appointment_label": "Đặt lịch hẹn",
+        "photo": ("story-wide-atelier", "Phòng tiếp khách của NCT Tailor với bộ suit sọc navy trên ma-nơ-canh", "draft-conversation", "phòng tiếp khách tại tiệm, 4:5"),
+        "photo_position": "right center",  # giữ ma-nơ-canh bên phải trong khung
         "paragraphs": [],
         "points": [],
         "faqs": [
             {
-                "q": "Where is NCT Tailor?",
-                "a": "334 Hải Phòng, Đà Nẵng. Visits are by appointment.",
+                "q": "NCT Tailor ở đâu?",
+                "a": "334 Hải Phòng, Đà Nẵng. Tiệm tiếp khách theo lịch hẹn.",
             },
             {
-                "q": "How does a first fitting work?",
-                "a": "We talk through the occasion, look at cloth, and take measurements. The pattern is yours afterwards.",
+                "q": "Buổi thử đồ đầu tiên diễn ra thế nào?",
+                "a": "Chúng tôi trao đổi về dịp bạn sẽ mặc, cùng xem vải và lấy số đo. Rập giấy theo số đo của bạn được tiệm lưu lại cho những lần may sau.",
             },
             {
-                "q": "How long does a suit take?",
-                "a": "We confirm the timeline at the fitting, once the cloth and the date you need it are known.",
+                "q": "May một bộ suit mất bao lâu?",
+                "a": "Thời gian được xác nhận ở buổi thử đồ, sau khi đã chọn vải và biết ngày bạn cần trang phục.",
             },
             {
-                "q": "Do you make wedding suits?",
-                "a": "Yes. Book early enough for a second fitting before the ceremony.",
+                "q": "Tiệm có may suit cưới không?",
+                "a": "Có. Bạn nên đặt lịch sớm để kịp thử đồ lần hai trước ngày cưới.",
             },
             {
-                "q": "Can I track an order on this site?",
-                "a": "The tracking page is ready as a layout. It is not connected to an order database yet.",
+                "q": "Tôi có thể theo dõi đơn hàng trên website không?",
+                "a": "Có. Vào trang Theo dõi đơn hàng và nhập mã đơn cùng số điện thoại đặt hàng để xem trạng thái.",
             },
         ],
     },
     # ---- Trang mới cho menu đầy đủ. Nội dung chỉ mô tả, chưa có giá hay
     # điều khoản — điền thông tin thật của tiệm khi có.
-    "contact": {
-        "kicker": "Contact",
-        "title": "Contact",
-        "lead": "Find the atelier at 334 Hải Phòng, Đà Nẵng. Visits are by appointment.",
-        "photo": ("page-contact", "The entrance of NCT Tailor on Hải Phòng street", "draft-conversation", "the atelier entrance, 4:5"),
-        "paragraphs": [
-            "The quickest way to reach a tailor is to request a fitting. Tell us the occasion and the date, and the atelier will confirm a time.",
-        ],
-        "points": [
-            {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
-            {"title": "Phone and email", "text": "To be published by the atelier."},
-        ],
-    },
-    "virtual-try-on": {
-        "kicker": "Digital",
-        "title": "Thử đồ ảo",
-        "lead": "Tải một ảnh toàn thân để xem bạn mặc sản phẩm của NCT Tailor, do AI tạo trong khoảng một phút.",
-        "photo": ("page-try-on", "A suit shown on a phone screen", "draft-measure", "virtual try-on interface, 4:5"),
-        "paragraphs": [
-            "Vào trang của bất kỳ sản phẩm nào và bấm \"Thử đồ ảo\". Bạn tải ảnh toàn thân, đồng ý cho phép xử lý, và AI (Wearo) sẽ mặc sản phẩm lên ảnh của bạn theo đúng màu và kiểu dáng.",
-            "Bạn có thể tải hoặc xóa bản kết quả lưu tạm trên NCT Tailor. Wearo lưu bản kết quả tại URL công khai và không tự xóa theo lịch.",
-            "Kết quả do AI tạo chỉ mang tính tham khảo: khuôn mặt, vóc dáng và độ vừa có thể khác thực tế. Để có bộ đồ vừa vặn, hãy đặt lịch đến tiệm lấy số đo.",
-        ],
-        "points": [],
-    },
     "collections": {
         "kicker": "The House",
         "title": "Collections",
@@ -125,39 +106,29 @@ PAGES = {
         ],
     },
     "process": {
+        "compact_hero": True,
         "kicker": "The House",
         "title": "Tailoring Process",
         "lead": "From the first conversation to the final fitting.",
+        "kicker_vi": "Nhà may",
+        "title_vi": "Quy trình may đo",
+        "lead_vi": "Từ buổi tư vấn đầu tiên đến lần thử đồ cuối cùng.",
+        "appointment_vi": "Đặt lịch hẹn",
         "photo": ("story-measure", "A tape measure across a jacket pattern", "draft-measure", "tape measure on a paper pattern, 4:5"),
         "paragraphs": [
-            "Every commission follows the same order. The number of fittings depends on the garment and is confirmed with you.",
+            {"en": "Every commission follows the same order. The number of fittings depends on the garment and is confirmed with you.",
+             "vi": "Mỗi đơn may đều theo cùng một quy trình. Nhà may sẽ trao đổi với bạn về số lần thử, tùy theo trang phục."},
         ],
         "points": [
-            {"title": "1. The conversation", "text": "Where you will wear it, and the date you need it."},
-            {"title": "2. The measure", "text": "Your posture is drafted into a paper pattern kept by the house."},
-            {"title": "3. The cloth", "text": "Compared in daylight and in your hands."},
-            {"title": "4. The fitting", "text": "Balance, collar, and length are corrected before you wear it out."},
+            {"title": "1. The conversation", "text": "Where you will wear it, and the date you need it.",
+             "title_vi": "1. Tư vấn", "text_vi": "Trao đổi về dịp bạn sẽ mặc và ngày bạn cần trang phục."},
+            {"title": "2. The measure", "text": "Your posture is drafted into a paper pattern kept by the house.",
+             "title_vi": "2. Lấy số đo", "text_vi": "Nhà may lên rập giấy theo số đo và dáng đứng của bạn, rồi lưu lại tại tiệm."},
+            {"title": "3. The cloth", "text": "Compared in daylight and in your hands.",
+             "title_vi": "3. Chọn vải", "text_vi": "So sánh màu vải dưới ánh sáng tự nhiên và trực tiếp cảm nhận chất vải."},
+            {"title": "4. The fitting", "text": "Balance, collar, and length are corrected before you wear it out.",
+             "title_vi": "4. Thử và chỉnh đồ", "text_vi": "Nhà may chỉnh độ cân đối, cổ áo và chiều dài trước khi giao trang phục."},
         ],
-    },
-    "fabrics": {
-        "kicker": "The House",
-        "title": "Fabrics",
-        "lead": "Cloth chosen for the season you will wear it in.",
-        "photo": ("story-cloth", "Bolts of suiting cloth on the cutting table", "cloth-herringbone", "suiting cloth close-up, 4:5"),
-        "paragraphs": [
-            "Lighter weaves for the heat of the dry season, heavier wool for cooler months and evenings. The cloth library is shown at the atelier.",
-        ],
-        "points": [],
-    },
-    "journal": {
-        "kicker": "The House",
-        "title": "Journal",
-        "lead": "News from the atelier, notes on cloth, and the occasional fitting story.",
-        "photo": ("page-journal", "A notebook and swatches on the cutting table", "cloth-windowpane", "journal cover image, 4:5"),
-        "paragraphs": [
-            "The first articles are being written. They will appear here.",
-        ],
-        "points": [],
     },
     "policies": {
         "kicker": "Support",
@@ -184,7 +155,13 @@ def page(request, slug):
     if content is None:
         raise Http404("Page not found")
     media = slot(*content["photo"]) if content.get("photo") else None
-    return render(request, "page.html", {"page": content, "media": media})
+    context = {"page": content, "media": media}
+    if content.get("story"):
+        # Dùng lại khối "Câu chuyện thương hiệu" của trang chủ (templates/home/story.html)
+        home = home_context()
+        context.update(tale=home["tale"], chapters=home["chapters"])
+    return render(request, "page.html", context)
+
 
 
 def booking_options():

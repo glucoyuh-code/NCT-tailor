@@ -3,34 +3,35 @@
 
 {% block title %}{{ page.title }} · NCT Tailor{% endblock %}
 {% block meta_description %}{{ page.lead }}{% endblock %}
+{% block extra_css %}{% if page.story %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endif %}{% endblock %}
 
 {% block content %}
-  <section class="page-hero {% if not media %}page-hero-solo{% endif %}">
+  <section class="page-hero{% if page.banner and media %} page-hero--banner{% endif %}{% if not media %} page-hero-solo{% endif %}{% if page.compact_hero %} page-hero--compact{% endif %}"{% if page.title_vi %} lang="en" data-process-language{% endif %}>
     <div class="page-copy">
-      <p class="kicker">{{ page.kicker }}</p>
-      <h1>{{ page.title }}</h1>
-      <p class="lead">{{ page.lead }}</p>
-      <a class="btn btn--solid" href="{% url 'appointment' %}">Book an Appointment</a>
+      <p class="kicker"{% if page.kicker_vi %} data-text-vi="{{ page.kicker_vi }}"{% endif %}>{{ page.kicker }}</p>
+      <h1{% if page.title_vi %} data-text-vi="{{ page.title_vi }}" data-process-title{% endif %}>{{ page.title }}</h1>
+      <p class="lead"{% if page.lead_vi %} data-text-vi="{{ page.lead_vi }}" data-process-description{% endif %}>{{ page.lead }}</p>
+      <a class="btn btn--solid" href="{% url 'appointment' %}"{% if page.appointment_vi %} data-text-vi="{{ page.appointment_vi }}"{% endif %}>{{ page.appointment_label|default:"Book an Appointment" }}</a>
     </div>
     {% if media %}
-      <div class="page-media">
+      <div class="page-media"{% if page.photo_position %} style="--media-pos: {{ page.photo_position }}"{% endif %}>
         {% include "partials/media.html" with m=media eager=True %}
       </div>
     {% endif %}
   </section>
 
-  <section class="section">
+  <section class="section"{% if page.title_vi %} lang="en" data-process-language{% endif %}>
     <div class="wrap prose">
       {% for paragraph in page.paragraphs %}
-        <p>{{ paragraph }}</p>
+        <p{% if paragraph.vi %} data-text-vi="{{ paragraph.vi }}"{% endif %}>{{ paragraph.en|default:paragraph }}</p>
       {% endfor %}
 
       {% if page.points %}
         <ul class="point-list">
           {% for point in page.points %}
             <li>
-              <strong>{{ point.title }}</strong>
-              <span>{{ point.text }}</span>
+              <strong{% if point.title_vi %} data-text-vi="{{ point.title_vi }}"{% endif %}>{{ point.title }}</strong>
+              <span{% if point.text_vi %} data-text-vi="{{ point.text_vi }}"{% endif %}>{{ point.text }}</span>
             </li>
           {% endfor %}
         </ul>
@@ -48,4 +49,8 @@
       {% endif %}
     </div>
   </section>
+
+  {% if page.story %}{% include "home/story.html" %}{% endif %}
 {% endblock %}
+
+{% block extra_js %}{% if page.story %}<script src="{% static 'js/home.js' %}" defer></script>{% endif %}{% endblock %}

@@ -34,9 +34,7 @@ PAGES = {
     "personal_tailoring": ("May đo cá nhân", "personal_tailoring"),
     "group_tailoring": ("May đo theo nhóm", "group_tailoring"),
     "alterations": ("Chỉnh sửa & hậu mãi", "alterations"),
-    "fabrics": ("Chất liệu vải", "fabrics"),
     "process": ("Quy trình may đo", "process"),
-    "contact": ("Liên hệ", "contact"),
     "track_order": ("Theo dõi đơn hàng", "track_order"),
     "cart": ("Giỏ hàng", "cart"),
 }

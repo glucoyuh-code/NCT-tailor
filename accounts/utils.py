@@ -18,6 +18,8 @@ def customer_required(view):
     def wrapped(request, *args, **kwargs):
         account = current_account(request)
         if account is None:
+            if request.user.is_authenticated and request.user.is_staff:
+                return redirect("backoffice:dashboard")
             return redirect(f"{reverse('account_login')}?next={request.get_full_path()}")
         if account.must_change_password and request.resolver_match.url_name not in ("account_password", "account_logout"):
             return redirect("account_password")

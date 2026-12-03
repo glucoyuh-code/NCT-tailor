@@ -58,7 +58,7 @@ Mở trình duyệt, vào **http://127.0.0.1:8000/**
 
 1. Tạo tài khoản Quản lý đầu tiên (một lần): `py manage.py createsuperuser`
    (macOS: `python3 manage.py createsuperuser`).
-2. Vào **http://127.0.0.1:8000/management/** và đăng nhập.
+2. Vào **http://127.0.0.1:8000/management/** và đăng nhập bằng tên người dùng ở trang đăng nhập chung.
 3. Vào **Nhân sự & phân quyền** để tạo tài khoản cho nhân viên và chọn vai trò:
    - **Quản lý**: toàn quyền, báo cáo, cài đặt, nhân sự.
    - **Nhân viên cửa hàng**: khách hàng, yêu cầu, lịch hẹn, đơn may, chỉnh sửa & hậu mãi,
@@ -81,7 +81,12 @@ rồi tải lại trang. Lời nhận xét khách hàng: `pages/content.py` → 
 
 ## Thử đồ ảo bằng AI (Wearo)
 
-Đặt các biến môi trường trên máy chủ trước khi chạy Django:
+Nếu chạy trên máy cá nhân, sao chép `.env.example` thành `.env` trong thư mục
+có `manage.py`. Dán key Wearo sau dấu `=` ở dòng `WEARO_API_KEY=`, lưu file
+và chạy `python manage.py runserver`. Git bỏ qua `.env` để giữ key trên máy bạn.
+
+Nếu chạy trên hosting, đặt các biến sau trong phần cấu hình của hosting.
+Biến đã đặt bên ngoài Django được ưu tiên hơn giá trị trong `.env`:
 
 - `WEARO_API_KEY`: khóa Direct API từ Dashboard Wearo.
 - `WEARO_RESULT_HOST`: hostname chính xác của kho ảnh trong `resultUrl` do Wearo xác nhận, không kèm scheme, cổng hay đường dẫn.

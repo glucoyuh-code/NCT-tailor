@@ -12,13 +12,9 @@ from support import views as support_views
 
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
-    ("virtual-try-on", "virtual_try_on"),
     ("atelier", "atelier"),
-    ("contact", "contact"),
     ("collections", "collections"),
     ("process", "process"),
-    ("fabrics", "fabrics"),
-    ("journal", "journal"),
     ("faqs", "faqs"),
     ("policies", "policies"),
 ]
@@ -36,6 +32,13 @@ SERVICE_PAGES = [
 LEGACY_SERVICE_REDIRECTS = [
     ("bespoke", "personal_tailoring"),
     ("rental", "personal_tailoring"),
+    # Trang Thử đồ ảo riêng đã bỏ: thử đồ ảo nằm trên trang chi tiết sản phẩm.
+    ("virtual-try-on", "suits"),
+    # Trang Chất liệu vải riêng đã bỏ: việc chọn vải nằm trong Quy trình may đo.
+    ("fabrics", "process"),
+    # Trang Liên hệ và Blog đã bỏ.
+    ("contact", "support"),
+    ("journal", "home"),
 ]
 
 urlpatterns = [

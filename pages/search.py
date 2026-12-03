@@ -21,15 +21,11 @@ PAGES = [
     ("Hỗ trợ khách hàng", "support", "Gửi câu hỏi về đơn hàng, lịch hẹn, may đo, chỉnh sửa.", "ho tro lien he khieu nai support"),
     ("Giỏ hàng", "cart", "Sản phẩm bạn đã chọn mua online.", "gio hang cart mua online"),
     ("Tài khoản của tôi", "account", "Đăng nhập, xem đơn hàng, lịch hẹn và số đo.", "tai khoan dang nhap dang ky account"),
-    ("Thử đồ ảo", "virtual_try_on", "Xem minh họa trang phục trước khi đến tiệm.", "thu do ao try on ai"),
     ("Về NCT Tailor", "atelier", "Cửa hàng may đo tại 334 Hải Phòng, Đà Nẵng.", "ve chung toi atelier gioi thieu"),
-    ("Liên hệ", "contact", "Địa chỉ 334 Hải Phòng, Đà Nẵng.", "lien he dia chi contact"),
     ("Quy trình may đo", "process", "Trò chuyện, đo, chọn vải, thử đồ.", "quy trinh process"),
-    ("Chất liệu vải", "fabrics", "Len, linen, cotton cho từng mùa.", "chat lieu vai wool linen cotton fabric"),
     ("Bộ sưu tập", "collections", "Các bộ sưu tập của NCT Tailor.", "bo suu tap collection"),
     ("Câu hỏi thường gặp", "faqs", "Giải đáp trước khi đặt lịch.", "cau hoi faq"),
     ("Chính sách & hướng dẫn", "policies", "Lịch hẹn, đặt cọc, chỉnh sửa.", "chinh sach huong dan policy"),
-    ("Tin tức & Blog", "journal", "Tin từ xưởng may.", "tin tuc blog journal"),
 ]
 
 MAX_PRODUCTS = 24

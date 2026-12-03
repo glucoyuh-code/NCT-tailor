@@ -17,7 +17,6 @@ MENU_GROUPS = [
         "links": [
             ("Trang chủ", "home"),
             ("Về NCT Tailor", "atelier"),
-            ("Liên hệ", "contact"),
         ],
     },
     {
@@ -43,7 +42,6 @@ MENU_GROUPS = [
     {
         "title": "Trải nghiệm số",
         "links": [
-            ("Thử đồ ảo bằng AI", "virtual_try_on"),
             ("Đặt lịch hẹn", "appointment"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "support"),
@@ -55,8 +53,6 @@ MENU_GROUPS = [
         "links": [
             ("Bộ sưu tập", "collections"),
             ("Quy trình may đo", "process"),
-            ("Chất liệu vải", "fabrics"),
-            ("Tin tức & Blog", "journal"),
         ],
     },
 ]
@@ -86,7 +82,6 @@ FOOTER_COLUMNS = [
     {
         "title": "Hỗ trợ",
         "links": [
-            ("Liên hệ", "contact"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "support"),
             ("Chính sách & hướng dẫn", "policies"),
@@ -98,8 +93,6 @@ FOOTER_COLUMNS = [
             ("Về chúng tôi", "atelier"),
             ("Bộ sưu tập", "collections"),
             ("Quy trình may đo", "process"),
-            ("Chất liệu vải", "fabrics"),
-            ("Blog", "journal"),
         ],
     },
 ]
@@ -251,6 +244,24 @@ def home_context():
                 "media": slot("story-wide-cutting", "Tay thợ cầm kéo đồng cắt theo đường phấn trên vải navy", "draft-fitting", "cắt vải theo đường phấn, ngang 16:9"),
             },
         ],
+        # Phần câu chuyện (templates/home/story.html, theo video mẫu). ẢNH TẠM — thay sau.
+        # flash: ảnh chớp liên tục ở giữa · rounds: 4 vòng, mỗi vòng 5 ảnh (khớp 4 chương)
+        # bg_intro: ảnh nền cho "NCT TAILOR" mở đầu (None = nền xanh)
+        "tale": {
+            "bg_intro": None,
+            "flash": ["feedback-2", "story-measure", "service-group-tweed", "feedback-6", "story-cloth",
+                      "service-bespoke-fitting", "feedback-11", "collection-city-navy", "feedback-13",
+                      "service-atelier-face", "feedback-14", "service-group-sand", "story-wide-cutting",
+                      "feedback-15", "service-alterations-cuff", "collection-open-collar", "feedback-16",
+                      "service-bespoke-safari", "story-wide-pattern", "service-group-plaid-bw",
+                      "service-atelier-seated", "story-wide-atelier"],
+            "rounds": [
+                ["feedback-1", "service-bespoke-portrait", "feedback-3", "feedback-4", "story-conversation"],
+                ["story-fitting", "story-measure", "feedback-5", "service-atelier-hands", "feedback-7"],
+                ["service-personal-fabric", "story-cloth", "feedback-8", "collection-heritage-brown", "feedback-9"],
+                ["service-group-sofa", "feedback-10", "feedback-12", "collection-bordeaux", "service-bespoke-plaid"],
+            ],
+        },
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
         # bằng phản hồi khách đã đồng ý, và đặt ảnh vào static/images/photography/.
         "feedback": [_feedback(n) for n in range(1, FEEDBACK_COUNT + 1)],
