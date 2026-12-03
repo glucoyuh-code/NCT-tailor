@@ -10,10 +10,10 @@
       <p class="kicker"{% if page.kicker_vi %} data-text-vi="{{ page.kicker_vi }}"{% endif %}>{{ page.kicker }}</p>
       <h1{% if page.title_vi %} data-text-vi="{{ page.title_vi }}" data-process-title{% endif %}>{{ page.title }}</h1>
       <p class="lead"{% if page.lead_vi %} data-text-vi="{{ page.lead_vi }}" data-process-description{% endif %}>{{ page.lead }}</p>
-      <a class="btn btn--solid" href="{% url 'appointment' %}"{% if page.appointment_vi %} data-text-vi="{{ page.appointment_vi }}"{% endif %}>Book an Appointment</a>
+      <a class="btn btn--solid" href="{% url 'appointment' %}"{% if page.appointment_vi %} data-text-vi="{{ page.appointment_vi }}"{% endif %}>{{ page.appointment_label|default:"Book an Appointment" }}</a>
     </div>
     {% if media %}
-      <div class="page-media">
+      <div class="page-media"{% if page.photo_position %} style="--media-pos: {{ page.photo_position }}"{% endif %}>
         {% include "partials/media.html" with m=media eager=True %}
       </div>
     {% endif %}

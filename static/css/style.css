@@ -1003,6 +1003,10 @@ main:focus {
   min-height: 420px;
 }
 
+.page-media .media img {
+  object-position: var(--media-pos, center);
+}
+
 .page-hero--compact {
   min-height: clamp(360px, 58vh, 480px);
 }

@@ -53,32 +53,34 @@ PAGES = {
         ],
     },
     "faqs": {
-        "kicker": "Support",
-        "title": "Questions",
-        "lead": "A few practical notes before you book. Wording here can be edited as the atelier’s policies settle.",
-        
+        "kicker": "Hỗ trợ",
+        "title": "Câu hỏi thường gặp",
+        "lead": "Một vài thông tin hữu ích trước khi bạn đặt lịch. Nội dung sẽ được cập nhật khi tiệm hoàn thiện chính sách.",
+        "appointment_label": "Đặt lịch hẹn",
+        "photo": ("story-wide-atelier", "Phòng tiếp khách của NCT Tailor với bộ suit sọc navy trên ma-nơ-canh", "draft-conversation", "phòng tiếp khách tại tiệm, 4:5"),
+        "photo_position": "right center",  # giữ ma-nơ-canh bên phải trong khung
         "paragraphs": [],
         "points": [],
         "faqs": [
             {
-                "q": "Where is NCT Tailor?",
-                "a": "334 Hải Phòng, Đà Nẵng. Visits are by appointment.",
+                "q": "NCT Tailor ở đâu?",
+                "a": "334 Hải Phòng, Đà Nẵng. Tiệm tiếp khách theo lịch hẹn.",
             },
             {
-                "q": "How does a first fitting work?",
-                "a": "We talk through the occasion, look at cloth, and take measurements. The pattern is yours afterwards.",
+                "q": "Buổi thử đồ đầu tiên diễn ra thế nào?",
+                "a": "Chúng tôi trao đổi về dịp bạn sẽ mặc, cùng xem vải và lấy số đo. Rập giấy theo số đo của bạn được tiệm lưu lại cho những lần may sau.",
             },
             {
-                "q": "How long does a suit take?",
-                "a": "We confirm the timeline at the fitting, once the cloth and the date you need it are known.",
+                "q": "May một bộ suit mất bao lâu?",
+                "a": "Thời gian được xác nhận ở buổi thử đồ, sau khi đã chọn vải và biết ngày bạn cần trang phục.",
             },
             {
-                "q": "Do you make wedding suits?",
-                "a": "Yes. Book early enough for a second fitting before the ceremony.",
+                "q": "Tiệm có may suit cưới không?",
+                "a": "Có. Bạn nên đặt lịch sớm để kịp thử đồ lần hai trước ngày cưới.",
             },
             {
-                "q": "Can I track an order on this site?",
-                "a": "The tracking page is ready as a layout. It is not connected to an order database yet.",
+                "q": "Tôi có thể theo dõi đơn hàng trên website không?",
+                "a": "Có. Vào trang Theo dõi đơn hàng và nhập mã đơn cùng số điện thoại đặt hàng để xem trạng thái.",
             },
         ],
     },
