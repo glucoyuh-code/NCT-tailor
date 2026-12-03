@@ -15,9 +15,12 @@ migration tạo ra và dữ liệu giả lập tạo bởi `python manage.py see
 
 ## Cách import và chạy
 
-1. Import (lệnh tự tạo database `nct_tailor`):
+1. Import (lệnh tự tạo database `nct_tailor`). Mở thư mục code trong VS Code, vào **Terminal → New Terminal**:
 
-       mysql -u root -p < database/nct_tailor.sql
+       cmd /c "mysql -u root -p < database\nct_tailor.sql"
+
+   (Terminal mặc định của VS Code trên Windows là PowerShell, nó không hiểu dấu `<`, nên phải bọc trong `cmd /c`.
+   Nếu báo `mysql is not recognized`, dùng MySQL Workbench: **File → Open SQL Script** chọn file rồi bấm ⚡ Execute.)
 
 2. Sao chép `.env.example` thành `.env` và sửa:
 
@@ -27,8 +30,10 @@ migration tạo ra và dữ liệu giả lập tạo bởi `python manage.py see
        DB_PASSWORD=<mật khẩu MySQL của bạn>
        DB_HOST=127.0.0.1
        DB_PORT=3306
-       DJANGO_SECRET_KEY=           # để TRỐNG
-       FIELD_ENCRYPTION_KEY=        # để TRỐNG để đọc được dữ liệu mẫu
+       DJANGO_SECRET_KEY=
+       FIELD_ENCRYPTION_KEY=
+
+   Hai dòng cuối để **trống** (không ghi gì sau dấu `=`, kể cả ghi chú) thì mới đọc được dữ liệu mẫu.
 
 3. Cài thư viện và chạy:
 

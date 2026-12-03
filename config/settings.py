@@ -24,8 +24,9 @@ load_dotenv(BASE_DIR / ".env", override=False)
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY", 'django-insecure-8dt0r4)#p##e(p*lqko2%mvup)6-sq33g6cyn-_$)3jaoa@vi@'
+# Biến để trống trong .env cũng dùng khóa dev (không chỉ khi thiếu hẳn biến).
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip() or (
+    'django-insecure-8dt0r4)#p##e(p*lqko2%mvup)6-sq33g6cyn-_$)3jaoa@vi@'
 )
 
 # Khóa AES-256 mã hóa SĐT và số đo khách (config/crypto.py). Trống → khóa dev suy ra từ SECRET_KEY.
