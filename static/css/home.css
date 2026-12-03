@@ -2093,7 +2093,7 @@
    .reel cao nhiều màn hình; .reel__pin dính 100vh; home.js đặt tiến độ từng cảnh.
    Không JS / giảm chuyển động (.reel--static): các cảnh xếp dọc, đứng yên. */
 .reel {
-  --reel-bg: #121318;
+  --reel-bg: #000;
   --reel-ink: #f3efe6;
   --reel-soft: rgba(243, 239, 230, 0.72);
   --reel-gold: #d9b45a;
@@ -2109,20 +2109,7 @@
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%),
-    var(--reel-bg);
-}
-
-/* nền bê tông nhẹ như video */
-.reel__pin::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.35;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.2px);
-  background-size: 5px 5px;
-  pointer-events: none;
+  background: var(--reel-bg);   /* đen tuyền như video */
 }
 
 .reel__scene {
@@ -2319,7 +2306,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(60% 55% at 50% 50%, rgba(12, 12, 16, 0.72), rgba(12, 12, 16, 0.38) 100%);
+  background: radial-gradient(60% 55% at 50% 50%, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.4) 100%);
   opacity: var(--dim, 1);   /* chỉ tối lại khi tiêu đề hiện (home.js) */
   pointer-events: none;
 }

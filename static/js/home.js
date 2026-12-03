@@ -222,6 +222,9 @@
     var mix = function (a, b, x) { return a + (b - a) * x; };
 
 
+    // cảnh khối cầu: thứ tự hiện (xáo trộn) và độ sâu lệch của từng ảnh
+    var APPEAR = [6, 2, 9, 4, 11, 0, 3, 8, 10, 5, 1, 7];
+    var DEPTH = [-60, 40, -20, 70, 20, -80, 50, -40, 60, -10, -70, 30];
     var q = function (scene, sel) { return Array.prototype.slice.call(scene.querySelectorAll(sel)); };
     var parts = scenes.map(function (sc) {
       return {
@@ -291,26 +294,28 @@
         // 3) 0.42 → 0.78: khối cầu tản dần ra thành lưới phẳng 4 × 3 phủ kín màn hình
         // 4) 0.84 → 1: cả lưới và tiêu đề trôi lên khỏi màn hình
         var vw = window.innerWidth, vh = window.innerHeight;
-        var R = Math.min(vw, vh) * 0.46;
-        var up = easeIn(seg(t, 0.84, 1));
-        var spread = ease(seg(t, 0.42, 0.78));
+        var R = Math.min(vw, vh) * 0.9;
+        var up = easeIn(seg(t, 0.86, 1));
+        var spread = ease(seg(t, 0.52, 0.82));
         p.tiles.forEach(function (tile, i) {
           var base = p.base[i];
           if (!base) return;
           var col = i % 4, row = Math.floor(i / 4);
-          var d = Math.abs(col - 1.5) + Math.abs(row - 1);              // ô giữa hiện trước
-          var grow = ease(seg(t, 0.12 + d * 0.03, 0.34 + d * 0.03));
-          var A = (col - 1.5) * 30 * (1 - spread), B = (row - 1) * 30 * (1 - spread);
-          var X = -base[0] * (1 - spread);
-          var Y = -base[1] * (1 - spread) - up * vh * 1.1;
-          var S = mix(mix(0.12, 0.42, grow), 1, spread);
-          var Z = -R - (1 - grow) * 600;                                  // từ sâu phía sau tiến lên
+          // từng ảnh hiện riêng lẻ theo thứ tự xáo trộn, rải trên một quãng dài (không hiện cùng lúc)
+          var k = APPEAR[i];
+          var grow = ease(seg(t, 0.1 + k * 0.03, 0.26 + k * 0.03));
+          // mặt cầu rất nhẹ: chỉ hơi nghiêng ở rìa, mỗi ảnh lệch sâu khác nhau cho tự nhiên
+          var A = (col - 1.5) * 11 * (1 - spread), B = (row - 1) * 9 * (1 - spread);
+          var X = -base[0] * 0.38 * (1 - spread);                         // gom vào giữa
+          var Y = -base[1] * 0.3 * (1 - spread) - up * vh * 1.1;
+          var S = mix(mix(0.3, 0.56, grow), 1, spread);
+          var Z = -R + DEPTH[i] * (1 - spread) - (1 - grow) * 700;          // từ sâu phía sau tiến lên
           tile.style.opacity = grow.toFixed(3);
           tile.style.transform = "translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + Z.toFixed(0) + "px)" +
             " rotateY(" + A.toFixed(2) + "deg) rotateX(" + (-B).toFixed(2) + "deg)" +
             " translateZ(" + R.toFixed(0) + "px) scale(" + S.toFixed(3) + ")";
         });
-        p.el.style.setProperty("--dim", ease(seg(t, 0.4, 0.7)).toFixed(3));
+        p.el.style.setProperty("--dim", ease(seg(t, 0.3, 0.6)).toFixed(3));
         p.fx.forEach(function (el) {
           blurIn(el, ease(seg(t, 0, 0.18)), 40);
           if (up > 0) { el.style.transform = "translateY(" + (-up * vh * 1.1).toFixed(1) + "px)"; el.style.filter = ""; }
