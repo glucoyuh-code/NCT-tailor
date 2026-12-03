@@ -2218,6 +2218,12 @@
   transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 
+/* có nút chat "Hỏi NCT" cố định góc phải dưới → đặt "Bỏ qua" ngay phía trên nó */
+body:has(.chatbot) .tale__skip {
+  bottom: 76px;
+  right: 20px;
+}
+
 .tale__skip:hover {
   background: var(--navy);
   color: #fff;
