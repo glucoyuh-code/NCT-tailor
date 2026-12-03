@@ -17,10 +17,12 @@ Nguyên tắc dữ liệu:
 
 import base64
 import io
+import logging
+import re
 import time
 import uuid
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import requests
 
@@ -38,6 +40,8 @@ ALLOWED_PIL_FORMATS = {"JPEG", "PNG"}
 MIN_SIDE = 256          # ảnh nhỏ hơn thì AI không đủ chi tiết
 SEND_MAX_SIDE = 2048    # thu nhỏ trước khi gửi để nhanh và rẻ hơn
 SESSION_KEY = "tryon_results"
+
+logger = logging.getLogger(__name__)
 
 WEARO_ENDPOINT = "https://api.wearo.io/functions/v1/tryon-api"
 MIN_WEARO_IMAGE_BYTES = 1024
@@ -234,21 +238,39 @@ def _wearo_error(status):
     )))
 
 
+def _wearo_result_error(reason):
+    logger.warning("Wearo result: %s", reason)
+    return TryOnError(
+        "Chưa tải được ảnh kết quả từ Wearo. Vui lòng kiểm tra Dashboard Wearo trước khi tạo lại.",
+        502, "result_unavailable",
+    )
+
+
 def _download_wearo_result(url, storage_host):
-    if not isinstance(url, str) or any(char.isspace() for char in url) or "\\" in url:
-        raise _wearo_error(502)
-    parts = urlsplit(url)
+    if not isinstance(url, str) or any(char.isspace() for char in url) or chr(92) in url:
+        raise _wearo_result_error("invalid URL")
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        raise _wearo_result_error("invalid URL") from None
+    path = re.fullmatch(
+        r"/storage/v1/object/(public|sign)/try-on-results/([\w-]+)/([\w.-]+)",
+        parts.path,
+        re.ASCII,
+    )
     if (parts.scheme != "https" or parts.netloc.lower() != storage_host
-            or not parts.path.startswith("/storage/v1/object/public/try-on-results/")):
-        raise _wearo_error(502)
+            or parts.fragment or not path or path.group(3) in {".", ".."}):
+        raise _wearo_result_error("unexpected storage host or path")
+    if path.group(1) == "sign" and not parse_qs(parts.query).get("token"):
+        raise _wearo_result_error("missing signed download token")
 
     with requests.get(url, timeout=(5, 20), stream=True, allow_redirects=False) as response:
         if response.status_code != 200:
-            raise _wearo_error(502)
+            raise _wearo_result_error(f"download HTTP {response.status_code}")
         image_bytes = bytearray()
         for chunk in response.iter_content(chunk_size=64 * 1024):
             if len(image_bytes) + len(chunk) > MAX_RESULT_BYTES:
-                raise _wearo_error(502)
+                raise _wearo_result_error("download exceeds size limit")
             image_bytes.extend(chunk)
     return bytes(image_bytes)
 
@@ -283,15 +305,23 @@ def generate(person_jpeg, garment_jpeg, category):
             timeout=(5, settings.TRYON_TIMEOUT_SECONDS), allow_redirects=False,
         ) as response:
             if response.status_code != 200:
+                logger.warning("Wearo generation: HTTP %s", response.status_code)
                 raise _wearo_error(response.status_code)
             result = response.json()
         if not isinstance(result, dict) or result.get("success") is not True:
+            logger.warning("Wearo generation: unsuccessful response")
             raise _wearo_error(502)
-        return _download_wearo_result(result.get("resultUrl"), storage_host)
     except requests.Timeout:
+        logger.warning("Wearo generation: timeout")
         raise _wearo_error(504) from None
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException, ValueError) as exc:
+        logger.warning("Wearo generation: %s", type(exc).__name__)
         raise _wearo_error(502) from None
+
+    try:
+        return _download_wearo_result(result.get("resultUrl"), storage_host)
+    except requests.RequestException as exc:
+        raise _wearo_result_error(f"download {type(exc).__name__}") from None
 
 
 # ---------------------------------------------------- lưu tạm & dọn dẹp
@@ -315,7 +345,7 @@ def save_result(request, image_bytes):
             out = io.BytesIO()
             img.convert("RGB").save(out, format="PNG")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
-        raise _wearo_error(502) from None
+        raise _wearo_result_error("invalid image data") from None
     result_id = uuid.uuid4().hex
     _result_path(result_id).write_bytes(out.getvalue())
 
