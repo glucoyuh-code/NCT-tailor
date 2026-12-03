@@ -39,17 +39,20 @@ PAGES = {
         ],
     },
     "atelier": {
-        "kicker": "About",
-        "title": "The Atelier",
-        "lead": "A quiet fitting room at 334 Hải Phòng, Đà Nẵng.",
-        "photo": ("page-atelier", "The NCT Tailor atelier at 334 Hải Phòng", "draft-conversation", "the atelier interior, 4:5"),
+        "kicker": "Về chúng tôi",
+        "title": "Về NCT Tailor",
+        "lead": "Phòng may đo yên tĩnh tại 334 Hải Phòng, Đà Nẵng.",
+        "appointment_label": "Đặt lịch hẹn",
+        "banner": True,  # ảnh tràn toàn màn hình, chữ nằm trên ảnh
+        "photo_position": "68% center",  # màn hình hẹp vẫn thấy tay thợ may
+        "photo": ("story-wide-pattern", "Thợ may NCT Tailor đặt rập giấy lên vải navy trên bàn cắt", "draft-conversation", "ảnh ngang xưởng may, 16:9"),
         "paragraphs": [
-            "NCT Tailor is a menswear house for suits, shirts, and wedding clothes. Clients come by appointment so the room stays unhurried.",
-            "Bring a jacket you already like, or arrive with nothing but the occasion. We will start from there.",
+            "NCT Tailor là nhà may đồ nam chuyên suit, sơ mi và trang phục cưới. Tiệm tiếp khách theo lịch hẹn để mỗi buổi tư vấn đều thong thả.",
+            "Bạn có thể mang theo chiếc áo vest mình thích, hoặc chỉ cần cho chúng tôi biết dịp bạn sẽ mặc. Chúng tôi sẽ bắt đầu từ đó.",
         ],
         "points": [
-            {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
-            {"title": "Visit", "text": "Book a fitting so a tailor is ready when you arrive."},
+            {"title": "Địa chỉ", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
+            {"title": "Ghé tiệm", "text": "Hãy đặt lịch trước để thợ may chuẩn bị sẵn khi bạn đến."},
         ],
     },
     "faqs": {

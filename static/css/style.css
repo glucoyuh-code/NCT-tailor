@@ -1007,6 +1007,60 @@ main:focus {
   object-position: var(--media-pos, center);
 }
 
+/* Banner tràn màn hình: ảnh phủ cả khối, chữ trắng nằm trên ảnh (page["banner"]). */
+.page-hero--banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(calc(100svh - 72px), 860px);
+  background: var(--navy);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.page-hero--banner .page-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.page-hero--banner .page-media .media {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.page-hero--banner .page-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 12, 30, 0.72) 0%, rgba(10, 12, 30, 0.35) 55%, rgba(10, 12, 30, 0.1) 100%),
+              linear-gradient(0deg, rgba(10, 12, 30, 0.55) 0%, rgba(10, 12, 30, 0) 50%);
+}
+
+.page-hero--banner .page-copy {
+  color: #fff;
+  max-width: 760px;
+}
+
+.page-hero--banner .page-copy h1,
+.page-hero--banner .page-copy .kicker,
+.page-hero--banner .page-copy .lead {
+  color: #fff;
+}
+
+.page-hero--banner .page-copy .btn--solid {
+  --btn-bg: var(--white, #fff);
+  --btn-bd: var(--white, #fff);
+  --btn-fg: var(--navy);
+}
+
+.page-hero--banner .page-copy .btn--solid:hover {
+  --btn-bg: var(--cream);
+  --btn-bd: var(--cream);
+  --btn-fg: var(--navy);
+}
+
 .page-hero--compact {
   min-height: clamp(360px, 58vh, 480px);
 }
