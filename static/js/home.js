@@ -221,7 +221,7 @@
     var mix = function (a, b, x) { return a + (b - a) * x; };
 
     var $ = function (sel) { return tale.querySelector(sel); };
-    var bg = { intro: $('[data-bg="intro"]'), explore: $('[data-bg="explore"]'), paper: $('[data-bg="paper"]'), end: $('[data-bg="end"]') };
+    var bg = { intro: $('[data-bg="intro"]'), paper: $('[data-bg="paper"]'), end: $('[data-bg="end"]') };
     var type = $("[data-type]"), top = $("[data-top]"), word = $("[data-word]"), bottom = $("[data-bottom]");
     var tagline = $("[data-tagline]"), chapterEl = $("[data-chapter]");
     var flash = $("[data-flash]"), flashImgs = Array.prototype.slice.call(flash.querySelectorAll("img"));
@@ -240,7 +240,7 @@
     var SIZES = [[1, 1, 1, 1, 1], [0.8, 1.15, 1.2, 0.85, 1.1], [1.15, 0.85, 0.9, 1.2, 0.9], [0.9, 1.1, 1.05, 0.9, 1.2]];
 
     // mốc thời gian
-    var M = { reveal: [0.5, 1.3], explore: 2.0, paper: 3.0, shrink: [3.4, 4.4], split: [4.6, 5.3],
+    var M = { reveal: [0.5, 1.3], paper: 3.0, shrink: [3.4, 4.4], split: [4.6, 5.3],
               tagIn: [5.0, 5.5], tagOut: [5.9, 6.2], close: [6.1, 6.5], fOpen: [6.5],
               r0: 7.2, rLen: 1.45, end: [12.9, 13.3], zoom: [13.4, 14.5] };
     var TOTAL = 14.7;
@@ -262,14 +262,13 @@
 
       // --- nền
       var onPaper = T >= M.paper && T < M.end[0];
-      bg.explore.style.opacity = T >= M.explore && T < M.paper ? 1 : 0;
       bg.paper.style.opacity = onPaper ? 1 : (T >= M.end[0] ? (1 - seg(T, M.end[0], M.end[1])).toFixed(3) : 0);
       bg.end.style.opacity = seg(T, M.end[0], M.end[1]).toFixed(3);
       var dark = T < M.paper || T >= mix(M.end[0], M.end[1], 0.5);
       type.style.color = dark ? CREAM : NAVY;
 
       // --- chữ dòng trên
-      word.textContent = T < M.explore ? "BIẾT VỀ" : (T < M.paper ? "KHÁM PHÁ" : "CÂU CHUYỆN");
+      // bỏ bước "BIẾT VỀ" / "KHÁM PHÁ": dòng trên luôn là "CÂU CHUYỆN"
       var rv = ease(seg(T, M.reveal[0], M.reveal[1]));
       word.style.transform = "translateY(" + ((1 - rv) * 105).toFixed(1) + "%)";
       top.style.opacity = T >= M.end[0] ? (1 - seg(T, M.end[0], M.end[0] + 0.25)).toFixed(3) : (rv > 0 ? 1 : 0);
@@ -370,7 +369,7 @@
     // ----- Đi từng bước: trong khối này, mỗi lần cuộn (mạnh hay nhẹ) chỉ sang ĐÚNG một mục kế tiếp.
     // Các điểm dừng (theo T). Ở điểm ảnh dập: chờ ảnh dập xong mới cho đi tiếp.
     function initTaleSteps() {
-      var STOPS = [0, 1.35, 2.5, 3.25, 4.45, 5.6, 6.62];
+      var STOPS = [0, 1.35, 3.25, 4.45, 5.6, 6.62];
       for (var r = 0; r < rounds.length; r++) STOPS.push(M.r0 + r * M.rLen + M.rLen * 0.58);
       STOPS.push(M.end[1] + 0.05, M.zoom[1] + 0.15);
       var busy = false, cooldownUntil = 0;
@@ -442,6 +441,13 @@
         else if (engaged()) e.preventDefault();
       }, { passive: false });
       window.addEventListener("touchend", function () { touchY = null; }, { passive: true });
+
+      // nút "Bỏ qua": cuộn thẳng tới phần sau của trang
+      var skip = tale.querySelector("[data-skip]");
+      if (skip) skip.addEventListener("click", function () {
+        flashState = 2;
+        tween(tale.getBoundingClientRect().top + window.scrollY + tale.offsetHeight + 1);
+      });
 
       window.addEventListener("keydown", function (e) {
         var k = e.key;

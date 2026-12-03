@@ -267,10 +267,9 @@ def home_context():
         ],
         # Phần câu chuyện (templates/home/story.html, theo video mẫu). ẢNH TẠM — thay sau.
         # flash: ảnh chớp liên tục ở giữa · rounds: 4 vòng, mỗi vòng 5 ảnh (khớp 4 chương)
-        # bg_intro / bg_explore: ảnh nền cho "NCT TAILOR / BIẾT VỀ" và "KHÁM PHÁ" (None = nền màu)
+        # bg_intro: ảnh nền cho "NCT TAILOR" mở đầu (None = nền xanh)
         "tale": {
             "bg_intro": None,
-            "bg_explore": None,
             "flash": ["feedback-2", "story-measure", "service-group-tweed", "feedback-6", "story-cloth",
                       "service-bespoke-fitting", "feedback-11", "collection-city-navy", "feedback-13",
                       "service-atelier-face", "feedback-14", "service-group-sand", "story-wide-cutting",

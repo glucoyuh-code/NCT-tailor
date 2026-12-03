@@ -1,12 +1,13 @@
 {% load static %}
 {% comment %}
   09 — Câu chuyện thương hiệu (theo video mẫu). Khối ghim, chạy theo thao tác cuộn:
-   1. "NCT TAILOR" chữ lớn trên nền (ảnh/xanh) → hiện "BIẾT VỀ" phía trên
-   2. đổi nền + chữ "KHÁM PHÁ" → nền trắng, chữ "CÂU CHUYỆN"
+   1. "NCT TAILOR" chữ lớn trên nền (ảnh/xanh) → hiện "CÂU CHUYỆN" phía trên
+   2. chuyển nền trắng
    3. chữ thu nhỏ → tách "CÂU CHUYỆN" (lên) / "NCT TAILOR" (xuống), giữa hiện "Phong Cách May Đo Đương Đại"
    4. kẹp lại → ảnh chớp liên tục ở giữa
    5. 4 vòng: mỗi vòng 5 ảnh xoay bung ra cùng vị trí (cỡ ảnh đổi theo vòng), kèm tên chương
    6. khép lại → "NCT TAILOR" trên nền xanh → phóng to, hết.
+  Nút "Bỏ qua" (góc phải dưới) cuộn thẳng sang phần sau.
   Ảnh: pages/content.py → home_context()["tale"]. Chữ chương: chapters. Logic: static/js/home.js (phần 3).
 {% endcomment %}
 <section class="story-block" aria-labelledby="story-title" data-story>
@@ -20,7 +21,6 @@
 <div class="tale" data-tale{% if tale.bg_intro %} style="--tale-bg-intro: url('{% static tale.bg_intro %}')"{% endif %}>
   <div class="tale__pin">
     <div class="tale__bg tale__bg--intro" data-bg="intro" aria-hidden="true"></div>
-    <div class="tale__bg tale__bg--explore" data-bg="explore" aria-hidden="true"{% if tale.bg_explore %} style="background-image: url('{% static tale.bg_explore %}')"{% endif %}></div>
     <div class="tale__bg tale__bg--paper" data-bg="paper" aria-hidden="true"></div>
     <div class="tale__bg tale__bg--end" data-bg="end" aria-hidden="true"></div>
 
@@ -42,12 +42,13 @@
 
     {# chữ: dòng trên đổi BIẾT VỀ / KHÁM PHÁ / CÂU CHUYỆN; dòng dưới luôn NCT TAILOR #}
     <div class="tale__type" data-type>
-      <div class="tale__line tale__line--top" data-top><span class="tale__mask"><span class="tale__word" data-word>BIẾT VỀ</span></span></div>
+      <div class="tale__line tale__line--top" data-top><span class="tale__mask"><span class="tale__word" data-word>CÂU CHUYỆN</span></span></div>
       <p class="tale__tagline" data-tagline>Phong Cách May Đo Đương Đại</p>
       <p class="tale__chapter" data-chapter aria-live="polite"></p>
       <div class="tale__line tale__line--bottom" data-bottom>NCT TAILOR</div>
     </div>
     <p class="tale__hint" data-hint aria-hidden="true">Cuộn để xem tiếp <span>↓</span></p>
+    <button type="button" class="tale__skip" data-skip>Bỏ qua <span aria-hidden="true">→</span></button>
   </div>
 
   {# nội dung các chương cho trình đọc màn hình / khi tắt hiệu ứng #}
