@@ -24,7 +24,6 @@ PAGES = [
     ("Về NCT Tailor", "atelier", "Cửa hàng may đo tại 334 Hải Phòng, Đà Nẵng.", "ve chung toi atelier gioi thieu"),
     ("Liên hệ", "contact", "Địa chỉ 334 Hải Phòng, Đà Nẵng.", "lien he dia chi contact"),
     ("Quy trình may đo", "process", "Trò chuyện, đo, chọn vải, thử đồ.", "quy trinh process"),
-    ("Chất liệu vải", "fabrics", "Len, linen, cotton cho từng mùa.", "chat lieu vai wool linen cotton fabric"),
     ("Bộ sưu tập", "collections", "Các bộ sưu tập của NCT Tailor.", "bo suu tap collection"),
     ("Câu hỏi thường gặp", "faqs", "Giải đáp trước khi đặt lịch.", "cau hoi faq"),
     ("Chính sách & hướng dẫn", "policies", "Lịch hẹn, đặt cọc, chỉnh sửa.", "chinh sach huong dan policy"),

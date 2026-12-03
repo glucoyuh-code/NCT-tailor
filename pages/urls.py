@@ -16,7 +16,6 @@ CONTENT_PAGES = [
     ("contact", "contact"),
     ("collections", "collections"),
     ("process", "process"),
-    ("fabrics", "fabrics"),
     ("journal", "journal"),
     ("faqs", "faqs"),
     ("policies", "policies"),
@@ -37,6 +36,8 @@ LEGACY_SERVICE_REDIRECTS = [
     ("rental", "personal_tailoring"),
     # Trang Thử đồ ảo riêng đã bỏ: thử đồ ảo nằm trên trang chi tiết sản phẩm.
     ("virtual-try-on", "suits"),
+    # Trang Chất liệu vải riêng đã bỏ: việc chọn vải nằm trong Quy trình may đo.
+    ("fabrics", "process"),
 ]
 
 urlpatterns = [

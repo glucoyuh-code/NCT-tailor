@@ -54,7 +54,6 @@ MENU_GROUPS = [
         "links": [
             ("Bộ sưu tập", "collections"),
             ("Quy trình may đo", "process"),
-            ("Chất liệu vải", "fabrics"),
             ("Tin tức & Blog", "journal"),
         ],
     },
@@ -97,7 +96,6 @@ FOOTER_COLUMNS = [
             ("Về chúng tôi", "atelier"),
             ("Bộ sưu tập", "collections"),
             ("Quy trình may đo", "process"),
-            ("Chất liệu vải", "fabrics"),
             ("Blog", "journal"),
         ],
     },

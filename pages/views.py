@@ -139,16 +139,6 @@ PAGES = {
              "title_vi": "4. Thử và chỉnh đồ", "text_vi": "Nhà may chỉnh độ cân đối, cổ áo và chiều dài trước khi giao trang phục."},
         ],
     },
-    "fabrics": {
-        "kicker": "The House",
-        "title": "Fabrics",
-        "lead": "Cloth chosen for the season you will wear it in.",
-        "photo": ("story-cloth", "Bolts of suiting cloth on the cutting table", "cloth-herringbone", "suiting cloth close-up, 4:5"),
-        "paragraphs": [
-            "Lighter weaves for the heat of the dry season, heavier wool for cooler months and evenings. The cloth library is shown at the atelier.",
-        ],
-        "points": [],
-    },
     "journal": {
         "kicker": "The House",
         "title": "Journal",
