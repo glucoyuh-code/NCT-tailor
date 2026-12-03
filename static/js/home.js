@@ -249,6 +249,13 @@
     var FL_OPEN = 350, FL_RUN = flashImgs.length * 110, FL_CLOSE = 450;
     var flashState = 0, flashStart = 0;   // 0 chưa chạy · 1 đang chạy · 2 đã xong
     var hint = $("[data-hint]");
+    // mở đầu tự chạy (không cần cuộn): "NCT TAILOR" nền xanh → giữ 0,8s → nền trắng + "CÂU CHUYỆN" hiện
+    var INTRO_HOLD = 800, INTRO_RUN = 1000;
+    var introState = 0, introStart = 0;      // 0 chưa · 1 đang chạy · 2 xong
+    var tickIntro = function () {
+      render();
+      if (introState === 1) window.requestAnimationFrame(tickIntro);
+    };
     var tickFlash = function () {
       render();
       if (flashState === 1) window.requestAnimationFrame(tickFlash);
@@ -261,15 +268,21 @@
       var T = clamp(-rect.top / span, 0, 1) * TOTAL;
 
       // --- nền
-      var onPaper = T >= M.paper && T < M.end[0];
-      bg.paper.style.opacity = onPaper ? 1 : (T >= M.end[0] ? (1 - seg(T, M.end[0], M.end[1])).toFixed(3) : 0);
+      var rectTop = tale.getBoundingClientRect().top;
+      if (rectTop > vh * 0.6) introState = 0;                         // rời khỏi phía trên → lần sau chạy lại
+      if (introState === 0 && rectTop <= 2) { introState = 1; introStart = performance.now(); window.requestAnimationFrame(tickIntro); }
+      var introP = introState === 2 ? 1 : (introState === 1 ? clamp((performance.now() - introStart - INTRO_HOLD) / INTRO_RUN, 0, 1) : 0);
+      if (introState === 1 && introP >= 1) introState = 2;
+      if (T >= M.shrink[0]) introP = 1;
+      var paperOp = T >= M.end[0] ? 1 - seg(T, M.end[0], M.end[1]) : easeIO(introP);
+      bg.paper.style.opacity = paperOp.toFixed(3);
       bg.end.style.opacity = seg(T, M.end[0], M.end[1]).toFixed(3);
-      var dark = T < M.paper || T >= mix(M.end[0], M.end[1], 0.5);
+      var dark = paperOp < 0.5;
       type.style.color = dark ? CREAM : NAVY;
 
       // --- chữ dòng trên
       // bỏ bước "BIẾT VỀ" / "KHÁM PHÁ": dòng trên luôn là "CÂU CHUYỆN"
-      var rv = ease(seg(T, M.reveal[0], M.reveal[1]));
+      var rv = ease(introP);
       word.style.transform = "translateY(" + ((1 - rv) * 105).toFixed(1) + "%)";
       top.style.opacity = T >= M.end[0] ? (1 - seg(T, M.end[0], M.end[0] + 0.25)).toFixed(3) : (rv > 0 ? 1 : 0);
       // trước khi "BIẾT VỀ" hiện: dòng trên không chiếm chỗ → NCT TAILOR nằm giữa
@@ -369,7 +382,7 @@
     // ----- Đi từng bước: trong khối này, mỗi lần cuộn (mạnh hay nhẹ) chỉ sang ĐÚNG một mục kế tiếp.
     // Các điểm dừng (theo T). Ở điểm ảnh dập: chờ ảnh dập xong mới cho đi tiếp.
     function initTaleSteps() {
-      var STOPS = [0, 1.35, 3.25, 4.45, 5.6, 6.62];
+      var STOPS = [0, 4.45, 5.6, 6.62];       // 0: mở đầu tự chạy
       for (var r = 0; r < rounds.length; r++) STOPS.push(M.r0 + r * M.rLen + M.rLen * 0.58);
       STOPS.push(M.end[1] + 0.05, M.zoom[1] + 0.15);
       var busy = false, cooldownUntil = 0;
@@ -401,6 +414,7 @@
         var T = curT();
         if (busy || performance.now() < cooldownUntil) return true;
         if (flashState === 1) return true;      // đang dập ảnh: đợi
+        if (introState === 1 && dir > 0) return true;   // mở đầu đang tự chạy: đợi
         var i;
         if (dir > 0) {
           for (i = 0; i < STOPS.length; i++) if (STOPS[i] > T + 0.02) break;
