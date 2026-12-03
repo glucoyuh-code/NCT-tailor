@@ -2220,17 +2220,21 @@
 }
 
 /* --- cảnh 2: lưới */
+/* 12 ảnh, 4 cột × 3 hàng phủ kín màn hình khi trải phẳng; perspective cho dạng khối cầu */
 .reel__grid {
   position: absolute;
   left: 50%;
   top: 50%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: clamp(8px, 0.9vw, 14px);
-  width: min(62vw, 880px);
-  height: 76vh;
+  gap: clamp(6px, 0.7vw, 12px);
+  width: 100vw;
+  height: 100vh;
+  padding: clamp(6px, 0.7vw, 12px);
   transform: translate(-50%, -50%);
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
 }
 
 /* chỉ dùng transform / opacity / clip-path (không blur) để cuộn mượt */
@@ -2445,10 +2449,6 @@
     right: var(--gutter);
   }
 
-  .reel__grid {
-    width: 90vw;
-    height: 62vh;
-  }
 
   .reel__row {
     top: 46%;
