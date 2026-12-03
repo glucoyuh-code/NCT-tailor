@@ -3,10 +3,11 @@
   09 — Câu chuyện thương hiệu (bố cục "ô cửa tròn").
   - Nền: ảnh của chương đang đọc phủ toàn section, dính theo màn hình, phủ gradient navy
     đậm dần sang trái (nơi đặt chữ).
-  - Bên phải: vòng thước dây lớn (bị cắt mép) là ô cửa tròn hiện rõ ảnh của chương đang đọc,
-    số và tên chương nằm trong vòng; vòng xoay theo cuộn.
-  - Bên trái: nội dung các chương, cuộn bình thường.
-  Logic: static/js/home.js (phần 3) — chương đang đọc = khối chữ gần giữa màn hình nhất.
+  - Bên phải: đĩa tròn lớn (bị cắt mép) hiện rõ ảnh của chương, bên trong có đĩa nhỏ.
+  - Máy tính: cả khối được ghim lại như một slide; cuộn tới đâu đổi chương tới đó. Khi đổi chương
+    ảnh trong đĩa lớn xoay vào, đĩa nhỏ xoay ngược chiều, chữ bên trái trượt lên/xuống kèm nhòe.
+  - Điện thoại: các chương cuộn bình thường.
+  Logic: static/js/home.js (phần 3).
   Ảnh: pages/content.py → home_context()["chapters"]; nên dùng ảnh ngang 16:9.
 {% endcomment %}
 <section class="story-block" aria-labelledby="story-title" data-story>
@@ -33,8 +34,13 @@
             <img class="story__window-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
                  src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
           {% endfor %}
-          {# Thấu kính nhỏ: quay quanh tâm ô cửa NGƯỢC chiều với vòng lớn khi cuộn #}
-          <span class="story__orbit" aria-hidden="true"><span class="story__lens"></span></span>
+          {# Đĩa nhỏ: cùng ảnh, khớp vị trí; khi đổi chương xoay NGƯỢC chiều đĩa lớn #}
+          <span class="story__lens" aria-hidden="true">
+            {% for ch in chapters %}
+              <img class="story__lens-img{% if forloop.first %} is-active{% endif %}" data-story-bg="{{ forloop.counter }}"
+                   src="{% static ch.media.src %}" alt="" loading="lazy" decoding="async">
+            {% endfor %}
+          </span>
         </div>
         <span class="story__ring" data-tape></span>
         <div class="story__dial-center">

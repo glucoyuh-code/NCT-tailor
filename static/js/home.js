@@ -219,46 +219,63 @@
     var media = Array.prototype.slice.call(story.querySelectorAll("[data-parallax]"));
     var ticking = false;
 
-    // Chuyển chương kiểu "bánh xe": ảnh mới xoay vào trong ô cửa, vòng ngoài quay một nhịp,
-    // thấu kính bên trong quay ngược chiều, số + tên chương trượt vào kèm mờ nhòe.
-    // Cuộn xuống = quay tới, cuộn lên = quay lùi.
-    var dial = story.querySelector(".story__dial");
+    // Chuyển chương kiểu slide "bánh xe" (theo video mẫu):
+    //  - đĩa lớn: ảnh mới xoay vào kèm nhòe chuyển động; đĩa nhỏ: xoay NGƯỢC chiều
+    //  - chữ bên trái: chương cũ trượt lên và nhòe đi, chương mới trượt từ dưới lên
+    //  - cuộn xuống = tới, cuộn lên = lùi (đảo chiều xoay và chiều trượt)
     var dialCenter = story.querySelector(".story__dial-center");
-    var current = null;
-    var step = 0;
-    var EASE = "cubic-bezier(0.22, 0.7, 0.18, 1)";
-    var setChapter = function (chapter) {
-      var n = chapter.getAttribute("data-chapter");
-      if (n === current) return;
-      var animate = current !== null && !reduceMotion.matches && dial.animate;
-      var dir = current === null ? 1 : (Number(n) > Number(current) ? 1 : -1);
-      current = n;
+    var content = story.querySelector(".story__content");
+    var stage = story.querySelector(".story");   // [data-story] là cả khối (gồm phần mở đầu)
+    var current = -1;
+    var EASE = "cubic-bezier(0.25, 0.8, 0.2, 1)";
+    var canAnimate = function () { return !reduceMotion.matches && !!document.body.animate; };
+
+    var spin = function (img, from, to, extra) {
+      img.animate([
+        { transform: "rotate(" + from + "deg) scale(" + extra + ")", filter: "blur(8px)", opacity: 0.4 },
+        { transform: "rotate(0deg) scale(1)", filter: "blur(0)", opacity: 1 }
+      ], { duration: 1100, easing: EASE });
+    };
+
+    var setChapter = function (i) {
+      if (i === current) return;
+      var animate = current !== -1 && canAnimate();
+      var dir = i > current ? 1 : -1;
+      var prev = chapters[current];
+      var next = chapters[i];
+      current = i;
+      var n = next.getAttribute("data-chapter");
       tapeNum.textContent = "0" + n;
-      tapeLabel.textContent = chapter.getAttribute("data-chapter-title");
+      tapeLabel.textContent = next.getAttribute("data-chapter-title");
+
       story.querySelectorAll("[data-story-bg]").forEach(function (img) {
         var on = img.getAttribute("data-story-bg") === n;
-        var was = img.classList.contains("is-active");
         img.classList.toggle("is-active", on);
-        if (!animate || !img.classList.contains("story__window-img")) return;
-        if (on) {
-          img.animate([
-            { transform: "rotate(" + (-dir * 120) + "deg) scale(1.18)", opacity: 0, filter: "blur(6px)" },
-            { transform: "rotate(0deg) scale(1)", opacity: 1, filter: "blur(0)" }
-          ], { duration: 1150, easing: EASE });
-        } else if (was) {
-          img.animate([
-            { transform: "rotate(0deg) scale(1)", opacity: 1 },
-            { transform: "rotate(" + (dir * 70) + "deg) scale(1.06)", opacity: 0 }
-          ], { duration: 900, easing: EASE });
-        }
+        if (!animate || !on) return;
+        if (img.classList.contains("story__window-img")) spin(img, -dir * 200, 0, 1.15);
+        else if (img.classList.contains("story__lens-img")) spin(img, dir * 260, 0, 1.1);
       });
+
+      chapters.forEach(function (c) { c.classList.toggle("is-current", c === next); });
       if (!animate) return;
-      step += dir;
-      dial.style.setProperty("--step", step);
+      var body = function (c) { return c.querySelector(".chapter__body"); };
+      if (prev && stage.classList.contains("is-pinned")) {
+        prev.classList.add("is-leaving");
+        var out = body(prev).animate([
+          { transform: "translateY(0)", filter: "blur(0)", opacity: 1 },
+          { transform: "translateY(" + (-dir * 90) + "px)", filter: "blur(10px)", opacity: 0 }
+        ], { duration: 520, easing: "cubic-bezier(0.5, 0, 0.75, 0)" });
+        prev.style.visibility = "visible";
+        out.onfinish = function () { prev.style.visibility = ""; prev.classList.remove("is-leaving"); };
+        body(next).animate([
+          { transform: "translateY(" + (dir * 120) + "px)", filter: "blur(12px)", opacity: 0 },
+          { transform: "translateY(0)", filter: "blur(0)", opacity: 1 }
+        ], { duration: 900, delay: 160, easing: EASE, fill: "backwards" });
+      }
       dialCenter.animate([
-        { transform: "translateY(calc(-50% + " + (dir * 46) + "px))", opacity: 0, filter: "blur(8px)" },
+        { transform: "translateY(calc(-50% + " + (dir * 60) + "px))", opacity: 0, filter: "blur(10px)" },
         { transform: "translateY(-50%)", opacity: 1, filter: "blur(0)" }
-      ], { duration: 750, easing: EASE });
+      ], { duration: 850, delay: 120, easing: EASE, fill: "backwards" });
     };
 
     if ("IntersectionObserver" in window) {
@@ -276,22 +293,33 @@
       chapters.forEach(function (c) { c.classList.add("is-visible"); });
     }
 
-    // Chương đang đọc = chương có khối chữ gần giữa màn hình nhất.
-    // Tính lại mỗi lần cuộn (kể cả cuộn nhanh / cuộn ngược) để ảnh, số và nhãn
-    // trên vòng thước luôn khớp với đoạn chữ đang ở giữa màn hình.
+    // Máy tính: ghim; chương = vị trí cuộn trong khối (mỗi chương 85vh).
+    // Điện thoại: không ghim; chương = khối chữ gần giữa màn hình nhất.
+    var desktop = window.matchMedia("(min-width: 861px)");
     var bodies = chapters.map(function (c) { return c.querySelector(".chapter__body") || c; });
     var syncTicking = false;
     var syncChapter = function () {
       syncTicking = false;
-      var mid = window.innerHeight / 2;
       var best = 0;
-      var bestDist = Infinity;
-      bodies.forEach(function (body, i) {
-        var r = body.getBoundingClientRect();
-        var dist = Math.abs(r.top + r.height / 2 - mid);
-        if (dist < bestDist) { bestDist = dist; best = i; }
-      });
-      setChapter(chapters[best]);
+      if (stage.classList.contains("is-pinned")) {
+        var stepPx = window.innerHeight * 0.85;
+        var passed = -content.getBoundingClientRect().top;
+        best = Math.max(0, Math.min(chapters.length - 1, Math.floor((passed + stepPx * 0.5) / stepPx)));
+      } else {
+        var mid = window.innerHeight / 2;
+        var bestDist = Infinity;
+        bodies.forEach(function (b, i) {
+          var r = b.getBoundingClientRect();
+          var dist = Math.abs(r.top + r.height / 2 - mid);
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        });
+      }
+      setChapter(best);
+    };
+    var applyMode = function () {
+      stage.classList.toggle("is-pinned", desktop.matches);
+      content.style.setProperty("--n", chapters.length);
+      syncChapter();
     };
     var onSyncScroll = function () {
       if (!syncTicking) {
@@ -301,7 +329,8 @@
     };
     window.addEventListener("scroll", onSyncScroll, { passive: true });
     window.addEventListener("resize", onSyncScroll);
-    syncChapter();
+    if (desktop.addEventListener) desktop.addEventListener("change", applyMode);
+    applyMode();
 
     var update = function () {
       ticking = false;
