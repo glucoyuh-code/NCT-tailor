@@ -3,7 +3,7 @@
 {% block account_title %}{{ order.code }}{% endblock %}
 {% block account_content %}
   <p class="fine-print"><a href="{% url 'account_orders' %}">← Đơn hàng của tôi</a></p>
-  <h1>{{ order.code }}</h1>
+  <h1 data-order-code="{{ order.code }}">{{ order.code }}</h1>
   <p class="lead">{{ order.get_status_display }} · {{ order.get_payment_status_display }} · đặt ngày {{ order.created_at|date:"d/m/Y H:i" }}</p>
   {% if order.status == 'cancelled' and order.cancel_reason %}<p class="form-error">Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
   <ul class="account-list" role="list" style="margin-top:24px">

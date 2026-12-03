@@ -443,6 +443,19 @@
                 {% endif %}
             </div>
             {% endfor %}
+
+            {# Cập nhật 1-Click: chuyển ngay sang công đoạn kế tiếp #}
+            {% with step=order.next_stage %}
+            {% if step %}
+            <form method="post" style="margin-top:14px">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="next_stage">
+                <button class="btn" type="submit" style="width:100%" data-next-stage>
+                    Sang bước tiếp theo: {{ step.1 }} →
+                </button>
+            </form>
+            {% endif %}
+            {% endwith %}
         </section>
 
         <section class="panel od-section">

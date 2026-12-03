@@ -196,10 +196,7 @@ def tailoring_order_detail(request, pk):
 
     order = get_object_or_404(TailoringOrder.objects.prefetch_related("items", "alteration_tickets"),
                               pk=pk, customer__account=request.account)
-    stages = []
-    current_index = [s for s, _ in TailoringOrder.STAGE_CHOICES].index(order.stage)
-    for i, (value, label) in enumerate(TailoringOrder.STAGE_CHOICES):
-        stages.append({"label": label.split(" - ", 1)[-1], "done": i < current_index, "current": i == current_index})
+    stages = order.progress_steps()
     labels = {"shoulder": "Rộng vai", "chest": "Vòng ngực", "waist": "Vòng eo",
               "sleeve_length": "Dài tay", "shirt_length": "Dài áo"}
     measurements = [(labels.get(k, k), v) for k, v in (order.measurement_snapshot or {}).items()]

@@ -67,13 +67,13 @@ class CheckoutForm(forms.Form):
 class TrackOrderForm(forms.Form):
     code = forms.CharField(label="Mã đơn hàng", max_length=20,
                            error_messages={"required": "Vui lòng nhập mã đơn."},
-                           widget=forms.TextInput(attrs={"placeholder": "VD: OD00012"}))
-    phone = forms.CharField(label="Số điện thoại đặt hàng", max_length=20,
+                           widget=forms.TextInput(attrs={"placeholder": "VD: OD00012 hoặc DH00012"}))
+    phone = forms.CharField(label="Số điện thoại đặt hàng / đặt may", max_length=20,
                             error_messages={"required": "Vui lòng nhập số điện thoại."},
                             widget=forms.TextInput(attrs={"inputmode": "tel"}))
 
     def clean_code(self):
         code = self.cleaned_data["code"].strip().upper()
-        if not (code.startswith("OD") and code[2:].isdigit()):
-            raise forms.ValidationError("Mã đơn có dạng OD + số, ví dụ OD00012.")
+        if not (code[:2] in ("OD", "DH") and code[2:].isdigit()):
+            raise forms.ValidationError("Mã đơn có dạng OD + số (đơn mua online) hoặc DH + số (đơn may), ví dụ OD00012.")
         return code

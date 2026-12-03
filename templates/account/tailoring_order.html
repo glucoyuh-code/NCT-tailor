@@ -3,7 +3,7 @@
 {% block account_title %}{{ order.order_code }}{% endblock %}
 {% block account_content %}
   <p class="fine-print"><a href="{% url 'account_orders' %}">← Đơn hàng của tôi</a></p>
-  <h1>Đơn may {{ order.order_code }}</h1>
+  <h1 data-order-code="{{ order.order_code }}">Đơn may {{ order.order_code }}</h1>
   <p class="lead">{{ order.get_status_display }} · tạo ngày {{ order.created_at|date:"d/m/Y" }} · giao dự kiến {{ order.expected_delivery_date|date:"d/m/Y"|default:"chưa hẹn" }}{% if order.actual_delivery_date %} · đã bàn giao {{ order.actual_delivery_date|date:"d/m/Y" }}{% endif %}</p>
 
   {% if order.status != 'cancelled' %}
