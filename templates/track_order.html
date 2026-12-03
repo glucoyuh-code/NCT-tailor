@@ -8,7 +8,7 @@
     <div class="wrap narrow">
       <p class="kicker">Hỗ trợ</p>
       <h1>Theo dõi đơn hàng</h1>
-      <p class="lead">Nhập mã đơn mua online (dạng OD…) và số điện thoại đã dùng khi đặt.</p>
+      <p class="lead">Nhập mã đơn mua online (OD…) hoặc mã đơn may (DH…) cùng số điện thoại đã dùng khi đặt.</p>
 
       <form class="stack-form" method="post" action="{% url 'track_order' %}" novalidate>
         {% csrf_token %}
@@ -22,7 +22,7 @@
       {% endif %}
 
       {% if order %}
-      <div class="notice" style="margin-top:28px" aria-live="polite">
+      <div class="notice" style="margin-top:28px" aria-live="polite" data-order-code="{{ order.code }}">
         <h2>{{ order.code }} · {{ order.get_status_display }}</h2>
         <p>Đặt ngày {{ order.created_at|date:"d/m/Y H:i" }} · {{ order.get_delivery_method_display }} · {{ order.get_payment_status_display }}</p>
         {% if order.status == 'cancelled' and order.cancel_reason %}<p>Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
@@ -33,7 +33,23 @@
         <div class="shop-summary__row shop-summary__total"><span>Tổng cộng</span><strong>{{ order.total|vnd }}</strong></div>
       </div>
       {% endif %}
-      <p class="fine-print" style="margin-top:24px">Đơn may đo tại tiệm được thợ phụ trách thông báo trực tiếp.</p>
+
+      {% if tailoring %}
+      <div class="notice" style="margin-top:28px" aria-live="polite" data-order-code="{{ tailoring.order_code }}">
+        <h2>Đơn may {{ tailoring.order_code }} · {{ tailoring.get_status_display }}</h2>
+        <p>Tạo ngày {{ tailoring.created_at|date:"d/m/Y" }} · giao dự kiến {{ tailoring.expected_delivery_date|date:"d/m/Y"|default:"chưa hẹn" }}{% if tailoring.actual_delivery_date %} · đã bàn giao {{ tailoring.actual_delivery_date|date:"d/m/Y" }}{% endif %}</p>
+        {% if tailoring.status != 'cancelled' %}
+        <h3 style="margin-top:18px">Tiến độ</h3>
+        <ol class="account-steps">
+          {% for s in tailoring.progress_steps %}<li class="{% if s.done or tailoring.status == 'delivered' %}is-done{% elif s.current %}is-current{% endif %}">{{ s.label }}{% if s.current and tailoring.status == 'active' %} — đang ở bước này{% endif %}</li>{% endfor %}
+        </ol>
+        {% endif %}
+        {% for item in tailoring.items.all %}
+        <div class="shop-summary__row"><span>{{ item.get_product_type_display }}{% if item.description %} · {{ item.description }}{% endif %} × {{ item.quantity }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="fine-print" style="margin-top:24px">Cần hỗ trợ thêm? Bấm “Hỏi NCT” ở góc màn hình — mã đơn bạn vừa tra cứu sẽ được gửi kèm.</p>
     </div>
   </section>
 {% endblock %}

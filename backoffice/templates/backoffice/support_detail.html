@@ -36,7 +36,7 @@
         <section class="panel inv-section">
             <h2>Đoạn chat với chatbot</h2>
             <div class="sp-chat">
-                {% for m in ticket.transcript %}<div class="sp-msg sp-msg--{{ m.from }}">{% if m.from == 'he_thong' %}{{ m.text|urlize }}{% else %}{{ m.text }}{% endif %}<small>{% if m.from == 'khach' %}Khách{% elif m.from == 'he_thong' %}Sản phẩm khách đang xem{% else %}Trợ lý tự động{% endif %} · {{ m.at }}</small></div>{% endfor %}
+                {% for m in ticket.transcript %}<div class="sp-msg sp-msg--{{ m.from }}">{% if m.from == 'he_thong' %}{{ m.text|urlize }}{% else %}{{ m.text }}{% endif %}<small>{% if m.from == 'khach' %}Khách{% elif m.from == 'he_thong' %}Ngữ cảnh tự động (sản phẩm / đơn khách đang xem){% else %}Trợ lý tự động{% endif %} · {{ m.at }}</small></div>{% endfor %}
             </div>
         </section>
         {% endif %}

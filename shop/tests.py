@@ -130,8 +130,11 @@ class ShopFlowTests(TestCase):
         r = self.client.post(reverse("track_order"), {"code": order.code, "phone": "0905999999"})
         self.assertContains(r, "Không tìm thấy đơn")
         self.assertNotContains(r, "Nguyễn Văn An")
-        r = self.client.post(reverse("track_order"), {"code": "DH00001", "phone": "0905123456"})
+        r = self.client.post(reverse("track_order"), {"code": "XX00001", "phone": "0905123456"})
         self.assertContains(r, "Mã đơn có dạng OD")
+        # Mã đơn may (DH…) hợp lệ; không có đơn khớp thì báo không tìm thấy.
+        r = self.client.post(reverse("track_order"), {"code": "DH00001", "phone": "0905123456"})
+        self.assertContains(r, "Không tìm thấy đơn")
 
 
 class OnlineOrderAdminTests(TestCase):

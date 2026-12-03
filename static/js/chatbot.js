@@ -26,9 +26,14 @@
     name: pdp.getAttribute("data-product-name"),
     url: pdp.getAttribute("data-product-url")
   } : null;
+  // Mở từ trang tra cứu / chi tiết đơn → gửi kèm mã đơn để nhân viên biết khách hỏi đơn nào.
+  var orderEl = viewing ? null : document.querySelector("[data-order-code]");
+  var orderCode = orderEl ? orderEl.getAttribute("data-order-code") : "";
   var startChips = viewing
     ? ["Giá sản phẩm này?", "Còn size nào?", "Phối đồ thế nào?", "Gặp nhân viên"]
-    : ["Dịch vụ của NCT", "Đặt lịch hẹn", "Tra cứu đơn hàng", "Gặp nhân viên"];
+    : orderCode
+      ? ["Gặp nhân viên", "Đặt lịch hẹn", "Dịch vụ của NCT"]
+      : ["Dịch vụ của NCT", "Đặt lịch hẹn", "Tra cứu đơn hàng", "Gặp nhân viên"];
   if (viewing) {
     var card = document.createElement("div");
     card.className = "chatbot__viewing";
@@ -40,6 +45,17 @@
     hint.textContent = "Trợ lý sẽ trả lời về sản phẩm này; nếu cần nhân viên, link sản phẩm được gửi kèm.";
     card.appendChild(label); card.appendChild(a); card.appendChild(hint);
     log.parentNode.insertBefore(card, log);  // cố định dưới tiêu đề, không trôi theo tin nhắn
+  } else if (orderCode) {
+    var oc = document.createElement("div");
+    oc.className = "chatbot__viewing";
+    var ol = document.createElement("span");
+    ol.textContent = "Bạn đang hỏi về đơn";
+    var ob = document.createElement("strong");
+    ob.textContent = orderCode;
+    var oh = document.createElement("small");
+    oh.textContent = "Mã đơn được gửi kèm khi bạn cần nhân viên hỗ trợ.";
+    oc.appendChild(ol); oc.appendChild(ob); oc.appendChild(oh);
+    log.parentNode.insertBefore(oc, log);
   }
 
   function open(show) {
@@ -92,7 +108,7 @@
     fetch(root.getAttribute("data-api"), {
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-CSRFToken": token },
-      body: JSON.stringify({ message: text, product: viewing ? viewing.slug : "" })
+      body: JSON.stringify({ message: text, product: viewing ? viewing.slug : "", order: orderCode })
     }).then(function (r) { return r.json(); }).then(function (data) {
       addMessage(data.reply || data.error || "Xin lỗi, có lỗi xảy ra.", "bot", data.links);
       setChips(data.suggestions || []);

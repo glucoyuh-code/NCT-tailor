@@ -122,15 +122,24 @@ def checkout_success(request):
 
 
 def track_order(request):
-    """Tra cứu đơn mua online bằng mã đơn + số điện thoại đặt hàng."""
+    """Tra cứu công khai bằng mã đơn + số điện thoại: đơn mua online (OD…) hoặc đơn may (DH…)."""
+    from orders.models import TailoringOrder
+
     order = None
+    tailoring = None
     not_found = False
     form = TrackOrderForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        pk = int(form.cleaned_data["code"][2:])
-        candidate = OnlineOrder.objects.prefetch_related("items").filter(pk=pk).first()
-        if candidate and normalize_phone(candidate.phone)[-9:] == normalize_phone(form.cleaned_data["phone"])[-9:]:
-            order = candidate
+        code = form.cleaned_data["code"]
+        pk = int(code[2:])
+        phone = normalize_phone(form.cleaned_data["phone"])[-9:]
+        if code.startswith("DH"):
+            candidate = TailoringOrder.objects.select_related("customer").prefetch_related("items").filter(pk=pk).first()
+            if candidate and normalize_phone(candidate.customer.phone)[-9:] == phone:
+                tailoring = candidate
         else:
-            not_found = True
-    return render(request, "track_order.html", {"form": form, "order": order, "not_found": not_found})
+            candidate = OnlineOrder.objects.prefetch_related("items").filter(pk=pk).first()
+            if candidate and normalize_phone(candidate.phone)[-9:] == phone:
+                order = candidate
+        not_found = order is None and tailoring is None
+    return render(request, "track_order.html", {"form": form, "order": order, "tailoring": tailoring, "not_found": not_found})

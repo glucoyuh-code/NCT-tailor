@@ -109,6 +109,25 @@ class TailoringOrder(models.Model):
             return "Chưa có mã"
         return f"DH{self.pk:05d}"
 
+    def progress_steps(self):
+        """Danh sách công đoạn cho khách xem: [{label, done, current}]."""
+        values = [v for v, _ in self.STAGE_CHOICES]
+        current = values.index(self.stage) if self.stage in values else 0
+        return [
+            {"label": label.split(" - ", 1)[-1], "done": i < current, "current": i == current}
+            for i, (_, label) in enumerate(self.STAGE_CHOICES)
+        ]
+
+    @property
+    def next_stage(self):
+        """Công đoạn kế tiếp (value, label) hoặc None nếu đã ở bước cuối / đơn không còn thực hiện."""
+        if self.status != "active":
+            return None
+        values = [v for v, _ in self.STAGE_CHOICES]
+        if self.stage not in values or self.stage == values[-1]:
+            return None
+        return self.STAGE_CHOICES[values.index(self.stage) + 1]
+
     @property
     def subtotal(self):
         if not self.pk:

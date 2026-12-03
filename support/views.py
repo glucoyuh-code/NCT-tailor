@@ -60,6 +60,21 @@ def _viewed_product(request, slug, state, now):
     return product
 
 
+def _viewed_order(code, state, now):
+    """
+    Mã đơn khách đang xem (chatbot mở từ trang tra cứu / chi tiết đơn). Chỉ ghi mã vào đoạn chat
+    để nhân viên biết khách hỏi đơn nào; không trả thông tin đơn qua chat.
+    """
+    code = str(code or "").strip().upper()[:20]
+    if not (code[:2] in ("OD", "DH") and code[2:].isdigit()):
+        return ""
+    if state.get("order") != code:
+        state["order"] = code
+        kind = "đơn may" if code.startswith("DH") else "đơn mua online"
+        state["log"] = state.get("log", []) + [{"from": "he_thong", "text": f"Khách đang hỏi về {kind} {code}", "at": now}]
+    return code
+
+
 @require_POST
 def chat_api(request):
     try:
@@ -73,6 +88,7 @@ def chat_api(request):
                              "links": [], "suggestions": [], "handoff": True})
     now = timezone.localtime().strftime("%H:%M")
     product = _viewed_product(request, payload.get("product"), state, now)
+    _viewed_order(payload.get("order"), state, now)
     answer = reply_to(message, state, product)
     if answer.pop("fallback", False) and message and ai_chat.enabled() and ai_chat.check_rate_limit(request):
         answer = ai_chat.ask(message, state.get("log", []), product) or answer
@@ -91,7 +107,14 @@ def chat_handoff(request):
     if not form.is_valid():
         return JsonResponse({"ok": False, "errors": {k: v[0] for k, v in form.errors.items()}}, status=400)
     state = _chat_state(request)
-    ticket = _create_ticket(form.cleaned_data, "chatbot", state.get("log", []), current_account(request))
+    data = dict(form.cleaned_data)
+    order_code = state.get("order", "")
+    if order_code and not data.get("reference"):
+        # Gắn ngữ cảnh: mã đơn khách đang xem đi thẳng vào yêu cầu hỗ trợ.
+        data["reference"] = order_code
+        if not data.get("topic") or data.get("topic") == "other":
+            data["topic"] = "tailoring" if order_code.startswith("DH") else "online_order"
+    ticket = _create_ticket(data, "chatbot", state.get("log", []), current_account(request))
     request.session[SESSION_KEY] = {"log": [], "turns": 0}
     return JsonResponse({"ok": True, "code": ticket.code,
                          "reply": f"Đã chuyển tới nhân viên (mã {ticket.code}). NCT Tailor sẽ liên hệ số {ticket.phone} sớm nhất."})

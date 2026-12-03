@@ -124,6 +124,16 @@ def tailoring_order_detail(request, pk):
         TailoringOrder.objects.select_related('customer', 'service_request').prefetch_related('items__fabric'),
         pk=pk,
     )
+    if request.method == 'POST' and request.POST.get('action') == 'next_stage':
+        # Cập nhật 1-Click: chuyển sang công đoạn kế tiếp.
+        step = order.next_stage
+        if step is None:
+            messages.error(request, f'{order.order_code} không còn công đoạn kế tiếp.')
+        else:
+            order.stage = step[0]
+            order.save(update_fields=['stage', 'updated_at'])
+            messages.success(request, f'{order.order_code} đã chuyển sang: {step[1]}.')
+        return redirect('backoffice:tailoring_order_detail', pk=order.pk)
     if request.method == 'POST':
         form = TailoringProgressForm(request.POST, instance=order)
         if form.is_valid():
