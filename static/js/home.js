@@ -234,7 +234,8 @@
 
     // 5 ảnh đặt trên một quỹ đạo elip quanh tâm (giữa 2 dòng chữ, không đè chữ).
     // Mỗi vòng: 5 ảnh XOAY theo quỹ đạo vào chỗ (−72° → 0°), dừng, rồi xoay tiếp ra (0° → +72°) nhường vòng sau.
-    var BASE_ANG = [-130, -50, 20, 95, 165];                 // góc chỗ đứng của 5 ảnh (độ; 0° = bên phải, 90° = dưới)
+    // 4 ảnh ở 4 góc quỹ đạo ngoài (hai bên chữ) + 1 ảnh lớn ở giữa (quỹ đạo nhỏ, nằm gọn giữa 2 dòng chữ)
+    var BASE_ANG = [-148, -32, 0, 32, 148];                  // độ; 0° = bên phải, 90° = dưới
     var RATIO = [3 / 4, 1, 4 / 3, 4 / 3, 3 / 4];            // tỉ lệ khung theo ảnh
     var SIZES = [[1, 1, 1, 1, 1], [0.8, 1.15, 1.2, 0.85, 1.1], [1.15, 0.85, 0.9, 1.2, 0.9], [0.9, 1.1, 1.05, 0.9, 1.2]];
 
@@ -329,20 +330,23 @@
         var gapR = vh / 2 - hdrH2 - small * 2.4;
         var topBound = -gapR + small * 0.8 + 46, botBound = gapR - small * 0.9;
         var cy = (topBound + botBound) / 2, halfH = (botBound - topBound) / 2;
-        var hBase = Math.min(halfH * 0.95, vh * 0.3, mobile ? vw * 0.3 : 9999);
-        var rx = mobile ? vw * 0.24 : Math.min(vw * 0.17, 320);
-        var ry = Math.max(10, halfH - hBase * 0.55);
+        var rxO = mobile ? vw * 0.3 : Math.min(vw * 0.26, 620);
+        var ryO = mobile ? gapR * 0.55 : gapR * 0.95;
+        var hOut = mobile ? Math.min(vw * 0.3, vh * 0.2) : Math.min(vh * 0.4, vw * 0.19);
+        var hMid = Math.min(halfH * 1.85, mobile ? vw * 0.5 : vh * 0.42);
         var inA = easeIO(seg(u, 0.0, 0.36)), outA = easeIO(seg(u, 0.72, 1));
         var turn = -72 * (1 - inA) + 72 * outA;            // xoay theo quỹ đạo
         r.pics.forEach(function (img, i) {
+          var mid = i === 2;
           var ang = (BASE_ANG[i] + turn) * Math.PI / 180;
           var depth = Math.sin(ang);                        // dưới = gần (to, nổi), trên = xa
-          var h = hBase * SIZES[ri % SIZES.length][i] * (0.86 + 0.14 * depth);
+          var h = (mid ? hMid : hOut) * SIZES[ri % SIZES.length][i] * (0.88 + 0.12 * depth);
           var w = h * RATIO[i];
           img.style.width = w.toFixed(1) + "px";
           img.style.height = h.toFixed(1) + "px";
-          img.style.zIndex = String(Math.round(10 + depth * 10));
-          var x = rx * Math.cos(ang), y = cy + ry * Math.sin(ang);
+          img.style.zIndex = String(mid ? 25 : Math.round(10 + depth * 10));
+          var x = mid ? (rxO * 0.12) * Math.cos(ang) - rxO * 0.12 : rxO * Math.cos(ang);
+          var y = mid ? cy + 14 * Math.sin(ang) : ryO * Math.sin(ang);
           img.style.opacity = (Math.min(1, inA * 1.8) * (1 - Math.min(1, outA * 1.8))).toFixed(3);
           img.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
         });
