@@ -2239,6 +2239,16 @@
   will-change: transform, opacity, filter;
 }
 
+/* làm tối lưới ảnh để chữ phía trên dễ đọc (như video) */
+.reel__scene--grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(60% 55% at 50% 50%, rgba(12, 12, 16, 0.72), rgba(12, 12, 16, 0.38) 100%);
+  pointer-events: none;
+}
+
 .reel__center {
   position: absolute;
   inset: 0;
