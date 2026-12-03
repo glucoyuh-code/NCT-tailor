@@ -143,8 +143,8 @@ def reply_to(message, state, product=None):
                        [_link("Xem dịch vụ", "services")])
 
     if _has(text, "tra cuu", "theo doi don", "don hang", "don cua toi", "kiem tra don", "trang thai don"):
-        return _answer("Bạn gửi mã đơn (dạng OD…, ví dụ OD00012) kèm số điện thoại đặt hàng, mình kiểm tra giúp. "
-                       "Với đơn may đo tại tiệm, thợ phụ trách sẽ báo trực tiếp cho bạn.",
+        return _answer("Bạn mở trang Theo dõi đơn hàng và nhập mã đơn (OD… hoặc DH…) hoặc số điện thoại đặt hàng để xem trạng thái, "
+                       "tiến độ đơn may. Hoặc gửi mã đơn online kèm số điện thoại ở đây, mình kiểm tra giúp.",
                        [_link("Trang theo dõi đơn hàng", "track_order")], ["Gặp nhân viên"])
 
     if _has(text, "bespoke"):

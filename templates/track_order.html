@@ -8,34 +8,25 @@
     <div class="wrap narrow">
       <p class="kicker">Hỗ trợ</p>
       <h1>Theo dõi đơn hàng</h1>
-      <p class="lead">Nhập mã đơn mua online (OD…) hoặc mã đơn may (DH…) cùng số điện thoại đã dùng khi đặt.</p>
+      <p class="lead">Nhập mã đơn mua online (OD…), mã đơn may (DH…) hoặc số điện thoại đã dùng khi đặt.</p>
 
       <form class="stack-form" method="post" action="{% url 'track_order' %}" novalidate>
         {% csrf_token %}
-        <label class="field"><span>{{ form.code.label }}</span>{{ form.code }}{% for e in form.code.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
-        <label class="field"><span>{{ form.phone.label }}</span>{{ form.phone }}{% for e in form.phone.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
+        <label class="field"><span>{{ form.query.label }}</span>{{ form.query }}{% for e in form.query.errors %}<em class="field-error">{{ e }}</em>{% endfor %}</label>
         <button class="btn btn--solid" type="submit">Tra cứu</button>
       </form>
 
       {% if not_found %}
-        <p class="form-error" style="margin-top:24px">Không tìm thấy đơn khớp với mã và số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ tiệm.</p>
+        <p class="form-error" style="margin-top:24px">Không tìm thấy đơn nào khớp. Vui lòng kiểm tra lại mã đơn / số điện thoại hoặc liên hệ tiệm.</p>
       {% endif %}
 
-      {% if order %}
-      <div class="notice" style="margin-top:28px" aria-live="polite" data-order-code="{{ order.code }}">
-        <h2>{{ order.code }} · {{ order.get_status_display }}</h2>
-        <p>Đặt ngày {{ order.created_at|date:"d/m/Y H:i" }} · {{ order.get_delivery_method_display }} · {{ order.get_payment_status_display }}</p>
-        {% if order.status == 'cancelled' and order.cancel_reason %}<p>Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
-        {% for item in order.items.all %}
-        <div class="shop-summary__row"><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %}{% if item.size %} · Size {{ item.size }}{% endif %} × {{ item.quantity }}</span><span>{{ item.line_total|vnd }}</span></div>
-        {% endfor %}
-        {% if order.shipping_fee %}<div class="shop-summary__row"><span>Phí giao hàng</span><span>{{ order.shipping_fee|vnd }}</span></div>{% endif %}
-        <div class="shop-summary__row shop-summary__total"><span>Tổng cộng</span><strong>{{ order.total|vnd }}</strong></div>
-      </div>
+      {% if found > 1 %}
+        <p style="margin-top:24px">Tìm thấy {{ found }} đơn.</p>
       {% endif %}
+      {% if single_code %}<span hidden data-order-code="{{ single_code }}"></span>{% endif %}
 
-      {% if tailoring %}
-      <div class="notice" style="margin-top:28px" aria-live="polite" data-order-code="{{ tailoring.order_code }}">
+      {% for tailoring in tailorings %}
+      <div class="notice" style="margin-top:28px" aria-live="polite">
         <h2>Đơn may {{ tailoring.order_code }} · {{ tailoring.get_status_display }}</h2>
         <p>Tạo ngày {{ tailoring.created_at|date:"d/m/Y" }} · giao dự kiến {{ tailoring.expected_delivery_date|date:"d/m/Y"|default:"chưa hẹn" }}{% if tailoring.actual_delivery_date %} · đã bàn giao {{ tailoring.actual_delivery_date|date:"d/m/Y" }}{% endif %}</p>
         {% if tailoring.status != 'cancelled' %}
@@ -48,7 +39,20 @@
         <div class="shop-summary__row"><span>{{ item.get_product_type_display }}{% if item.description %} · {{ item.description }}{% endif %} × {{ item.quantity }}</span></div>
         {% endfor %}
       </div>
-      {% endif %}
+      {% endfor %}
+
+      {% for order in orders %}
+      <div class="notice" style="margin-top:28px" aria-live="polite">
+        <h2>{{ order.code }} · {{ order.get_status_display }}</h2>
+        <p>Đặt ngày {{ order.created_at|date:"d/m/Y H:i" }} · {{ order.get_delivery_method_display }} · {{ order.get_payment_status_display }}</p>
+        {% if order.status == 'cancelled' and order.cancel_reason %}<p>Lý do hủy: {{ order.cancel_reason }}</p>{% endif %}
+        {% for item in order.items.all %}
+        <div class="shop-summary__row"><span>{{ item.product_name }}{% if item.color_name %} · {{ item.color_name }}{% endif %}{% if item.size %} · Size {{ item.size }}{% endif %} × {{ item.quantity }}</span><span>{{ item.line_total|vnd }}</span></div>
+        {% endfor %}
+        {% if order.shipping_fee %}<div class="shop-summary__row"><span>Phí giao hàng</span><span>{{ order.shipping_fee|vnd }}</span></div>{% endif %}
+        <div class="shop-summary__row shop-summary__total"><span>Tổng cộng</span><strong>{{ order.total|vnd }}</strong></div>
+      </div>
+      {% endfor %}
       <p class="fine-print" style="margin-top:24px">Cần hỗ trợ thêm? Bấm “Hỏi NCT” ở góc màn hình — mã đơn bạn vừa tra cứu sẽ được gửi kèm.</p>
     </div>
   </section>

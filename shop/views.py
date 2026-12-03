@@ -10,7 +10,7 @@ from accounts.utils import current_account
 from catalog.models import Product
 
 from . import cart as cart_store
-from .forms import CheckoutForm, TrackOrderForm, normalize_phone
+from .forms import CheckoutForm, TrackOrderForm
 from .models import OnlineOrder
 from .services import place_order
 
@@ -122,24 +122,35 @@ def checkout_success(request):
 
 
 def track_order(request):
-    """Tra cứu công khai bằng mã đơn + số điện thoại: đơn mua online (OD…) hoặc đơn may (DH…)."""
+    """
+    Tra cứu công khai bằng mã đơn HOẶC số điện thoại: đơn mua online (OD…) và đơn may (DH…).
+    Kết quả chỉ gồm trạng thái, tiến độ, sản phẩm – không hiện tên, SĐT, địa chỉ của khách.
+    """
+    from config.crypto import phone_index
     from orders.models import TailoringOrder
 
-    order = None
-    tailoring = None
-    not_found = False
+    orders, tailorings = [], []
+    searched = False
     form = TrackOrderForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        code = form.cleaned_data["code"]
-        pk = int(code[2:])
-        phone = normalize_phone(form.cleaned_data["phone"])[-9:]
-        if code.startswith("DH"):
-            candidate = TailoringOrder.objects.select_related("customer").prefetch_related("items").filter(pk=pk).first()
-            if candidate and normalize_phone(candidate.customer.phone)[-9:] == phone:
-                tailoring = candidate
+        searched = True
+        kind, value = form.cleaned_data["query"]
+        tailoring_qs = TailoringOrder.objects.prefetch_related("items").order_by("-created_at")
+        online_qs = OnlineOrder.objects.prefetch_related("items").order_by("-created_at")
+        if kind == "code":
+            pk = int(value[2:])
+            if value.startswith("DH"):
+                tailorings = list(tailoring_qs.filter(pk=pk))
+            else:
+                orders = list(online_qs.filter(pk=pk))
         else:
-            candidate = OnlineOrder.objects.prefetch_related("items").filter(pk=pk).first()
-            if candidate and normalize_phone(candidate.phone)[-9:] == phone:
-                order = candidate
-        not_found = order is None and tailoring is None
-    return render(request, "track_order.html", {"form": form, "order": order, "tailoring": tailoring, "not_found": not_found})
+            index = phone_index(value)
+            tailorings = list(tailoring_qs.filter(customer__phone_index=index)[:10])
+            orders = list(online_qs.filter(phone_index=index)[:10])
+    found = len(orders) + len(tailorings)
+    return render(request, "track_order.html", {
+        "form": form, "orders": orders, "tailorings": tailorings, "found": found,
+        "not_found": searched and not found,
+        # Chỉ một đơn → khung chat “Hỏi NCT” gắn sẵn mã đơn đó.
+        "single_code": (orders[0].code if orders else tailorings[0].order_code) if found == 1 else "",
+    })

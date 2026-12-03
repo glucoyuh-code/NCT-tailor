@@ -125,16 +125,24 @@ class ShopFlowTests(TestCase):
         self.add()
         self.client.post(reverse("checkout"), CHECKOUT)
         order = OnlineOrder.objects.get()
-        r = self.client.post(reverse("track_order"), {"code": order.code.lower(), "phone": "+84 905-123-456"})
+        url = reverse("track_order")
+        # Tra bằng mã đơn (không phân biệt hoa thường, có khoảng trắng)
+        r = self.client.post(url, {"query": " " + order.code.lower() + " "})
         self.assertContains(r, f"{order.code} · Chờ xác nhận")
-        r = self.client.post(reverse("track_order"), {"code": order.code, "phone": "0905999999"})
-        self.assertContains(r, "Không tìm thấy đơn")
-        self.assertNotContains(r, "Nguyễn Văn An")
-        r = self.client.post(reverse("track_order"), {"code": "XX00001", "phone": "0905123456"})
-        self.assertContains(r, "Mã đơn có dạng OD")
-        # Mã đơn may (DH…) hợp lệ; không có đơn khớp thì báo không tìm thấy.
-        r = self.client.post(reverse("track_order"), {"code": "DH00001", "phone": "0905123456"})
-        self.assertContains(r, "Không tìm thấy đơn")
+        self.assertNotContains(r, "Nguyễn Văn An")          # không lộ thông tin cá nhân
+        self.assertNotContains(r, "12 Bạch Đằng")
+        # Tra bằng số điện thoại, nhiều cách viết
+        for phone in ("0905 123 456", "+84 905-123-456"):
+            with self.subTest(phone):
+                self.assertContains(self.client.post(url, {"query": phone}), f"{order.code} · Chờ xác nhận")
+        # Không khớp / sai định dạng / để trống (TC-16)
+        for query in ("0905999999", "OD99999", "DH00001"):
+            with self.subTest(query):
+                self.assertContains(self.client.post(url, {"query": query}), "Không tìm thấy đơn")
+        for query in ("XX00001", "09abc123", "12345"):
+            with self.subTest(query):
+                self.assertContains(self.client.post(url, {"query": query}), "Nhập mã đơn (VD")
+        self.assertContains(self.client.post(url, {"query": ""}), "Vui lòng nhập mã đơn hoặc số điện thoại.")
 
 
 class OnlineOrderAdminTests(TestCase):

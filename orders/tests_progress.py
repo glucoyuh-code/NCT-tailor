@@ -41,14 +41,24 @@ class ProgressAndTrackingTests(TestCase):
         self.order.stage, self.order.status = "cutting", "cancelled"
         self.assertIsNone(self.order.next_stage)
 
-    def test_public_tracking_of_tailoring_order_needs_matching_phone(self):
+    def test_public_tracking_by_code_or_phone(self):
         url = reverse("track_order")
-        ok = self.client.post(url, {"code": self.order.order_code, "phone": "0905111222"})
-        self.assertContains(ok, "Đơn may " + self.order.order_code)
-        self.assertContains(ok, "đang ở bước này")
-        bad = self.client.post(url, {"code": self.order.order_code, "phone": "0905999999"})
-        self.assertNotContains(bad, "Đơn may " + self.order.order_code)
-        self.assertContains(bad, "Không tìm thấy đơn")
+        by_code = self.client.post(url, {"query": self.order.order_code})
+        self.assertContains(by_code, "Đơn may " + self.order.order_code)
+        self.assertContains(by_code, "đang ở bước này")
+        self.assertContains(by_code, f'data-order-code="{self.order.order_code}"')
+        by_phone = self.client.post(url, {"query": "0905 111 222"})
+        self.assertContains(by_phone, "Đơn may " + self.order.order_code)
+        other = self.client.post(url, {"query": "0905999999"})
+        self.assertNotContains(other, "Đơn may " + self.order.order_code)
+        self.assertContains(other, "Không tìm thấy đơn")
+
+    def test_phone_lists_every_order_of_that_customer(self):
+        second = TailoringOrder.objects.create(customer=self.order.customer)
+        r = self.client.post(reverse("track_order"), {"query": "0905111222"})
+        self.assertContains(r, "Tìm thấy 2 đơn")
+        self.assertContains(r, second.order_code)
+        self.assertNotContains(r, "data-order-code")   # nhiều đơn → chat không gắn sẵn mã
 
     def test_chat_handoff_carries_order_code(self):
         self.client.post(reverse("chat_api"), json.dumps({"message": "Khi nào xong?", "order": self.order.order_code}),
