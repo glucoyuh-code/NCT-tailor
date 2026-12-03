@@ -68,10 +68,10 @@ class SmokeTests(TestCase):
         self.client.logout()
         for url in ["/", "/services/", "/personal-tailoring/", "/group-tailoring/", "/alterations/", "/appointment/",
                     "/suits/", self.objects["product"].get_absolute_url(), "/products/shirts/", "/cart/",
-                    "/track-order/", "/support/", "/account/login/", "/account/register/", "/contact/", "/faqs/", "/search/?q=suit", "/policies/"]:
+                    "/track-order/", "/support/", "/account/login/", "/account/register/", "/faqs/", "/search/?q=suit", "/policies/"]:
             with self.subTest(url):
                 self.assertEqual(self.client.get(url).status_code, 200)
-        for old in ["/bespoke/", "/rental/", "/service-request/"]:
+        for old in ["/bespoke/", "/rental/", "/service-request/", "/contact/", "/journal/", "/fabrics/", "/virtual-try-on/"]:
             with self.subTest(old):
                 self.assertEqual(self.client.get(old).status_code, 301)
 

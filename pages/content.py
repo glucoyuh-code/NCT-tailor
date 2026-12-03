@@ -17,7 +17,6 @@ MENU_GROUPS = [
         "links": [
             ("Trang chủ", "home"),
             ("Về NCT Tailor", "atelier"),
-            ("Liên hệ", "contact"),
         ],
     },
     {
@@ -54,7 +53,6 @@ MENU_GROUPS = [
         "links": [
             ("Bộ sưu tập", "collections"),
             ("Quy trình may đo", "process"),
-            ("Tin tức & Blog", "journal"),
         ],
     },
 ]
@@ -84,7 +82,6 @@ FOOTER_COLUMNS = [
     {
         "title": "Hỗ trợ",
         "links": [
-            ("Liên hệ", "contact"),
             ("Theo dõi đơn hàng", "track_order"),
             ("Hỗ trợ khách hàng", "support"),
             ("Chính sách & hướng dẫn", "policies"),
@@ -96,7 +93,6 @@ FOOTER_COLUMNS = [
             ("Về chúng tôi", "atelier"),
             ("Bộ sưu tập", "collections"),
             ("Quy trình may đo", "process"),
-            ("Blog", "journal"),
         ],
     },
 ]

@@ -173,15 +173,15 @@ def reply_to(message, state, product=None):
         store = _store()
         if store["phone"] or store["email"]:
             parts = [f"Điện thoại: {store['phone']}" if store["phone"] else "", f"Email: {store['email']}" if store["email"] else ""]
-            return _answer(" · ".join(p for p in parts if p) + ".", [_link("Liên hệ", "contact")])
-        return _answer("Số điện thoại và email của tiệm sẽ được cập nhật trên trang Liên hệ. Bạn có thể để lại thông tin, "
-                       "nhân viên sẽ gọi lại.", [_link("Liên hệ", "contact")], ["Gặp nhân viên"])
+            return _answer(" · ".join(p for p in parts if p) + ".", [_link("Hỗ trợ khách hàng", "support")])
+        return _answer("Số điện thoại và email của tiệm sẽ được cập nhật sớm. Bạn có thể để lại thông tin, "
+                       "nhân viên sẽ gọi lại.", [_link("Hỗ trợ khách hàng", "support")], ["Gặp nhân viên"])
 
     if _has(text, "dia chi", "o dau", "cua hang", "tiem", "gio mo cua", "mo cua", "may gio", "ban do"):
         store = _store()
         hours = f" Giờ mở cửa: {store['hours']}." if store["hours"] else ""
         return _answer(f"{store['name']}: {store['street']}, {store['city']}. {store['visits']}.{hours} "
-                       "Bạn đặt lịch trước để thợ chuẩn bị nhé.", [_link("Đặt lịch hẹn", "appointment"), _link("Liên hệ", "contact")])
+                       "Bạn đặt lịch trước để thợ chuẩn bị nhé.", [_link("Đặt lịch hẹn", "appointment"), _link("Hỗ trợ khách hàng", "support")])
 
     if product is not None and _has(text, "con hang", "het hang", "con size", "size nao", "co size", "kich co", "ton kho"):
         return _stock_answer(product)

@@ -13,10 +13,8 @@ from support import views as support_views
 # Trang nội dung dùng chung template page.html
 CONTENT_PAGES = [
     ("atelier", "atelier"),
-    ("contact", "contact"),
     ("collections", "collections"),
     ("process", "process"),
-    ("journal", "journal"),
     ("faqs", "faqs"),
     ("policies", "policies"),
 ]
@@ -38,6 +36,9 @@ LEGACY_SERVICE_REDIRECTS = [
     ("virtual-try-on", "suits"),
     # Trang Chất liệu vải riêng đã bỏ: việc chọn vải nằm trong Quy trình may đo.
     ("fabrics", "process"),
+    # Trang Liên hệ và Blog đã bỏ.
+    ("contact", "support"),
+    ("journal", "home"),
 ]
 
 urlpatterns = [

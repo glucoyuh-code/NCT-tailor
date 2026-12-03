@@ -86,19 +86,6 @@ PAGES = {
     },
     # ---- Trang mới cho menu đầy đủ. Nội dung chỉ mô tả, chưa có giá hay
     # điều khoản — điền thông tin thật của tiệm khi có.
-    "contact": {
-        "kicker": "Contact",
-        "title": "Contact",
-        "lead": "Find the atelier at 334 Hải Phòng, Đà Nẵng. Visits are by appointment.",
-        "photo": ("page-contact", "The entrance of NCT Tailor on Hải Phòng street", "draft-conversation", "the atelier entrance, 4:5"),
-        "paragraphs": [
-            "The quickest way to reach a tailor is to request a fitting. Tell us the occasion and the date, and the atelier will confirm a time.",
-        ],
-        "points": [
-            {"title": "Address", "text": "NCT Tailor, 334 Hải Phòng, Đà Nẵng."},
-            {"title": "Phone and email", "text": "To be published by the atelier."},
-        ],
-    },
     "collections": {
         "kicker": "The House",
         "title": "Collections",
@@ -138,16 +125,6 @@ PAGES = {
             {"title": "4. The fitting", "text": "Balance, collar, and length are corrected before you wear it out.",
              "title_vi": "4. Thử và chỉnh đồ", "text_vi": "Nhà may chỉnh độ cân đối, cổ áo và chiều dài trước khi giao trang phục."},
         ],
-    },
-    "journal": {
-        "kicker": "The House",
-        "title": "Journal",
-        "lead": "News from the atelier, notes on cloth, and the occasional fitting story.",
-        "photo": ("page-journal", "A notebook and swatches on the cutting table", "cloth-windowpane", "journal cover image, 4:5"),
-        "paragraphs": [
-            "The first articles are being written. They will appear here.",
-        ],
-        "points": [],
     },
     "policies": {
         "kicker": "Support",
