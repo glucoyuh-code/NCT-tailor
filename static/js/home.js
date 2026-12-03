@@ -221,8 +221,9 @@
     var easeIn = function (x) { return x * x * x; };
     var mix = function (a, b, x) { return a + (b - a) * x; };
 
-    // vị trí xuất phát ngẫu nhiên (cố định) cho 9 ô lưới
-    var scatter = [[-60, -40], [10, -70], [70, -45], [-75, 5], [0, 60], [80, 10], [-55, 55], [20, 80], [65, 60]];
+    // vị trí "ngẫu nhiên" (cố định) nơi từng ảnh hiện ra: [x vw, y vh từ tâm màn hình, cỡ]
+    var popAt = [[-30, -22, 0.62], [24, 18, 0.7], [-8, 26, 0.55], [32, -24, 0.6], [-36, 16, 0.66],
+                 [6, -30, 0.58], [38, 4, 0.52], [-20, -2, 0.7], [14, -6, 0.64]];
 
     var q = function (scene, sel) { return Array.prototype.slice.call(scene.querySelectorAll(sel)); };
     var parts = scenes.map(function (sc) {
@@ -234,6 +235,17 @@
       };
     });
     var floor = reel.querySelector(".reel__floor");
+    // tâm từng ô lưới so với tâm màn hình (không bị transform ảnh hưởng: dùng offsetLeft/Top)
+    var measureGrid = function () {
+      parts.forEach(function (p) {
+        if (!p.tiles.length) return;
+        var grid = p.tiles[0].parentElement;
+        var gw = grid.offsetWidth, gh = grid.offsetHeight;
+        p.base = p.tiles.map(function (tl) {
+          return [tl.offsetLeft + tl.offsetWidth / 2 - gw / 2, tl.offsetTop + tl.offsetHeight / 2 - gh / 2];
+        });
+      });
+    };
 
     var blurOut = function (el, x, dy) {   // x: 0 → 1 rời cảnh
       el.style.opacity = (1 - x).toFixed(3);
@@ -257,16 +269,29 @@
         p.fx.forEach(function (el) { blurOut(el, out, 120); });
       },
       grid: function (p, t) {
-        var inT = ease(seg(t, 0.08, 0.5));
-        var out = easeIn(seg(t, 0.72, 1));
+        // 1) 0 → 0.38: từng ảnh hiện ở một vị trí ngẫu nhiên, mở ngang từ giữa ra
+        // 2) 0.40 → 0.66: các ảnh lần lượt bay từ phía sau về đúng ô, lưới 3×3 thành hình
+        // 3) tiêu đề hiện kèm nhòe; 0.82 → 1: lưới trôi lên và mờ dần
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var out = easeIn(seg(t, 0.82, 1));
         p.tiles.forEach(function (tile, i) {
-          var d = clamp(inT * 1.25 - (i % 3) * 0.08 - Math.floor(i / 3) * 0.04, 0, 1);
-          var s = scatter[i];
-          tile.style.opacity = (d * (1 - out)).toFixed(3);
-          tile.style.filter = (d < 0.999 || out > 0) ? "blur(" + (((1 - d) * 10) + out * 14).toFixed(1) + "px)" : "";
-          tile.style.transform = "translate(" + (s[0] * (1 - d)).toFixed(1) + "vw," + (s[1] * (1 - d) - out * 18).toFixed(1) + "vh) scale(" + mix(0.55, 1, d).toFixed(3) + ")";
+          var base = p.base[i];
+          if (!base) return;
+          var a0 = 0.03 + i * 0.036;
+          var open = ease(seg(t, a0, a0 + 0.1));                 // mở ngang
+          var go = ease(seg(t, 0.4 + i * 0.022, 0.58 + i * 0.022)); // về ô lưới
+          var r = popAt[i];
+          var dx = (r[0] * vw / 100 - base[0]) * (1 - go);
+          var dy = (r[1] * vh / 100 - base[1]) * (1 - go) - out * vh * 0.18;
+          var sc = mix(r[2], 1, go) * mix(0.86, 1, open);
+          var side = ((1 - open) * 50).toFixed(2);
+          tile.style.opacity = (Math.min(1, open * 1.4) * (1 - out)).toFixed(3);
+          tile.style.clipPath = open < 0.999 ? "inset(0 " + side + "% 0 " + side + "%)" : "";
+          tile.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
         });
-        p.fx.forEach(function (el) { el.style.opacity = ""; blurIn(el, ease(seg(t, 0, 0.25)), 90); if (out > 0) blurOut(el, out, 90); });
+        var titleIn = ease(seg(t, 0.5, 0.7));
+        p.el.style.setProperty("--dim", titleIn.toFixed(3));
+        p.fx.forEach(function (el) { blurIn(el, titleIn, 60); if (out > 0) blurOut(el, out, 80); });
       },
       spot: function (p, t) {
         var inT = ease(seg(t, 0, 0.45));
@@ -298,12 +323,20 @@
       }
     };
 
+    var WEIGHTS = [1, 1.8, 1, 1];
+    var WSUM = WEIGHTS.reduce(function (a, b) { return a + b; }, 0);
+    reel.style.setProperty("--scenes", WSUM);
     var reelTick = false;
     var reelUpdate = function () {
       reelTick = false;
       var rect = reel.getBoundingClientRect();
       var total = reel.offsetHeight - window.innerHeight;
-      var g = clamp(-rect.top / total, 0, 1) * parts.length;   // 0 → 4
+      // độ dài mỗi cảnh (cảnh lưới dài hơn vì có 2 giai đoạn) → quy về g: 0 → 4, mỗi cảnh 1 đơn vị
+      var raw = clamp(-rect.top / total, 0, 1) * WSUM, acc = 0, g = 0;
+      for (var k = 0; k < WEIGHTS.length; k++) {
+        if (raw <= acc + WEIGHTS[k] || k === WEIGHTS.length - 1) { g = k + clamp((raw - acc) / WEIGHTS[k], 0, 1); break; }
+        acc += WEIGHTS[k];
+      }
       parts.forEach(function (p, i) {
         var t = clamp(g - i, 0, 1);
         // cảnh hiện khi g trong (i - 0.12, i + 1); cảnh đầu hiện sẵn, cảnh cuối giữ lại
@@ -323,7 +356,8 @@
       reel.classList.add("reel--static");
     } else {
       window.addEventListener("scroll", onReel, { passive: true });
-      window.addEventListener("resize", onReel);
+      window.addEventListener("resize", function () { measureGrid(); onReel(); });
+      measureGrid();
       reelUpdate();
     }
   }

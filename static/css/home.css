@@ -2099,7 +2099,7 @@
   --reel-gold: #d9b45a;
   --scene-len: 130vh;
   position: relative;
-  height: calc(100vh + 4 * var(--scene-len));
+  height: calc(100vh + var(--scenes, 4) * var(--scene-len));
   background: var(--reel-bg);
   color: var(--reel-ink);
 }
@@ -2226,17 +2226,22 @@
   top: 50%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(8px, 1vw, 16px);
-  width: min(78vw, 1100px);
-  height: 86vh;
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(8px, 0.9vw, 14px);
+  width: min(62vw, 880px);
+  height: 76vh;
   transform: translate(-50%, -50%);
 }
 
+/* chỉ dùng transform / opacity / clip-path (không blur) để cuộn mượt */
 .reel__tile {
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: cover;
-  will-change: transform, opacity, filter;
+  opacity: 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity, clip-path;
 }
 
 /* làm tối lưới ảnh để chữ phía trên dễ đọc (như video) */
@@ -2246,6 +2251,7 @@
   inset: 0;
   z-index: 1;
   background: radial-gradient(60% 55% at 50% 50%, rgba(12, 12, 16, 0.72), rgba(12, 12, 16, 0.38) 100%);
+  opacity: var(--dim, 1);   /* chỉ tối lại khi tiêu đề hiện (home.js) */
   pointer-events: none;
 }
 
@@ -2440,8 +2446,8 @@
   }
 
   .reel__grid {
-    width: 92vw;
-    height: 70vh;
+    width: 90vw;
+    height: 62vh;
   }
 
   .reel__row {
@@ -2485,4 +2491,9 @@ html:not(.js) .reel__scene {
 
 .reel--static .reel__floor {
   display: none;
+}
+
+.reel--static .reel__tile,
+html:not(.js) .reel__tile {
+  opacity: 1;
 }
