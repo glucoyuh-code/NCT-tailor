@@ -125,6 +125,7 @@ PAGES = {
         ],
     },
     "process": {
+        "compact_hero": True,
         "kicker": "The House",
         "title": "Tailoring Process",
         "lead": "From the first conversation to the final fitting.",
@@ -193,13 +194,8 @@ def page(request, slug):
     if content is None:
         raise Http404("Page not found")
     media = slot(*content["photo"]) if content.get("photo") else None
-    process_banner = False
-    if slug == "process":
-        replacement = slot("process-banner", "Máy may và kéo trên nền vải xanh", "draft-measure", "ảnh quy trình may")
-        if not replacement["is_placeholder"]:
-            media = replacement
-            process_banner = True
-    return render(request, "page.html", {"page": content, "media": media, "process_banner": process_banner})
+    return render(request, "page.html", {"page": content, "media": media})
+
 
 
 def booking_options():

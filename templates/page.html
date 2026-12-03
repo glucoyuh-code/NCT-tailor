@@ -5,7 +5,7 @@
 {% block meta_description %}{{ page.lead }}{% endblock %}
 
 {% block content %}
-  <section class="page-hero {% if not media %}page-hero-solo{% endif %}"{% if page.title_vi %} lang="en" data-process-language{% endif %}>
+  <section class="page-hero{% if not media %} page-hero-solo{% endif %}{% if page.compact_hero %} page-hero--compact{% endif %}"{% if page.title_vi %} lang="en" data-process-language{% endif %}>
     <div class="page-copy">
       <p class="kicker"{% if page.kicker_vi %} data-text-vi="{{ page.kicker_vi }}"{% endif %}>{{ page.kicker }}</p>
       <h1{% if page.title_vi %} data-text-vi="{{ page.title_vi }}" data-process-title{% endif %}>{{ page.title }}</h1>
@@ -13,7 +13,7 @@
       <a class="btn btn--solid" href="{% url 'appointment' %}"{% if page.appointment_vi %} data-text-vi="{{ page.appointment_vi }}"{% endif %}>Book an Appointment</a>
     </div>
     {% if media %}
-      <div class="page-media{% if process_banner %} page-media--process{% endif %}">
+      <div class="page-media">
         {% include "partials/media.html" with m=media eager=True %}
       </div>
     {% endif %}
