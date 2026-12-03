@@ -102,7 +102,7 @@ DATABASES = {
 }
 
 
-# Đăng nhập: nhân viên dùng tên đăng nhập (/admin/login/), khách hàng dùng số điện thoại (/account/login/).
+# Đăng nhập chung tại /account/login/: nhân viên dùng tên đăng nhập, khách hàng dùng số điện thoại.
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'accounts.backends.PhoneBackend',

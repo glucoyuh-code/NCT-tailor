@@ -39,7 +39,7 @@ class RegisterTests(TestCase):
         self.assertFalse(account.user.is_staff or account.user.is_superuser)
         self.assertContains(self.client.get(reverse("account")), "Xin chào, Nguyễn Văn An")
         # tài khoản khách không vào được Admin
-        self.assertEqual(self.client.get(reverse("backoffice:dashboard")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("backoffice:dashboard")).status_code, 403)
         self.assertEqual(self.client.get("/admin/").status_code, 302)
 
     def test_invalid_register(self):
@@ -71,15 +71,15 @@ class LoginTests(TestCase):
         self.account = make_account()
 
     def login(self, phone="0905123456", password=PASSWORD, **extra):
-        return self.client.post(reverse("account_login"), {"phone": phone, "password": password, **extra})
+        return self.client.post(reverse("account_login"), {"identifier": phone, "password": password, **extra})
 
     def test_login_with_any_phone_format_and_next(self):
         r = self.login(phone="+84 905-123-456", next=reverse("account_profile"))
         self.assertRedirects(r, reverse("account_profile"))
 
     def test_wrong_password_and_unknown_phone_same_message(self):
-        self.assertContains(self.login(password="sai"), "Số điện thoại hoặc mật khẩu không đúng.")
-        self.assertContains(self.login(phone="0999999999"), "Số điện thoại hoặc mật khẩu không đúng.")
+        self.assertContains(self.login(password="sai"), "Thông tin đăng nhập hoặc mật khẩu không đúng.")
+        self.assertContains(self.login(phone="0999999999"), "Thông tin đăng nhập hoặc mật khẩu không đúng.")
 
     def test_lockout_after_five_failures(self):
         for _ in range(5):
@@ -88,7 +88,7 @@ class LoginTests(TestCase):
         self.assertContains(r, "sai quá nhiều lần")
         self.assertNotIn("_auth_user_id", self.client.session)
 
-    def test_inactive_and_staff_cannot_login_here(self):
+    def test_inactive_customer_and_staff_using_phone_cannot_login(self):
         self.account.user.is_active = False
         self.account.user.save()
         self.assertContains(self.login(), "không đúng")
@@ -99,8 +99,23 @@ class LoginTests(TestCase):
     def test_staff_session_is_not_a_customer(self):
         staff = User.objects.create_user("nv2", password="x", is_staff=True)
         self.client.force_login(staff)
-        self.assertRedirects(self.client.get(reverse("account")), reverse("account_login") + "?next=/account/")
-        self.assertContains(self.client.get(reverse("account_login")), "tài khoản nhân viên")
+        self.assertRedirects(self.client.get(reverse("account")), reverse("backoffice:dashboard"))
+        self.assertRedirects(self.client.get(reverse("account_login")), reverse("backoffice:dashboard"))
+
+    def test_staff_name_routes_to_management_and_rejects_external_next(self):
+        staff = User.objects.create_user("nv-noi-bo", password=PASSWORD, is_staff=True)
+        response = self.login(phone=staff.username, next="https://evil.example")
+        self.assertRedirects(response, reverse("backoffice:dashboard"))
+
+    def test_management_redirects_to_shared_login_and_keeps_requested_page(self):
+        staff = User.objects.create_superuser("quan-ly", password=PASSWORD)
+        target = reverse("backoffice:staff_list")
+        self.assertRedirects(self.client.get(target), f"{reverse('account_login')}?next={target}")
+        self.assertRedirects(self.login(phone=staff.username, next=target), target)
+
+    def test_customer_cannot_enter_management(self):
+        self.assertRedirects(self.login(), reverse("account"))
+        self.assertEqual(self.client.get(reverse("backoffice:dashboard")).status_code, 403)
 
     def test_pages_require_login(self):
         for name in ("account", "account_profile", "account_password"):

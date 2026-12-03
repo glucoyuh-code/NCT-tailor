@@ -61,9 +61,11 @@ class RegisterForm(forms.Form):
 
 
 class LoginForm(forms.Form):
-    phone = forms.CharField(label="Số điện thoại", max_length=20,
-                            error_messages={"required": "Vui lòng nhập số điện thoại."},
-                            widget=forms.TextInput(attrs={"autocomplete": "username", "inputmode": "tel"}))
+    identifier = forms.CharField(
+        label="Số điện thoại hoặc tên đăng nhập", max_length=150,
+        error_messages={"required": "Vui lòng nhập số điện thoại hoặc tên đăng nhập."},
+        widget=forms.TextInput(attrs={"autocomplete": "username", "autocapitalize": "none"}),
+    )
     password = forms.CharField(label="Mật khẩu", strip=False,
                                error_messages={"required": "Vui lòng nhập mật khẩu."},
                                widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))

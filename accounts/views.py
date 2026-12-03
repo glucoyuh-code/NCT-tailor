@@ -1,10 +1,13 @@
 """Tài khoản khách hàng: đăng ký, đăng nhập, đăng xuất, hồ sơ, đổi mật khẩu."""
 
+from hashlib import sha256
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
@@ -48,26 +51,39 @@ def register(request):
 def login_view(request):
     if current_account(request):
         return redirect("account")
+    dashboard = reverse("backoffice:dashboard")
+    if _staff_notice(request):
+        return redirect(dashboard)
     form = LoginForm(request.POST or None)
     error = ""
     if request.method == "POST" and form.is_valid():
-        phone = canonical_phone(form.cleaned_data["phone"])
-        if throttle.is_locked(phone, _ip(request)):
+        identifier = form.cleaned_data["identifier"]
+        phone = canonical_phone(identifier)
+        is_phone = bool(phone) and all(char.isdecimal() or char in "+-.() " for char in identifier)
+        throttle_key = phone if is_phone else sha256(identifier.casefold().encode()).hexdigest()
+        if throttle.is_locked(throttle_key, _ip(request)):
             error = "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút."
         else:
-            user = authenticate(request, phone=phone, password=form.cleaned_data["password"])
+            password = form.cleaned_data["password"]
+            user = authenticate(request, username=identifier, password=password)
+            if user is None or not user.is_staff:
+                user = authenticate(request, phone=phone, password=password) if is_phone else None
             if user is None:
-                throttle.fail(phone, _ip(request))
-                error = "Số điện thoại hoặc mật khẩu không đúng."
+                throttle.fail(throttle_key, _ip(request))
+                error = "Thông tin đăng nhập hoặc mật khẩu không đúng."
             else:
-                throttle.reset(phone, _ip(request))
+                throttle.reset(throttle_key, _ip(request))
                 login(request, user)
+                if user.is_staff:
+                    return redirect(safe_next(request, dashboard))
                 if user.customer_account.must_change_password:
                     messages.info(request, "Mật khẩu do nhân viên đặt lại — vui lòng đổi mật khẩu mới.")
                     return redirect("account_password")
-                return redirect(safe_next(request, "/account/"))
-    return render(request, "account/login.html", {"form": form, "error": error, "staff_notice": _staff_notice(request),
-                                                  "next": request.GET.get("next") or request.POST.get("next", "")})
+                return redirect(safe_next(request, reverse("account")))
+    return render(request, "account/login.html", {
+        "form": form, "error": error,
+        "next": request.GET.get("next") or request.POST.get("next", ""),
+    })
 
 
 @require_POST

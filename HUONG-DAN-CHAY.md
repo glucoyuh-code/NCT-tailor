@@ -58,7 +58,7 @@ Mở trình duyệt, vào **http://127.0.0.1:8000/**
 
 1. Tạo tài khoản Quản lý đầu tiên (một lần): `py manage.py createsuperuser`
    (macOS: `python3 manage.py createsuperuser`).
-2. Vào **http://127.0.0.1:8000/management/** và đăng nhập.
+2. Vào **http://127.0.0.1:8000/management/** và đăng nhập bằng tên người dùng ở trang đăng nhập chung.
 3. Vào **Nhân sự & phân quyền** để tạo tài khoản cho nhân viên và chọn vai trò:
    - **Quản lý**: toàn quyền, báo cáo, cài đặt, nhân sự.
    - **Nhân viên cửa hàng**: khách hàng, yêu cầu, lịch hẹn, đơn may, chỉnh sửa & hậu mãi,
