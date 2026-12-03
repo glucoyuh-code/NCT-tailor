@@ -65,7 +65,7 @@
   gap: 0.18em;
   margin-top: 12px;
   color: var(--nh-ink);
-  font-size: clamp(3.75rem, 19.5vw, 19.5rem);
+  font-size: clamp(3rem, 11.5vw, 11rem);
   font-weight: 300;
   font-variation-settings: "wdth" 62.5;
   letter-spacing: -0.035em;

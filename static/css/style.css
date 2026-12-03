@@ -2012,3 +2012,98 @@ main:focus {
 .chatbot__viewing span { font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone, var(--muted)); }
 .chatbot__viewing a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; line-height: 1.4; }
 .chatbot__viewing small { font-size: var(--t-xs); color: var(--muted); line-height: 1.4; }
+
+/* ==================================================================
+   Hiệu ứng mở đầu dùng chung cho đầu mỗi trang (main.js → phần "reveal"):
+   - Tiêu đề h1: tách thành từng ký tự (.rv-char), hiện lần lượt từ mờ nhòe → rõ.
+   - Banner/ảnh đầu trang: mở như rèm từ dưới lên, ảnh bên trong thu nhỏ dần về đúng cỡ.
+   - Chữ phụ quanh tiêu đề: trồi lên lần lượt.
+   Tắt hoàn toàn khi người dùng bật giảm chuyển động.
+   ================================================================== */
+.rv-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rv-char {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ẩn tiêu đề trong lúc chờ main.js tách chữ; tự hiện sau 1.5 giây nếu script lỗi */
+  html.js main h1:not(.sr-only):not(.nh-hero__title):not(.hero__title):not(.rv-title) {
+    opacity: 0;
+    animation: rv-show 0s 1.5s forwards;
+  }
+
+  .rv-title .rv-char {
+    animation: rv-letter 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.15s + var(--i) * 0.035s);
+  }
+
+  /* banner / ảnh đầu trang */
+  .page-hero .page-media,
+  .sv-hero__media,
+  .plp__hero {
+    animation: rv-curtain 1.3s cubic-bezier(0.77, 0, 0.18, 1) 0.2s both;
+  }
+
+  .page-hero .page-media img,
+  .sv-hero__media img,
+  .plp__hero img {
+    animation: rv-settle 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  }
+
+  /* banner tràn màn hình: chỉ phóng nhẹ, không kéo rèm (chữ nằm trên ảnh) */
+  .page-hero--banner .page-media {
+    animation: rv-fade 1.2s ease 0s both;
+  }
+
+  /* chữ phụ quanh tiêu đề */
+  .page-copy > :not(h1),
+  .sv-hero__copy > :not(h1) {
+    animation: rv-rise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .page-copy > :nth-child(1),
+  .sv-hero__copy > :nth-child(1) { animation-delay: 0.1s; }
+  .page-copy > :nth-child(2),
+  .sv-hero__copy > :nth-child(2) { animation-delay: 0.2s; }
+  .page-copy > :nth-child(3),
+  .sv-hero__copy > :nth-child(3) { animation-delay: 0.55s; }
+  .page-copy > :nth-child(4),
+  .sv-hero__copy > :nth-child(4) { animation-delay: 0.7s; }
+  .page-copy > :nth-child(n + 5),
+  .sv-hero__copy > :nth-child(n + 5) { animation-delay: 0.85s; }
+}
+
+@keyframes rv-show {
+  to { opacity: 1; }
+}
+
+@keyframes rv-letter {
+  from { opacity: 0; transform: translateY(0.35em) rotate(4deg); filter: blur(10px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes rv-curtain {
+  from { clip-path: inset(100% 0 0 0); opacity: 0; }
+  1% { opacity: 1; }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes rv-settle {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+
+@keyframes rv-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rv-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
