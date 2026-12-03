@@ -13,7 +13,7 @@
       <a class="btn btn--solid" href="{% url 'appointment' %}"{% if page.appointment_vi %} data-text-vi="{{ page.appointment_vi }}"{% endif %}>Book an Appointment</a>
     </div>
     {% if media %}
-      <div class="page-media">
+      <div class="page-media{% if process_banner %} page-media--process{% endif %}">
         {% include "partials/media.html" with m=media eager=True %}
       </div>
     {% endif %}

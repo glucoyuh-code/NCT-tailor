@@ -193,7 +193,13 @@ def page(request, slug):
     if content is None:
         raise Http404("Page not found")
     media = slot(*content["photo"]) if content.get("photo") else None
-    return render(request, "page.html", {"page": content, "media": media})
+    process_banner = False
+    if slug == "process":
+        replacement = slot("process-banner", "Máy may và kéo trên nền vải xanh", "draft-measure", "ảnh quy trình may")
+        if not replacement["is_placeholder"]:
+            media = replacement
+            process_banner = True
+    return render(request, "page.html", {"page": content, "media": media, "process_banner": process_banner})
 
 
 def booking_options():
