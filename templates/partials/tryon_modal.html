@@ -1,6 +1,6 @@
 {% load static %}
 {% comment %}
-  Popup thử đồ ảo bằng AI (Gemini). JS: static/js/tryon-ai.js · CSS: static/css/tryon-ai.css
+  Popup thử đồ ảo bằng AI (Wearo). JS: static/js/tryon-ai.js · CSS: static/css/tryon-ai.css
   Backend: pages/views.py → tryon_generate / tryon_result / tryon_delete, logic: pages/tryon_ai.py
   Ảnh trang phục luôn là ảnh sản phẩm phía máy chủ; khách chỉ gửi ảnh của mình.
 {% endcomment %}
@@ -52,8 +52,9 @@
 
     <label class="tai__consent">
       <input type="checkbox" name="consent" value="yes" data-consent>
-      <span>Tôi đồng ý để NCT Tailor gửi ảnh này tới dịch vụ Google Gemini AI để tạo ảnh thử đồ.
-        Ảnh tải lên không được lưu lại; ảnh kết quả chỉ lưu tạm và tự xóa sau {{ tryon_ttl_minutes }} phút, bạn có thể xóa ngay bất cứ lúc nào.</span>
+      <span>Tôi đồng ý để NCT Tailor gửi ảnh này đến Wearo, dịch vụ AI bên ngoài, để tạo ảnh thử đồ.
+        NCT Tailor xử lý ảnh tải lên trong bộ nhớ. Bạn có thể xem, tải hoặc xóa bản kết quả trên NCT Tailor trong {{ tryon_ttl_minutes }} phút.
+        Wearo lưu ảnh kết quả tại một đường dẫn công khai và không tự xóa theo lịch. Nút xóa chỉ xóa bản NCT Tailor lưu.</span>
     </label>
 
     <p class="tai__error" data-error role="alert" hidden></p>
@@ -67,7 +68,7 @@
   <div class="tai__panel tai__loading" data-step="loading" hidden aria-live="polite">
     <span class="tai__spinner" aria-hidden="true"></span>
     <p class="tai__loadingtitle">Đang mặc thử sản phẩm lên ảnh của bạn…</p>
-    <p class="tai__loadingsub" data-loading-sub>Thường mất 15–60 giây. Vui lòng không đóng cửa sổ.</p>
+    <p class="tai__loadingsub" data-loading-sub>Có thể mất hơn một phút. Vui lòng không đóng cửa sổ.</p>
   </div>
 
   <!-- BƯỚC 3: KẾT QUẢ -->
@@ -83,7 +84,7 @@
       </figure>
     </div>
     <p class="tai__disclaimer">Ảnh do AI tạo, chỉ mang tính tham khảo. Khuôn mặt, vóc dáng và độ vừa của trang phục có thể khác thực tế —
-      hãy đến tiệm để thử và lấy số đo chính xác. Ảnh kết quả tự xóa sau <span data-expires>{{ tryon_ttl_minutes }}</span> phút.</p>
+      hãy đến tiệm để thử và lấy số đo chính xác. Bản kết quả trên NCT Tailor hết hạn sau <span data-expires>{{ tryon_ttl_minutes }}</span> phút.</p>
     <div class="tai__actions">
       <a class="btn btn--solid" data-download download>Tải ảnh về</a>
       <a class="btn btn--line" href="{% url 'appointment' %}">Đặt lịch thử tại tiệm</a>
@@ -98,7 +99,7 @@
   <!-- ĐÃ XÓA -->
   <div class="tai__panel tai__loading" data-step="deleted" hidden>
     <p class="tai__loadingtitle">Đã xóa ảnh của bạn.</p>
-    <p class="tai__loadingsub">Ảnh kết quả đã bị xóa khỏi máy chủ.</p>
+    <p class="tai__loadingsub">Bản kết quả trên máy chủ NCT Tailor đã được xóa.</p>
     <div class="tai__actions"><button type="button" class="btn btn--line" data-restart>Thử lại</button></div>
   </div>
 </dialog>

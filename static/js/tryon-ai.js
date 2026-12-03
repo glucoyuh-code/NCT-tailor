@@ -1,7 +1,7 @@
 /*
   Thử đồ ảo bằng AI — popup trên trang chi tiết suit (templates/partials/tryon_modal.html).
   Trình duyệt chỉ gửi ảnh của khách + màu đang chọn tới máy chủ NCT Tailor;
-  máy chủ mới là nơi gọi Gemini (API key không bao giờ có ở đây).
+  máy chủ mới là nơi gọi Wearo (API key không bao giờ có ở đây).
 */
 (function () {
   "use strict";
@@ -143,6 +143,7 @@
   // --- Gửi ảnh
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (busy) return;
     if (!file) { setError(errorBox, "Vui lòng chọn một ảnh toàn thân."); return; }
     if (!consent.checked) { setError(errorBox, "Vui lòng đánh dấu đồng ý trước khi gửi ảnh."); return; }
 
@@ -154,10 +155,10 @@
     busy = true;
     updateSubmit();
     setError(errorBox, "");
-    loadingSub.textContent = "Thường mất 15–60 giây. Vui lòng không đóng cửa sổ.";
+    loadingSub.textContent = "Có thể mất hơn một phút. Vui lòng không đóng cửa sổ.";
     show("loading");
     slowTimer = setTimeout(function () {
-      loadingSub.textContent = "Vẫn đang xử lý, sắp xong rồi…";
+      loadingSub.textContent = "Vẫn đang xử lý. Vui lòng đợi thêm…";
     }, 45000);
 
     fetch(dialog.getAttribute("data-endpoint"), {

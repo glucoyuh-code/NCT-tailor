@@ -160,21 +160,22 @@ MAILERS = {
 }
 
 
-# Thử đồ ảo bằng AI (Gemini) — xem pages/tryon_ai.py
-# API key KHÔNG ghi ở đây: đặt biến môi trường GEMINI_API_KEY.
+# Thử đồ ảo bằng AI (Wearo) — xem pages/tryon_ai.py
+# API key KHÔNG ghi ở đây: đặt biến môi trường WEARO_API_KEY.
 import os  # noqa: E402
 
-GEMINI_TRYON_MODEL = os.environ.get("GEMINI_TRYON_MODEL", "gemini-3.1-flash-image")
+WEARO_ORIGIN = os.environ.get("WEARO_ORIGIN", "").strip()
+WEARO_RESULT_HOST = os.environ.get("WEARO_RESULT_HOST", "").strip()
 # Ảnh kết quả lưu tạm ngoài static/ (không có URL công khai), tự xóa sau TTL.
 TRYON_TMP_DIR = BASE_DIR / "var" / "tryon"
 TRYON_TTL_MINUTES = 30
 TRYON_MAX_UPLOAD_MB = 8
-TRYON_TIMEOUT_SECONDS = 120
+TRYON_TIMEOUT_SECONDS = 160
 TRYON_RATE_LIMIT = 5             # số lượt tạo ảnh tối đa mỗi IP ...
 TRYON_RATE_WINDOW_MINUTES = 10   # ... trong khoảng thời gian này
 
 # Chatbot: câu hỏi bộ luật không hiểu được trả lời bằng Gemini (support/ai_chat.py).
-# Dùng chung GEMINI_API_KEY; mô hình văn bản Flash có hạn mức miễn phí.
+# Dùng GEMINI_API_KEY; mô hình văn bản Flash có hạn mức miễn phí.
 GEMINI_CHAT_MODEL = os.environ.get("GEMINI_CHAT_MODEL", "gemini-flash-latest")
 CHAT_AI_ENABLED = os.environ.get("CHAT_AI_ENABLED", "1") != "0"
 CHAT_AI_TIMEOUT_SECONDS = 20
