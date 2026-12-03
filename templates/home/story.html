@@ -4,7 +4,6 @@
   Cảnh 1 Cuộc trò chuyện: tiêu đề lớn, ảnh nhỏ bay lơ lửng với tốc độ khác nhau.
   Cảnh 2 Số đo: chữ trôi lên, 3 ảnh lớn lần lượt hiện bằng cách mở ngang từ một vệt dọc.
   Cảnh 3 Chất liệu: tiêu đề hiện trước, 12 ảnh (4×3) hiện từ phía sau thành khối cầu, tản ra phủ kín màn hình.
-  Cảnh xen: một bộ đồ đứng trong phòng tối dưới ánh đèn, máy quay tiến lại gần.
   Cảnh 4 Thử đồ: tiêu đề tách đôi, hàng ảnh trượt vào, nút đặt lịch màu vàng.
   Nội dung chữ: pages/content.py → chapters; ảnh tạm: home_context()["reel"].
   Logic: static/js/home.js (phần 3). Giảm chuyển động / không JS: các cảnh xếp dọc, đứng yên.
@@ -19,8 +18,6 @@
 
 <div class="reel" data-reel>
   <div class="reel__pin">
-    <div class="reel__floor" aria-hidden="true"></div>
-
     {# ---- Cảnh 1: ảnh bay lơ lửng #}
     {% with ch=chapters.0 %}
     <section class="reel__scene reel__scene--float" data-scene="float" aria-label="{{ ch.title }}">
@@ -66,18 +63,6 @@
       </div>
     </section>
     {% endwith %}
-
-    {# ---- Cảnh xen: một bộ đồ dưới đèn (không có chữ chương) #}
-    <section class="reel__scene reel__scene--spot" data-scene="spot" aria-label="Một bộ đồ, một người">
-      <span class="reel__beam" aria-hidden="true"></span>
-      <div class="reel__copy reel__copy--top" data-fx>
-        <span class="reel__kicker">NCT Tailor · 334 Hải Phòng</span>
-        <p class="reel__text reel__text--center">Một bộ đồ, may cho một người.</p>
-      </div>
-      <figure class="reel__piece" data-piece>
-        <img src="{% static 'images/photography/'|add:reel.spot|add:'.webp' %}" alt="" loading="lazy" decoding="async">
-      </figure>
-    </section>
 
     {# ---- Cảnh 4: tiêu đề tách đôi + hàng ảnh #}
     {% with ch=chapters.3 %}

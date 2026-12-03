@@ -2332,70 +2332,6 @@
   margin-left: 0.6em;
 }
 
-/* --- cảnh 3: phòng tối + đèn */
-.reel__floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34%;
-  opacity: 0;
-  background: linear-gradient(180deg, rgba(120, 110, 96, 0) 0%, rgba(120, 110, 96, 0.28) 20%, rgba(60, 54, 46, 0.5) 100%);
-  pointer-events: none;
-}
-
-.reel__beam {
-  position: absolute;
-  left: 50%;
-  top: -10%;
-  width: 70vw;
-  height: 120%;
-  transform: translateX(-50%);
-  background: radial-gradient(50% 60% at 50% 55%, rgba(255, 236, 200, 0.16), rgba(255, 236, 200, 0) 70%);
-  pointer-events: none;
-}
-
-.reel__copy--top {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 13%;
-  z-index: 2;
-  text-align: center;
-}
-
-.reel__piece {
-  position: absolute;
-  left: 50%;
-  bottom: 22%;
-  width: clamp(200px, 24vw, 360px);
-  margin: 0;
-  transform-origin: 50% 100%;
-  will-change: transform;
-}
-
-.reel__piece img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  box-shadow: 0 30px 40px -18px rgba(0, 0, 0, 0.85), 0 0 0 6px rgba(20, 18, 16, 0.9);
-}
-
-/* bóng in xuống sàn */
-.reel__piece::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -18px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  filter: blur(10px);
-  z-index: -1;
-}
-
 /* --- cảnh 4: tiêu đề tách đôi + hàng ảnh */
 .reel__title--split {
   position: absolute;
@@ -2539,10 +2475,6 @@ html:not(.js) .reel__scene {
   min-height: 560px;
   opacity: 1;
   visibility: visible;
-}
-
-.reel--static .reel__floor {
-  display: none;
 }
 
 .reel--static .reel__tile,

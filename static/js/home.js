@@ -230,12 +230,11 @@
       return {
         el: sc, kind: sc.getAttribute("data-scene"),
         fx: q(sc, "[data-fx]"), floats: q(sc, "[data-float]"), tiles: q(sc, "[data-tile]"),
-        piece: sc.querySelector("[data-piece]"), halves: q(sc, "[data-half]"),
+        halves: q(sc, "[data-half]"),
         cards: q(sc, "[data-card]"), cta: sc.querySelector("[data-cta]"),
         jimgs: q(sc, "[data-jimg]"), jcopy: sc.querySelector("[data-jcopy]")
       };
     });
-    var floor = reel.querySelector(".reel__floor");
     // tâm từng ô lưới so với tâm màn hình (không bị transform ảnh hưởng: dùng offsetLeft/Top)
     var measureGrid = function () {
       parts.forEach(function (p) {
@@ -321,16 +320,6 @@
           if (up > 0) { el.style.transform = "translateY(" + (-up * vh * 1.1).toFixed(1) + "px)"; el.style.filter = ""; }
         });
       },
-      spot: function (p, t) {
-        var inT = ease(seg(t, 0, 0.45));
-        var out = easeIn(seg(t, 0.74, 1));
-        var vh = window.innerHeight;
-        // ảnh tiến lại gần rồi trôi lên khỏi khung (như máy quay hạ xuống)
-        p.piece.style.transform = "translateX(-50%) translateY(" + (mix(0.18, 0, inT) * vh - out * vh * 0.75).toFixed(1) + "px) scale(" + mix(0.62, 1.08, ease(seg(t, 0, 0.8))).toFixed(3) + ")";
-        p.piece.style.opacity = mix(0, 1, seg(t, 0, 0.25)).toFixed(3);
-        p.fx.forEach(function (el) { blurIn(el, ease(seg(t, 0.12, 0.4)), 60); if (out > 0) blurOut(el, out, 60); });
-        if (floor) floor.style.opacity = (seg(t, 0, 0.3) * (1 - out)).toFixed(3);
-      },
       row: function (p, t) {
         var split = ease(seg(t, 0.12, 0.5));
         var vw = window.innerWidth;
@@ -351,7 +340,7 @@
       }
     };
 
-    var WEIGHTS = [1, 1.4, 1.8, 1, 1];   // float, journey, grid, spot, row
+    var WEIGHTS = [1, 1.4, 1.8, 1];   // float, journey, grid, row
     var WSUM = WEIGHTS.reduce(function (a, b) { return a + b; }, 0);
     reel.style.setProperty("--scenes", WSUM);
     var reelTick = false;

@@ -272,7 +272,6 @@ def home_context():
             "journey": ["collection-heritage-brown", "story-measure", "service-group-tweed"],
             "grid": ["feedback-1", "feedback-3", "feedback-5", "feedback-6", "service-personal-fabric", "feedback-7",
                      "feedback-8", "feedback-9", "feedback-10", "feedback-11", "feedback-12", "feedback-13"],
-            "spot": "story-cloth",
             "row": ["collection-bordeaux", "collection-heritage-brown", "collection-open-collar", "service-rental-couple"],
         },
         # Feedback khách hàng: CHƯA có nội dung thật. Thay quote/name trong _feedback()
