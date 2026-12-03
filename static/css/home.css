@@ -2264,6 +2264,7 @@
 }
 
 .tale__pic {
+  backface-visibility: hidden;   /* mặt sau ẩn → ảnh chỉ hiện khi đã lật qua 90° */
   position: absolute;
   left: 50%;
   top: 50%;

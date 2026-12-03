@@ -277,7 +277,7 @@
       var fs = mix(big, small, easeIO(seg(T, M.shrink[0], M.shrink[1])));
       // phóng to cuối cùng
       var z = easeIO(seg(T, M.zoom[0], M.zoom[1]));
-      if (z > 0) fs = mix(small, vw * 0.9, z * z);
+      if (z > 0) fs = mix(small, big, z);              // phóng về đúng cỡ "NCT TAILOR" lúc đầu rồi dừng
       type.style.setProperty("--fs", fs.toFixed(2) + "px");
       top.style.marginBottom = (-(1 - rv) * fs).toFixed(1) + "px";
 
@@ -300,7 +300,9 @@
       gap = mix(gap, flashH / 2 + small * 0.9, fo * (1 - fc));
       // trong 4 vòng: "CÂU CHUYỆN" lên sát trên, "NCT TAILOR" xuống sát dưới, chừa giữa cho ảnh
       var rOpen = ease(seg(T, M.r0 - 0.05, M.r0 + 0.35)) * (1 - ease(seg(T, M.end[0] - 0.4, M.end[0])));
-      gap = mix(gap, vh / 2 - 72 - small * 1.8, rOpen);   // 72 = chiều cao header
+      var hdr = document.getElementById("site-header");
+      var hdrH = hdr ? hdr.offsetHeight : 72;
+      gap = mix(gap, vh / 2 - hdrH - small * 2.4, rOpen);   // chừa header + dấu tiếng Việt
       if (T >= M.end[0]) gap = mix(closeGap, 0, seg(T, M.end[0], M.end[1]));
       type.style.setProperty("--gap", gap.toFixed(1) + "px");
       tagline.style.opacity = (ease(seg(T, M.tagIn[0], M.tagIn[1])) * (1 - seg(T, M.tagOut[0], M.tagOut[1]))).toFixed(3);
@@ -326,24 +328,21 @@
           var w = sl[2] * k * (mobile ? 2.1 : 1) * vw / 100;
           img.style.width = w.toFixed(1) + "px";
           img.style.height = (w / sl[3]).toFixed(1) + "px";
-          // xoay từ phía sau ra phía trước: bắt đầu sâu phía sau, nghiêng 3D, gần tâm → tiến lên, phẳng, đúng vị trí.
-          // cuối vòng: tiếp tục lao lên trước (qua người xem) và mờ đi.
-          var d = ease(seg(u, 0.02 + i * 0.04, 0.34 + i * 0.04));
-          var c = easeIO(seg(u, 0.76 + i * 0.02, 0.98));
+          // XOAY: ảnh nằm đúng vị trí, lật quanh trục dọc từ mặt sau ra mặt trước (−180° → 0°),
+          // cuối vòng lật tiếp sang mặt sau (0° → 180°) để nhường vòng mới.
+          var d = easeIO(seg(u, 0.02 + i * 0.05, 0.36 + i * 0.05));
+          var c = easeIO(seg(u, 0.74 + i * 0.03, 0.98));
           var px = sl[0] * vw / 100 * (mobile ? 0.95 : 1), py = sl[1] * vh / 100;
           var dir = (i % 2 ? 1 : -1);
-          var x = px * mix(0.12, 1, d) * mix(1, 1.6, c);
-          var y = py * mix(0.12, 1, d) * mix(1, 1.6, c);
-          var zz = mix(-1400, 0, d) + c * 700;
-          var ry = (1 - d) * 75 * dir - c * 35 * dir;
-          var rx = (1 - d) * -35 + c * 20;
-          img.style.opacity = (Math.min(1, d * 2) * (1 - c)).toFixed(3);
-          img.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + zz.toFixed(0) + "px)" +
-            " rotateY(" + ry.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg)";
+          var ry = (-180 * (1 - d) + 180 * c) * dir;
+          var lift = Math.sin(Math.PI * (d < 1 ? d : c)) ;           // hơi nhấc lên giữa lúc lật
+          img.style.opacity = d > 0.001 && c < 0.999 ? 1 : 0;
+          img.style.transform = "translate(-50%,-50%) translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px," + (lift * 120).toFixed(0) + "px)" +
+            " rotateY(" + ry.toFixed(2) + "deg)";
         });
       });
       chapterEl.textContent = activeRound >= 0 ? (titles[activeRound] || "") : "";
-      chapterEl.style.opacity = activeRound >= 0 ? 1 : 0;
+      chapterEl.style.opacity = activeRound >= 0 ? rOpen.toFixed(3) : 0;
       chapterEl.style.transform = "translate(-50%, calc(-50% - " + (gap - small * 1.9).toFixed(1) + "px))";
     };
 
