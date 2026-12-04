@@ -8,7 +8,7 @@
 ## 2. Tải code về
 
 - Mở https://github.com/glucoyuh-code/NCT-tailor
-- Bấm nút chọn nhánh (góc trên bên trái, đang ghi `main`) → chọn **`feature/admin-panel-next`**
+- Giữ nhánh **`main`** (nhánh mặc định)
 - Bấm nút xanh **Code** → **Download ZIP** → giải nén ra một thư mục (ví dụ trên Desktop)
 
 ## 3. Mở cửa sổ lệnh tại thư mục code
@@ -37,6 +37,13 @@ Windows:
 macOS:
 
     python3 manage.py migrate
+
+Tạo dữ liệu mẫu và tài khoản test (làm một lần, sau khi migrate):
+
+    py manage.py seed_demo
+
+(macOS: `python3 manage.py seed_demo`). Tài khoản: `quanly` / `nhanvien` / `kho`,
+khách đăng nhập bằng SĐT `0905000001`, mật khẩu chung `demo12345`.
 
 ## 6. Chạy website
 
