@@ -9,7 +9,8 @@
 .rp-list li:last-child { border-bottom:0 }
 .rp-list strong { color:var(--navy); font-variant-numeric:tabular-nums }
 .rp-note { font-size:12px; color:var(--muted); margin:10px 0 0 }
-@media(max-width:900px) { .rp-grid { grid-template-columns:1fr } }
+.inv-metrics.rp-metrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+@media(max-width:900px) { .rp-grid { grid-template-columns:minmax(0,1fr) } .inv-metrics.rp-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } .rp-metrics .inv-metric { padding:16px } .rp-metrics .inv-metric strong { font-size:20px; overflow-wrap:anywhere } }
 </style>{% endblock %}
 {% block content %}
 <div class="inv-head">
@@ -27,7 +28,7 @@
         <a class="btn btn-secondary" href="{% url 'backoffice:reports' %}">Tháng này</a>
     </form>
 </div>
-<div class="inv-metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="inv-metrics rp-metrics">
     <div class="inv-metric"><span class="muted">Đơn may đã bàn giao</span><strong>{{ tailoring.delivered }}</strong><small>Giá trị {{ tailoring.delivered_value|vnd|default:'0 ₫' }}</small></div>
     <div class="inv-metric"><span class="muted">Doanh thu đơn online</span><strong>{{ online.revenue|vnd|default:'0 ₫' }}</strong><small>{{ online.completed }} đơn hoàn tất & đã thanh toán</small></div>
     <div class="inv-metric"><span class="muted">Phí chỉnh sửa đã thu</span><strong>{{ aftercare.fees|vnd|default:'0 ₫' }}</strong><small>{{ aftercare.delivered }} phiếu đã trả · {{ aftercare.free }} miễn phí</small></div>
